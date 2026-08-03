@@ -6241,6 +6241,7 @@
 #include "code\modules\projectiles\guns\ballistic.dm"
 #include "code\modules\projectiles\guns\energy.dm"
 #include "code\modules\projectiles\guns\magic.dm"
+#include "code\modules\projectiles\guns\parrent\feed_system.dm"
 #include "code\modules\projectiles\guns\parrent\sound_types\_weapon_sounds.dm"
 #include "code\modules\projectiles\guns\parrent\sound_types\ballistic_sounds.dm"
 #include "code\modules\projectiles\guns\parrent\sound_types\energy_sounds.dm"

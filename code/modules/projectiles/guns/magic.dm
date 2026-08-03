@@ -35,6 +35,8 @@
 	/// If set to TRUE, wizards can't use this until they leave home
 	var/no_den_usage = FALSE
 
+	feed_system = /datum/feed_system/magic
+
 /obj/item/gun/magic/Initialize(mapload)
 	. = ..()
 	RegisterSignal(src, COMSIG_ITEM_MAGICALLY_CHARGED, PROC_REF(on_magic_charge))
@@ -88,20 +90,6 @@
 		add_fingerprint(user)
 		return
 	return ..()
-
-/obj/item/gun/magic/can_shoot()
-	return charges
-
-/obj/item/gun/magic/recharge_newshot()
-	if (!charges || !chambered || chambered.loaded_projectile)
-		return
-	chambered.newshot()
-	return ..()
-
-/obj/item/gun/magic/handle_chamber()
-	if(chambered && !chambered.loaded_projectile) //if BB is null, i.e the shot has been fired...
-		charges--//... drain a charge
-		recharge_newshot()
 
 /obj/item/gun/magic/Initialize(mapload)
 	. = ..()

@@ -107,6 +107,9 @@
 	/// What this gun says when it's gonna shoot inside mail.
 	var/about_to_shoot_inside_mail_text = "Its trigger is already pulled!"
 
+	var/datum/feed_system/feed_system = /datum/feed_system
+
+
 	/// Cooldown for the visible message sent from gun flipping.
 	COOLDOWN_DECLARE(flip_cooldown)
 
@@ -116,6 +119,8 @@
 		pin = new pin
 		weapon_sounds = new weapon_sounds()
 		pin.gun_insert(new_gun = src, starting = TRUE)
+	if(ispath(feed_system))
+		feed_system = new feed_system(src)
 
 	add_seclight_point()
 	add_bayonet_point()
@@ -209,16 +214,15 @@
 
 //called after the gun has successfully fired its chambered ammo.
 /obj/item/gun/proc/process_chamber(empty_chamber = TRUE, from_firing = TRUE, chamber_next_round = TRUE)
-	handle_chamber(empty_chamber, from_firing, chamber_next_round)
-	SEND_SIGNAL(src, COMSIG_GUN_CHAMBER_PROCESSED)
+	feed_system?.process_chamber(empty_chamber, from_firing, chamber_next_round)
 
 /obj/item/gun/proc/handle_chamber(empty_chamber = TRUE, from_firing = TRUE, chamber_next_round = TRUE)
-	return
+	feed_system?.handle_chamber(empty_chamber, from_firing, chamber_next_round)
 
 //check if there's enough ammo/energy/whatever to shoot one time
 //i.e if clicking would make it shoot
 /obj/item/gun/proc/can_shoot()
-	return TRUE
+    return feed_system?.can_shoot()
 
 /obj/item/gun/proc/tk_firing(mob/living/user)
 	return !user.contains(src)
@@ -462,8 +466,8 @@
 	return FALSE
 
 /// Called to put ammo back in a gun which recharges itself, should call super if successful
-/obj/item/gun/proc/recharge_newshot()
-	SEND_SIGNAL(src, COMSIG_GUN_REPLENISHED_CHARGE)
+/obj/item/gun/proc/recharge_newshot(no_cyborg_drain = FALSE)
+	feed_system?.recharge_newshot(no_cyborg_drain)
 
 /obj/item/gun/proc/process_burst(mob/living/user, atom/target, message = TRUE, params=null, zone_override = "", random_spread = 0, burst_spread_mult = 0, iteration = 0)
 	if(!user || !firing_burst)
