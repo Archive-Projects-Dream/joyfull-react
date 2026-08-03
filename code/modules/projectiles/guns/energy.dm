@@ -6,6 +6,7 @@
 	pickup_sound = 'sound/items/handling/gun/gun_pick_up.ogg'
 	drop_sound = 'sound/items/handling/gun/gun_drop.ogg'
 	sound_vary = TRUE
+	weapon_sounds = /datum/weapon_sounds/energy
 
 	/// What type of power cell this uses
 	var/obj/item/stock_parts/power_store/cell
@@ -54,29 +55,6 @@
 
 	/// A divide to the amount of charge lost when the weapon is EMP'd. Higher means more resistant.
 	var/emp_resistance = 1
-
-/obj/item/gun/energy/fire_sounds()
-	// What frequency the energy gun's sound will make
-	var/pitch_to_use = 1
-
-	var/obj/item/ammo_casing/energy/shot = ammo_type[select]
-	// What percentage of the full battery a shot will expend
-	var/shot_cost_percent = round(clamp(shot.e_cost / cell.maxcharge, 0, 1) * 100)
-	// Ignore this on oversized/infinite cells or ammo without cost
-	if(shot_cost_percent > 0 && shot_cost_percent < 100)
-		// The total amount of shots the fully charged energy gun can fire before running out
-		var/max_shots = round(100/shot_cost_percent) - 1
-		// How many shots left before the energy gun's current battery runs out of energy
-		var/shots_left = round((round(clamp(cell.charge / cell.maxcharge, 0, 1) * 100))/shot_cost_percent) - 1
-		pitch_to_use = LERP(1, 0.3, (1 - (shots_left/max_shots)) ** 2)
-
-	var/sound/playing_sound = sound(suppressed ? suppressed_sound : fire_sound)
-	playing_sound.pitch = pitch_to_use
-
-	if(suppressed)
-		playsound(src, playing_sound, suppressed_volume, vary_fire_sound, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0)
-	else
-		playsound(src, playing_sound, fire_sound_volume, vary_fire_sound)
 
 /obj/item/gun/energy/emp_act(severity)
 	. = ..()
@@ -153,7 +131,6 @@
 		shot = new shottype(src)
 		ammo_type[i] = shot
 	shot = ammo_type[select]
-	fire_sound = shot.fire_sound
 	fire_delay = shot.delay
 
 /obj/item/gun/energy/Destroy()
@@ -240,7 +217,6 @@
 	if (select > ammo_type.len)
 		select = 1
 	var/obj/item/ammo_casing/energy/shot = ammo_type[select]
-	fire_sound = shot.fire_sound
 	fire_delay = shot.delay
 	if (shot.muzzle_flash_color)
 		set_light_color(shot.muzzle_flash_color)
@@ -314,7 +290,7 @@
 		sleep(2.5 SECONDS)
 		if(user.is_holding(src))
 			user.visible_message(span_suicide("[user] melts [user.p_their()] face off with [src]!"))
-			playsound(loc, fire_sound, 50, TRUE, -1)
+			playsound(loc, weapon_sounds.fire_sound, 50, TRUE, -1)
 			var/obj/item/ammo_casing/energy/shot = ammo_type[select]
 			cell.use(shot.e_cost)
 			update_appearance()
@@ -324,7 +300,7 @@
 			return OXYLOSS
 	else
 		user.visible_message(span_suicide("[user] is pretending to melt [user.p_their()] face off with [src]! It looks like [user.p_theyre()] trying to commit suicide!</b>"))
-		playsound(src, dry_fire_sound, 30, TRUE)
+		weapon_sounds.play_dry_fire_sound(src)
 		return OXYLOSS
 
 /obj/item/gun/energy/vv_edit_var(var_name, var_value)

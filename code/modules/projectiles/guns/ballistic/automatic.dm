@@ -6,10 +6,8 @@
 	burst_delay = 2
 	actions_types = list(/datum/action/item_action/toggle_firemode)
 	semi_auto = TRUE
-	fire_sound = 'sound/items/weapons/gun/smg/shot.ogg'
-	fire_sound_volume = 90
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic
 	rack_sound = 'sound/items/weapons/gun/smg/smgrack.ogg'
-	suppressed_sound = 'sound/items/weapons/gun/smg/shot_suppressed.ogg'
 	burst_fire_selection = TRUE
 	drop_sound = 'sound/items/handling/gun/ballistics/smg/smg_drop1.ogg'
 	pickup_sound = 'sound/items/handling/gun/ballistics/smg/smg_pickup1.ogg'
@@ -115,7 +113,7 @@
 
 /obj/item/gun/ballistic/automatic/smartgun/fire_sounds()
 	var/picked_fire_sound = pick(firing_sound_list)
-	playsound(src, picked_fire_sound, fire_sound_volume, vary_fire_sound)
+	playsound(src, picked_fire_sound, weapon_sounds.fire_sound_volume, weapon_sounds.vary_fire_sound)
 
 /obj/item/gun/ballistic/automatic/mini_uzi
 	name = "\improper Type U3 Uzi"
@@ -155,7 +153,7 @@
 	pin = /obj/item/firing_pin/implant/pindicate
 	mag_display = TRUE
 	empty_indicator = TRUE
-	fire_sound = 'sound/items/weapons/gun/smg/shot_alt.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/m90
 	/// Attached underbarrel grenade launcher
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/underbarrel/underbarrel
 
@@ -257,9 +255,8 @@
 	mag_display = TRUE
 	mag_display_ammo = TRUE
 	tac_reloads = FALSE
-	fire_sound = 'sound/items/weapons/gun/l6/shot.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/l6_saw
 	rack_sound = 'sound/items/weapons/gun/l6/l6_rack.ogg'
-	suppressed_sound = 'sound/items/weapons/gun/general/heavy_shot_suppressed.ogg'
 	var/cover_open = FALSE
 
 /obj/item/gun/ballistic/automatic/l6_saw/unrestricted
@@ -334,7 +331,7 @@
 	can_suppress = FALSE
 	burst_size = 0
 	actions_types = list()
-	fire_sound = 'sound/items/weapons/laser.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/laser
 	casing_ejector = FALSE
 
 // NT Battle Rifle //
@@ -362,7 +359,7 @@
 	fire_delay = 2 DECISECONDS
 	burst_size = 1
 	actions_types = list()
-	fire_sound = 'sound/items/weapons/thermalpistol.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/battle_rifle
 	suppressor_x_offset = 0
 
 	/// Determines how many shots we can make before the weapon needs to be maintained.
@@ -473,7 +470,7 @@
 /obj/item/gun/ballistic/automatic/battle_rifle/process_fire(atom/target, mob/living/user, message = TRUE, params = null, zone_override = "", bonus_spread = 0)
 	if(chambered.loaded_projectile && prob(75) && (emp_malfunction || degradation_stage == degradation_stage_max))
 		balloon_alert_to_hearers("*click*")
-		playsound(src, dry_fire_sound, dry_fire_sound_volume, TRUE)
+		playsound(src, weapon_sounds.dry_fire_sound, weapon_sounds.dry_fire_sound_volume, TRUE)
 		return
 
 	. = ..()

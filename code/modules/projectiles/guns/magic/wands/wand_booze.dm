@@ -11,11 +11,11 @@
 	ammo_type = /obj/item/ammo_casing/magic/booze
 	icon_state = "beerwand"
 	base_icon_state = "beerwand"
-	fire_sound = 'sound/effects/slosh.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/booze
 	max_charges = 8
 
 /obj/item/gun/magic/wand/booze/zap_self(mob/living/user, suicide = FALSE)
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	if (!suicide)
 		user.log_message("zapped [user.p_them()]self with a <b>[src]</b>", LOG_ATTACK)
 		user.visible_message(span_notice("[user] puts the [src] up to [user.p_their()] mouth and starts chugging!"))

@@ -9,9 +9,7 @@
 	fire_delay = 0 SECONDS
 	actions_types = list()
 	bolt_type = BOLT_TYPE_LOCKING
-	fire_sound = 'sound/items/weapons/gun/pistol/shot.ogg'
-	dry_fire_sound = 'sound/items/weapons/gun/pistol/dry_fire.ogg'
-	suppressed_sound = 'sound/items/weapons/gun/pistol/shot_suppressed.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/pistol
 	load_sound = 'sound/items/weapons/gun/pistol/mag_insert.ogg'
 	load_empty_sound = 'sound/items/weapons/gun/pistol/mag_insert.ogg'
 	eject_sound = 'sound/items/weapons/gun/pistol/mag_release.ogg'
@@ -21,7 +19,6 @@
 	bolt_drop_sound = 'sound/items/weapons/gun/pistol/drop_small.ogg'
 	drop_sound = 'sound/items/handling/gun/ballistics/pistol/pistol_drop1.ogg'
 	pickup_sound = 'sound/items/handling/gun/ballistics/pistol/pistol_pickup1.ogg'
-	fire_sound_volume = 90
 	bolt_wording = "slide"
 	suppressor_x_offset = 10
 	suppressor_y_offset = -1
@@ -133,7 +130,7 @@
 	w_class = WEIGHT_CLASS_NORMAL
 	accepted_magazine_type = /obj/item/ammo_box/magazine/m45
 	can_suppress = FALSE
-	fire_sound = 'sound/items/weapons/gun/pistol/shot_alt.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/pistol/m1911
 	rack_sound = 'sound/items/weapons/gun/pistol/rack.ogg'
 	lock_back_sound = 'sound/items/weapons/gun/pistol/slide_lock.ogg'
 	bolt_drop_sound = 'sound/items/weapons/gun/pistol/slide_drop.ogg'
@@ -175,7 +172,7 @@
 	accepted_magazine_type = /obj/item/ammo_box/magazine/m50
 	can_suppress = FALSE
 	mag_display = TRUE
-	fire_sound = 'sound/items/weapons/gun/rifle/shot.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/pistol/deagle
 	rack_sound = 'sound/items/weapons/gun/pistol/rack.ogg'
 	lock_back_sound = 'sound/items/weapons/gun/pistol/slide_lock.ogg'
 	bolt_drop_sound = 'sound/items/weapons/gun/pistol/slide_drop.ogg'

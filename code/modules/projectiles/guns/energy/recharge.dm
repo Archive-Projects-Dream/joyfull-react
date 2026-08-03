@@ -156,7 +156,7 @@
 		Bolts can be fired around machinery, but the precise nature of shooting light fixtures demands a skillful hand."
 	icon_state = "fisher"
 	base_icon_state = "fisher"
-	dry_fire_sound_volume = 10
+	weapon_sounds = /datum/weapon_sounds/energy/recharge/fisher
 	w_class = WEIGHT_CLASS_SMALL
 	holds_charge = TRUE
 	suppressed = SUPPRESSED_QUIET

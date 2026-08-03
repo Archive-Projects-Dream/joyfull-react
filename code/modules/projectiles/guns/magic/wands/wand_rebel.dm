@@ -9,7 +9,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/rebellion
 	icon_state = "necrowand"
 	base_icon_state = "necrowand"
-	fire_sound = 'sound/effects/magic/wandodeath.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/rebel
 	max_charges = 6
 
 /obj/item/gun/magic/wand/rebel/zap_self(mob/living/user, suicide = FALSE)

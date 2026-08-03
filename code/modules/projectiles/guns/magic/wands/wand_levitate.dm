@@ -8,7 +8,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/levitate
 	icon_state = "gravwand"
 	base_icon_state = "gravwand"
-	fire_sound = 'sound/effects/magic/repulse.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/levitate
 	max_charges = 12
 
 /obj/item/gun/magic/wand/levitate/zap_self(mob/living/user, suicide = FALSE)
@@ -21,7 +21,7 @@
 		return SHAME
 
 	charges--
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	user.visible_message(span_suicide("[user] inverts gravity inside of [user.p_their()] body!"))
 	var/mob/living/carbon/organ_haver = user
 	for (var/obj/item/organ/organ as anything in organ_haver.organs)

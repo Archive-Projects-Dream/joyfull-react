@@ -6,7 +6,7 @@
 	icon_state = "esniper"
 	inhand_icon_state = null
 	worn_icon_state = null
-	fire_sound = 'sound/items/weapons/beam_sniper.ogg'
+	weapon_sounds = /datum/weapon_sounds/energy/event_horizon
 	slot_flags = ITEM_SLOT_BACK
 	force = 20 //This is maybe the sanest part of this weapon.
 	custom_materials = null

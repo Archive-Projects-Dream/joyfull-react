@@ -8,7 +8,7 @@
 	inhand_icon_state = "grenade_launcher"
 	worn_icon_state = "shotgun"
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/grenadelauncher
-	fire_sound = 'sound/items/weapons/gun/general/grenade_launch.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/revolver/grenadelauncher
 	w_class = WEIGHT_CLASS_BULKY
 	slot_flags = ITEM_SLOT_BACK
 	pin = /obj/item/firing_pin/implant/pindicate
@@ -63,7 +63,7 @@
 	name = "gyrojet pistol"
 	desc = "A prototype pistol designed to fire self propelled rockets."
 	icon_state = "gyropistol"
-	fire_sound = 'sound/items/weapons/gun/general/grenade_launch.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/gyropistol
 	accepted_magazine_type = /obj/item/ammo_box/magazine/m75
 	burst_size = 1
 	fire_delay = 0 SECONDS
@@ -82,7 +82,7 @@
 	worn_icon_state = "rocketlauncher"
 	SET_BASE_PIXEL(-8, 0)
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/rocketlauncher
-	fire_sound = 'sound/items/weapons/gun/general/rocket_launch.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/rocketlauncher
 	slot_flags = ITEM_SLOT_BACK
 	w_class = WEIGHT_CLASS_BULKY
 	can_suppress = FALSE

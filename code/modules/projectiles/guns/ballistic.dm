@@ -9,6 +9,7 @@
 	pickup_sound = 'sound/items/handling/gun/gun_pick_up.ogg'
 	drop_sound = 'sound/items/handling/gun/gun_drop.ogg'
 	sound_vary = TRUE
+	weapon_sounds = /datum/weapon_sounds/ballistic
 
 	min_recoil = 0.1
 
@@ -213,22 +214,6 @@
 
 /obj/item/gun/ballistic/add_weapon_description()
 	AddElement(/datum/element/weapon_description, attached_proc = PROC_REF(add_notes_ballistic))
-
-/obj/item/gun/ballistic/fire_sounds()
-	var/max_ammo = magazine?.max_ammo || initial(spawn_magazine_type.max_ammo)
-	var/current_ammo = get_ammo()
-	var/frequency_to_use = sin((90 / max_ammo) * current_ammo)
-	var/click_frequency_to_use = 1 - frequency_to_use * 0.75
-	var/play_click = round(sqrt(max_ammo * 2)) > current_ammo
-	if(suppressed)
-		playsound(src, suppressed_sound, suppressed_volume, vary_fire_sound, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0)
-		if(play_click && click_on_low_ammo)
-			playsound(src, 'sound/items/weapons/gun/general/ballistic_click.ogg', suppressed_volume, vary_fire_sound, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0, frequency = click_frequency_to_use)
-	else
-		playsound(src, fire_sound, fire_sound_volume, vary_fire_sound)
-		if(play_click && click_on_low_ammo)
-			playsound(src, 'sound/items/weapons/gun/general/ballistic_click.ogg', fire_sound_volume, vary_fire_sound, frequency = click_frequency_to_use)
-
 
 /**
  *
@@ -786,7 +771,7 @@
 			return OXYLOSS
 	else
 		user.visible_message(span_suicide("[user] is pretending to blow [user.p_their()] brain[user.p_s()] out with [src]! It looks like [user.p_theyre()] trying to commit suicide!</b>"))
-		playsound(src, dry_fire_sound, 30, TRUE)
+		weapon_sounds.play_dry_fire_sound(src)
 		return OXYLOSS
 
 #undef BRAINS_BLOWN_THROW_SPEED
@@ -865,13 +850,13 @@ GLOBAL_LIST_INIT(gun_saw_types, typecacheof(list(
 		magazine.caliber = alternative_caliber
 		if(alternative_ammo_misfires)
 			can_misfire = TRUE
-		fire_sound = alternative_fire_sound
+		weapon_sounds.fire_sound = alternative_fire_sound
 		to_chat(user, span_notice("You modify [src]. Now it will fire [alternative_caliber] rounds."))
 	else
 		magazine.caliber = initial_caliber
 		if(alternative_ammo_misfires)
 			can_misfire = FALSE
-		fire_sound = initial_fire_sound
+		weapon_sounds.fire_sound = initial_fire_sound
 		to_chat(user, span_notice("You reset [src]. Now it will fire [initial_caliber] rounds."))
 
 ///used for sawing guns, causes the gun to fire without the input of the user

@@ -39,7 +39,7 @@
 /obj/item/gun/magic/staff/change
 	name = "staff of change"
 	desc = "An artefact that spits bolts of coruscating energy which cause the target's very form to reshape itself."
-	fire_sound = 'sound/effects/magic/staff_change.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/change
 	ammo_type = /obj/item/ammo_casing/magic/change
 	icon_state = "staffofchange"
 	inhand_icon_state = "staffofchange"
@@ -72,7 +72,7 @@
 	transform_self(user)
 
 /obj/item/gun/magic/staff/change/do_suicide(mob/living/user)
-	playsound(loc, fire_sound, 50, TRUE, -1)
+	playsound(loc, weapon_sounds.fire_sound, 50, TRUE, -1)
 	var/mob/living/transformed = transform_self(user)
 	transformed.death()
 	transformed.set_suicide(TRUE)
@@ -82,7 +82,7 @@
 /obj/item/gun/magic/staff/animate
 	name = "staff of animation"
 	desc = "An artefact that spits bolts of life-force which causes objects which are hit by it to animate and come to life! This magic doesn't affect machines."
-	fire_sound = 'sound/effects/magic/staff_animation.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/animate
 	ammo_type = /obj/item/ammo_casing/magic/animate
 	icon_state = "staffofanimation"
 	inhand_icon_state = "staffofanimation"
@@ -99,7 +99,7 @@
 		if(QDELETED(user) || user.stat == DEAD)
 			break
 		charges--
-		playsound(loc, fire_sound, 50, TRUE, -1)
+		playsound(loc, weapon_sounds.fire_sound, 50, TRUE, -1)
 		var/obj/item/my_thing = pop(my_shit)
 		user.dropItemToGround(my_thing)
 		var/mob/living/angry_thing = my_thing.animate_atom_living()
@@ -127,7 +127,7 @@
 /obj/item/gun/magic/staff/healing
 	name = "staff of healing"
 	desc = "An artefact that spits bolts of restoring magic which can remove ailments of all kinds and even raise the dead."
-	fire_sound = 'sound/effects/magic/staff_healing.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/healing
 	ammo_type = /obj/item/ammo_casing/magic/heal
 	icon_state = "staffofhealing"
 	inhand_icon_state = "staffofhealing"
@@ -172,7 +172,7 @@
 	return //Stops people clicking on themselves for self-healing
 
 /obj/item/gun/magic/staff/healing/do_suicide(mob/living/user)
-	playsound(loc, fire_sound, 50, TRUE, -1)
+	playsound(loc, weapon_sounds.fire_sound, 50, TRUE, -1)
 	if(user.mob_biotypes & MOB_UNDEAD)
 		user.dust(drop_items = TRUE)
 		return MANUAL_SUICIDE
@@ -183,7 +183,7 @@
 /obj/item/gun/magic/staff/chaos
 	name = "staff of chaos"
 	desc = "An artefact that spits bolts of chaotic magic that can potentially do anything."
-	fire_sound = 'sound/effects/magic/staff_chaos.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/chaos
 	ammo_type = /obj/item/ammo_casing/magic/chaos
 	icon_state = "staffofchaos"
 	inhand_icon_state = "staffofchaos"
@@ -246,7 +246,7 @@
 	for (var/i in 1 to 5)
 		if (!charges || user.stat == DEAD || QDELETED(user))
 			break
-		playsound(loc, fire_sound, 50, TRUE, -1)
+		playsound(loc, weapon_sounds.fire_sound, 50, TRUE, -1)
 		process_fire(user, user, FALSE)
 		charges--
 		sleep(0.25 SECONDS)
@@ -296,7 +296,7 @@
 /obj/item/gun/magic/staff/door
 	name = "staff of door creation"
 	desc = "An artefact that spits bolts of transformative magic that can create doors in walls."
-	fire_sound = 'sound/effects/magic/staff_door.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/door
 	ammo_type = /obj/item/ammo_casing/magic/door
 	icon_state = "staffofdoor"
 	inhand_icon_state = "staffofdoor"
@@ -321,7 +321,7 @@
 /obj/item/gun/magic/staff/honk
 	name = "staff of the honkmother"
 	desc = "Honk."
-	fire_sound = 'sound/items/airhorn/airhorn.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/honk
 	ammo_type = /obj/item/ammo_casing/magic/honk
 	icon_state = "honker"
 	inhand_icon_state = "honker"
@@ -343,7 +343,7 @@
 /obj/item/gun/magic/staff/spellblade
 	name = "spellblade"
 	desc = "A deadly combination of laziness and bloodlust, this blade allows the user to dismember their enemies without all the hard work of actually swinging the sword."
-	fire_sound = 'sound/effects/magic/fireball.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/spellblade
 	ammo_type = /obj/item/ammo_casing/magic/spellblade
 	icon_state = "spellblade"
 	inhand_icon_state = "spellblade"
@@ -388,7 +388,7 @@
 /obj/item/gun/magic/staff/locker
 	name = "staff of the locker"
 	desc = "An artefact that expels encapsulating bolts, for incapacitating thy enemy."
-	fire_sound = 'sound/effects/magic/staff_change.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/locker
 	ammo_type = /obj/item/ammo_casing/magic/locker
 	icon_state = "locker"
 	inhand_icon_state = "locker"
@@ -409,7 +409,7 @@
 /obj/item/gun/magic/staff/flying
 	name = "staff of flying"
 	desc = "An artefact that spits bolts of graceful magic that can make something fly."
-	fire_sound = 'sound/effects/magic/staff_healing.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/flying
 	ammo_type = /obj/item/ammo_casing/magic/flying
 	icon_state = "staffofflight"
 	inhand_icon_state = "staffofchange"
@@ -426,7 +426,7 @@
 /obj/item/gun/magic/staff/babel
 	name = "staff of babel"
 	desc = "An artefact that spits bolts of confusion magic that can make something depressed and incoherent."
-	fire_sound = 'sound/effects/magic/staff_change.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/babel
 	ammo_type = /obj/item/ammo_casing/magic/babel
 	icon_state = "staffofbabel"
 	inhand_icon_state = "staffofdoor"
@@ -443,7 +443,7 @@
 /obj/item/gun/magic/staff/necropotence
 	name = "staff of necropotence"
 	desc = "An artefact that spits bolts of death magic that can repurpose the soul."
-	fire_sound = 'sound/effects/magic/staff_change.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/necropotence
 	ammo_type = /obj/item/ammo_casing/magic/necropotence
 	icon_state = "staffofnecropotence"
 	inhand_icon_state = "staffofchaos"
@@ -462,7 +462,7 @@
 /obj/item/gun/magic/staff/wipe
 	name = "staff of possession"
 	desc = "An artefact that spits bolts of mind-unlocking magic that can let ghosts invade the victim's mind."
-	fire_sound = 'sound/effects/magic/staff_change.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/wipe
 	ammo_type = /obj/item/ammo_casing/magic/wipe
 	icon_state = "staffofwipe"
 	inhand_icon_state = "pharoah_sceptre"
@@ -478,7 +478,7 @@
 /obj/item/gun/magic/staff/shrink
 	name = "staff of shrinking"
 	desc = "An artefact that spits bolts of tiny magic that makes things small. It's easily mistaken for a wand."
-	fire_sound = 'sound/effects/magic/staff_shrink.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/staff/shrink
 	ammo_type = /obj/item/ammo_casing/magic/shrink
 	icon_state = "shrinkstaff"
 	inhand_icon_state = "staff"
@@ -491,7 +491,7 @@
 
 /obj/item/gun/magic/staff/shrink/do_suicide(mob/living/user)
 	. = ..()
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	user.unequip_everything()
 	user.visible_message(span_suicide("[user] shrinks into nothing!"), span_suicide("You shrink into nothing!"))
 	user.Stun(20 SECONDS, ignore_canstun = TRUE)

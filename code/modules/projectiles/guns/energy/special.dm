@@ -466,7 +466,7 @@ it is often confused with the mech weapon of the same name, since it is a bit mo
 	icon = 'icons/obj/weapons/guns/ballistic.dmi'
 	icon_state = "revolver"
 	ammo_type = list(/obj/item/ammo_casing/energy/marksman)
-	fire_sound = 'sound/items/weapons/gun/revolver/shot_alt.ogg'
+	weapon_sounds = /datum/weapon_sounds/energy/marksman_revolver
 	automatic_charge_overlays = FALSE
 	/// How many coins we can have at a time. Set to 0 for infinite
 	var/max_coins = 4
@@ -527,7 +527,7 @@ it is often confused with the mech weapon of the same name, since it is a bit mo
 	desc = "A competitive design to the tesla cannon, that instead of charging latent electrons, releases energy into photons. Eye protection is recommended."
 	icon_state = "photon"
 	inhand_icon_state = "tesla"
-	fire_sound = 'sound/items/weapons/lasercannonfire.ogg'
+	weapon_sounds = /datum/weapon_sounds/energy/photon
 	ammo_type = list(/obj/item/ammo_casing/energy/photon)
 	shaded_charge = TRUE
 	weapon_weight = WEAPON_HEAVY

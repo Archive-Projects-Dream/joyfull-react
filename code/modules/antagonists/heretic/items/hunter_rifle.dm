@@ -12,7 +12,7 @@
 	inhand_icon_state = "lionhunter"
 	worn_icon_state = "lionhunter"
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/boltaction/lionhunter
-	fire_sound = 'sound/items/weapons/gun/sniper/shot.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/rifle/lionhunter
 
 	SET_BASE_PIXEL(-8, 0)
 

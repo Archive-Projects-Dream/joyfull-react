@@ -8,7 +8,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/babel
 	icon_state = "babelwand"
 	base_icon_state = "babelwand"
-	fire_sound = 'sound/effects/magic/staff_change.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/babel
 	max_charges = 6
 
 /obj/item/gun/magic/wand/babel/zap_self(mob/living/user, suicide = FALSE)

@@ -59,7 +59,7 @@
 /// Called if we poke ourselves with the wand
 /obj/item/gun/magic/wand/proc/zap_self(mob/living/user, suicide = FALSE)
 	user.visible_message(span_danger("[user] zaps [user.p_them()]self with [src]."))
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	user.log_message("zapped [user.p_them()]self with a <b>[src]</b>", LOG_ATTACK)
 
 /obj/item/gun/magic/wand/do_suicide(mob/living/user)
@@ -71,7 +71,7 @@
 	name = "wand of death"
 	desc = "This deadly wand overwhelms the victim's body with pure energy, slaying them without fail."
 	school = SCHOOL_NECROMANCY
-	fire_sound = 'sound/effects/magic/wandodeath.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/death
 	ammo_type = /obj/item/ammo_casing/magic/death
 	icon_state = "deathwand"
 	base_icon_state = "deathwand"
@@ -114,7 +114,7 @@
 	desc = "This wand uses healing magics to heal and revive. They are rarely utilized within the Wizard Federation for some reason."
 	school = SCHOOL_RESTORATION
 	ammo_type = /obj/item/ammo_casing/magic/heal
-	fire_sound = 'sound/effects/magic/staff_healing.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/resurrection
 	icon_state = "revivewand"
 	base_icon_state = "revivewand"
 	max_charges = 10 //10, 5, 5, 4
@@ -159,7 +159,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/change
 	icon_state = "polywand"
 	base_icon_state = "polywand"
-	fire_sound = 'sound/effects/magic/staff_change.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/polymorph
 	max_charges = 10 //10, 5, 5, 4
 
 /obj/item/gun/magic/wand/polymorph/zap_self(mob/living/user, suicide = FALSE)
@@ -173,7 +173,7 @@
 		/obj/item/food/deadmouse,
 		/obj/item/trash/bee,
 	)
-	playsound(loc, fire_sound, 50, TRUE, -1)
+	playsound(loc, weapon_sounds.fire_sound, 50, TRUE, -1)
 	var/corpse_path = pick(corpse_types)
 	var/atom/corpse = new corpse_path(user.drop_location())
 	corpse.name = user.real_name
@@ -188,7 +188,7 @@
 	desc = "This wand will wrench targets through space and time to move them somewhere else."
 	school = SCHOOL_TRANSLOCATION
 	ammo_type = /obj/item/ammo_casing/magic/teleport
-	fire_sound = 'sound/effects/magic/wand_teleport.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/teleport
 	icon_state = "telewand"
 	base_icon_state = "telewand"
 	max_charges = 10 //10, 5, 5, 4
@@ -201,7 +201,7 @@
 	return ..()
 
 /obj/item/gun/magic/wand/teleport/do_suicide(mob/living/user)
-	playsound(loc, fire_sound, 50, TRUE, -1)
+	playsound(loc, weapon_sounds.fire_sound, 50, TRUE, -1)
 	do_smoke(3, src, user.loc)
 	if (!iscarbon(user))
 		return SHAME
@@ -234,7 +234,7 @@
 	desc = "This wand will use the lightest of bluespace currents to gently place the target somewhere safe."
 	school = SCHOOL_TRANSLOCATION
 	ammo_type = /obj/item/ammo_casing/magic/safety
-	fire_sound = 'sound/effects/magic/wand_teleport.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/safety
 	icon_state = "telewand"
 	base_icon_state = "telewand"
 	max_charges = 10 //10, 5, 5, 4
@@ -271,7 +271,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/door
 	icon_state = "doorwand"
 	base_icon_state = "doorwand"
-	fire_sound = 'sound/effects/magic/staff_door.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/door
 	max_charges = 20 //20, 10, 10, 7
 	no_den_usage = TRUE
 
@@ -294,7 +294,7 @@
 		)
 		user.say(pick(shared_feelings), forced = "failed wand suicide")
 		return SHAME
-	playsound(loc, fire_sound, 50, TRUE, -1)
+	playsound(loc, weapon_sounds.fire_sound, 50, TRUE, -1)
 	var/mob/living/carbon/suicider = user
 	var/obj/item/bodypart/chest = suicider.get_bodypart(BODY_ZONE_CHEST) // I think it's impossible not to have a chest so we'll just assume they have one
 	user.visible_message(span_suicide("[user]'s chest swings open like a door!"))
@@ -306,7 +306,7 @@
 	name = "wand of fireball"
 	desc = "This wand shoots scorching balls of fire that explode into destructive flames."
 	school = SCHOOL_EVOCATION
-	fire_sound = 'sound/effects/magic/fireball.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/fireball
 	ammo_type = /obj/item/ammo_casing/magic/fireball
 	icon_state = "firewand"
 	base_icon_state = "firewand"
@@ -370,7 +370,7 @@
 /obj/item/gun/magic/wand/nothing/fake_resurrection
 	name = "holy staff"
 	desc = "It's just a fancy staff so that holy clerics and priests look cool. What? You didn't think someone would leave a REAL magic artifact with a snowman out in the cold, did you?"
-	fire_sound = 'sound/effects/magic/staff_healing.ogg'
+	weapon_sounds = /obj/item/gun/magic/wand/nothing/fake_resurrection
 	icon_state = "revivewand"
 	base_icon_state = "revivewand"
 	ammo_type = /obj/item/ammo_casing/magic
@@ -385,7 +385,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/shrink/wand
 	icon_state = "shrinkwand"
 	base_icon_state = "shrinkwand"
-	fire_sound = 'sound/effects/magic/staff_shrink.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/shrink
 	max_charges = 10 //10, 5, 5, 4
 	no_den_usage = TRUE
 	w_class = WEIGHT_CLASS_TINY
@@ -397,7 +397,7 @@
 	return ..()
 
 /obj/item/gun/magic/wand/shrink/do_suicide(mob/living/user)
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	user.unequip_everything()
 	user.visible_message(span_suicide("[user] shrinks into nothing!"), span_suicide("You shrink into nothing!"))
 	user.Stun(20 SECONDS, ignore_canstun = TRUE)

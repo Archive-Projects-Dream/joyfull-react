@@ -23,7 +23,7 @@
 	base_icon_state = "blastcannon"
 	w_class = WEIGHT_CLASS_NORMAL
 	force = 10
-	fire_sound = 'sound/items/weapons/blastcannon.ogg'
+	weapon_sounds = /datum/weapon_sounds/blastcannon
 	item_flags = NONE
 	clumsy_check = FALSE
 	randomspread = FALSE
@@ -127,7 +127,7 @@
 		fire_debug(target, user, params)
 		return TRUE
 
-	playsound(src, dry_fire_sound, 30, TRUE) // *click
+	weapon_sounds.play_dry_fire_sound(src) // *click
 	user.visible_message(
 		span_danger("[user] opens [bomb] on [user.p_their()] [src] and points [p_them()] at [target]!"),
 		span_danger("You open [bomb] on your [src] and point [p_them()] at [target]!")

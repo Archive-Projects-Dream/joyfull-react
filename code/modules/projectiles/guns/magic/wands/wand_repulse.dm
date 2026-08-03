@@ -10,7 +10,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/repulse
 	icon_state = "repulsionwand"
 	base_icon_state = "repulsionwand"
-	fire_sound = 'sound/effects/magic/repulse.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/repulse
 	max_charges = 12
 
 /obj/item/gun/magic/wand/repulse/zap_self(mob/living/user, suicide = FALSE)
@@ -24,7 +24,7 @@
 		. = ..()
 		return BRUTELOSS
 
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	var/mob/living/carbon/suicider = user
 
 	var/throw_dir = pick(GLOB.alldirs)

@@ -8,8 +8,7 @@
 	inhand_icon_state = "shotgun"
 	inhand_x_dimension = 64
 	inhand_y_dimension = 64
-	fire_sound = 'sound/items/weapons/gun/shotgun/shot.ogg'
-	fire_sound_volume = 90
+	weapon_sounds = /datum/weapon_sounds/ballistic/shotgun
 	rack_sound = 'sound/items/weapons/gun/shotgun/rack.ogg'
 	load_sound = 'sound/items/weapons/gun/shotgun/insert_shell.ogg'
 	drop_sound = 'sound/items/handling/gun/ballistics/shotgun/shotgun_drop1.ogg'
@@ -71,7 +70,7 @@
 	icon_state = "china_lake"
 	inhand_icon_state = "china_lake"
 	worn_icon_state = "riotshotgun"
-	fire_sound = 'sound/items/weapons/gun/general/grenade_launch.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/shotgun/china_lake
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/shot/lake
 	inhand_x_dimension = 32
 	inhand_y_dimension = 32
@@ -203,7 +202,7 @@
 	burst_size = 2
 	burst_delay = 1
 	pin = /obj/item/firing_pin/implant/pindicate
-	fire_sound = 'sound/items/weapons/gun/shotgun/shot_alt.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/shotgun/bulldog
 	actions_types = list(/datum/action/item_action/toggle_firemode)
 	mag_display = TRUE
 	empty_indicator = TRUE

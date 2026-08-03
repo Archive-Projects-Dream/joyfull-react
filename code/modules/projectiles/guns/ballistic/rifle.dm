@@ -9,8 +9,7 @@
 	bolt_type = BOLT_TYPE_LOCKING
 	semi_auto = FALSE
 	internal_magazine = TRUE
-	fire_sound = 'sound/items/weapons/gun/rifle/shot_heavy.ogg'
-	fire_sound_volume = 90
+	weapon_sounds = /datum/weapon_sounds/ballistic/rifle
 	rack_sound = 'sound/items/weapons/gun/rifle/bolt_out.ogg'
 	bolt_drop_sound = 'sound/items/weapons/gun/rifle/bolt_in.ogg'
 	drop_sound = 'sound/items/handling/gun/ballistics/rifle/rifle_drop1.ogg'
@@ -137,7 +136,7 @@
 	inhand_icon_state = "speargun"
 	worn_icon_state = "speargun"
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/boltaction/harpoon
-	fire_sound = 'sound/items/weapons/gun/sniper/shot.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/rifle/boltaction/harpoon
 	can_be_sawn_off = FALSE
 
 	SET_BASE_PIXEL(0, 0)
@@ -259,7 +258,7 @@
 	weapon_weight = WEAPON_HEAVY
 	initial_caliber = CALIBER_REBAR
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/boltaction/rebarxbow/normal
-	fire_sound = 'sound/items/xbow_lock.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/rifle/rebarxbow
 	can_be_sawn_off = FALSE
 	tac_reloads = FALSE
 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 4.6, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 0.62)
@@ -350,7 +349,7 @@
 	icon_state = "pipegun"
 	inhand_icon_state = "pipegun"
 	worn_icon_state = "pipegun"
-	fire_sound = 'sound/items/weapons/gun/sniper/shot.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/rifle/boltaction/pipegun
 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 8.05, /datum/material/wood = SHEET_MATERIAL_AMOUNT * 8, /datum/material/cardboard = SHEET_MATERIAL_AMOUNT, /datum/material/plastic = SMALL_MATERIAL_AMOUNT * 3)
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/boltaction/pipegun
 	projectile_damage_multiplier = 1.75
@@ -500,11 +499,9 @@
 	weapon_weight = WEAPON_HEAVY
 	inhand_icon_state = "sniper"
 	worn_icon_state = null
-	fire_sound = 'sound/items/weapons/gun/sniper/shot.ogg'
-	fire_sound_volume = 90
+	weapon_sounds = /datum/weapon_sounds/ballistic/rifle/sniper_rifle
 	load_sound = 'sound/items/weapons/gun/sniper/mag_insert.ogg'
 	rack_sound = 'sound/items/weapons/gun/sniper/rack.ogg'
-	suppressed_sound = 'sound/items/weapons/gun/general/heavy_shot_suppressed.ogg'
 	recoil = 2
 	accepted_magazine_type = /obj/item/ammo_box/magazine/sniper_rounds
 	internal_magazine = FALSE
@@ -613,11 +610,9 @@
 	icon_state = "lahtil"
 	inhand_icon_state = "sniper"
 	worn_icon_state = "sniper"
-	fire_sound = 'sound/items/weapons/gun/sniper/shot.ogg'
-	fire_sound_volume = 90
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/lahti
 	load_sound = 'sound/items/weapons/gun/sniper/mag_insert.ogg'
 	rack_sound = 'sound/items/weapons/gun/sniper/rack.ogg'
-	suppressed_sound = 'sound/items/weapons/gun/general/heavy_shot_suppressed.ogg'
 	mag_display = FALSE
 	recoil = 15
 	w_class = WEIGHT_CLASS_BULKY

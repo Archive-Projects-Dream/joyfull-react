@@ -6,7 +6,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/plague
 	icon_state = "plaguewand"
 	base_icon_state = "plaguewand"
-	fire_sound = 'sound/effects/smoke.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/plague
 	max_charges = 6
 
 /obj/item/gun/magic/wand/plague/zap_self(mob/living/user, suicide)

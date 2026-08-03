@@ -922,7 +922,7 @@ Striking a noncultist, however, will tear their flesh."}
 	desc = "Blood for blood."
 	color = "#ff0000"
 	ammo_type =  /obj/item/ammo_casing/magic/arcane_barrage/blood
-	fire_sound = 'sound/effects/magic/wand_teleport.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/arcane_barrage/blood
 
 /obj/item/ammo_casing/magic/arcane_barrage/blood
 	projectile_type = /obj/projectile/magic/arcane_barrage/blood

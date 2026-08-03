@@ -8,7 +8,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/zap
 	icon_state = "teslawand"
 	base_icon_state = "teslawand"
-	fire_sound = 'sound/items/weapons/taser.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/zap
 	max_charges = 8
 
 /obj/item/gun/magic/wand/zap/zap_self(mob/living/user, suicide = FALSE)
@@ -22,7 +22,7 @@
 
 /obj/item/gun/magic/wand/zap/do_suicide(mob/living/user)
 	charges--
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	do_sparks(2, TRUE, user)
 	user.electrocute_act(0, src, siemens_coeff = 1, flags = SHOCK_IGNORE_IMMUNITY|SHOCK_DELAY_STUN|SHOCK_NOGLOVES)
 	tesla_zap(source = user, zap_range = 5, power = 2.5e4, cutoff = 1e3)

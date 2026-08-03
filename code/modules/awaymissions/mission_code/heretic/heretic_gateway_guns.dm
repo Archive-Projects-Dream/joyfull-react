@@ -25,8 +25,7 @@
 	weapon_weight = WEAPON_HEAVY
 	slot_flags = ITEM_SLOT_BACK
 	accepted_magazine_type = /obj/item/ammo_box/magazine/napad
-	fire_sound = 'sound/items/weapons/gun/rifle/smg_heavy.ogg'
-	fire_sound_volume = 80
+	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/napad
 	can_suppress = FALSE
 	burst_size = 1
 	fire_delay = 0.55 SECONDS

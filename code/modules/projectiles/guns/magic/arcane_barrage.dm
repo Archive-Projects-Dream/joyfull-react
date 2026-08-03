@@ -1,7 +1,7 @@
 /obj/item/gun/magic/wand/arcane_barrage
 	name = "arcane barrage"
 	desc = "Pew Pew Pew."
-	fire_sound = 'sound/items/weapons/emitter.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/arcane_barrage
 	icon = 'icons/obj/weapons/guns/ballistic.dmi'
 	icon_state = "arcane_barrage"
 	inhand_icon_state = "arcane_barrage"

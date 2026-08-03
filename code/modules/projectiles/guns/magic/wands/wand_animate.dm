@@ -7,7 +7,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/animate
 	icon_state = "animatewand"
 	base_icon_state = "animatewand"
-	fire_sound = 'sound/effects/magic/staff_animation.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/animate
 	max_charges = 10
 
 /obj/item/gun/magic/wand/animate/zap_self(mob/living/user, suicide = FALSE)

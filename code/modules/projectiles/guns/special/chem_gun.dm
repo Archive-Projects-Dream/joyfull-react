@@ -12,7 +12,7 @@
 	force = 4
 	custom_materials = list(/datum/material/iron=SHEET_MATERIAL_AMOUNT)
 	clumsy_check = FALSE
-	fire_sound = 'sound/items/syringeproj.ogg'
+	weapon_sounds = /datum/weapon_sounds/chem
 	var/time_per_syringe = 250
 	var/syringes_left = 4
 	var/max_syringes = 4

@@ -31,7 +31,7 @@
 	if(chambered)
 		chambered.firing_effect_type = initial(chambered.firing_effect_type)
 
-	fire_sound = initial(fire_sound)
+	weapon_sounds.fire_sound = initial(weapon_sounds.fire_sound)
 	burst_size = initial(burst_size)
 	fire_delay = initial(fire_delay)
 	inhand_x_dimension = initial(inhand_x_dimension)
@@ -49,7 +49,7 @@
 		stack_trace("[gun_to_set] is not a valid gun.")
 		return FALSE
 
-	fire_sound = gun_to_set.fire_sound
+	weapon_sounds.fire_sound = gun_to_set.weapon_sounds.fire_sound
 	burst_size = gun_to_set.burst_size
 	fire_delay = gun_to_set.fire_delay
 	inhand_x_dimension = gun_to_set.inhand_x_dimension

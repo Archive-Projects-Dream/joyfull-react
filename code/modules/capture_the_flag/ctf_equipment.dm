@@ -67,7 +67,7 @@
 	slot_flags = null
 	accepted_magazine_type = /obj/item/ammo_box/magazine/recharge/ctf/shotgun
 	empty_indicator = TRUE
-	fire_sound = 'sound/items/weapons/gun/shotgun/shot_alt.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/shotgun/ctf
 	semi_auto = TRUE
 	internal_magazine = FALSE
 	tac_reloads = TRUE

@@ -10,7 +10,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/tentacle_staff
 	icon_state = "tentawand"
 	base_icon_state = "tentawand"
-	fire_sound = 'sound/effects/splat.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/tentacles
 	max_charges = 10
 
 /obj/item/gun/magic/wand/tentacles/zap_self(mob/living/user, suicide)

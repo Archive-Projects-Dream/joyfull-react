@@ -6,7 +6,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/bald
 	icon_state = "shavingwand"
 	base_icon_state = "shavingwand"
-	fire_sound = 'sound/items/tools/welder2.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/bald
 	max_charges = 12
 
 /obj/item/gun/magic/wand/bald/zap_self(mob/living/user, suicide)

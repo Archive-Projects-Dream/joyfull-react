@@ -9,7 +9,7 @@
 	inhand_icon_state = "bow"
 	base_icon_state = "bow"
 	load_sound = 'sound/items/weapons/gun/general/ballistic_click.ogg'
-	fire_sound = 'sound/items/weapons/gun/bow/bow_fire.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/bow
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/bow
 	force = 15
 	pinless = TRUE

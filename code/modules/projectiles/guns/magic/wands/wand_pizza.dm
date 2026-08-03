@@ -8,7 +8,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/pizza
 	icon_state = "pizzawand"
 	base_icon_state = "pizzawand"
-	fire_sound = 'sound/effects/magic/staff_change.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/pizza
 	max_charges = 20
 
 /obj/item/gun/magic/wand/pizza/zap_self(mob/living/user, suicide = FALSE)
@@ -17,7 +17,7 @@
 
 /obj/item/gun/magic/wand/pizza/do_suicide(mob/living/user)
 	charges--
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	var/turf/user_loc = get_turf(user)
 	user.unequip_everything()
 

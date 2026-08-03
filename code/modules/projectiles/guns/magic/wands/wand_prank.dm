@@ -8,7 +8,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/prank
 	icon_state = "bananawand"
 	base_icon_state = "bananawand"
-	fire_sound = 'sound/items/bikehorn.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/prank
 	max_charges = 10
 
 /obj/item/gun/magic/wand/prank/zap_self(mob/living/user, suicide = FALSE)
@@ -19,7 +19,7 @@
 
 /obj/item/gun/magic/wand/prank/do_suicide(mob/living/user)
 	charges--
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	user.visible_message("[user] covers [user.p_themselves()] with magical lube!")
 	var/datum/reagents/lube = new /datum/reagents(40)
 	lube.add_reagent(/datum/reagent/lube, 40)

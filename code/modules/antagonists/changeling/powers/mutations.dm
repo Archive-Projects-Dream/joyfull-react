@@ -298,7 +298,7 @@
 	antimagic_flags = NONE
 	pinless = TRUE
 	ammo_type = /obj/item/ammo_casing/magic/tentacle
-	fire_sound = 'sound/effects/splat.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/tentacle
 	force = 0
 	max_charges = 1
 	fire_delay = 1 DECISECONDS

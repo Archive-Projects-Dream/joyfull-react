@@ -31,7 +31,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/hallucination
 	icon_state = "chaoswand"
 	base_icon_state = "chaoswand"
-	fire_sound = 'sound/effects/magic/staff_chaos.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/hallucination
 	max_charges = 20
 
 /obj/item/gun/magic/wand/hallucination/zap_self(mob/living/user, suicide = FALSE)
@@ -42,7 +42,7 @@
 
 /obj/item/gun/magic/wand/hallucination/do_suicide(mob/living/user)
 	charges--
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	var/mob/living/basic/illusion/mirage/mirage = new(get_turf(src))
 	mirage.mock_as(user, 15 SECONDS)
 	mirage.AddElement(/datum/element/content_barfer)

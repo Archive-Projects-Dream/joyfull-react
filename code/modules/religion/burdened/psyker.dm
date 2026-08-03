@@ -128,7 +128,7 @@
 	desc = "Holy smokes."
 	icon_state = "lucky"
 	force = 10
-	fire_sound = 'sound/items/weapons/gun/revolver/shot.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/revolver/c38
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/revchap
 	obj_flags = UNIQUE_RENAME
 	custom_materials = null

@@ -6,7 +6,7 @@
 	inhand_icon_state = "staff"
 	lefthand_file = 'icons/mob/inhands/weapons/staves_lefthand.dmi' //not really a gun and some toys use these inhands
 	righthand_file = 'icons/mob/inhands/weapons/staves_righthand.dmi'
-	fire_sound = 'sound/items/weapons/emitter.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic
 	obj_flags = CONDUCTS_ELECTRICITY
 	w_class = WEIGHT_CLASS_HUGE
 	can_muzzle_flash = FALSE
@@ -50,20 +50,6 @@
 	max_charges = reset_fantasy_variable("max_charges", max_charges)
 	charges = reset_fantasy_variable("charges", charges)
 	return ..()
-
-/obj/item/gun/magic/fire_sounds()
-	var/pitch_to_use = 1
-
-	if (pitch_with_charges && max_charges > 1)
-		pitch_to_use = LERP(1, 0.4, (1 - (charges/max_charges)) ** 2)
-
-	var/sound/playing_sound = sound(suppressed ? suppressed_sound : fire_sound)
-	playing_sound.pitch = pitch_to_use
-
-	if(suppressed)
-		playsound(src, playing_sound, suppressed_volume, vary_fire_sound, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0)
-	else
-		playsound(src, playing_sound, fire_sound_volume, vary_fire_sound)
 
 /**
  * Signal proc for [COMSIG_ITEM_MAGICALLY_CHARGED]
@@ -157,7 +143,7 @@
 
 /// Extend to do something funny
 /obj/item/gun/magic/proc/do_suicide(mob/living/user)
-	playsound(loc, fire_sound, 50, TRUE, -1)
+	playsound(loc, weapon_sounds.fire_sound, 50, TRUE, -1)
 	return FIRELOSS
 
 /// Returns true if specified mob can fire this weapon

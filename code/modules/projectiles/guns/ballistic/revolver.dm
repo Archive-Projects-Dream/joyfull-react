@@ -3,11 +3,9 @@
 	desc = "A suspicious revolver. Uses .357 ammo."
 	icon_state = "revolver"
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder
-	fire_sound = 'sound/items/weapons/gun/revolver/shot_alt.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/revolver
 	load_sound = 'sound/items/weapons/gun/revolver/load_bullet.ogg'
 	eject_sound = 'sound/items/weapons/gun/revolver/empty.ogg'
-	fire_sound_volume = 90
-	dry_fire_sound = 'sound/items/weapons/gun/revolver/dry_fire.ogg'
 	casing_ejector = FALSE
 	internal_magazine = TRUE
 	bolt_type = BOLT_TYPE_NO_BOLT
@@ -49,13 +47,13 @@
 	var/click_frequency_to_use = 1 - frequency_to_use * 0.75
 	var/play_click = sqrt(magazine?.max_ammo) > get_ammo(TRUE, FALSE)
 	if(suppressed)
-		playsound(src, suppressed_sound, suppressed_volume, vary_fire_sound, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0)
+		playsound(src, weapon_sounds.suppressed_sound, weapon_sounds.suppressed_volume, weapon_sounds.vary_fire_sound, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0)
 		if(play_click)
-			playsound(src, 'sound/items/weapons/gun/general/ballistic_click.ogg', suppressed_volume, vary_fire_sound, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0, frequency = click_frequency_to_use)
+			playsound(src, 'sound/items/weapons/gun/general/ballistic_click.ogg', weapon_sounds.suppressed_volume, weapon_sounds.vary_fire_sound, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0, frequency = click_frequency_to_use)
 	else
-		playsound(src, fire_sound, fire_sound_volume, vary_fire_sound)
+		playsound(src, weapon_sounds.fire_sound, weapon_sounds.fire_sound_volume, weapon_sounds.vary_fire_sound)
 		if(play_click)
-			playsound(src, 'sound/items/weapons/gun/general/ballistic_click.ogg', fire_sound_volume, vary_fire_sound, frequency = click_frequency_to_use)
+			playsound(src, 'sound/items/weapons/gun/general/ballistic_click.ogg', weapon_sounds.fire_sound_volume, weapon_sounds.vary_fire_sound, frequency = click_frequency_to_use)
 
 GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", null)
 	spin_chamber(usr)
@@ -107,7 +105,7 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", null)
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/rev38
 	icon_state = "c38"
 	base_icon_state = "c38"
-	fire_sound = 'sound/items/weapons/gun/revolver/shot.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/revolver/c38
 
 // 38 special skins
 /datum/atom_skin/det_revolver
@@ -193,7 +191,7 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", null)
 	name = "\improper Golden revolver"
 	desc = "This ain't no game, ain't never been no show, And I'll gladly gun down the oldest lady you know. Uses .357 ammo."
 	icon_state = "goldrevolver"
-	fire_sound = 'sound/items/weapons/resonator_blast.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/revolver/golden
 	recoil = 8
 	pin = /obj/item/firing_pin
 
@@ -428,5 +426,5 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", null)
 	name = "peashooter"
 	icon_state = "peashooter"
 	desc = "A wild plantlife mutation that shoots hardened peas. Incredible."
-	fire_sound = 'sound/items/weapons/peashoot.ogg'
+	weapon_sounds = /datum/weapon_sounds/ballistic/revolver/peashooter
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/peashooter

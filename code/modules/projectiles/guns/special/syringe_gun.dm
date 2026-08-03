@@ -18,7 +18,7 @@
 	pixel_x = -4
 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT)
 	clumsy_check = FALSE
-	fire_sound = 'sound/items/syringeproj.ogg'
+	weapon_sounds = /datum/weapon_sounds/syringe
 	can_muzzle_flash = FALSE
 	gun_flags = NOT_A_REAL_GUN
 	var/load_sound = 'sound/items/weapons/gun/shotgun/insert_shell.ogg'
@@ -222,7 +222,6 @@
 	inhand_y_dimension = 32
 	worn_icon_state = "gun"
 	has_syringe_overlay = FALSE
-	fire_sound = 'sound/items/syringeproj.ogg'
 	w_class = WEIGHT_CLASS_NORMAL
 	slot_flags = ITEM_SLOT_BELT
 	base_pixel_x = 0

@@ -8,7 +8,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/swap
 	icon_state = "swapwand"
 	base_icon_state = "swapwand"
-	fire_sound = 'sound/effects/magic/swap.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/swap
 	max_charges = 20
 
 /obj/item/gun/magic/wand/swap/zap_self(mob/living/user, suicide = FALSE)

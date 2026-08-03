@@ -8,7 +8,7 @@
 	ammo_type = /obj/item/ammo_casing/magic/freeze
 	icon_state = "icewand"
 	base_icon_state = "icewand"
-	fire_sound = 'sound/effects/magic/blink.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/wand/freeze
 	max_charges = 8
 
 /obj/item/gun/magic/wand/freeze/zap_self(mob/living/user, suicide = FALSE)
@@ -22,7 +22,7 @@
 
 /obj/item/gun/magic/wand/freeze/do_suicide(mob/living/user)
 	charges--
-	playsound(user, fire_sound, 50, TRUE)
+	playsound(user, weapon_sounds.fire_sound, 50, TRUE)
 	var/obj/structure/statue/snow/snowman/snover = new(user.drop_location())
 	snover.name = user.real_name
 	var/obj/item/organ/brain = user.get_organ_slot(ORGAN_SLOT_BRAIN)

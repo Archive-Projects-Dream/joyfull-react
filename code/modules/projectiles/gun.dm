@@ -36,16 +36,10 @@
 
 	var/gun_flags = NONE
 
-	var/fire_sound = 'sound/items/weapons/gun/pistol/shot.ogg'
-	var/vary_fire_sound = TRUE
-	var/fire_sound_volume = 50
-	var/dry_fire_sound = 'sound/items/weapons/gun/general/dry_fire.ogg'
-	var/dry_fire_sound_volume = 30
+	var/datum/weapon_sounds/weapon_sounds = /datum/weapon_sounds
 	/// Whether or not a message is displayed when fired
 	var/suppressed = SUPPRESSED_NONE
 	var/can_suppress = FALSE
-	var/suppressed_sound = 'sound/items/weapons/gun/general/heavy_shot_suppressed.ogg'
-	var/suppressed_volume = 60
 	/// Whether a gun can be unsuppressed. for ballistics, also determines if it generates a suppressor overlay
 	var/can_unsuppress = TRUE
 
@@ -120,6 +114,7 @@
 	. = ..()
 	if(ispath(pin))
 		pin = new pin
+		weapon_sounds = new weapon_sounds()
 		pin.gun_insert(new_gun = src, starting = TRUE)
 
 	add_seclight_point()
@@ -230,13 +225,10 @@
 
 /obj/item/gun/proc/shoot_with_empty_chamber(mob/living/user as mob|obj)
 	balloon_alert_to_hearers("*click*")
-	playsound(src, dry_fire_sound, dry_fire_sound_volume, TRUE)
+	weapon_sounds.play_dry_fire_sound(src)
 
 /obj/item/gun/proc/fire_sounds()
-	if(suppressed)
-		playsound(src, suppressed_sound, suppressed_volume, vary_fire_sound, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0)
-	else
-		playsound(src, fire_sound, fire_sound_volume, vary_fire_sound)
+	weapon_sounds.play_fire_sound(src)
 
 /obj/item/gun/proc/muzzle_flash_on()
 	if (can_muzzle_flash)

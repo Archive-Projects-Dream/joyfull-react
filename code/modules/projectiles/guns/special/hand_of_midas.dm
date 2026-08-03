@@ -9,7 +9,7 @@
 	worn_icon_state = "gun"
 	lefthand_file = 'icons/mob/inhands/weapons/guns_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/weapons/guns_righthand.dmi'
-	fire_sound = 'sound/items/weapons/gun/rifle/shot.ogg'
+	weapon_sounds = /datum/weapon_sounds/magic/midas_hand
 	pinless = TRUE
 	max_charges = 1
 	self_charging = FALSE
