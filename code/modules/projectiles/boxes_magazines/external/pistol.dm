@@ -9,7 +9,7 @@
 	ammo_band_icon = "+9x19ab"
 	ammo_band_color = null
 	ammo_type = /obj/item/ammo_casing/c9mm
-	caliber = CALIBER_9MM
+	caliber = /datum/caliber/c9mm
 	max_ammo = 12
 	multiple_sprites = AMMO_BOX_FULL_EMPTY
 	multiple_sprite_use_base = TRUE

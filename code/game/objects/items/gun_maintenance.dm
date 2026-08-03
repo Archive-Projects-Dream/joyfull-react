@@ -45,9 +45,6 @@
 	if(istype(gun_to_fix, /obj/item/gun/ballistic))
 		var/obj/item/gun/ballistic/ballistic_gun_to_fix = gun_to_fix
 
-		if(ballistic_gun_to_fix.misfire_probability > initial(ballistic_gun_to_fix.misfire_probability))
-			ballistic_gun_to_fix.misfire_probability = initial(ballistic_gun_to_fix.misfire_probability)
-
 		if(istype(ballistic_gun_to_fix, /obj/item/gun/ballistic/rifle/boltaction))
 			var/obj/item/gun/ballistic/rifle/boltaction/rifle_to_fix = ballistic_gun_to_fix
 			if(rifle_to_fix.jammed)

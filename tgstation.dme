@@ -6241,6 +6241,8 @@
 #include "code\modules\projectiles\guns\ballistic.dm"
 #include "code\modules\projectiles\guns\energy.dm"
 #include "code\modules\projectiles\guns\magic.dm"
+#include "code\modules\projectiles\guns\parrent\caliber_types\_caliber.dm"
+#include "code\modules\projectiles\guns\parrent\caliber_types\types_caliber.dm"
 #include "code\modules\projectiles\guns\parrent\firemodes\_firemode.dm"
 #include "code\modules\projectiles\guns\parrent\firemodes\fire_types.dm"
 #include "code\modules\projectiles\guns\parrent\feed_system.dm"

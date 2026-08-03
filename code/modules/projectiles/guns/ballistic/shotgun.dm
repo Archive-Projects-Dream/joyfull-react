@@ -25,8 +25,6 @@
 	cartridge_wording = "shell"
 	tac_reloads = FALSE
 	weapon_weight = WEAPON_HEAVY
-	misfire_probability_cap = 35 // Even if the misfire probability and increment are both zero, we've some shots that may do that.
-
 	pb_knockback = 2
 
 /obj/item/gun/ballistic/shotgun/blow_up(mob/user)
@@ -445,7 +443,6 @@
 	worn_icon_state = "donk_musket"
 	desc = "A large-bore boltloading firearm with a classy wooden frame. Cheap, accurate, and easy to maintain. Reload and rack after every shot."
 	semi_auto = TRUE
-	alternative_caliber = CALIBER_50BMG
 	casing_ejector = TRUE
 	bolt_type = BOLT_TYPE_LOCKING
 	bolt_wording = "bolt"

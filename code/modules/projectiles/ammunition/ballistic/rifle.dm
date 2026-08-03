@@ -5,6 +5,7 @@
 	desc = "A .310 Strilka bullet casing. Casing is a bit of a fib; there is no case, it's just a block of red powder."
 	icon_state = "310-casing"
 	caliber = CALIBER_STRILKA310
+	caliber = /datum/caliber/strilka310
 	projectile_type = /obj/projectile/bullet/strilka310
 	custom_materials = list(/datum/material/iron = SMALL_MATERIAL_AMOUNT * 3)
 
@@ -16,6 +17,7 @@
 /obj/item/ammo_casing/strilka310/surplus
 	name = ".310 Strilka surplus bullet casing"
 	desc = parent_type::desc + " Damp red powder at that."
+	caliber = /datum/caliber/strilka310_surplus
 	projectile_type = /obj/projectile/bullet/strilka310/surplus
 
 /obj/item/ammo_casing/strilka310/enchanted

@@ -28,8 +28,7 @@
 	var/multiple_sprites = AMMO_BOX_ONE_SPRITE
 	///For sprite updating, do we use initial(icon_state) or base_icon_state?
 	var/multiple_sprite_use_base = FALSE
-	///String, used for checking if ammo of different types but still fits can fit inside it; generally used for magazines
-	var/caliber
+	var/datum/caliber/caliber = /datum/caliber
 	/// Determines whether ammo boxes can multiload in or out. See code/__DEFINES/combat.dm for details.
 	var/ammo_box_multiload = AMMO_BOX_MULTILOAD_BOTH
 
@@ -190,7 +189,7 @@
 	return FALSE
 
 /obj/item/ammo_box/proc/is_compatible_round(obj/item/ammo_casing/new_round)
-	if(!new_round || !(caliber ? (caliber == new_round.caliber) : (ammo_type == new_round.type)))
+	if(!new_round || !caliber.can_fit(new_round.caliber))
 		return FALSE
 	return TRUE
 

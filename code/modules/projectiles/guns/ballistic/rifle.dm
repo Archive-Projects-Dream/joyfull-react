@@ -250,13 +250,11 @@
 	bolt_type = BOLT_TYPE_OPEN
 	semi_auto = FALSE
 	internal_magazine = TRUE
-	can_modify_ammo = FALSE
 	slot_flags = ITEM_SLOT_BACK|ITEM_SLOT_SUITSTORE
 	bolt_wording = "bowstring"
 	magazine_wording = "rod"
 	cartridge_wording = "rod"
 	weapon_weight = WEAPON_HEAVY
-	initial_caliber = CALIBER_REBAR
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/boltaction/rebarxbow/normal
 	weapon_sounds = /datum/weapon_sounds/ballistic/rifle/rebarxbow
 	can_be_sawn_off = FALSE
@@ -315,12 +313,10 @@
 	name = "stressed rebar crossbow"
 	desc = "Some idiot decided that they would risk shooting themselves in the face if it meant they could rack and reload the crossbow faster. Hopefully it was worth it."
 	// Feel free to add a recipe to allow you to change it back if you would like, I just wasn't sure if you could have two recipes for the same thing.
-	can_misfire = TRUE
 	draw_time = 0.5 SECONDS
 	reload_time = 0.5 SECONDS
 	doafter_flags = IGNORE_USER_LOC_CHANGE
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/boltaction/rebarxbow/forced
-	misfire_probability = 25
 
 /obj/item/gun/ballistic/rifle/rebarxbow/syndie
 	name = "syndicate rebar crossbow"
@@ -331,7 +327,6 @@
 	inhand_icon_state = "rebarxbowsyndie"
 	worn_icon_state = "rebarxbowsyndie"
 	w_class = WEIGHT_CLASS_NORMAL
-	initial_caliber = CALIBER_REBAR
 	draw_time = 0.5 SECONDS
 	reload_time = 1.2 SECONDS
 	doafter_flags = IGNORE_USER_LOC_CHANGE

@@ -12,8 +12,6 @@
 	override_notes = TRUE
 	///What sound should play when this ammo is fired
 	var/fire_sound = null
-	///Which kind of guns it can be loaded into
-	var/caliber = null
 	///The bullet type to create when New() is called
 	var/projectile_type = null
 	///Muzzle flash color based on ammo casing.
@@ -36,16 +34,9 @@
 	var/harmful = TRUE
 	/// How much force is applied when fired in zero-G
 	var/newtonian_force = 1
-
-	///If set to true or false, this ammunition can or cannot misfire, regardless the gun can_misfire setting
-	var/can_misfire = null
-	///This is how much misfire probability is added to the gun when it fires this casing.
-	var/misfire_increment = 0
-	///If set, this casing will damage any gun it's fired from by the specified amount
-	var/integrity_damage = 0
-
 	/// Set when this casing is fired. Only used for checking if it should burn a user's hand when caught from an ejection port.
 	var/shot_timestamp = 0
+	var/datum/caliber/caliber = /datum/caliber
 
 	item_flags = NO_ROTATE_RANDOM_THROW // [HORIZON-ADD] - Rotate_Item
 
