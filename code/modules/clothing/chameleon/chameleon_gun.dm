@@ -32,8 +32,8 @@
 		chambered.firing_effect_type = initial(chambered.firing_effect_type)
 
 	weapon_sounds.fire_sound = initial(weapon_sounds.fire_sound)
-	burst_size = initial(burst_size)
-	fire_delay = initial(fire_delay)
+	current_firemode.burst_size = initial(current_firemode.burst_size)
+	current_firemode.fire_delay = initial(current_firemode.fire_delay)
 	inhand_x_dimension = initial(inhand_x_dimension)
 	inhand_y_dimension = initial(inhand_y_dimension)
 
@@ -50,8 +50,8 @@
 		return FALSE
 
 	weapon_sounds.fire_sound = gun_to_set.weapon_sounds.fire_sound
-	burst_size = gun_to_set.burst_size
-	fire_delay = gun_to_set.fire_delay
+	current_firemode.burst_size = gun_to_set.current_firemode.burst_size
+	current_firemode.fire_delay = gun_to_set.current_firemode.fire_delay
 	inhand_x_dimension = gun_to_set.inhand_x_dimension
 	inhand_y_dimension = gun_to_set.inhand_y_dimension
 

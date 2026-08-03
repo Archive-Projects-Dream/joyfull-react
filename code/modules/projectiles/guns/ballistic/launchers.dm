@@ -65,8 +65,7 @@
 	icon_state = "gyropistol"
 	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/gyropistol
 	accepted_magazine_type = /obj/item/ammo_box/magazine/m75
-	burst_size = 1
-	fire_delay = 0 SECONDS
+	current_firemode = /datum/firemode/automatic/gyropistol
 	actions_types = list()
 	casing_ejector = FALSE
 
@@ -87,8 +86,7 @@
 	w_class = WEIGHT_CLASS_BULKY
 	can_suppress = FALSE
 	pin = /obj/item/firing_pin/implant/pindicate
-	burst_size = 1
-	fire_delay = 0 SECONDS
+	current_firemode = /datum/firemode/semi_auto/rocketlauncher
 	casing_ejector = FALSE
 	weapon_weight = WEAPON_HEAVY
 	bolt_type = BOLT_TYPE_NO_BOLT

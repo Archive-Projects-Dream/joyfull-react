@@ -2,8 +2,7 @@
 	abstract_type = /obj/item/gun/ballistic/automatic
 	w_class = WEIGHT_CLASS_NORMAL
 	can_suppress = TRUE
-	burst_size = 3
-	burst_delay = 2
+	current_firemode = /datum/firemode/automatic
 	actions_types = list(/datum/action/item_action/toggle_firemode)
 	semi_auto = TRUE
 	weapon_sounds = /datum/weapon_sounds/ballistic/automatic
@@ -16,7 +15,7 @@
 	name = "\improper Nanotrasen Saber SMG"
 	desc = "A prototype full-auto 9mm submachine gun, designated 'SABR'. Has a threaded barrel for suppressors."
 	icon_state = "saber"
-	burst_size = 1
+	current_firemode = /datum/firemode/automatic/proto
 	actions_types = list()
 	mag_display = TRUE
 	empty_indicator = TRUE
@@ -27,7 +26,7 @@
 
 /obj/item/gun/ballistic/automatic/proto/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/automatic_fire, 0.2 SECONDS)
+	AddComponent(/datum/component/automatic_fire, current_firemode.fire_delay)
 
 /obj/item/gun/ballistic/automatic/proto/unrestricted
 	pin = /obj/item/firing_pin
@@ -39,8 +38,7 @@
 	inhand_icon_state = "c20r"
 	selector_switch_icon = TRUE
 	accepted_magazine_type = /obj/item/ammo_box/magazine/smgm45
-	burst_delay = 2
-	burst_size = 3
+	current_firemode = /datum/firemode/automatic/c20r
 	pin = /obj/item/firing_pin/implant/pindicate
 	mag_display = TRUE
 	mag_display_ammo = TRUE
@@ -72,9 +70,8 @@
 	w_class = WEIGHT_CLASS_BULKY
 	inhand_icon_state = "arg"
 	accepted_magazine_type = /obj/item/ammo_box/magazine/wt550m9
-	burst_delay = 2
+	current_firemode = /datum/firemode/automatic/wt550
 	can_suppress = FALSE
-	burst_size = 1
 	actions_types = list()
 	mag_display = TRUE
 	mag_display_ammo = TRUE
@@ -82,7 +79,7 @@
 
 /obj/item/gun/ballistic/automatic/wt550/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/automatic_fire, 0.3 SECONDS)
+	AddComponent(/datum/component/automatic_fire, current_firemode.fire_delay)
 
 /obj/item/gun/ballistic/automatic/wt550/add_bayonet_point()
 	AddComponent(/datum/component/bayonet_attachable, offset_x = 25, offset_y = 12)
@@ -94,8 +91,7 @@
 	icon_state = "smartgun"
 	inhand_icon_state = "smartgun"
 	accepted_magazine_type = /obj/item/ammo_box/magazine/smartgun
-	burst_size = 4
-	burst_delay = 1
+	current_firemode = /datum/firemode/automatic/smartgun
 	spread = 40
 	dual_wield_spread = 20
 	actions_types = list()
@@ -120,7 +116,7 @@
 	desc = "A lightweight, burst-fire submachine gun, for when you really want someone dead. Uses 9mm rounds."
 	icon_state = "miniuzi"
 	accepted_magazine_type = /obj/item/ammo_box/magazine/uzim9mm
-	burst_size = 2
+	current_firemode = /datum/firemode/automatic/mini_uzi
 	bolt_type = BOLT_TYPE_OPEN
 	show_bolt_icon = FALSE
 	mag_display = TRUE
@@ -146,9 +142,8 @@
 	inhand_icon_state = "m90"
 	selector_switch_icon = TRUE
 	accepted_magazine_type = /obj/item/ammo_box/magazine/m223
+	current_firemode = /datum/firemode/automatic/m90
 	can_suppress = FALSE
-	burst_size = 3
-	burst_delay = 2
 	spread = 5
 	pin = /obj/item/firing_pin/implant/pindicate
 	mag_display = TRUE
@@ -195,10 +190,9 @@
 	w_class = WEIGHT_CLASS_BULKY
 	slot_flags = 0
 	accepted_magazine_type = /obj/item/ammo_box/magazine/tommygunm45
+	current_firemode = /datum/firemode/automatic/tommygun
 	can_suppress = FALSE
-	burst_size = 1
 	actions_types = list()
-	burst_delay = 1
 	bolt_type = BOLT_TYPE_OPEN
 	empty_indicator = TRUE
 	show_bolt_icon = FALSE
@@ -216,7 +210,7 @@
 /obj/item/gun/ballistic/automatic/tommygun/chimpgun
 	name = "\improper Typewriter"
 	desc = "It was the best of times, it was the BLURST of times!? You stupid monkeys!"
-	burst_delay = 2
+	current_firemode = /datum/firemode/automatic/tommygun/chimpgun
 	rof = 0.2 SECONDS
 	projectile_damage_multiplier = 0.4
 	projectile_wound_bonus = -25
@@ -229,9 +223,8 @@
 	inhand_icon_state = "arg"
 	slot_flags = 0
 	accepted_magazine_type = /obj/item/ammo_box/magazine/m223
+	current_firemode = /datum/firemode/automatic/ar
 	can_suppress = FALSE
-	burst_size = 3
-	burst_delay = 1
 
 // L6 SAW //
 
@@ -245,7 +238,7 @@
 	slot_flags = 0
 	accepted_magazine_type = /obj/item/ammo_box/magazine/m7mm
 	weapon_weight = WEAPON_HEAVY
-	burst_size = 1
+	current_firemode = /datum/firemode/automatic/l6_saw
 	actions_types = list()
 	can_suppress = FALSE
 	spread = 7
@@ -327,9 +320,8 @@
 	accepted_magazine_type = /obj/item/ammo_box/magazine/recharge
 	empty_indicator = TRUE
 	bolt_type = BOLT_TYPE_OPEN
-	fire_delay = 2 DECISECONDS
+	current_firemode = /datum/firemode/automatic/laser
 	can_suppress = FALSE
-	burst_size = 0
 	actions_types = list()
 	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/laser
 	casing_ejector = FALSE
@@ -356,8 +348,7 @@
 	mag_display = TRUE
 	projectile_damage_multiplier = 1.2
 	projectile_speed_multiplier = 1.2
-	fire_delay = 2 DECISECONDS
-	burst_size = 1
+	current_firemode = /datum/firemode/automatic/battle_rifle
 	actions_types = list()
 	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/battle_rifle
 	suppressor_x_offset = 0
@@ -462,7 +453,7 @@
 	shots_before_degradation = initial(shots_before_degradation)
 	degradation_stage = initial(degradation_stage)
 	projectile_speed_multiplier = initial(projectile_speed_multiplier)
-	fire_delay = initial(fire_delay)
+	current_firemode.fire_delay = initial(current_firemode.fire_delay)
 	update_appearance()
 	balloon_alert(user, "system reset")
 	return ITEM_INTERACT_SUCCESS
@@ -493,7 +484,7 @@
 
 	degradation_stage = clamp(degradation_stage + (obj_flags & EMAGGED ? 2 : 1), 0, degradation_stage_max)
 	projectile_speed_multiplier = clamp(initial(projectile_speed_multiplier) + degradation_stage * 0.1, initial(projectile_speed_multiplier), maximum_speed_malus)
-	fire_delay = initial(fire_delay) + (degradation_stage * 0.5)
+	current_firemode.fire_delay = initial(current_firemode.fire_delay) + (degradation_stage * 0.5)
 	do_sparks(1, TRUE, src)
 	update_appearance()
 
@@ -508,10 +499,10 @@
 		degradation_stage = clamp(degradation_stage - 1, 0, degradation_stage_max)
 		if(degradation_stage)
 			projectile_speed_multiplier = clamp(initial(projectile_speed_multiplier) - degradation_stage * 0.1, maximum_speed_malus, initial(projectile_speed_multiplier))
-			fire_delay = initial(fire_delay) + (degradation_stage * 0.5)
+			current_firemode.fire_delay = initial(current_firemode.fire_delay) + (degradation_stage * 0.5)
 		else
 			projectile_speed_multiplier = initial(projectile_speed_multiplier)
-			fire_delay = initial(fire_delay)
+			current_firemode.fire_delay = initial(current_firemode.fire_delay)
 
 	update_appearance()
 

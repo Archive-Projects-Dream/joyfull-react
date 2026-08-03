@@ -396,8 +396,7 @@
 	projectile_damage_multiplier = 0.625
 	projectile_speed_multiplier = 1
 	spread = 15 //kinda inaccurate
-	burst_size = 3 //but it empties the entire magazine when it fires
-	burst_delay = 0.3 // and by empties, I mean it does it all at once
+	current_firemode = /datum/firemode/semi_auto/rifle/boltaction/pipegun/pistol
 	slot_flags = ITEM_SLOT_BELT
 	w_class = WEIGHT_CLASS_NORMAL
 	weapon_weight = WEAPON_MEDIUM
@@ -440,7 +439,7 @@
 	inhand_icon_state = "regal_pipepistol"
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/boltaction/pipegun/pistol/prime
 	projectile_damage_multiplier = 1
-	burst_size = 6 // WHOLE CLIP
+	current_firemode = /datum/firemode/semi_auto/rifle/boltaction/pipegun/pistol/prime
 	spread = 0
 
 /// MAGICAL BOLT ACTIONS ///
@@ -538,8 +537,7 @@
 			which Scarborough Arms is happy to provide to prospective buyers." \
 	)
 
-/obj/item/gun/ballistic/rifle/sniper_rifle/reset_fire_cd()
-	. = ..()
+/obj/item/gun/ballistic/rifle/sniper_rifle/reset_fire_cd_hook()
 	if(suppressed)
 		playsound(src, 'sound/machines/eject.ogg', 25, TRUE, ignore_walls = FALSE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0)
 	else
@@ -617,9 +615,8 @@
 	recoil = 15
 	w_class = WEIGHT_CLASS_BULKY
 	accepted_magazine_type = /obj/item/ammo_box/magazine/lahtimagazine
-	fire_delay = 8 SECONDS
+	current_firemode = /datum/firemode/automatic/lahti
 	slowdown = 2
-	burst_size = 1
 	slot_flags = ITEM_SLOT_BACK
 	actions_types = list()
 	suppressor_x_offset = 3

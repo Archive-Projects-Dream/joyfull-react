@@ -45,7 +45,7 @@
 	desc = "A sturdy shotgun with a longer magazine and a fixed tactical stock designed for non-lethal riot control."
 	icon_state = "riotshotgun"
 	inhand_icon_state = "shotgun"
-	fire_delay = 8 DECISECONDS
+	current_firemode = /datum/firemode/semi_auto/shotgun/riot
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/shot/riot
 	sawn_desc = "Come with me if you want to live."
 	can_be_sawn_off = TRUE
@@ -199,8 +199,7 @@
 	weapon_weight = WEAPON_MEDIUM
 	accepted_magazine_type = /obj/item/ammo_box/magazine/m12g
 	can_suppress = FALSE
-	burst_size = 2
-	burst_delay = 1
+	current_firemode = /datum/firemode/semi_auto/shotgun/bulldog
 	pin = /obj/item/firing_pin/implant/pindicate
 	weapon_sounds = /datum/weapon_sounds/ballistic/shotgun/bulldog
 	actions_types = list(/datum/action/item_action/toggle_firemode)

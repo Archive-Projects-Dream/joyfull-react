@@ -133,7 +133,7 @@
 		shot = new shottype(src)
 		ammo_type[i] = shot
 	shot = ammo_type[select]
-	fire_delay = shot.delay
+	current_firemode.fire_delay = shot.delay
 
 /obj/item/gun/energy/Destroy()
 	if (cell)
@@ -178,17 +178,12 @@
 		process_chamber() // If the gun was drained and then recharged, load a new shot.
 	return ..()
 
-/obj/item/gun/energy/process_burst(mob/living/user, atom/target, message = TRUE, params = null, zone_override="", randomized_gun_spread = 0, randomized_bonus_spread = 0, rand_spr = 0, iteration = 0)
-	if(!chambered && can_shoot())
-		process_chamber() // Ditto.
-	return ..()
-
 /obj/item/gun/energy/proc/select_fire(mob/living/user)
 	select++
 	if (select > ammo_type.len)
 		select = 1
 	var/obj/item/ammo_casing/energy/shot = ammo_type[select]
-	fire_delay = shot.delay
+	current_firemode.fire_delay = shot.delay
 	if (shot.muzzle_flash_color)
 		set_light_color(shot.muzzle_flash_color)
 	if (shot.select_name && user)

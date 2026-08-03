@@ -5,8 +5,7 @@
 	w_class = WEIGHT_CLASS_SMALL
 	accepted_magazine_type = /obj/item/ammo_box/magazine/m9mm
 	can_suppress = TRUE
-	burst_size = 1
-	fire_delay = 0 SECONDS
+	current_firemode = /datum/firemode/automatic/pistol
 	actions_types = list()
 	bolt_type = BOLT_TYPE_LOCKING
 	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/pistol
@@ -207,8 +206,7 @@
 		This allows it to fire a very quick 2-round burst. Chambered in .45."
 	icon_state = "reagle"
 	inhand_icon_state = "deagleg"
-	burst_size = 2
-	burst_delay = 1
+	current_firemode = /datum/firemode/automatic/pistol/deagle/regal
 	projectile_damage_multiplier = 1.25
 	accepted_magazine_type = /obj/item/ammo_box/magazine/r45
 	actions_types = list(/datum/action/item_action/toggle_firemode)
@@ -238,8 +236,7 @@
 	w_class = WEIGHT_CLASS_NORMAL
 	accepted_magazine_type = /obj/item/ammo_box/magazine/m9mm_aps
 	can_suppress = TRUE
-	burst_size = 3
-	burst_delay = 1
+	current_firemode = /datum/firemode/automatic/pistol/aps
 	spread = 10
 	actions_types = list(/datum/action/item_action/toggle_firemode)
 	suppressor_x_offset = 6

@@ -301,7 +301,7 @@
 	weapon_sounds = /datum/weapon_sounds/magic/tentacle
 	force = 0
 	max_charges = 1
-	fire_delay = 1 DECISECONDS
+	current_firemode = /datum/firemode/semi_auto/magic/tentacle
 	throwforce = 0 //Just to be on the safe side
 	throw_range = 0
 	throw_speed = 0

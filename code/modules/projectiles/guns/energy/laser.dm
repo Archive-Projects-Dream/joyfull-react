@@ -49,8 +49,7 @@
 	inhand_icon_state = "assault_laser"
 	worn_icon_state = "assault_laser"
 	slot_flags = ITEM_SLOT_BACK
-	burst_size = 2
-	fire_delay = 1
+	current_firemode = /datum/firemode/semi_auto/laser/assault
 	ammo_type = list(/obj/item/ammo_casing/energy/lasergun/assault)
 	emp_resistance = 2
 	weapon_weight = WEAPON_HEAVY
@@ -94,8 +93,7 @@
 	name = "\improper Type 5/R laser carbine"
 	desc = "The burst fire Type 5/R Rapid Heat Delivery System, developed by Nanotrasen. Capable of firing a sustained volley of directed energy projectiles, though each individual projectile lacks the punch of the Type 5."
 	icon_state = "laser_carbine"
-	burst_size = 2
-	fire_delay = 2
+	current_firemode = /datum/firemode/semi_auto/laser/carbine
 	projectile_damage_multiplier = 0.75
 	projectile_speed_multiplier = 1.5
 	ammo_type = list(/obj/item/ammo_casing/energy/lasergun/carbine)

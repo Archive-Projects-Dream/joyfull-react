@@ -97,7 +97,7 @@
 	icon_state = "ctfmarksman"
 	inhand_icon_state = "ctfmarksman"
 	accepted_magazine_type = /obj/item/ammo_box/magazine/recharge/ctf/marksman
-	fire_delay = 1 SECONDS
+	current_firemode = /datum/firemode/automatic/laser/ctf/marksman
 
 /obj/item/gun/ballistic/automatic/laser/ctf/marksman/Initialize(mapload)
 	. = ..()

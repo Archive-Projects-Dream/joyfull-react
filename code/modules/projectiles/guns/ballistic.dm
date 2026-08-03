@@ -306,20 +306,12 @@
 
 /obj/item/gun/ballistic/proc/burst_select()
 	var/mob/living/carbon/human/user = usr
-	burst_fire_selection = !burst_fire_selection
-	if(!burst_fire_selection)
-		burst_size = 1
-		fire_delay = 0 SECONDS
+	if(istype(current_firemode, /datum/firemode/semi_auto))
+		current_firemode = new /datum/firemode/semi_auto(src)
+		balloon_alert(user, "switched to burst")
+	else
+		current_firemode = new /datum/firemode/semi_auto(src)
 		balloon_alert(user, "switched to semi-automatic")
-	else
-		burst_size = initial(burst_size)
-		fire_delay = initial(fire_delay)
-		balloon_alert(user, "switched to [burst_size]-round burst")
-
-	if(burst_select_sound)
-		playsound(user, burst_select_sound, 50, TRUE)
-	else
-		playsound(user, 'sound/items/weapons/empty.ogg', 100, TRUE)
 	update_appearance()
 	update_item_action_buttons()
 

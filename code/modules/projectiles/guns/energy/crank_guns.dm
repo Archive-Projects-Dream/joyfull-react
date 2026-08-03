@@ -161,8 +161,7 @@
 	icon_state = "repeater"
 	inhand_icon_state = "repeater"
 	slowdown = 1
-	burst_size = 2
-	fire_delay = 0.5
+	current_firemode = /datum/firemode/semi_auto/laser/musket/repeater
 	w_class = WEIGHT_CLASS_HUGE
 	ammo_type = list(/obj/item/ammo_casing/energy/laser/musket/repeater/handheld)
 	spread = 20

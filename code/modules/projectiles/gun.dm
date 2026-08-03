@@ -48,14 +48,9 @@
 	trigger_guard = TRIGGER_GUARD_NORMAL //trigger guard on the weapon, hulks can't fire them with their big meaty fingers
 	var/sawn_desc = null //description change if weapon is sawn-off
 	var/sawn_off = FALSE
-	var/burst_size = 1 //how large a burst is
-	/// Delay between shots in a burst.
-	var/burst_delay = 2
-	/// Delay between bursts (if burst-firing) or individual shots (if weapon is single-fire).
-	var/fire_delay = 0 SECONDS
-	var/firing_burst = 0 //Prevent the weapon from firing again while already firing
-	/// firing cooldown, true if this gun shouldn't be allowed to manually fire
-	var/fire_cd = 0
+
+	var/datum/firemode/current_firemode = /datum/firemode/semi_auto
+
 	var/weapon_weight = WEAPON_LIGHT
 	///Can we hold up our target with this? Default to yes
 	var/can_hold_up = TRUE
@@ -121,6 +116,8 @@
 		pin.gun_insert(new_gun = src, starting = TRUE)
 	if(ispath(feed_system))
 		feed_system = new feed_system(src)
+	if(ispath(current_firemode))
+		current_firemode = new current_firemode(src)
 
 	add_seclight_point()
 	add_bayonet_point()
@@ -135,13 +132,13 @@
 
 /obj/item/gun/apply_fantasy_bonuses(bonus)
 	. = ..()
-	fire_delay = modify_fantasy_variable("fire_delay", fire_delay, -bonus, 0)
-	burst_delay = modify_fantasy_variable("burst_delay", burst_delay, -bonus, 0)
+	current_firemode.fire_delay = modify_fantasy_variable("fire_delay", current_firemode.fire_delay, -bonus, 0)
+	current_firemode.burst_delay = modify_fantasy_variable("burst_delay", current_firemode.burst_delay, -bonus, 0)
 	projectile_damage_multiplier = modify_fantasy_variable("projectile_damage_multiplier", projectile_damage_multiplier, bonus/10, 0.1)
 
 /obj/item/gun/remove_fantasy_bonuses(bonus)
-	fire_delay = reset_fantasy_variable("fire_delay", fire_delay)
-	burst_delay = reset_fantasy_variable("burst_delay", burst_delay)
+	current_firemode.fire_delay = reset_fantasy_variable("fire_delay", current_firemode.fire_delay)
+	current_firemode.burst_delay = reset_fantasy_variable("burst_delay", current_firemode.burst_delay)
 	projectile_damage_multiplier = reset_fantasy_variable("projectile_damage_multiplier", projectile_damage_multiplier)
 	return ..()
 
@@ -222,7 +219,7 @@
 //check if there's enough ammo/energy/whatever to shoot one time
 //i.e if clicking would make it shoot
 /obj/item/gun/proc/can_shoot()
-    return feed_system?.can_shoot()
+	return feed_system?.can_shoot()
 
 /obj/item/gun/proc/tk_firing(mob/living/user)
 	return !user.contains(src)
@@ -383,7 +380,7 @@
 /obj/item/gun/proc/fire_gun(atom/target, mob/living/user, flag, params)
 	if(QDELETED(target))
 		return NONE
-	if(firing_burst)
+	if(current_firemode.firing_burst)
 		return NONE
 
 	if(SEND_SIGNAL(user, COMSIG_MOB_TRYING_TO_FIRE_GUN, src, target, flag, params) & COMPONENT_CANCEL_GUN_FIRE)
@@ -469,42 +466,6 @@
 /obj/item/gun/proc/recharge_newshot(no_cyborg_drain = FALSE)
 	feed_system?.recharge_newshot(no_cyborg_drain)
 
-/obj/item/gun/proc/process_burst(mob/living/user, atom/target, message = TRUE, params=null, zone_override = "", random_spread = 0, burst_spread_mult = 0, iteration = 0)
-	if(!user || !firing_burst)
-		firing_burst = FALSE
-		return FALSE
-	if(!issilicon(user))
-		if(iteration > 1 && !(user.is_holding(src))) //for burst firing
-			firing_burst = FALSE
-			return FALSE
-	if(!chambered?.loaded_projectile)
-		shoot_with_empty_chamber(user)
-		firing_burst = FALSE
-		return FALSE
-
-	if(HAS_TRAIT(user, TRAIT_PACIFISM) && chambered.harmful) // Is the bullet chambered harmful?
-		to_chat(user, span_warning("[src] is lethally chambered! You don't want to risk harming anyone..."))
-		firing_burst = FALSE
-		return FALSE
-
-	var/sprd = 0
-	if(randomspread)
-		sprd = round((rand(0, 1) - 0.5) * DUALWIELD_PENALTY_EXTRA_MULTIPLIER * (random_spread))
-	else //Smart spread
-		sprd = round((((burst_spread_mult/burst_size) * iteration) - (0.5 + (burst_spread_mult * 0.25))) * (random_spread))
-	before_firing(target,user)
-	if(!chambered.fire_casing(target, user, params, 0, suppressed, zone_override, sprd, src))
-		shoot_with_empty_chamber(user)
-		firing_burst = FALSE
-		return FALSE
-	shoot_live_shot(user, get_dist(user, target) <= 1, target, message)
-	if (iteration >= burst_size)
-		firing_burst = FALSE
-
-	process_chamber()
-	update_appearance()
-	return TRUE
-
 /**
  * Calculates the final recoil value applied when firing a gun.
  *
@@ -540,66 +501,7 @@
 
 ///returns true if the gun successfully fires
 /obj/item/gun/proc/process_fire(atom/target, mob/living/user, message = TRUE, params = null, zone_override = "", bonus_spread = 0)
-	var/base_bonus_spread = 0
-	if(user)
-		var/list/bonus_spread_values = list(base_bonus_spread, bonus_spread)
-		SEND_SIGNAL(user, COMSIG_MOB_FIRED_GUN, src, target, params, zone_override, bonus_spread_values)
-		base_bonus_spread = bonus_spread_values[MIN_BONUS_SPREAD_INDEX]
-		bonus_spread = bonus_spread_values[MAX_BONUS_SPREAD_INDEX]
-
-	SEND_SIGNAL(src, COMSIG_GUN_FIRED, user, target, params, zone_override)
-
-	add_fingerprint(user)
-
-	if(fire_cd)
-		return NONE
-
-	//Vary by at least this much
-	var/randomized_bonus_spread = rand(base_bonus_spread, bonus_spread)
-	var/randomized_gun_spread = spread ? rand(0, spread) : 0
-	var/total_random_spread = max(0, randomized_bonus_spread + randomized_gun_spread)
-	var/burst_spread_mult = rand()
-
-	var/modified_burst_delay = burst_delay
-	var/modified_fire_delay = fire_delay
-	if(user && HAS_TRAIT(user, TRAIT_DOUBLE_TAP))
-		modified_burst_delay = ROUND_UP(burst_delay * 0.5)
-		modified_fire_delay = ROUND_UP(fire_delay * 0.5)
-
-	if(burst_size > 1)
-		firing_burst = TRUE
-		fire_cd = TRUE
-		for(var/i = 1 to burst_size)
-			addtimer(CALLBACK(src, PROC_REF(process_burst), user, target, message, params, zone_override, total_random_spread, burst_spread_mult, i), modified_burst_delay * (i - 1))
-			addtimer(CALLBACK(src, PROC_REF(reset_fire_cd)), modified_fire_delay) // for the case of fire delay longer than burst
-
-	else
-		if(!chambered)
-			shoot_with_empty_chamber(user)
-			return user.combat_mode ? ITEM_INTERACT_SKIP_TO_ATTACK : NONE
-		if(HAS_TRAIT(user, TRAIT_PACIFISM) && chambered.harmful) // If the user has the pacifist trait, then they won't be able to fire [src] if the round chambered inside of [src] is lethal.
-			to_chat(user, span_warning("[src] is lethally chambered! You don't want to risk harming anyone..."))
-			return NONE
-		var/sprd = round((rand(0, 1) - 0.5) * DUALWIELD_PENALTY_EXTRA_MULTIPLIER * total_random_spread)
-		before_firing(target,user)
-		if(!chambered.fire_casing(target, user, params, 0, suppressed, zone_override, sprd, src))
-			shoot_with_empty_chamber(user)
-			return user.combat_mode ? ITEM_INTERACT_SKIP_TO_ATTACK : NONE
-
-		shoot_live_shot(user, get_dist(user, target) <= 1, target, message)
-		// If gun gets destroyed as a result of firing
-		if (!QDELETED(src))
-			process_chamber()
-			update_appearance()
-			fire_cd = TRUE
-			addtimer(CALLBACK(src, PROC_REF(reset_fire_cd)), modified_fire_delay)
-
-	user?.update_held_items()
-	SSblackbox.record_feedback("tally", "gun_fired", 1, type)
-	return TRUE
-
-/obj/item/gun/proc/reset_fire_cd()
-	fire_cd = FALSE
+	return current_firemode.fire(target, user, message, params, zone_override, bonus_spread)
 
 /obj/item/gun/screwdriver_act(mob/living/user, obj/item/I)
 	. = ..()
@@ -659,7 +561,7 @@
 	if(!ishuman(user) || !ishuman(target))
 		return NONE
 
-	if(fire_cd)
+	if(current_firemode.fire_cd)
 		return NONE
 
 	if(user == target)
@@ -669,7 +571,7 @@
 		target.visible_message(span_warning("[user] points [src] at [target]'s head, ready to pull the trigger..."), \
 			span_userdanger("[user] points [src] at your head, ready to pull the trigger..."))
 
-	fire_cd = TRUE
+	current_firemode.fire_cd = TRUE
 
 	if(!bypass_timer && (!do_after(user, 12 SECONDS, target) || user.zone_selected != BODY_ZONE_PRECISE_MOUTH))
 		if(user)
@@ -677,10 +579,10 @@
 				user.visible_message(span_notice("[user] decided not to shoot."))
 			else if(target?.Adjacent(user))
 				target.visible_message(span_notice("[user] has decided to spare [target]"), span_notice("[user] has decided to spare your life!"))
-		fire_cd = FALSE
+		current_firemode.fire_cd = FALSE
 		return ITEM_INTERACT_BLOCKING
 
-	fire_cd = FALSE
+	current_firemode.fire_cd = FALSE
 
 	target.visible_message(span_warning("[user] pulls the trigger!"), span_userdanger("[(user == target) ? "You pull" : "[user] pulls"] the trigger!"))
 
@@ -725,6 +627,10 @@
 	if(process_fire(user, user, FALSE, zone_override = BODY_ZONE_HEAD))
 		forceMove(user.loc)
 		throw_at(pick(get_step(user, user.dir)), 1, 3)
+
+/// Вызывается из firemode.reset_fire_cd() после сброса кулдауна. Можно переопределить для кастомной логики (звук и т.д.)
+/obj/item/gun/proc/reset_fire_cd_hook()
+	return
 
 #undef FIRING_PIN_REMOVAL_DELAY
 #undef DUALWIELD_PENALTY_EXTRA_MULTIPLIER

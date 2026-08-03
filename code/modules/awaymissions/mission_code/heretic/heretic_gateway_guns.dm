@@ -27,8 +27,7 @@
 	accepted_magazine_type = /obj/item/ammo_box/magazine/napad
 	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/napad
 	can_suppress = FALSE
-	burst_size = 1
-	fire_delay = 0.55 SECONDS
+	current_firemode = /datum/firemode/automatic/napad
 	actions_types = list()
 	projectile_wound_bonus = -10
 	projectile_damage_multiplier = 0.65

@@ -8,7 +8,7 @@
 	weapon_sounds = /datum/weapon_sounds/ballistic/automatic/toy
 	force = 0
 	throwforce = 0
-	burst_size = 3
+	current_firemode = /datum/firemode/automatic/toy
 	can_suppress = TRUE
 	clumsy_check = FALSE
 	item_flags = NONE
