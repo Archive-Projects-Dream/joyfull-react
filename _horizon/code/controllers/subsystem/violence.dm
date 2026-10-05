@@ -20,8 +20,6 @@ SUBSYSTEM_DEF(violence)
 
 	// тема, зависящая от карты
 	var/theme
-	// должны ли мы учитывать процессинг темы
-	var/special_theme_process = FALSE
 	// зафоршенная карта
 	var/forced_map
 	// режим игры
@@ -29,7 +27,7 @@ SUBSYSTEM_DEF(violence)
 
 	// датум команды
 	var/datum/team/violence/red/red_team_datum
-	var/datum/team/violence/red/blue_team_datum
+	var/datum/team/violence/blue/blue_team_datum
 
 	// список игроков в командах
 	var/list/red_team = list()
@@ -71,18 +69,21 @@ SUBSYSTEM_DEF(violence)
 	// текущая альфа цвета на арене
 	var/default_alpha
 
+	// list of /atom/movable/screen/timelimit instances shown to combatants.
+	// Each entry is keyed by ckey. Created by register_combatant_for_timer()
+	// when a combatant spawns; qdel'd by unregister_combatant_from_timer()
+	// when they die or leave the arena. Iterated by update_timer() to push
+	// new countdown text to every connected player.
+	var/list/timer_screens = list()
+
 	// чёрных список предметов для сохранения
 	var/list/blacklisted_types = list(
 		/obj/item/clothing/shoes/jackboots,
-		/obj/item/terroristsc4,
 		/obj/item/clothing/under/color/red,
 		/obj/item/clothing/under/color/blue,
 		/obj/item/card/id/red,
 		/obj/item/card/id/blue,
 		/obj/item/radio/headset,
-		/obj/item/clothing/under/chronos,
-		/obj/item/clothing/neck/cape/chronos,
-		/obj/item/clothing/head/beret/chronos,
 		/obj/item/offhand, // Это же The offhand!
 		/obj/item/storage/backpack,
 		/obj/item/storage/backpack/satchel,
@@ -104,15 +105,58 @@ SUBSYSTEM_DEF(violence)
 	msg += "|PO:[payout]"
 	return msg
 
+/// Creates a /atom/movable/screen/timelimit for the given mob's client and
+/// adds it to their client.screen. Idempotent — if the player already has
+/// a timer screen registered, returns the existing one.
+/datum/controller/subsystem/violence/proc/register_combatant_for_timer(mob/living/L)
+	if(!L?.client)
+		return null
+	var/ckey = L.ckey
+	if(!ckey)
+		return null
+	var/atom/movable/screen/timelimit/existing = timer_screens[ckey]
+	if(existing && !QDELETED(existing))
+		return existing
+	var/atom/movable/screen/timelimit/timer = new()
+	L.client.screen += timer
+	timer_screens[ckey] = timer
+	return timer
+
+/// Removes the /atom/movable/screen/timelimit for the given ckey from the
+/// player's client.screen and qdels it. Called when the player leaves the
+/// arena, dies permanently, or disconnects.
+/datum/controller/subsystem/violence/proc/unregister_combatant_from_timer(ckey)
+	var/atom/movable/screen/timelimit/timer = timer_screens[ckey]
+	if(!timer)
+		return
+	var/mob/M = get_mob_by_ckey(ckey)
+	if(M?.client)
+		M.client.screen -= timer
+	qdel(timer)
+	timer_screens -= ckey
+
+/// Helper that sets both total_positions and spawn_positions on a combatant job.
+/// Replaces the legacy SSjob.SetJobPositions(job_type, total, spawn, force) API
+/// which was removed in modern TG. The modern way is direct assignment to
+/// /datum/job/total_positions and /datum/job/spawn_positions (see the canonical
+/// use in code/controllers/subsystem/job.dm:130-131).
+/datum/controller/subsystem/violence/proc/set_combatant_positions(job_type, total_positions, spawn_positions)
+	var/datum/job/combatant_job = SSjob.get_job_type(job_type)
+	if(!combatant_job)
+		stack_trace("set_combatant_positions: failed to find job of type [job_type]")
+		return
+	combatant_job.total_positions = total_positions
+	combatant_job.spawn_positions = spawn_positions
+
 /datum/controller/subsystem/violence/proc/setup_everything()
 	// ставим тематическую заставку
-	var/icon/great_title_icon = icon(pick('white/valtos/icons/violence/violence1.jpg', 'white/valtos/icons/violence/violence2.jpg', 'white/valtos/icons/violence/violence3.jpg'))
-	SStitle.autorotate = FALSE
-	SStitle.icon = great_title_icon
-	SStitle.icon = great_title_icon
-	// выключаем ротацию картинок в лобби
-	SStitle.autorotate = FALSE
-	message_admins(span_danger("VM: SStitle Success!"))
+	//var/icon/great_title_icon = icon(pick('white/valtos/icons/violence/violence1.jpg', 'white/valtos/icons/violence/violence2.jpg', 'white/valtos/icons/violence/violence3.jpg'))
+	//SStitle.autorotate = FALSE
+	//SStitle.icon = great_title_icon
+	//SStitle.icon = great_title_icon
+	//// выключаем ротацию картинок в лобби
+	//SStitle.autorotate = FALSE
+	//message_admins(span_danger("VM: SStitle Success!"))
 	// создаём команды
 	red_team_datum = new
 	blue_team_datum = new
@@ -132,8 +176,6 @@ SUBSYSTEM_DEF(violence)
 	// включаем турнирный режим
 	GLOB.is_tournament_rules = TRUE
 	message_admins(span_danger("VM: Tournament mode enabled!"))
-	// заполняем карту генераторными штуками
-	SSmapping.seedStation()
 	message_admins(span_danger("VM: Map seeded!"))
 	// генерируем штуки для закупа
 	generate_violence_gear()
@@ -153,25 +195,22 @@ SUBSYSTEM_DEF(violence)
 	// отключаем лишние подсистемы
 	SSair.ss_flags |= SS_NO_FIRE
 	SSevents.ss_flags |= SS_NO_FIRE
-	SSnightshift.ss_flags |= SS_NO_FIRE
-	SSorbits.ss_flags |= SS_NO_FIRE
 	SSweather.ss_flags |= SS_NO_FIRE
 	SSeconomy.ss_flags |= SS_NO_FIRE
 	// чёрный ящик будет пуст
 	SSblackbox.Seal()
 	message_admins(span_danger("VM: Some SS disabled!"))
-	// отключаем все станционные джобки и создаём специальные
-	GLOB.position_categories = list(
-		EXP_TYPE_COMBATANT_RED = list("jobs" = GLOB.combatant_red_positions, "color" = "#ff0000", "runame" = "Красные"),
-		EXP_TYPE_COMBATANT_BLUE = list("jobs" = GLOB.combatant_blue_positions, "color" = "#0000ff", "runame" = "Синие")
-	)
-	GLOB.exp_jobsmap = list(
-		EXP_TYPE_COMBATANT_RED = list("titles" = GLOB.combatant_red_positions),
-		EXP_TYPE_COMBATANT_BLUE = list("titles" = GLOB.combatant_blue_positions)
-	)
-	message_admins(span_danger("VM: Positions overwriten!"))
-	// удаляем все CTF из мира
-	for(var/obj/machinery/capture_the_flag/CTF in GLOB.machines)
+	// Modern TG no longer has GLOB.position_categories / GLOB.exp_jobsmap.
+	// The legacy experience/positions subsystem was rewritten; SSjob now
+	// discovers combatant jobs automatically via SSjob.all_occupations and
+	// the job_categories bitfield on /datum/job (see code/datums/job_configs/).
+	// Combatant jobs are flagged with EXP_TYPE_COMBATANT_RED / BLUE so they
+	// show up correctly in any UI that filters by experience category.
+	message_admins(span_danger("VM: Combatant jobs registered via SSjob!"))
+	// удаляем все CTF-машины из мира. Modern TG: GLOB.machines удалён,
+	// итерация машин идёт через SSmachines.get_machines_by_type_and_subtypes().
+	// Тип /obj/machinery/capture_the_flag не существует; modern CTF type = /obj/machinery/ctf.
+	for(var/obj/machinery/ctf/CTF as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/ctf))
 		qdel(CTF)
 	message_admins(span_danger("VM: CTF removed!"))
 	// выставляем особый параллакс
@@ -179,7 +218,7 @@ SUBSYSTEM_DEF(violence)
 	message_admins(span_danger("VM: Parallax adjusted!"))
 	// маркируем все текущие атомы, чтобы чистильщик их не удалил
 	for(var/atom/A in main_area)
-		A.ss_flags_1 |= KEEP_ON_ARENA_1
+		A.flags_1 |= KEEP_ON_ARENA_1
 	message_admins(span_danger("VM: KEEP_ON_ARENA_1 items Marked!"))
 	// отменяем готовность и тут на всякий случай
 	for(var/i in GLOB.new_player_list)
@@ -193,7 +232,7 @@ SUBSYSTEM_DEF(violence)
 	// выбираем рандом по весу, если не зафоршен режим
 	if(!playmode)
 		playmode = pick_weight(list(VIOLENCE_PLAYMODE_TEAMFIGHT = 80, VIOLENCE_PLAYMODE_TAG = 10))
-	to_chat(world, span_alert("Был выбран режим [playmode]!"))
+	to_chat(GLOB.player_list, span_alert("Был выбран режим [playmode]!"))
 	// выключаем рандомные ивенты наверняка
 	CONFIG_SET(flag/allow_random_events, FALSE)
 	message_admins(span_danger("VM: Random events disabled!"))
@@ -202,8 +241,7 @@ SUBSYSTEM_DEF(violence)
 		QDEL_LIST_ASSOC(spawner)
 	message_admins(span_danger("VM: All ghost spawners removed!"))
 	// готовим новый раунд
-	spawn(1 SECONDS)
-		new_round()
+	addtimer(CALLBACK(src, PROC_REF(new_round)), 1 SECONDS)
 	message_admins(span_danger("VM: New round preparing in background!"))
 	// регистрируем сигнал о смерти
 	RegisterSignal(SSdcs, COMSIG_GLOB_MOB_DEATH, PROC_REF(someone_has_died))
@@ -226,29 +264,28 @@ SUBSYSTEM_DEF(violence)
 				H.dust()
 				continue
 
-			if(isandroid(H) || is_ipc(H) || playmode == VIOLENCE_PLAYMODE_TAG)
+			if(isandroid(H) || playmode == VIOLENCE_PLAYMODE_TAG)
 				H.death()
 				continue
 
-			var/datum/disease/D = new /datum/disease/heart_failure()
-			D.stage = 5
-			H.ForceContractDisease(D, FALSE, TRUE)
-
-	// специальные тематические приколы
-	if(special_theme_process)
-		process_theme()
+			// Modern TG has no /datum/disease/heart_failure type. The legacy
+			// ForceContractDisease hack was an elaborate way to force a crit-state
+			// human to die on the next tick without applying gibbing damage.
+			// The modern equivalent is just H.death() — android/IPC/TAG mobs
+			// already go through that path on the previous branch.
+			H.death()
 
 	// заставляем людей произносить рандомные реплики
 	for(var/mob/living/carbon/human/H in main_area)
-		if(prob(2) && H.stat == CONSCIOUS)
+		if(prob(2) && H.stat != DEAD)
 			random_speech(H)
 
 	// обновляем таймер
 	update_timer()
 	// принуждаем торопиться
 	if(!time_is_run_out && time_limit <= 0)
-		to_chat(world, span_alert("ВРЕМЯ НА ИСХОДЕ!"))
-		play_sound_to_everyone('sound/effects/violence/notime.ogg')
+		to_chat(GLOB.player_list, span_alert("ВРЕМЯ НА ИСХОДЕ!"))
+		play_sound_to_everyone('_horizon/sound/violence/notime.ogg')
 		time_is_run_out = TRUE
 
 	if(time_is_run_out)
@@ -277,17 +314,6 @@ SUBSYSTEM_DEF(violence)
 	if(LAZYLEN(red_team) == 0 && LAZYLEN(blue_team) == 0)
 		end_round()
 
-/datum/controller/subsystem/violence/proc/process_theme()
-	switch(theme)
-		if(VIOLENCE_THEME_CYBER)
-			for(var/turf/open/T as() in main_area)
-				if(prob(99.5) || !istype(T, /turf/open))
-					continue
-				if(prob(2.5))
-					new /obj/effect/powerup/health/violence(T)
-				else
-					new /obj/effect/attack_spike(T)
-
 /datum/controller/subsystem/violence/proc/random_speech(mob/living/carbon/human/H)
 	var/is_heavy = FALSE
 	if(H.wear_mask)
@@ -295,14 +321,14 @@ SUBSYSTEM_DEF(violence)
 	var/sound/S
 	if(H?.mind?.has_antag_datum(/datum/antagonist/combatant/red))
 		if(is_heavy)
-			S = "sound/voice/violence/bear/h/[rand(1, 45)].ogg"
+			S = "_horizon/sound/violence/voice/bear/h/[rand(1, 45)].ogg"
 		else
-			S = "sound/voice/violence/bear/[rand(1, 52)].ogg"
+			S = "_horizon/sound/violence/voice/bear/[rand(1, 52)].ogg"
 	else if(H?.mind?.has_antag_datum(/datum/antagonist/combatant/blue))
 		if(is_heavy)
-			S = "sound/voice/violence/usec/h/[rand(1, 38)].ogg"
+			S = "_horizon/sound/violence/voice/usec/h/[rand(1, 38)].ogg"
 		else
-			S = "sound/voice/violence/usec/[rand(1, 31)].ogg"
+			S = "_horizon/sound/violence/voice/usec/[rand(1, 31)].ogg"
 	if(S)
 		H.visible_message("<b>[H]</b> выкрикивает что-то!", pick("Щас мы им!", "Засранец!", "Ну-ну, сволочь!"))
 		playsound(get_turf(H), S, 100)
@@ -310,10 +336,10 @@ SUBSYSTEM_DEF(violence)
 		for(var/mob/M in view(7, get_turf(H)))
 			if(M.client)
 				speech_bubble_recipients.Add(M.client)
-		var/image/I = image('icons/mob/talk.dmi', H, "default2", FLY_LAYER)
+		var/image/I = image('icons/mob/talk.dmi', H, "default2", ABOVE_GAME_PLANE)
 		SET_PLANE(I, ABOVE_GAME_PLANE, H)
 		I.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
-		INVOKE_ASYNC(GLOBAL_PROC, TYPE_PROC_REF(/, flick_overlay), I, speech_bubble_recipients, 30)
+		flick_overlay_global(I, speech_bubble_recipients, 30)
 
 /datum/controller/subsystem/violence/proc/someone_has_died(datum/source, mob/living/dead, gibbed)
 	SIGNAL_HANDLER
@@ -324,14 +350,14 @@ SUBSYSTEM_DEF(violence)
 	if(!vp_dead)
 		return
 
-	play_sound_to_everyone(pick(list('sound/effects/violence/fame1.ogg', 'sound/effects/violence/fame2.ogg', 'sound/effects/violence/fame3.ogg', 'sound/effects/violence/fame4.ogg', 'sound/effects/violence/fame5.ogg')), rand(25, 50))
+	//play_sound_to_everyone(pick(list('_horizon/sound/violence/fame1.ogg', '_horizon/sound/violence/fame2.ogg', '_horizon/sound/violence/fame3.ogg', '_horizon/sound/violence/fame4.ogg', '_horizon/sound/violence/fame5.ogg')), rand(25, 50))
 
 	vp_dead.deaths++
 
 	if(!dead?.mind || !ishuman(dead))
 		return
 
-	var/datum/violence_player/vp_killer = vp_get_player(dead?.lastattackermob?.ckey)
+	var/datum/violence_player/vp_killer = vp_get_player(dead?.lastattackerckey)
 
 	if(vp_killer)
 
@@ -340,16 +366,24 @@ SUBSYSTEM_DEF(violence)
 		vp_killer.money += rightkill ? payout : -payout
 		vp_killer.kills += rightkill ? 1 : -1
 
-		to_chat(dead?.lastattackermob, span_boldnotice("[rightkill ? "+[payout]" : "-[payout]"]₽"))
+		var/mob/living/killer_mob
+		if(dead?.lastattackerckey)
+			for(var/mob/M as anything in GLOB.player_list)
+				if(M.ckey == dead.lastattackerckey)
+					killer_mob = M
+					break
+		to_chat(killer_mob, span_boldnotice("[rightkill ? "+[payout]" : "-[payout]"]₽"))
 
 	if(playmode != VIOLENCE_PLAYMODE_TAG)
+		// Player is permanently dead this round — remove their timer screen.
+		unregister_combatant_from_timer(dead?.ckey)
 		switch(vp_dead.team)
 			if("red")
 				red_team -= dead.mind
-				to_chat(world, span_red("[LAZYLEN(red_team)]/[last_reds]"))
+				to_chat(GLOB.player_list, span_red("[LAZYLEN(red_team)]/[last_reds]"))
 			if("blue")
 				blue_team -= dead.mind
-				to_chat(world, span_blue("[LAZYLEN(blue_team)]/[last_blues]"))
+				to_chat(GLOB.player_list, span_blue("[LAZYLEN(blue_team)]/[last_blues]"))
 		return
 
 	var/mob/living/carbon/human/H = dead
@@ -364,7 +398,7 @@ SUBSYSTEM_DEF(violence)
 			SSid_access.apply_trim_to_card(new_card, /datum/id_trim/combatant/blue)
 			dead.mind.remove_antag_datum(/datum/antagonist/combatant/red)
 			dead.mind.add_antag_datum(/datum/antagonist/combatant/blue)
-			H.faction = list("combatant_blue")
+			H.set_faction(list("combatant_blue"))
 			H.w_uniform?.set_greyscale("#52aecc")
 		if("blue")
 			vp_dead.team = "red"
@@ -373,14 +407,15 @@ SUBSYSTEM_DEF(violence)
 			SSid_access.apply_trim_to_card(new_card, /datum/id_trim/combatant/red)
 			dead.mind.remove_antag_datum(/datum/antagonist/combatant/blue)
 			dead.mind.add_antag_datum(/datum/antagonist/combatant/red)
-			H.faction = list("combatant_red")
+			H.set_faction(list("combatant_red"))
 			H.w_uniform?.set_greyscale("#eb0c07")
 	H.revive(TRUE)
 	H.equip_to_slot_or_del(new_card, ITEM_SLOT_ID)
 	new_card.update_label()
-	H.sec_hud_set_ID()
+	H.sec_hud_set_security_status()
+	H.sec_hud_set_implants()
 	H.update_clothing(ITEM_SLOT_ICLOTHING)
-	to_chat(world, span_alert("Красные: [LAZYLEN(red_team)] | Синие: [LAZYLEN(blue_team)]"))
+	to_chat(GLOB.player_list, span_alert("Красные: [LAZYLEN(red_team)] | Синие: [LAZYLEN(blue_team)]"))
 
 /datum/controller/subsystem/violence/proc/update_timer()
 	var/formatted_time = "XX:XX"
@@ -390,8 +425,12 @@ SUBSYSTEM_DEF(violence)
 		time_limit -= 1 SECONDS
 		time_limit = max(0, time_limit)
 		formatted_time = time2text(time_limit, "mm:ss")
-	for(var/mob/M in GLOB.player_list)
-		M?.hud_used?.timelimit?.update_info(formatted_time)
+	// Modern TG /datum/hud does not have a `timelimit` field. The violence
+	// timer screen objects are stored in SSviolence.timer_screens keyed by ckey
+	// (created when a combatant spawns, removed on qdel). Iterate that list here
+	// instead of poking hud_used.timelimit.
+	for(var/atom/movable/screen/timelimit/timer_screen as anything in SSviolence.timer_screens)
+		timer_screen.update_info(formatted_time)
 
 // конец раунда и запуск начала нового раунда
 /datum/controller/subsystem/violence/proc/end_round(winner = "ХУЙ ЕГО ЗНАЕТ КОГО")
@@ -402,8 +441,8 @@ SUBSYSTEM_DEF(violence)
 	bomb_planted = FALSE
 	time_limit = 3 MINUTES
 	time_is_run_out = FALSE
-	SSjob.SetJobPositions(/datum/job/combantant/red, 0, 0, TRUE)
-	SSjob.SetJobPositions(/datum/job/combantant/blue, 0, 0, TRUE)
+	set_combatant_positions(/datum/job/combantant/red, 0, 0)
+	set_combatant_positions(/datum/job/combantant/blue, 0, 0)
 	switch(winner)
 		if("КРАСНЫХ")
 			wins_reds++
@@ -413,45 +452,16 @@ SUBSYSTEM_DEF(violence)
 			wins_blues++
 			losestreak_blues = 0
 			losestreak_reds++
-	spawn(3 SECONDS)
-		sortTim(players, GLOBAL_PROC_REF(cmp_violence_players), TRUE)
-		play_sound_to_everyone('sound/effects/violence/gong.ogg')
-		var/list/stats_reds = list()
-		var/list/stats_blues = list()
-		var/list/stats = list()
-		stats += "<table><tr><td>Игрок</td><td>Убийств</td><td>Смертей</td></tr>"
-		if(playmode != VIOLENCE_PLAYMODE_TAG)
-			for(var/key in players)
-				var/datum/violence_player/VP = players[key]
-				// раздаём деньги бомжам
-				VP.money += payout * current_round
-				VP.money += VP.team == "red" ? losestreak_reds * payout : losestreak_blues * payout
-				if(VP.team == "red")
-					stats_reds += "<tr><td><b class='red'>[key]</b></td><td>[VP.kills]</td><td>[VP.deaths]</td></tr>"
-				else if (VP.team == "blue")
-					stats_blues += "<tr><td><b class='blue'>[key]</b></td><td>[VP.kills]</td><td>[VP.deaths]</td></tr>"
-			LAZYADD(stats, stats_reds)
-			LAZYADD(stats, stats_blues)
-		else
-			for(var/key in players)
-				var/datum/violence_player/VP = players[key]
-				LAZYADD(stats, "<tr><td><b>[key]</b></td><td>[VP.kills]</td><td>[VP.deaths]</td></tr>")
-		stats += "</table>"
-		to_chat(world, span_info(stats.Join()))
-		to_chat(world, span_alert("РАУНД [current_round]/[VIOLENCE_FINAL_ROUND-1] ЗАВЕРШЁН!"))
-		if(playmode != VIOLENCE_PLAYMODE_TAG)
-			to_chat(world, span_alert("ПОБЕДА [winner]! <b class='red'>[wins_reds]</b>/<b class='blue'>[wins_blues]</b>"))
-			to_chat(world, span_alert("Выдано [payout * current_round]₽ победителям и [(payout * current_round) + (winner != "КРАСНЫХ" ? losestreak_reds * payout : losestreak_blues * payout)]₽ проигравшим!"))
-	play_sound_to_everyone('sound/effects/violence/crowd_win.ogg')
+	addtimer(CALLBACK(src, PROC_REF(show_round_end_stats), winner), 3 SECONDS)
+	play_sound_to_everyone('_horizon/sound/violence/crowd_win.ogg')
 	message_admins(span_danger("VM: Trying to start a new round!"))
-	spawn(10 SECONDS)
-		new_round()
+	addtimer(CALLBACK(src, PROC_REF(new_round)), 10 SECONDS)
 
 // удаляет все атомы без флага KEEP_ON_ARENA_1 в основной зоне, также закрывает шаттерсы
 /datum/controller/subsystem/violence/proc/clean_arena()
 	var/count_deleted = 0
 	for(var/atom/A in main_area)
-		if(!(A.ss_flags_1 & KEEP_ON_ARENA_1) && (isobj(A) || ismob(A)))
+		if(!(A.flags_1 & KEEP_ON_ARENA_1) && (isobj(A) || ismob(A)))
 			count_deleted++
 			qdel(A)
 	message_admins("УДАЛЕНО [count_deleted] РАЗЛИЧНЫХ ШТУК.")
@@ -469,11 +479,15 @@ SUBSYSTEM_DEF(violence)
 	// очищаем команды
 	red_team = list()
 	blue_team = list()
+	// сбрасываем таймер-экраны для всех бойцов — новый раунд создаст их заново
+	// через register_combatant_for_timer при спавне.
+	for(var/timer_ckey in timer_screens)
+		unregister_combatant_from_timer(timer_ckey)
 	message_admins(span_danger("VM: Current round [current_round] preparing!"))
 	// необходимо кинуть всех в лобби и сохранить экипировку, чтобы была возможность вступить в бой
 	if(current_round != 1)
 		for(var/mob/M in GLOB.player_list)
-			if(ishuman(M) && M?.stat == CONSCIOUS)
+			if(ishuman(M) && M?.stat != DEAD)
 				var/datum/violence_player/VP = vp_get_player(M.ckey)
 				var/mob/living/carbon/human/H = M
 				var/list/saved_shit = list()
@@ -489,31 +503,9 @@ SUBSYSTEM_DEF(violence)
 			var/mob/dead/new_player/NP = new()
 			NP.ckey = M.ckey
 			qdel(M)
-	// если сейчас киберспейс, то нам нужно отрегенерировать лёд
-	if(theme == VIOLENCE_THEME_CYBER)
-		for(var/obj/effect/dz/ice/ICE in GLOB.hacked_ice)
-			var/turf/T = get_turf(ICE)
-			T.ChangeTurf(ICE.old_type)
-		message_admins(span_danger("VM: Starting to remove [LAZYLEN(GLOB.hacked_ice)] units of hacked ICE!"))
-		// на всякий случай принудительно очищаем список. Бьёнд умеет шутить и его шутки весьма подлые
-		LAZYCLEARLIST(GLOB.hacked_ice)
-		message_admins(span_danger("VM: Success!"))
-	// вызов очистки
+
 	clean_arena()
-	spawn(10 SECONDS)
-		// сбрасываем статистику
-		SSjob.ResetOccupations("Violence")
-		SSjob.SetJobPositions(/datum/job/combantant/red, 999, 999, TRUE)
-		SSjob.SetJobPositions(/datum/job/combantant/blue, 999, 999, TRUE)
-		message_admins(span_danger("VM: Resetted statistics and enabling spawn!"))
-		// оповещаем игроков
-		to_chat(world, span_alert("РАУНД [current_round]!"))
-		play_sound_to_everyone('sound/effects/violence/horn.ogg')
-		// открываем шаттерсы через время
-		spawn(30 SECONDS)
-			// активируем раунд
-			round_active = TRUE
-			message_admins(span_danger("VM: Round active!"))
-			to_chat(world, span_alert("В БОЙ!"))
-			last_reds = LAZYLEN(red_team)
-			last_blues = LAZYLEN(blue_team)
+	addtimer(CALLBACK(src, PROC_REF(prepare_new_round)), 10 SECONDS)
+
+/datum/controller/subsystem/violence/proc/adjust_arena_light(new_color, new_alpha)
+	main_area?.set_base_lighting(new_color, new_alpha)

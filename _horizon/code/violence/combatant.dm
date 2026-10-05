@@ -53,35 +53,34 @@
 	total_positions = 0
 	spawn_positions = 0
 	supervisors = "практически всем"
-	selection_color = "#dddddd"
+	//selection_color = "#dddddd"
 	outfit = /datum/outfit/job/combantant
-	antag_rep = 0
 
 /datum/job/combantant/red
 	title = JOB_COMBATANT_RED
 	faction = "Violence"
 	supervisors = "красным"
-	selection_color = "#dd0000"
+	//selection_color = "#dd0000"
 	outfit = /datum/outfit/job/combantant/red
 
 /datum/job/combantant/red/after_spawn(mob/living/H, mob/M, latejoin)
 	. = ..()
 	var/datum/antagonist/combatant/red/comb = new
 	H.mind.add_antag_datum(comb)
-	H.faction = list("combatant_red")
+	H.set_faction(list("combatant_red"))
 
 /datum/job/combantant/blue
 	title = JOB_COMBATANT_BLUE
 	faction = "Violence"
 	supervisors = "синим"
-	selection_color = "#0000dd"
+	//selection_color = "#0000dd"
 	outfit = /datum/outfit/job/combantant/blue
 
 /datum/job/combantant/blue/after_spawn(mob/living/H, mob/M, latejoin)
 	. = ..()
 	var/datum/antagonist/combatant/blue/comb = new
 	H.mind.add_antag_datum(comb)
-	H.faction = list("combatant_blue")
+	H.set_faction(list("combatant_blue"))
 
 /datum/id_trim/combatant
 	assignment = "white"
@@ -127,7 +126,7 @@
 		ADD_TRAIT(H, TRAIT_CORPSELOCKED, "violence")
 
 	if(SSviolence.playmode != VIOLENCE_PLAYMODE_TAG)
-		implants = list(/obj/item/implant/explosive/disintegrate)
+		implants = list(/obj/item/implant/explosive/deathmatch)
 
 	// something
 
@@ -150,16 +149,18 @@
 			if("blue")
 				R.set_frequency(FREQ_CTF_BLUE)
 				SSid_access.apply_trim_to_card(W, /datum/id_trim/combatant/blue)
-		R.AddComponent(/datum/component/wearertargeting/earprotection, list(ITEM_SLOT_EARS))
-		R.freqlock = TRUE
-		R.independent = TRUE
-	H.sec_hud_set_ID()
+		R.AddComponent(/datum/component/wearertargeting/earprotection)
+		R.freqlock = RADIO_FREQENCY_LOCKED
+		R.special_channels |= RADIO_SPECIAL_CENTCOM
+	H.sec_hud_set_security_status()
+	H.sec_hud_set_implants()
+	// Register this combatant for the round timer screen overlay.
+	// The screen object is created and added to the player's client.screen
+	// here; update_timer() on SSviolence iterates the timer_screens list
+	// every second to push new countdown text.
+	SSviolence.register_combatant_for_timer(H)
 	// экипируем штуки спустя секунду, чтобы некоторый стаф не падал в нуллспейс случайно
-	spawn(1 SECONDS)
-		if(SSviolence.players[H?.ckey])
-			var/datum/violence_player/VP = SSviolence.players[H.ckey]
-			VP.equip_everything(H)
-			VP.team = team
+	addtimer(CALLBACK(src, PROC_REF(equip_combatant_late), H, team), 1 SECONDS)
 	// запрет на снятие ID и униформы
 	ADD_TRAIT(W, TRAIT_NODROP, ABSTRACT_ITEM_TRAIT)
 	ADD_TRAIT(H.w_uniform, TRAIT_NODROP, ABSTRACT_ITEM_TRAIT)
@@ -167,17 +168,25 @@
 /datum/outfit/job/combantant/proc/factionee_projectiles(mob/living/source, obj/item/equipped_item, slot)
 	SIGNAL_HANDLER
 
-	var/actual_faction = source?.faction
+	// /atom/movable/var/faction is VAR_PROTECTED (code/game/atoms_movable.dm:25).
+	// Access via /atom/movable/proc/get_faction() (code/game/atoms_movable.dm:1964).
+	// Direct access triggers a VAR_PROTECTED compile-time warning.
+	var/actual_faction = source?.get_faction()
 
 	if(!actual_faction)
 		return
 
-	if(ismag(equipped_item))
-		for(var/obj/item/ammo_casing/AC as() in equipped_item)
-			AC?.loaded_projectile?.ignored_factions = actual_faction
-	else if(isballisticgun(equipped_item))
-		var/obj/item/gun/ballistic/G = equipped_item
-		if(!G?.magazine)
-			return
-		for(var/obj/item/ammo_casing/AC as() in G.magazine)
-			AC?.loaded_projectile?.ignored_factions = actual_faction
+	// Modern TG projectiles use projectile.faction + FAST_FACTION_CHECK to skip
+	// same-faction targets. The legacy ignored_factions field on /obj/projectile
+	// is commented out in code/modules/projectiles/projectile.dm:650 and silently
+	// no-ops, so we set projectile.faction to the firer faction instead.
+	if(!isgun(equipped_item))
+		return
+	var/list/casings = list()
+	var/obj/item/gun/ballistic/G = equipped_item
+	if(istype(G) && G.magazine)
+		casings = G.magazine.contents
+	else if(istype(equipped_item, /obj/item/ammo_box))
+		casings = equipped_item.contents
+	for(var/obj/item/ammo_casing/AC as() in casings)
+		AC?.loaded_projectile?.faction = actual_faction

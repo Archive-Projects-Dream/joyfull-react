@@ -1,34 +1,83 @@
 // дохуя пиздатый код ниже, не завидую тому, кто попытается спиздить его
 
-/datum/game_mode/violence
-	name = "violence"
-	config_tag = "violence"
-	report_type = "violence"
-	enemy_minimum_age = 0
-	maximum_players = 64
+/**
+ * # Violence dynamic ruleset
+ *
+ * Replaces the legacy /datum/game_mode/violence datum (which was removed in TG core
+ * when the dynamic ruleset system became the only round-mode entry point).
+ *
+ * Violence is a Team-Deathmatch style gamemode where red and blue combatants fight
+ * across multiple short rounds on randomly chosen arena maps. The ruleset is a
+ * 'solo' roundstart ruleset — it disables all other roundstart/latejoin/midround
+ * rulesets, similar to Nations / Extended / Meteor.
+ */
+/datum/dynamic_ruleset/roundstart/violence
+	name = "Violence"
+	config_tag = "Violence"
+	weight = 0
+	min_antag_cap = 0
+	max_antag_cap = 0
+	repeatable = FALSE
+	solo = TRUE
 
-	announce_span = "danger"
-	announce_text = "Резня!"
+/datum/dynamic_ruleset/roundstart/violence/execute()
+	// No midround / latejoin rulesets — violence manages its own rounds.
+	for(var/category in SSdynamic.rulesets_to_spawn)
+		SSdynamic.rulesets_to_spawn[category] = 0
 
-/datum/game_mode/violence/pre_setup()
+	// Bootstrap the violence subsystem; it owns the rest of the round lifecycle.
 	SSviolence.can_fire = TRUE
 	SSviolence.fire()
 	SSviolence.setup_everything()
+
+	// Cancel 'ready to play' on every new_player mob so nobody gets dumped into
+	// nullspace before SSviolence has finished bootstrapping.
+	unready_all_players()
+
+	// Override the roundstart CentCom command report. Modern TG no longer has
+	// /datum/game_mode/generate_report() or /datum/game_mode/send_intercept();
+	// the roundstart bulletin is owned by GLOB.communications_controller, which
+	// sends command_report_main_content in queue_roundstart_report()
+	// (code/datums/communications.dm:74). Set the content here; the default
+	// syndicate-chatter advisory is left intact so the player still sees the
+	// standard CentCom header / station goals / dynamic threat advisory below.
+	GLOB.communications_controller.command_report_main_content = "В вашем секторе проводится самый кровавый чемпионат, а также мы тестируем нашу новейшую систему удаленного клонирования. Приятной смены!"
+
+	// Final-round fallback: when the last violence round ends, revert to secret
+	// mode and queue a map rotation if there are no admins online to handle it.
+	SSticker.OnRoundend(CALLBACK(src, PROC_REF(on_round_ending)))
+
+/// Triggered by SSticker right before the round-end report is generated.
+/datum/dynamic_ruleset/roundstart/violence/proc/on_round_ending()
+	if(SSviolence.current_round != VIOLENCE_FINAL_ROUND)
+		return
+
+	// If admins are present, let them pick the next mode themselves.
+	if(length(GLOB.admins) || length(GLOB.deadmins))
+		return
+
+	// Queue Box for the next round via the map vote subsystem.
+	var/datum/map_config/next_map = global.config.maplist["Box"]
+	if(next_map)
+		SSmap_vote.set_next_map(next_map)
+
+/**
+ * Round-end summary. Violence doesn't really 'win' or 'lose' — the stats table
+ * in SSviolence.end_round() handles the per-round summary already.
+ */
+/datum/dynamic_ruleset/roundstart/violence/round_result()
+	SSticker.mode_result = "violence - round [SSviolence.current_round] of [VIOLENCE_FINAL_ROUND]"
+	SSticker.news_report = "round-end violence"
 	return TRUE
 
-/datum/game_mode/violence/can_start()
-	// отменяем готовность у всех игроков, чтобы их случайно не закинуло в нуллспейс
-	for(var/i in GLOB.new_player_list)
-		var/mob/dead/new_player/player = i
+/**
+ * Cancels 'ready to play' on every new_player mob so nobody gets dumped into
+ * nullspace before SSviolence has finished bootstrapping.
+ */
+/datum/dynamic_ruleset/roundstart/violence/proc/unready_all_players()
+	for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)
 		if(player.ready == PLAYER_READY_TO_PLAY)
 			player.ready = PLAYER_NOT_READY
-	return TRUE
-
-/datum/game_mode/violence/generate_report()
-	return "В вашем секторе проводится самый кровавый чемпионат, а также мы тестируем нашу новейшую систему удалённого клонирования. Приятной смены!"
-
-/datum/game_mode/violence/send_intercept(report = 0)
-	return
 
 /proc/play_sound_to_everyone(snd, volume = 100, channel = null)
 	for(var/mob/M in GLOB.player_list)
@@ -40,38 +89,12 @@
 /proc/cmp_violence_players(datum/violence_player/a, datum/violence_player/b)
 	return a.kills - b.kills
 
-// проверка на финальный раунд
-/datum/game_mode/violence/check_finished()
-	if(SSviolence.current_round == VIOLENCE_FINAL_ROUND)
-		if(!GLOB.admins.len && !GLOB.deadmins.len)
-			GLOB.master_mode = "secret"
-			SSticker.save_mode(GLOB.master_mode)
-			SSmapping.changemap(config.maplist["Box"])
-		return TRUE
-	else
-		return ..()
-
 /mob/dead/new_player/proc/violence_choices()
-	var/dat = ""
-	var/datum/violence_player/VP = vp_get_player(ckey)
-	dat += "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\"><html><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\"><meta http-equiv='X-UA-Compatible' content='IE=edge'><style>*{transition:.1s}body{background:#010901;color:#4a4;font-family:Tahoma;font-size:12px;margin:0;padding:0}#zakup{background:#050905;border:1px solid #141;width:240px;vertical-align:top;margin-left:2px;margin-top:4px;display:inline-block}#zakup-cat,#zakup-cat-name{display:inline-block}#zakup-cat-name{height:100%;width:100%;font-size:18px;background:#121;padding-bottom:4px;border-bottom:1px solid #141;color:#ada;text-align:center}#zakup-item{display:block;background:#051105;margin:4px;margin-bottom:2px;margin-top:2px;padding:4px;border:1px solid #141;width:222px;cursor:pointer;color:#9f9}#zakup-item:hover{background:#9f9;color:#000}#zakup-price{display:inline-block;font-weight:700;width:64px}#zakup-name{display:inline-block;text-transform:uppercase}a{color:#9f9}#footer{display:block;position:fixed;bottom:0;width:100%;height:48px;background:#121;color:#fff;text-decoration:none;font-size:38px;text-align:center;border-top:1px solid #141}#header{display:block;width:100%;height:28px;background:#121;color:#fff;text-decoration:none;font-size:24px;text-align:center;border-bottom:1px solid #141}#footer:hover{background:#9f9;color:#000}#zakup-item-disabled{display:inline-block;background:#020502;margin:4px;margin-bottom:2px;margin-top:2px;padding:4px;border:1px solid #141;width:222px;cursor:pointer;color:#292}</style>"
-	dat += "</head><body scroll=auto><div id=header>[VP.money]₽</div><div id=zakup-main>"
-	for(var/thing_cat in GLOB.violence_gear_categories)
-		var/datum/violence_gear_category/VC = GLOB.violence_gear_categories[thing_cat]
-		dat += "<div id=zakup><div id=zakup-cat-name>[VC.cat]</div><div id=zakup-cat>"
-		for(var/thing_gear in VC.gear)
-			var/datum/violence_gear/VG = VC.gear[thing_gear]
-			if(VG.cost > VP.money)
-				dat += "<div id=zakup-item-disabled><div id=zakup-price><strike>[VG.cost]₽</strike></div><div id=zakup-name><strike>[VG.name]</strike></div></div>"
-			else
-				dat += "<a href='byond://?src=[REF(src)];violence=[VG.name]' id=zakup-item><div id=zakup-price>[VG.cost]₽</div><div id=zakup-name>[VG.name]</div></a>"
-		dat += "</div></div>"
-	dat += "<div id=zakup><div id=zakup-cat-name>Разгрузка</div><div id=zakup-cat>"
-	for(var/datum/violence_gear/VG in VP.loadout_items)
-		dat += "<div id=zakup-item-disabled><div id=zakup-price>[VG.cost]₽</div><div id=zakup-name>[VG.name]</div></div>"
-	dat += "</div></div>"
-	dat += "</div><a id=footer href='byond://?src=[REF(src)];violence=joinmefucker'>ПОГНАЛИ!</a></body></html>"
-	usr << browse(dat, "window=violence;size=1050x690")
+	// Open the TGUI shop interface instead of the legacy inline HTML browse()
+	// window. The /datum/violence_shop datum owns the static data snapshot
+	// (gear catalog) and the per-round dynamic data (player money, loadout).
+	var/datum/violence_shop/shop = new(ckey)
+	shop.ui_interact(src)
 
 /client/proc/force_violence_map()
 	set category = "Адм.Насилие"
