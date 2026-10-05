@@ -68,7 +68,7 @@
 	message_admins(span_danger("VM: Resetted statistics and enabling spawn!"))
 	// оповещаем игроков
 	to_chat(GLOB.player_list, span_alert("РАУНД [current_round]!"))
-	play_sound_to_everyone('_horizon/sound/violence/horn.ogg')
+	play_sound_to_everyone('_horizon/sound/drown.ogg')
 	// открываем шаттерсы через время
 	addtimer(CALLBACK(src, PROC_REF(activate_round)), 30 SECONDS)
 

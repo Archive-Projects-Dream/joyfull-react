@@ -285,7 +285,7 @@ SUBSYSTEM_DEF(violence)
 	// принуждаем торопиться
 	if(!time_is_run_out && time_limit <= 0)
 		to_chat(GLOB.player_list, span_alert("ВРЕМЯ НА ИСХОДЕ!"))
-		play_sound_to_everyone('_horizon/sound/violence/notime.ogg')
+		play_sound_to_everyone('_horizon/sound/redalert1.ogg')
 		time_is_run_out = TRUE
 
 	if(time_is_run_out)
@@ -336,7 +336,7 @@ SUBSYSTEM_DEF(violence)
 		for(var/mob/M in view(7, get_turf(H)))
 			if(M.client)
 				speech_bubble_recipients.Add(M.client)
-		var/image/I = image('icons/mob/talk.dmi', H, "default2", ABOVE_GAME_PLANE)
+		var/image/I = image('icons/mob/effects/talk.dmi', H, "default2", ABOVE_GAME_PLANE)
 		SET_PLANE(I, ABOVE_GAME_PLANE, H)
 		I.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
 		flick_overlay_global(I, speech_bubble_recipients, 30)
@@ -453,7 +453,7 @@ SUBSYSTEM_DEF(violence)
 			losestreak_blues = 0
 			losestreak_reds++
 	addtimer(CALLBACK(src, PROC_REF(show_round_end_stats), winner), 3 SECONDS)
-	play_sound_to_everyone('_horizon/sound/violence/crowd_win.ogg')
+	play_sound_to_everyone('_horizon/sound/attention_jingle.ogg')
 	message_admins(span_danger("VM: Trying to start a new round!"))
 	addtimer(CALLBACK(src, PROC_REF(new_round)), 10 SECONDS)
 
