@@ -20,6 +20,7 @@
 // BEGIN_INCLUDE
 #include "code\SSdebugview.dm"
 #include "code\__HELPERS\size_icons.dm"
+#include "code\controllers\sybsystem\violence.dm"
 #include "code\datums\datums\storage\subtypes.dm"
 #include "code\datums\ekements\cutting_tool_target.dm"
 #include "code\datums\particles\leaves.dm"
@@ -51,4 +52,12 @@
 #include "code\modules\visual_changes\debris_additions.dm"
 #include "code\modules\visual_changes\gun_smoke.dm"
 #include "code\modules\visual_changes\shockwave.dm"
+#include "code\violence\areas.dm"
+#include "code\violence\combatant.dm"
+#include "code\violence\gear.dm"
+#include "code\violence\landmarks.dm"
+#include "code\violence\player.dm"
+#include "code\violence\templates.dm"
+#include "code\violence\timer.dm"
+#include "code\violence\violence.dm"
 // END_INCLUDE

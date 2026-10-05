@@ -647,6 +647,10 @@
 		var/mob/target_mob = target
 		if(FAST_FACTION_CHECK(faction, target_mob.get_faction(), allies, target_mob.allies, FALSE))
 			return FALSE
+	//if(ignored_factions?.len && ismob(target) && !direct_target)
+	//	var/mob/target_mob = target
+	//	if(faction_check(target_mob.faction, ignored_factions))
+	//		return FALSE
 	if(target.density || cross_failed) //This thing blocks projectiles, hit it regardless of layer/mob stuns/etc.
 		return TRUE
 	if(!isliving(target))
