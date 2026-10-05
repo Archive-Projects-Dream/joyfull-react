@@ -510,6 +510,10 @@
 	for(var/item in list_to_pick)
 		if(!list_to_pick[item])
 			list_to_pick[item] = 0
+		TEST_ONLY_ASSERT( \
+			IS_FINITE(list_to_pick[item]) && list_to_pick[item] >= 0 && list_to_pick[item] == round(list_to_pick[item]), \
+			"pick_weight received invalid weight [list_to_pick[item]] for [item]; expected a non-negative integer." \
+		)
 		total += list_to_pick[item]
 
 	total = rand(1, total)
@@ -1008,6 +1012,27 @@
 			return FALSE
 
 	return TRUE
+
+//Mergesort: any value in a list, preserves key=value structure
+/proc/sort_assoc(list/L)
+	if(L.len < 2)
+		return L
+	var/middle = L.len / 2 + 1 // Copy is first,second-1
+	return merge_assoc(sort_assoc(L.Copy(0,middle)), sort_assoc(L.Copy(middle))) //second parameter null = to end of list
+
+/proc/merge_assoc(list/L, list/R)
+	var/Li=1
+	var/Ri=1
+	var/list/result = new()
+	while(Li <= L.len && Ri <= R.len)
+		if(sorttext(L[Li], R[Ri]) < 1)
+			result += R&R[Ri++]
+		else
+			result += L&L[Li++]
+
+	if(Li <= L.len)
+		return (result + L.Copy(Li, 0))
+	return (result + R.Copy(Ri, 0))
 
 #define LAZY_LISTS_OR(left_list, right_list)\
 	( length(left_list)\
