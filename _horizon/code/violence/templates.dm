@@ -14,6 +14,11 @@
 	// альфа света на карте
 	var/map_alpha = 255
 
+// [HORIZON-REVIEW] violence1.dmm does not exist in the repo — if this template
+// won the pick_weight() roll in load_map(), current_map.load() would CRASH the
+// server on a missing mappath. Commented out until the map file is ported.
+// The only shipped arena map is violence9.dmm (see /datum/map_template/violence/okinawa).
+/*
 /datum/map_template/violence/default
 	name = "Карак"
 	description = "Бойня в пустынном бункере."
@@ -22,6 +27,7 @@
 	min_players = 0
 	max_players = 24
 	theme = VIOLENCE_THEME_STD
+*/
 
 /*
 /datum/map_template/violence/centralpolygon
