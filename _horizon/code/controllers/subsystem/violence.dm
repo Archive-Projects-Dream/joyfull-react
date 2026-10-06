@@ -476,8 +476,11 @@ SUBSYSTEM_DEF(violence)
 // сброшенными покупками. Зрителей без команды не трогаем.
 /datum/controller/subsystem/violence/proc/new_round()
 	current_round++
-	// проверяем, был ли предыдущий раунд финальным
+	// финальный раунд сыгран — объявляем чемпиона и завершаем игру
 	if(current_round == VIOLENCE_FINAL_ROUND)
+		var/final_winner = wins_reds > wins_blues ? "КРАСНЫХ" : wins_blues > wins_reds ? "СИНИХ" : "ДРУЖБЫ"
+		to_chat(GLOB.player_list, span_alert("ВИОЛЕНС ЗАВЕРШЁН! ОБЩАЯ ПОБЕДА — [final_winner] ([wins_reds]:[wins_blues])!"))
+		SSticker.force_ending = FORCE_END_ROUND
 		return
 	// очищаем команды
 	red_team = list()
