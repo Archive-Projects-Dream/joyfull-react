@@ -165,13 +165,16 @@ SUBSYSTEM_DEF(violence)
 	return get_turf(chosen)
 
 /// [HORIZON-ADD] Opens the violence shop TGUI for the given mob.
-/// Called by prepare_new_round() for every new_player who has a
-/// violence_player datum, so they can buy gear before the next round.
-/datum/controller/subsystem/violence/proc/open_violence_shop(mob/dead/new_player/player)
-	if(!istype(player) || !player.ckey)
+/// Called by prepare_new_round() for both /mob/dead/new_player (those still
+/// in the lobby) AND /mob/living/carbon/human combatants (those who survived
+/// the previous round and were relocated to their team landmark by new_round()).
+/// Both can buy gear between rounds — survivors can top up their loadout,
+/// new arrivals can pick their first one.
+/datum/controller/subsystem/violence/proc/open_violence_shop(mob/user)
+	if(!user || !user.ckey)
 		return
-	var/datum/violence_shop/shop = new(player.ckey)
-	shop.ui_interact(player)
+	var/datum/violence_shop/shop = new(user.ckey)
+	shop.ui_interact(user)
 
 /// Helper that sets both total_positions and spawn_positions on a combatant job.
 /// Replaces the legacy SSjob.SetJobPositions(job_type, total, spawn, force) API
@@ -507,10 +510,17 @@ SUBSYSTEM_DEF(violence)
 	message_admins(span_danger("VM: Trying to start a new round!"))
 	addtimer(CALLBACK(src, PROC_REF(new_round)), 10 SECONDS)
 
-// удаляет все атомы без флага KEEP_ON_ARENA_1 в основной зоне, также закрывает шаттерсы
+// удаляет все атомы без флага KEEP_ON_ARENA_1 в основной зоне, также закрывает шаттерсы.
+// [HORIZON-ADD] Пропускаем живых бойцов (с antag_datum combatant/red или blue и с
+// живым клиентом) — new_round() только что перенёс их на ландмарк, нельзя их удалять.
 /datum/controller/subsystem/violence/proc/clean_arena()
 	var/count_deleted = 0
 	for(var/atom/A in main_area)
+		if(ismob(A))
+			var/mob/M = A
+			// Пропускаем живых игроков-комбатантов — они перенесены сюда new_round().
+			if(M.client && M.mind && (M.mind.has_antag_datum(/datum/antagonist/combatant/red) || M.mind.has_antag_datum(/datum/antagonist/combatant/blue)))
+				continue
 		if(!(A.flags_1 & KEEP_ON_ARENA_1) && (isobj(A) || ismob(A)))
 			count_deleted++
 			qdel(A)

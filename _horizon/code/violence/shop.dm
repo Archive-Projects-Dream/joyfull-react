@@ -28,10 +28,14 @@
                 ui.open()
 
 /datum/violence_shop/ui_state(mob/user)
-        // The shop is opened from a /mob/dead/new_player during the inter-round
-        // prep window — new_player_state allows interaction only for new_player
-        // mobs and closes the UI if the player gets spawned into a human.
-        return GLOB.new_player_state
+        // The shop is opened for both /mob/dead/new_player (between-round lobby
+        // arrivals) AND /mob/living/carbon/human combatants (survivors who were
+        // relocated to their team landmark by new_round()). The previous
+        // new_player_state gating would close the UI the moment a survivor tried
+        // to buy gear because they're a human, not a new_player. always_state
+        // lets both kinds of mob interact with the shop, and the shop is only
+        // ever opened by SSviolence code so there's no risk of misuse.
+        return GLOB.always_state
 
 /datum/violence_shop/ui_static_data(mob/user)
         var/list/data = list()
