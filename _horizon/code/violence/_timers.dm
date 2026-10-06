@@ -95,3 +95,11 @@
 	to_chat(GLOB.player_list, span_alert("В БОЙ!"))
 	last_reds = LAZYLEN(red_team)
 	last_blues = LAZYLEN(blue_team)
+	// [HORIZON-ADD] Закрываем все открытые UI магазинов закупки. Магазин был
+	// открыт prepare_new_round() на 30 секунд до старта боя; игроки должны
+	// успеть купить что нужно до 'В БОЙ!', после чего окно принудительно
+	// закрывается чтобы не висело открытым во время боя.
+	for(var/datum/tgui/ui as anything in SStgui.all_uis)
+		if(!istype(ui?.src_object, /datum/violence_shop))
+			continue
+		ui.close()

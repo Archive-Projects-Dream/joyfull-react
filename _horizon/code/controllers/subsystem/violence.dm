@@ -593,9 +593,20 @@ SUBSYSTEM_DEF(violence)
 			to_chat(H, span_boldnotice("Раунд [current_round]! Переносим вас на вашу базу."))
 			// Регистрируем заново таймер-экран (он был снят выше).
 			register_combatant_for_timer(H)
+			// [HORIZON-ADD] Снимаем и удаляем всю текущую экипировку, чтобы
+			// equip_everything() не выдал дубликаты предметов, которые уже
+			// экипированы или лежат в руках. Старая экипировка игрока уже
+			// сохранена в VP.saved_items выше — она будет выдана заново.
+			// Раньше это вызывало runtime "Cannot modify /obj/item/katana.layer"
+			// в inventory.dm:442 (doUnEquip пытался сменить layer у предмета,
+			// который уже был в процессе удаления).
+			var/list/old_gear = H.get_all_gear()
+			for(var/obj/item/old_item as anything in old_gear)
+				qdel(old_item)
+			// Также снимаем held items — get_all_gear() их не включает.
+			for(var/obj/item/held_item as anything in H.held_items)
+				qdel(held_item)
 			// Заново экипируем всё что игрок купил в прошлом раунде + saved_items.
-			// Используем outfit-флоу чтобы корректно снять старую экипировку и
-			// надеть новую.
 			VP.equip_everything(H)
 			// Сбрасываем статус команд в mind (LAZYOR добавит заново при on_gain).
 			// Не удаляем antag_datum — оставляем как есть, что сохраняет

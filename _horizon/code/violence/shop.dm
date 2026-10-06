@@ -104,8 +104,33 @@
                                 to_chat(usr, span_warning("Недостаточно ₽ для [gear_name]!"))
                                 return
                         VP.money -= VG.cost
-                        VP.loadout_items += VG
-                        to_chat(usr, span_notice("Куплено: [VG.name] (-[VG.cost]₽). Остаток: [VP.money]₽."))
+                        // [HORIZON-ADD] Если игрок уже живой комбатант (т.е. раунд идёт и он
+                        // на арене, а не в лобби) — выдать купленный предмет НЕМЕДЛЕННО,
+                        // не класть в loadout_items. Раньше покупка сохранялась только в
+                        // loadout_items и выдавалась в СЛЕДУЮЩЕМ раунде через equip_everything
+                        // в new_round() — это и был баг 'не закупает тут же выдавая'.
+                        // Игроки в лобби (new_player) покупку не получают сразу — она будет
+                        // выдана им при спавне через equip_combatant_late.
+                        var/mob/living/carbon/human/buyer = usr
+                        if(istype(buyer) && (buyer.mind?.has_antag_datum(/datum/antagonist/combatant/red) || buyer.mind?.has_antag_datum(/datum/antagonist/combatant/blue)))
+                                // Живой боец — выдаём сразу.
+                                var/list/items_to_give = list()
+                                if(VG.random_type)
+                                        items_to_give += pick(subtypesof(VG.random_type))
+                                for(var/item_path in VG.items)
+                                        items_to_give += item_path
+                                for(var/item_path in items_to_give)
+                                        var/obj/item/O = new item_path(get_turf(buyer))
+                                        if(!buyer.equip_to_appropriate_slot(O, FALSE, TRUE) && !buyer.put_in_hands(O))
+                                                // Слот занят или руки заняты — кладём в рюкзак если есть, иначе на turf.
+                                                var/obj/item/storage/B = (locate() in buyer)
+                                                if(B)
+                                                        O.forceMove(B)
+                                to_chat(usr, span_notice("Куплено и выдано: [VG.name] (-[VG.cost]₽). Остаток: [VP.money]₽."))
+                        else
+                                // Игрок в лобби — оставляем в loadout_items, выдадим при спавне.
+                                VP.loadout_items += VG
+                                to_chat(usr, span_notice("Куплено: [VG.name] (-[VG.cost]₽). Остаток: [VP.money]₽. Будет выдано при спавне."))
                         return TRUE
 
                 if("join")
