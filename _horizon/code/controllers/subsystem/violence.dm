@@ -562,10 +562,20 @@ SUBSYSTEM_DEF(violence)
 			if(H.stat == DEAD)
 				VP.saved_items = list()
 				VP.loadout_items = list()
-				H.mind?.remove_all_antag_datums()
 				SEND_SOUND(H, sound(null, channel = CHANNEL_EVENT_MUSIC))
+				// [HORIZON-ADD] Переносим игрока в новое тело new_player через
+				// mind.transfer_to() — это корректно переносит клиента на новый
+				// моб. Раньше просто присваивалось NP.ckey = H.ckey, что оставляло
+				// клиента прикреплённым к H (старому мобу), а после qdel(H)
+				// клиент терялся (disconnect из-за 'Mob with client has been
+				// deleted') и игрок не мог заново выбрать команду в лобби.
 				var/mob/dead/new_player/NP = new()
-				NP.ckey = H.ckey
+				if(H.mind)
+					H.mind.remove_all_antag_datums()
+					H.mind.transfer_to(NP)
+				else
+					// Нет mind (observer?) — fallback к старому способу.
+					NP.ckey = H.ckey
 				qdel(H)
 				continue
 			// Определяем команду игрока — проверяем antag_datum на mind.
