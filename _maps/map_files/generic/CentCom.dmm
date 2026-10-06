@@ -2,6 +2,10 @@
 "aa" = (
 /turf/open/space/basic,
 /area/space)
+"ab" = (
+/obj/effect/landmark/violence,
+/turf/open/space/basic,
+/area/space)
 "ad" = (
 /obj/structure/sign/nanotrasen/directional/south,
 /obj/effect/turf_decal/tile/green,
@@ -22319,7 +22323,7 @@ aa
 aa
 aa
 aa
-aa
+ab
 aa
 aa
 aa
