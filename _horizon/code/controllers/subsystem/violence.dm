@@ -548,116 +548,39 @@ SUBSYSTEM_DEF(violence)
 	message_admins(span_danger("VM: Current round [current_round] preparing!"))
 	if(current_round != 1)
 		for(var/mob/M in GLOB.player_list)
-			// [HORIZON-ADD] Гибнутые/дастленные бойцы становятся /mob/dead/observer
-			// (ghostize() в gib()/dust() создаёт призрака и удаляет тело).
-			// Раньше цикл пропускал их через if(!ishuman(M)) continue —
-			// и игрок застревал в призраке навсегда, не возвращаясь в лобби.
-			// Теперь обрабатываем observer отдельно: переносим в new_player.
-			if(isobserver(M))
-				var/mob/dead/observer/O = M
-				var/datum/violence_player/VP = vp_get_player(O.ckey)
-				if(!VP)
-					continue
-				// Сбрасываем покупки мёртвого игрока.
-				VP.saved_items = list()
-				VP.loadout_items = list()
-				SEND_SOUND(O, sound(null, channel = CHANNEL_EVENT_MUSIC))
-				var/mob/dead/new_player/NP = new()
-				if(O.mind)
-					O.mind.remove_all_antag_datums()
-					O.mind.transfer_to(NP)
-				else
-					NP.ckey = O.ckey
-				qdel(O)
-				continue
-			if(!ishuman(M))
-				continue
-			var/mob/living/carbon/human/H = M
-			var/datum/violence_player/VP = vp_get_player(H.ckey)
+			var/datum/violence_player/VP = vp_get_player(M?.ckey)
 			if(!VP)
 				continue
-			// Мёртвые игроки: сбрасываем их купленные предметы (не должны
-			// сохраняться между раундами у мёртвых, как просил юзер) и
-			// возвращаем их в лобби как new_player, чтобы могли снова нажать
-			// кнопку команды. Тело удаляется, но это нормально — игрок уже
-			// мёртв и его экипировка не нужна.
-			if(H.stat == DEAD)
+			var/saved_ckey = M.ckey
+			// Живой комбатант: сохраняем купленные предметы для выдачи при следующем спавне.
+			// Мёртвый/призрак: сбрасываем покупки (не переносятся между раундами).
+			if(ishuman(M))
+				var/mob/living/carbon/human/H = M
+				if(H.mind?.has_antag_datum(/datum/antagonist/combatant/red) || H.mind?.has_antag_datum(/datum/antagonist/combatant/blue))
+					if(H.stat != DEAD)
+						var/list/saved_gear = H.get_all_gear()
+						for(var/obj/item/I as anything in saved_gear)
+							if(QDELETED(I) || (I.type in blacklisted_types))
+								continue
+							VP.saved_items += I.type
+					else
+						VP.saved_items = list()
+						VP.loadout_items = list()
+			else
 				VP.saved_items = list()
 				VP.loadout_items = list()
-				SEND_SOUND(H, sound(null, channel = CHANNEL_EVENT_MUSIC))
-				// [HORIZON-ADD] Переносим игрока в новое тело new_player через
-				// mind.transfer_to() — это корректно переносит клиента на новый
-				// моб. Раньше просто присваивалось NP.ckey = H.ckey, что оставляло
-				// клиента прикреплённым к H (старому мобу), а после qdel(H)
-				// клиент терялся (disconnect из-за 'Mob with client has been
-				// deleted') и игрок не мог заново выбрать команду в лобби.
-				var/mob/dead/new_player/NP = new()
-				if(H.mind)
-					H.mind.remove_all_antag_datums()
-					H.mind.transfer_to(NP)
-				else
-					// Нет mind (observer?) — fallback к старому способу.
-					NP.ckey = H.ckey
-				qdel(H)
-				continue
-			// Определяем команду игрока — проверяем antag_datum на mind.
-			var/team = "red"
-			if(H.mind?.has_antag_datum(/datum/antagonist/combatant/blue))
-				team = "blue"
-			else if(!H.mind?.has_antag_datum(/datum/antagonist/combatant/red))
-				// Игрок не в команде — пропускаем (например, наблюдает).
-				continue
-			// Сохраняем купленные игроком предметы (не базовую экипировку
-			// outfit — она фильтруется через blacklisted_types, в котором
-			// перечислены: jackboots, color/red uniform, headset, card/id и т.д.).
-			// Эти типы будут выданы заново через equip_everything() ниже.
-			var/list/saved_shit = H.get_all_gear()
-			for(var/obj/item/I as anything in saved_shit)
-				if(!I || (I.type in blacklisted_types))
-					continue
-				LAZYADD(VP.saved_items, I.type)
-			// Полное лечение.
-			H.revive(HEAL_ALL, excess_healing = INFINITY)
-			// Телепорт на ландмарк команды.
-			var/turf/spawn_turf = get_team_spawn_turf(team)
-			if(spawn_turf)
-				H.forceMove(spawn_turf)
-			else
-				message_admins(span_danger("VM: Не найден ландмарк для команды [team]! Игрок [key_name(H)] останется на текущей позиции."))
-			// Останавливаем бой (снимаем combat mode).
-			H.set_combat_mode(FALSE)
-			// Аннонсим игроку.
-			to_chat(H, span_boldnotice("Раунд [current_round]! Переносим вас на вашу базу."))
-			// Регистрируем заново таймер-экран (он был снят выше).
-			register_combatant_for_timer(H)
-			// [HORIZON-ADD] Удаляем только НЕ-базовую экипировку — купленные
-			// предметы (оружие, броня, медикиты и т.д.). Базовая экипировка
-			// outfit (uniform, shoes, id, headset) НЕ удаляется — она остаётся
-			// на игроке, чтобы не пересоздавать outfit заново.
-			// Раньше я делал qdel() всего gear — это удаляло базовую одежду,
-			// что выглядело как баг (игрок оказывался голым на секунду).
-			var/list/current_gear = H.get_all_gear()
-			for(var/obj/item/old_item as anything in current_gear)
-				if(QDELETED(old_item))
-					continue
-				if(old_item.type in blacklisted_types)
-					continue // базовая экипировка outfit — оставляем.
-				qdel(old_item)
-			// Также снимаем и удаляем held items (если они не базовые).
-			// ВАЖНО: qdel() в предыдущем цикле мог установить элементы
-			// held_items в null (doUnEquip делает held_items[i] = null),
-			// поэтому нужна null-проверка — иначе 'Cannot read null.type'.
-			for(var/obj/item/held_item as anything in H.held_items)
-				if(QDELETED(held_item))
-					continue
-				if(held_item.type in blacklisted_types)
-					continue
-				qdel(held_item)
-			// Заново экипируем всё что игрок купил в прошлом раунде + saved_items.
-			// Это НЕ выдаст базовую экипировку заново (её типы не в saved_items).
-			VP.equip_everything(H)
-			// Не удаляем antag_datum — оставляем как есть, что сохраняет
-			// team hud и faction.
+			M.mind?.remove_all_antag_datums()
+			SEND_SOUND(M, sound(null, channel = CHANNEL_EVENT_MUSIC))
+			// [HORIZON-ADD] Просто пересоздаём игрока как new_player.
+			// Раньше пытался перенести mind через transfer_to() и relocate на ландмарк —
+			// это ломалось (mind.active = FALSE → клиент не переносился → nullspace).
+			// Теперь: сохраняем ckey, qdel старый моб, создаём new_player,
+			// вызываем PossessByPlayer(saved_ckey) — гарантированно переносит клиента.
+			// Живые бойцы получат сохранённые предметы обратно через equip_combatant_late
+			// при следующем спавне (когда нажмут кнопку команды в лобби).
+			qdel(M)
+			var/mob/dead/new_player/NP = new()
+			NP.PossessByPlayer(saved_ckey)
 
 	clean_arena()
 	addtimer(CALLBACK(src, PROC_REF(prepare_new_round)), 10 SECONDS)
