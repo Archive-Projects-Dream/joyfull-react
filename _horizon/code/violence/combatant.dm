@@ -172,8 +172,13 @@
 	// экипируем штуки спустя секунду, чтобы некоторый стаф не падал в нуллспейс случайно
 	addtimer(CALLBACK(src, PROC_REF(equip_combatant_late), H, team), 1 SECONDS)
 	// запрет на снятие ID и униформы
-	ADD_TRAIT(W, TRAIT_NODROP, ABSTRACT_ITEM_TRAIT)
-	ADD_TRAIT(H.w_uniform, TRAIT_NODROP, ABSTRACT_ITEM_TRAIT)
+	// ADD_TRAIT dereferences its target with no null check
+	// (code/__DEFINES/traits/_traits.dm:5) — white combatants have no ID
+	// (outfit id = null) and w_uniform can be missing on odd spawns.
+	if(W)
+		ADD_TRAIT(W, TRAIT_NODROP, ABSTRACT_ITEM_TRAIT)
+	if(H.w_uniform)
+		ADD_TRAIT(H.w_uniform, TRAIT_NODROP, ABSTRACT_ITEM_TRAIT)
 
 /datum/outfit/job/combantant/proc/factionee_projectiles(mob/living/source, obj/item/equipped_item, slot)
 	SIGNAL_HANDLER
