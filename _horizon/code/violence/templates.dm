@@ -14,10 +14,7 @@
 	// альфа света на карте
 	var/map_alpha = 255
 
-// [HORIZON-REVIEW] violence1.dmm does not exist in the repo — if this template
-// won the pick_weight() roll in load_map(), current_map.load() would CRASH the
-// server on a missing mappath. Commented out until the map file is ported.
-// The only shipped arena map is violence9.dmm (see /datum/map_template/violence/okinawa).
+// violence1.dmm не портирована — закомментировано, чтобы не крашило выбор карты
 /*
 /datum/map_template/violence/default
 	name = "Карак"

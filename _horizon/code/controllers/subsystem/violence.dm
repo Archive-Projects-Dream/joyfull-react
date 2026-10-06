@@ -69,11 +69,6 @@ SUBSYSTEM_DEF(violence)
 	// текущая альфа цвета на арене
 	var/default_alpha
 
-	// list of /atom/movable/screen/timelimit instances shown to combatants.
-	// Each entry is keyed by ckey. Created by register_combatant_for_timer()
-	// when a combatant spawns; qdel'd by unregister_combatant_from_timer()
-	// when they die or leave the arena. Iterated by update_timer() to push
-	// new countdown text to every connected player.
 	var/list/timer_screens = list()
 
 	// чёрных список предметов для сохранения
@@ -105,9 +100,6 @@ SUBSYSTEM_DEF(violence)
 	msg += "|PO:[payout]"
 	return msg
 
-/// Creates a /atom/movable/screen/timelimit for the given mob's client and
-/// adds it to their client.screen. Idempotent — if the player already has
-/// a timer screen registered, returns the existing one.
 /datum/controller/subsystem/violence/proc/register_combatant_for_timer(mob/living/L)
 	if(!L?.client)
 		return null
@@ -122,9 +114,6 @@ SUBSYSTEM_DEF(violence)
 	timer_screens[ckey] = timer
 	return timer
 
-/// Removes the /atom/movable/screen/timelimit for the given ckey from the
-/// player's client.screen and qdels it. Called when the player leaves the
-/// arena, dies permanently, or disconnects.
 /datum/controller/subsystem/violence/proc/unregister_combatant_from_timer(ckey)
 	var/atom/movable/screen/timelimit/timer = timer_screens[ckey]
 	if(!timer)
@@ -135,17 +124,10 @@ SUBSYSTEM_DEF(violence)
 	qdel(timer)
 	timer_screens -= ckey
 
-/// [HORIZON-ADD] Auto-balance check: returns the team the player should join
-/// to keep both teams within 2 players of each other.
-/// Argument is the team the player WANTS to join ("red" or "blue").
-/// If joining the requested team would put that team 2+ players ahead of
-/// the other, return the OTHER team instead. Otherwise return the requested team.
 /datum/controller/subsystem/violence/proc/auto_balance_check(requested_team)
 	var/red_count = LAZYLEN(red_team)
 	var/blue_count = LAZYLEN(blue_team)
 	if(requested_team == "red" && red_count - blue_count >= 1)
-		// Red is already at least as big as blue — joining would make red +1 over blue.
-		// If red would be 2+ ahead, swap.
 		if(red_count + 1 - blue_count >= 2)
 			return "blue"
 	else if(requested_team == "blue" && blue_count - red_count >= 1)
@@ -153,9 +135,6 @@ SUBSYSTEM_DEF(violence)
 			return "red"
 	return requested_team
 
-/// [HORIZON-ADD] Returns a turf on a landmark of the requested team.
-/// Used by new_round() to relocate combatants to their team spawn points
-/// without having to send them back to the lobby.
 /datum/controller/subsystem/violence/proc/get_team_spawn_turf(team)
 	var/landmark_name = team == "red" ? JOB_COMBATANT_RED : JOB_COMBATANT_BLUE
 	var/list/landmarks = LAZYACCESS(GLOB.jobspawn_overrides, landmark_name)
@@ -164,23 +143,12 @@ SUBSYSTEM_DEF(violence)
 	var/obj/effect/landmark/start/chosen = pick(landmarks)
 	return get_turf(chosen)
 
-/// [HORIZON-ADD] Opens the violence shop TGUI for the given mob.
-/// Called by prepare_new_round() for both /mob/dead/new_player (those still
-/// in the lobby) AND /mob/living/carbon/human combatants (those who survived
-/// the previous round and were relocated to their team landmark by new_round()).
-/// Both can buy gear between rounds — survivors can top up their loadout,
-/// new arrivals can pick their first one.
 /datum/controller/subsystem/violence/proc/open_violence_shop(mob/user)
 	if(!user || !user.ckey)
 		return
 	var/datum/violence_shop/shop = new(user.ckey)
 	shop.ui_interact(user)
 
-/// Helper that sets both total_positions and spawn_positions on a combatant job.
-/// Replaces the legacy SSjob.SetJobPositions(job_type, total, spawn, force) API
-/// which was removed in modern TG. The modern way is direct assignment to
-/// /datum/job/total_positions and /datum/job/spawn_positions (see the canonical
-/// use in code/controllers/subsystem/job.dm:130-131).
 /datum/controller/subsystem/violence/proc/set_combatant_positions(job_type, total_positions, spawn_positions)
 	var/datum/job/combatant_job = SSjob.get_job_type(job_type)
 	if(!combatant_job)
@@ -231,14 +199,8 @@ SUBSYSTEM_DEF(violence)
 	// чёрный ящик будет пуст
 	SSblackbox.Seal()
 	message_admins(span_danger("VM: Some SS disabled!"))
-	// Modern TG no longer has GLOB.position_categories / GLOB.exp_jobsmap.
-	// The legacy experience/positions subsystem was rewritten; SSjob now
-	// discovers combatant jobs automatically via SSjob.all_occupations and
-	// the job_categories bitfield on /datum/job (see code/datums/job_configs/).
 	message_admins(span_danger("VM: Combatant jobs registered via SSjob!"))
-	// удаляем все CTF-машины из мира. Modern TG: GLOB.machines удалён,
-	// итерация машин идёт через SSmachines.get_machines_by_type_and_subtypes().
-	// Тип /obj/machinery/capture_the_flag не существует; modern CTF type = /obj/machinery/ctf.
+	// удаляем все CTF-машины из мира.
 	for(var/obj/machinery/ctf/CTF as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/ctf))
 		qdel(CTF)
 	message_admins(span_danger("VM: CTF removed!"))
@@ -263,22 +225,10 @@ SUBSYSTEM_DEF(violence)
 	CONFIG_SET(flag/allow_random_events, FALSE)
 	message_admins(span_danger("VM: Random events disabled!"))
 	// удаляем все спаунеры из мира, дополнительно
-	// GLOB.mob_spawners is an assoc list: group name (string) -> list of
-	// /obj/effect/mob_spawn/ghost_role. Iterating an assoc list yields the
-	// STRING keys, so the old typed loop (var/list/spawner in ...) never
-	// matched anything and QDEL_LIST_ASSOC was never even called.
-	// qdel each spawner object instead — their Destroy() removes them from
-	// the global list, so we iterate over a copy of the keys.
 	for(var/spawner_group in GLOB.mob_spawners.Copy())
 		for(var/obj/effect/mob_spawn/ghost_role/spawner in GLOB.mob_spawners[spawner_group])
 			qdel(spawner)
 	message_admins(span_danger("VM: All ghost spawners removed!"))
-	// [HORIZON-ADD] Open combatant job slots immediately so players can
-	// join via the lobby team-picker buttons from t=0. Previously the
-	// first prepare_new_round() that sets 999 slots was scheduled 1s + 10s
-	// after setup_everything(), leaving an 11-second window where the lobby
-	// buttons returned 'Combantant: Red is unavailable' (JOB_UNAVAILABLE_SLOTFULL)
-	// because total_positions was still 0.
 	set_combatant_positions(/datum/job/combantant/red, 999, 999)
 	set_combatant_positions(/datum/job/combantant/blue, 999, 999)
 	// готовим новый раунд
@@ -309,11 +259,6 @@ SUBSYSTEM_DEF(violence)
 				H.death()
 				continue
 
-			// Modern TG has no /datum/disease/heart_failure type. The legacy
-			// ForceContractDisease hack was an elaborate way to force a crit-state
-			// human to die on the next tick without applying gibbing damage.
-			// The modern equivalent is just H.death() — android/IPC/TAG mobs
-			// already go through that path on the previous branch.
 			H.death()
 
 	// заставляем людей произносить рандомные реплики
@@ -416,7 +361,6 @@ SUBSYSTEM_DEF(violence)
 		to_chat(killer_mob, span_boldnotice("[rightkill ? "+[payout]" : "-[payout]"]₽"))
 
 	if(playmode != VIOLENCE_PLAYMODE_TAG)
-		// Player is permanently dead this round — remove their timer screen.
 		unregister_combatant_from_timer(dead?.ckey)
 		switch(vp_dead.team)
 			if("red")
@@ -466,11 +410,6 @@ SUBSYSTEM_DEF(violence)
 		time_limit -= 1 SECONDS
 		time_limit = max(0, time_limit)
 		formatted_time = time2text(time_limit, "mm:ss")
-	// timer_screens is an assoc list keyed by ckey -> screen object.
-	// Iterating `for (X in assoc_list)` yields KEYS (the ckey strings),
-	// not values — which was causing 'Cannot execute "guest12345".update_info()'
-	// runtimes because BYOND tried to call update_info() on a string.
-	// Iterate by key and look up the value explicitly.
 	for(var/timer_ckey in SSviolence.timer_screens)
 		var/atom/movable/screen/timelimit/timer_screen = SSviolence.timer_screens[timer_ckey]
 		if(QDELETED(timer_screen))
@@ -503,14 +442,12 @@ SUBSYSTEM_DEF(violence)
 	addtimer(CALLBACK(src, PROC_REF(new_round)), 10 SECONDS)
 
 // удаляет все атомы без флага KEEP_ON_ARENA_1 в основной зоне, также закрывает шаттерсы.
-// [HORIZON-ADD] Пропускаем живых бойцов (с antag_datum combatant/red или blue и с
-// живым клиентом) — new_round() только что перенёс их на ландмарк, нельзя их удалять.
+// живых бойцов не трогаем — new_round() переносит их на ландмарки
 /datum/controller/subsystem/violence/proc/clean_arena()
 	var/count_deleted = 0
 	for(var/atom/A in main_area)
 		if(ismob(A))
 			var/mob/M = A
-			// Пропускаем живых игроков-комбатантов — они перенесены сюда new_round().
 			if(M.client && M.mind && (M.mind.has_antag_datum(/datum/antagonist/combatant/red) || M.mind.has_antag_datum(/datum/antagonist/combatant/blue)))
 				continue
 		if(!(A.flags_1 & KEEP_ON_ARENA_1) && (isobj(A) || ismob(A)))
@@ -522,21 +459,17 @@ SUBSYSTEM_DEF(violence)
 	for(var/obj/machinery/door/poddoor/D in main_area)
 		INVOKE_ASYNC(D, TYPE_PROC_REF(/obj/machinery/door/poddoor, close))
 
-// новый раунд: очищает арену и переносит выживших бойцов обратно на их
-// командные ландмарки. Мёртвые игроки возвращаются в лобби как new_player
-// (с очищенными saved_items и loadout_items) чтобы снова выбрать команду.
+// новый раунд, отправляет всех в лобби и очищает арену
 /datum/controller/subsystem/violence/proc/new_round()
 	current_round++
 	// проверяем, был ли предыдущий раунд финальным
 	if(current_round == VIOLENCE_FINAL_ROUND)
 		return
-	// очищаем команды (mind-список боящихся в этом раунде)
+	// очищаем команды
 	red_team = list()
 	blue_team = list()
 	// сбрасываем таймер-экраны для всех бойцов — новый раунд создаст их заново
-	// через register_combatant_for_timer при спавне / переносе на ландмарк.
-	// unregister_combatant_from_timer() removes the ckey key from the list,
-	// so we must iterate over a copy to avoid skipping entries mid-loop.
+	// через register_combatant_for_timer при спавне.
 	for(var/timer_ckey in timer_screens.Copy())
 		unregister_combatant_from_timer(timer_ckey)
 	message_admins(span_danger("VM: Current round [current_round] preparing!"))
@@ -546,8 +479,6 @@ SUBSYSTEM_DEF(violence)
 			if(!VP)
 				continue
 			var/saved_ckey = M.ckey
-			// Живой комбатант: сохраняем купленные предметы для выдачи при следующем спавне.
-			// Мёртвый/призрак: сбрасываем покупки (не переносятся между раундами).
 			if(ishuman(M))
 				var/mob/living/carbon/human/H = M
 				if(H.mind?.has_antag_datum(/datum/antagonist/combatant/red) || H.mind?.has_antag_datum(/datum/antagonist/combatant/blue))
@@ -565,13 +496,6 @@ SUBSYSTEM_DEF(violence)
 				VP.loadout_items = list()
 			M.mind?.remove_all_antag_datums()
 			SEND_SOUND(M, sound(null, channel = CHANNEL_EVENT_MUSIC))
-			// [HORIZON-ADD] Просто пересоздаём игрока как new_player.
-			// Раньше пытался перенести mind через transfer_to() и relocate на ландмарк —
-			// это ломалось (mind.active = FALSE → клиент не переносился → nullspace).
-			// Теперь: сохраняем ckey, qdel старый моб, создаём new_player,
-			// вызываем PossessByPlayer(saved_ckey) — гарантированно переносит клиента.
-			// Живые бойцы получат сохранённые предметы обратно через equip_combatant_late
-			// при следующем спавне (когда нажмут кнопку команды в лобби).
 			qdel(M)
 			var/mob/dead/new_player/NP = new()
 			NP.PossessByPlayer(saved_ckey)

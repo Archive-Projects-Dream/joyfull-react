@@ -488,11 +488,6 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 			if(current_prefs.write_preference(language_preference, language))
 				current_prefs.save_preferences()
 				language_preference.apply_to_client(client, language)
-		// [HORIZON-ADD] Violence gamemode: lobby buttons for joining a combatant team directly.
-		// Bypasses the standard latejoin_menu and AttemptLateSpawn()s the player into
-		// /datum/job/combantant/red or /blue. Only honoured when SSviolence.active is TRUE
-		// (i.e. the violence round is actually running); if the round has not started or
-		// has already ended, the player gets a chat error instead.
 		if("violence_join_red")
 			if(!SSviolence?.active)
 				to_chat(player, span_warning("Невозможно вступить в команду Красных — раунд Violence ещё не запущен или уже завершился."))
@@ -500,8 +495,6 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 			if(!SSticker?.IsRoundInProgress())
 				to_chat(player, span_warning("Раунд ещё не начался — подождите, пока админ запустит Violence."))
 				return TRUE
-			// [HORIZON-ADD] Auto-balance: if joining Red would put Red 2+ players
-			// ahead of Blue, redirect the player to Blue instead.
 			var/join_team = SSviolence.auto_balance_check("red")
 			if(join_team != "red")
 				to_chat(player, span_notice("Команда Красных переполнена — вы автоматически вступаете в команду Синих."))
@@ -516,8 +509,6 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 			if(!SSticker?.IsRoundInProgress())
 				to_chat(player, span_warning("Раунд ещё не начался — подождите, пока админ запустит Violence."))
 				return TRUE
-			// [HORIZON-ADD] Auto-balance: if joining Blue would put Blue 2+ players
-			// ahead of Red, redirect the player to Red instead.
 			var/join_team = SSviolence.auto_balance_check("blue")
 			if(join_team != "blue")
 				to_chat(player, span_notice("Команда Синих переполнена — вы автоматически вступаете в команду Красных."))

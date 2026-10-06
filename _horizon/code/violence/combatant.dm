@@ -1,4 +1,3 @@
-
 /datum/team/violence
 	name = "Боевики: Белые"
 
@@ -55,15 +54,6 @@
 	supervisors = "практически всем"
 	//selection_color = "#dddddd"
 	outfit = /datum/outfit/job/combantant
-	// [HORIZON-ADD] JOB_NEW_PLAYER_JOINABLE is required by IsJobUnavailable()
-	// (code/modules/mob/dead/new_player/new_player.dm:136) — without it the
-	// job returns JOB_UNAVAILABLE_GENERIC and AttemptLateSpawn() bails out
-	// with the 'Combantant: Red is unavailable' error.
-	// JOB_EQUIP_RANK makes SSjob.equip_rank() actually equip the outfit
-	// (code/controllers/subsystem/ticker.dm:542).
-	// JOB_CANNOT_OPEN_SLOTS prevents the HoP from opening extra combatant
-	// slots outside the violence round (the slots are set to 999 by
-	// SSviolence.prepare_new_round() only when the violence round is active).
 	job_flags = JOB_NEW_PLAYER_JOINABLE | JOB_EQUIP_RANK | JOB_CANNOT_OPEN_SLOTS
 
 /datum/job/combantant/red
@@ -132,9 +122,6 @@
 /datum/outfit/job/combantant/pre_equip(mob/living/carbon/human/H, visuals_only = FALSE)
 	..()
 
-	// Character-setup preview dummies must not receive traits, implants
-	// or signal handlers — everything below is a gameplay side effect.
-	// See /datum/outfit/proc/pre_equip in code/datums/outfit.dm:143.
 	if(visuals_only)
 		return
 
@@ -152,10 +139,6 @@
 	RegisterSignal(H, COMSIG_MOB_EQUIPPED_ITEM, PROC_REF(factionee_projectiles))
 
 /datum/outfit/job/combantant/post_equip(mob/living/carbon/human/H, visuals_only = FALSE)
-	// Everything below is a gameplay side effect (ID registration, radio
-	// freqlock, HUD updates, timer screen registration, NODROP traits) —
-	// none of it should run for character-setup preview dummies.
-	// See /datum/outfit/proc/post_equip in code/datums/outfit.dm:158.
 	if(visuals_only)
 		return
 	var/obj/item/card/id/W = H.wear_id
@@ -176,17 +159,10 @@
 		R.special_channels |= RADIO_SPECIAL_CENTCOM
 	H.sec_hud_set_security_status()
 	H.sec_hud_set_implants()
-	// Register this combatant for the round timer screen overlay.
-	// The screen object is created and added to the player's client.screen
-	// here; update_timer() on SSviolence iterates the timer_screens list
-	// every second to push new countdown text.
 	SSviolence.register_combatant_for_timer(H)
 	// экипируем штуки спустя секунду, чтобы некоторый стаф не падал в нуллспейс случайно
 	addtimer(CALLBACK(src, PROC_REF(equip_combatant_late), H, team), 1 SECONDS)
 	// запрет на снятие ID и униформы
-	// ADD_TRAIT dereferences its target with no null check
-	// (code/__DEFINES/traits/_traits.dm:5) — white combatants have no ID
-	// (outfit id = null) and w_uniform can be missing on odd spawns.
 	if(W)
 		ADD_TRAIT(W, TRAIT_NODROP, ABSTRACT_ITEM_TRAIT)
 	if(H.w_uniform)
@@ -195,18 +171,11 @@
 /datum/outfit/job/combantant/proc/factionee_projectiles(mob/living/source, obj/item/equipped_item, slot)
 	SIGNAL_HANDLER
 
-	// /atom/movable/var/faction is VAR_PROTECTED (code/game/atoms_movable.dm:25).
-	// Access via /atom/movable/proc/get_faction() (code/game/atoms_movable.dm:1964).
-	// Direct access triggers a VAR_PROTECTED compile-time warning.
 	var/actual_faction = source?.get_faction()
 
 	if(!actual_faction)
 		return
 
-	// Modern TG projectiles use projectile.faction + FAST_FACTION_CHECK to skip
-	// same-faction targets. The legacy ignored_factions field on /obj/projectile
-	// is commented out in code/modules/projectiles/projectile.dm:650 and silently
-	// no-ops, so we set projectile.faction to the firer faction instead.
 	if(!isgun(equipped_item))
 		return
 	var/list/casings = list()
