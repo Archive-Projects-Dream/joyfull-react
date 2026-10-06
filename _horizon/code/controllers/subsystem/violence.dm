@@ -520,39 +520,76 @@ SUBSYSTEM_DEF(violence)
 	for(var/obj/machinery/door/poddoor/D in main_area)
 		INVOKE_ASYNC(D, TYPE_PROC_REF(/obj/machinery/door/poddoor, close))
 
-// новый раунд, отправляет всех в лобби и очищает арену
+// новый раунд: очищает арену и переносит выживших бойцов обратно на их
+// командные ландмарки вместо того, чтобы выкидывать их в лобби.
+// Игроки, которые только зашли (mob/dead/new_player), остаются в лобби и
+// могут нажать кнопку команды чтобы заспавниться как обычно.
 /datum/controller/subsystem/violence/proc/new_round()
 	current_round++
 	// проверяем, был ли предыдущий раунд финальным
 	if(current_round == VIOLENCE_FINAL_ROUND)
 		return
-	// очищаем команды
+	// очищаем команды (mind-список боящихся в этом раунде)
 	red_team = list()
 	blue_team = list()
 	// сбрасываем таймер-экраны для всех бойцов — новый раунд создаст их заново
-	// через register_combatant_for_timer при спавне.
+	// через register_combatant_for_timer при спавне / переносе на ландмарк.
 	for(var/timer_ckey in timer_screens)
 		unregister_combatant_from_timer(timer_ckey)
 	message_admins(span_danger("VM: Current round [current_round] preparing!"))
-	// необходимо кинуть всех в лобби и сохранить экипировку, чтобы была возможность вступить в бой
+	// [HORIZON-ADD] Переносим выживших бойцов обратно на их командные ландмарки
+	// вместо qdel(M) + new /mob/dead/new_player. Это решает сразу несколько
+	// проблем:
+	//   1. Игрок не выкидывается в лобби между раундами (главная просьба юзера).
+	//   2. Рантаймы в storage.dm (Cannot read null.screen_groups) и
+	//      inventory.dm (Cannot modify /obj/item/katana.layer) — они
+	//      триггерились при qdel() моба с экипированными предметами, пока
+	//      его клиент уже терял hud_used.
+	//   3. Не нужно пересоздавать antag_datum — он остаётся на minde,
+	//      нужно только обновить faction и перерегистрировать в команде.
 	if(current_round != 1)
 		for(var/mob/M in GLOB.player_list)
-			if(ishuman(M) && M?.stat != DEAD)
-				var/datum/violence_player/VP = vp_get_player(M.ckey)
-				var/mob/living/carbon/human/H = M
-				var/list/saved_shit = list()
-				// получаем список предметов на персонаже, включая рюкзак
-				LAZYADD(saved_shit, H.get_all_gear())
-				// по идее должно исключить стакинг бесполезных предметов
-				for(var/obj/item/I in saved_shit)
-					if(!I || (I.type in blacklisted_types))
-						continue
-					LAZYADD(VP.saved_items, I.type)
-			M?.mind?.remove_all_antag_datums()
-			SEND_SOUND(M, sound(null, channel = CHANNEL_EVENT_MUSIC))
-			var/mob/dead/new_player/NP = new()
-			NP.ckey = M.ckey
-			qdel(M)
+			if(!ishuman(M) || M?.stat == DEAD)
+				continue
+			var/mob/living/carbon/human/H = M
+			var/datum/violence_player/VP = vp_get_player(H.ckey)
+			if(!VP)
+				continue
+			// Сохраняем экипировку игрока в VP.saved_items, чтобы выдать её
+			// при следующем спавне (через equip_combatant_late).
+			var/list/saved_shit = H.get_all_gear()
+			for(var/obj/item/I as anything in saved_shit)
+				if(!I || (I.type in blacklisted_types))
+					continue
+				LAZYADD(VP.saved_items, I.type)
+			// Определяем команду игрока — проверяем antag_datum на mind.
+			var/team = "red"
+			if(H.mind?.has_antag_datum(/datum/antagonist/combatant/blue))
+				team = "blue"
+			else if(!H.mind?.has_antag_datum(/datum/antagonist/combatant/red))
+				// Игрок не в команде — пропускаем (например, наблюдает).
+				continue
+			// Полное лечение и телепорт на ландмарк команды.
+			H.revive(TRUE, excess_healing = INFINITY)
+			// revive() already restores health, organs, blood, removes wounds etc.
+			var/turf/spawn_turf = get_team_spawn_turf(team)
+			if(spawn_turf)
+				H.forceMove(spawn_turf)
+			else
+				message_admins(span_danger("VM: Не найден ландмарк для команды [team]! Игрок [key_name(H)] останется на текущей позиции."))
+			// Останавливаем бой (снимаем combat mode, целим интенты).
+			H.set_combat_mode(FALSE)
+			// Аннонсим игроку.
+			to_chat(H, span_boldnotice("Раунд [current_round]! Переносим вас на вашу базу."))
+			// Регистрируем заново таймер-экран (он был снят выше).
+			register_combatant_for_timer(H)
+			// Заново экипируем всё что игрок купил в прошлом раунде + saved_items.
+			// Используем outfit-флоу чтобы корректно снять старую экипировку и
+			// надеть новую.
+			VP.equip_everything(H)
+			// Сбрасываем статус команд в mind (LAZYOR добавит заново при on_gain).
+			// Не удаляем antag_datum — оставляем как есть, что сохраняет
+			// team hud и faction.
 
 	clean_arena()
 	addtimer(CALLBACK(src, PROC_REF(prepare_new_round)), 10 SECONDS)

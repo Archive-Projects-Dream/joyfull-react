@@ -69,6 +69,15 @@
 	// оповещаем игроков
 	to_chat(GLOB.player_list, span_alert("РАУНД [current_round]!"))
 	play_sound_to_everyone('_horizon/sound/drown.ogg')
+	// [HORIZON-ADD] Автоматически открываем магазин закупки для всех игроков,
+	// кто сейчас в лобби (mob/dead/new_player) и имеет violence_player datum.
+	// Это даёт игрокам 30 секунд (до activate_round()) чтобы закупиться перед
+	// началом боя. Бойцы которые уже на арене (через new_round() relocate)
+	// магазин не видят — он им не нужен, у них уже есть экипировка.
+	for(var/mob/dead/new_player/NP as anything in GLOB.new_player_list)
+		if(!NP.ckey || !players[NP.ckey])
+			continue
+		open_violence_shop(NP)
 	// открываем шаттерсы через время
 	addtimer(CALLBACK(src, PROC_REF(activate_round)), 30 SECONDS)
 
