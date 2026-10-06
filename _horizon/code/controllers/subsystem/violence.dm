@@ -433,11 +433,15 @@ SUBSYSTEM_DEF(violence)
 		time_limit -= 1 SECONDS
 		time_limit = max(0, time_limit)
 		formatted_time = time2text(time_limit, "mm:ss")
-	// Modern TG /datum/hud does not have a `timelimit` field. The violence
-	// timer screen objects are stored in SSviolence.timer_screens keyed by ckey
-	// (created when a combatant spawns, removed on qdel). Iterate that list here
-	// instead of poking hud_used.timelimit.
-	for(var/atom/movable/screen/timelimit/timer_screen as anything in SSviolence.timer_screens)
+	// timer_screens is an assoc list keyed by ckey -> screen object.
+	// Iterating `for (X in assoc_list)` yields KEYS (the ckey strings),
+	// not values — which was causing 'Cannot execute "guest12345".update_info()'
+	// runtimes because BYOND tried to call update_info() on a string.
+	// Iterate by key and look up the value explicitly.
+	for(var/timer_ckey in SSviolence.timer_screens)
+		var/atom/movable/screen/timelimit/timer_screen = SSviolence.timer_screens[timer_ckey]
+		if(QDELETED(timer_screen))
+			continue
 		timer_screen.update_info(formatted_time)
 
 // конец раунда и запуск начала нового раунда
