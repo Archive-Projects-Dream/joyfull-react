@@ -531,9 +531,8 @@ SUBSYSTEM_DEF(violence)
 		INVOKE_ASYNC(D, TYPE_PROC_REF(/obj/machinery/door/poddoor, close))
 
 // новый раунд: очищает арену и переносит выживших бойцов обратно на их
-// командные ландмарки вместо того, чтобы выкидывать их в лобби.
-// Игроки, которые только зашли (mob/dead/new_player), остаются в лобби и
-// могут нажать кнопку команды чтобы заспавниться как обычно.
+// командные ландмарки. Мёртвые игроки возвращаются в лобби как new_player
+// (с очищенными saved_items и loadout_items) чтобы снова выбрать команду.
 /datum/controller/subsystem/violence/proc/new_round()
 	current_round++
 	// проверяем, был ли предыдущий раунд финальным
@@ -547,31 +546,28 @@ SUBSYSTEM_DEF(violence)
 	for(var/timer_ckey in timer_screens)
 		unregister_combatant_from_timer(timer_ckey)
 	message_admins(span_danger("VM: Current round [current_round] preparing!"))
-	// [HORIZON-ADD] Переносим выживших бойцов обратно на их командные ландмарки
-	// вместо qdel(M) + new /mob/dead/new_player. Это решает сразу несколько
-	// проблем:
-	//   1. Игрок не выкидывается в лобби между раундами (главная просьба юзера).
-	//   2. Рантаймы в storage.dm (Cannot read null.screen_groups) и
-	//      inventory.dm (Cannot modify /obj/item/katana.layer) — они
-	//      триггерились при qdel() моба с экипированными предметами, пока
-	//      его клиент уже терял hud_used.
-	//   3. Не нужно пересоздавать antag_datum — он остаётся на minde,
-	//      нужно только обновить faction и перерегистрировать в команде.
 	if(current_round != 1)
 		for(var/mob/M in GLOB.player_list)
-			if(!ishuman(M) || M?.stat == DEAD)
+			if(!ishuman(M))
 				continue
 			var/mob/living/carbon/human/H = M
 			var/datum/violence_player/VP = vp_get_player(H.ckey)
 			if(!VP)
 				continue
-			// Сохраняем экипировку игрока в VP.saved_items, чтобы выдать её
-			// при следующем спавне (через equip_combatant_late).
-			var/list/saved_shit = H.get_all_gear()
-			for(var/obj/item/I as anything in saved_shit)
-				if(!I || (I.type in blacklisted_types))
-					continue
-				LAZYADD(VP.saved_items, I.type)
+			// Мёртвые игроки: сбрасываем их купленные предметы (не должны
+			// сохраняться между раундами у мёртвых, как просил юзер) и
+			// возвращаем их в лобби как new_player, чтобы могли снова нажать
+			// кнопку команды. Тело удаляется, но это нормально — игрок уже
+			// мёртв и его экипировка не нужна.
+			if(H.stat == DEAD)
+				VP.saved_items = list()
+				VP.loadout_items = list()
+				H.mind?.remove_all_antag_datums()
+				SEND_SOUND(H, sound(null, channel = CHANNEL_EVENT_MUSIC))
+				var/mob/dead/new_player/NP = new()
+				NP.ckey = H.ckey
+				qdel(H)
+				continue
 			// Определяем команду игрока — проверяем antag_datum на mind.
 			var/team = "red"
 			if(H.mind?.has_antag_datum(/datum/antagonist/combatant/blue))
@@ -579,36 +575,48 @@ SUBSYSTEM_DEF(violence)
 			else if(!H.mind?.has_antag_datum(/datum/antagonist/combatant/red))
 				// Игрок не в команде — пропускаем (например, наблюдает).
 				continue
-			// Полное лечение и телепорт на ландмарк команды.
+			// Сохраняем купленные игроком предметы (не базовую экипировку
+			// outfit — она фильтруется через blacklisted_types, в котором
+			// перечислены: jackboots, color/red uniform, headset, card/id и т.д.).
+			// Эти типы будут выданы заново через equip_everything() ниже.
+			var/list/saved_shit = H.get_all_gear()
+			for(var/obj/item/I as anything in saved_shit)
+				if(!I || (I.type in blacklisted_types))
+					continue
+				LAZYADD(VP.saved_items, I.type)
+			// Полное лечение.
 			H.revive(TRUE, excess_healing = INFINITY)
-			// revive() already restores health, organs, blood, removes wounds etc.
+			// Телепорт на ландмарк команды.
 			var/turf/spawn_turf = get_team_spawn_turf(team)
 			if(spawn_turf)
 				H.forceMove(spawn_turf)
 			else
 				message_admins(span_danger("VM: Не найден ландмарк для команды [team]! Игрок [key_name(H)] останется на текущей позиции."))
-			// Останавливаем бой (снимаем combat mode, целим интенты).
+			// Останавливаем бой (снимаем combat mode).
 			H.set_combat_mode(FALSE)
 			// Аннонсим игроку.
 			to_chat(H, span_boldnotice("Раунд [current_round]! Переносим вас на вашу базу."))
 			// Регистрируем заново таймер-экран (он был снят выше).
 			register_combatant_for_timer(H)
-			// [HORIZON-ADD] Снимаем и удаляем всю текущую экипировку, чтобы
-			// equip_everything() не выдал дубликаты предметов, которые уже
-			// экипированы или лежат в руках. Старая экипировка игрока уже
-			// сохранена в VP.saved_items выше — она будет выдана заново.
-			// Раньше это вызывало runtime "Cannot modify /obj/item/katana.layer"
-			// в inventory.dm:442 (doUnEquip пытался сменить layer у предмета,
-			// который уже был в процессе удаления).
-			var/list/old_gear = H.get_all_gear()
-			for(var/obj/item/old_item as anything in old_gear)
+			// [HORIZON-ADD] Удаляем только НЕ-базовую экипировку — купленные
+			// предметы (оружие, броня, медикиты и т.д.). Базовая экипировка
+			// outfit (uniform, shoes, id, headset) НЕ удаляется — она остаётся
+			// на игроке, чтобы не пересоздавать outfit заново.
+			// Раньше я делал qdel() всего gear — это удаляло базовую одежду,
+			// что выглядело как баг (игрок оказывался голым на секунду).
+			var/list/current_gear = H.get_all_gear()
+			for(var/obj/item/old_item as anything in current_gear)
+				if(old_item.type in blacklisted_types)
+					continue // базовая экипировка outfit — оставляем.
 				qdel(old_item)
-			// Также снимаем held items — get_all_gear() их не включает.
+			// Также снимаем и удаляем held items (если они не базовые).
 			for(var/obj/item/held_item as anything in H.held_items)
+				if(held_item.type in blacklisted_types)
+					continue
 				qdel(held_item)
 			// Заново экипируем всё что игрок купил в прошлом раунде + saved_items.
+			// Это НЕ выдаст базовую экипировку заново (её типы не в saved_items).
 			VP.equip_everything(H)
-			// Сбрасываем статус команд в mind (LAZYOR добавит заново при on_gain).
 			// Не удаляем antag_datum — оставляем как есть, что сохраняет
 			// team hud и faction.
 

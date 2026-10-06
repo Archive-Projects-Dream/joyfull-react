@@ -104,37 +104,38 @@
                                 to_chat(usr, span_warning("Недостаточно ₽ для [gear_name]!"))
                                 return
                         VP.money -= VG.cost
-                        // [HORIZON-ADD] Если игрок уже живой комбатант (т.е. раунд идёт и он
-                        // на арене, а не в лобби) — выдать купленный предмет НЕМЕДЛЕННО,
-                        // не класть в loadout_items. Раньше покупка сохранялась только в
-                        // loadout_items и выдавалась в СЛЕДУЮЩЕМ раунде через equip_everything
-                        // в new_round() — это и был баг 'не закупает тут же выдавая'.
-                        // Игроки в лобби (new_player) покупку не получают сразу — она будет
-                        // выдана им при спавне через equip_combatant_late.
-                        var/mob/living/carbon/human/buyer = usr
-                        if(istype(buyer) && (buyer.mind?.has_antag_datum(/datum/antagonist/combatant/red) || buyer.mind?.has_antag_datum(/datum/antagonist/combatant/blue)))
-                                // Живой боец — выдаём сразу.
-                                var/list/items_to_give = list()
-                                if(VG.random_type)
-                                        items_to_give += pick(subtypesof(VG.random_type))
-                                for(var/item_path in VG.items)
-                                        items_to_give += item_path
-                                for(var/item_path in items_to_give)
-                                        var/obj/item/O = new item_path(get_turf(buyer))
-                                        if(!buyer.equip_to_appropriate_slot(O, FALSE, TRUE) && !buyer.put_in_hands(O))
-                                                // Слот занят или руки заняты — кладём в рюкзак если есть, иначе на turf.
-                                                var/obj/item/storage/B = (locate() in buyer)
-                                                if(B)
-                                                        O.forceMove(B)
-                                to_chat(usr, span_notice("Куплено и выдано: [VG.name] (-[VG.cost]₽). Остаток: [VP.money]₽."))
-                        else
-                                // Игрок в лобби — оставляем в loadout_items, выдадим при спавне.
-                                VP.loadout_items += VG
-                                to_chat(usr, span_notice("Куплено: [VG.name] (-[VG.cost]₽). Остаток: [VP.money]₽. Будет выдано при спавне."))
+                        // [HORIZON-ADD] Покупка кладётся в loadout_items — выдаётся либо при
+                        // нажатии 'ПОГНАЛИ!' (если игрок живой боец), либо при следующем спавне
+                        // (если игрок в лобби). Раньше я пытался выдавать предмет сразу, но
+                        // юзер сказал что так не нужно — нужно только после 'ПОГНАЛИ!' или
+                        // автоматически при начале раунда.
+                        VP.loadout_items += VG
+                        to_chat(usr, span_notice("Куплено: [VG.name] (-[VG.cost]₽). Остаток: [VP.money]₽. Нажмите ПОГНАЛИ! чтобы получить."))
                         return TRUE
 
+                if("remove_from_loadout")
+                        // [HORIZON-ADD] Кнопка удаления предмета из корзины (секции 'Разгрузка'
+                        // в UI). Возвращает деньги игроку.
+                        var/gear_name = params["name"]
+                        if(!gear_name)
+                                return
+                        for(var/datum/violence_gear/VG as anything in VP.loadout_items)
+                                if(VG.name == gear_name)
+                                        VP.loadout_items -= VG
+                                        VP.money += VG.cost
+                                        to_chat(usr, span_notice("Возврат: [VG.name] (+[VG.cost]₽). Остаток: [VP.money]₽."))
+                                        return TRUE
+                        return
+
                 if("join")
-                        // Player has finished buying — close the UI and let the round start.
+                        // [HORIZON-ADD] 'ПОГНАЛИ!' — выдать все купленные предметы живому бойцу
+                        // сразу и закрыть UI. Игроки в лобби просто закрывают UI — их покупка
+                        // будет выдана при спавне через equip_combatant_late.
+                        var/mob/living/carbon/human/buyer = usr
+                        if(istype(buyer) && (buyer.mind?.has_antag_datum(/datum/antagonist/combatant/red) || buyer.mind?.has_antag_datum(/datum/antagonist/combatant/blue)))
+                                // Живой боец — выдаём все loadout_items сразу.
+                                VP.equip_everything(buyer)
+                                to_chat(usr, span_notice("Снаряжение выдано. Удачи!"))
                         SStgui.close_uis(src)
                         return TRUE
 

@@ -115,8 +115,9 @@ export const ViolenceShop = (_props, context) => {
                   ) : (
                     loadout.map((item, index) => (
                       <Box key={`${item.name}-${index}`} mb={1}>
-                        <Flex align="center" justify="space-between">
+                        <Flex align="center" justify="space-between" gap={1}>
                           <Flex.Item
+                            grow
                             style={{
                               fontWeight: 'bold',
                               textTransform: 'uppercase',
@@ -125,6 +126,16 @@ export const ViolenceShop = (_props, context) => {
                             {item.name}
                           </Flex.Item>
                           <Flex.Item>{item.cost}₽</Flex.Item>
+                          <Flex.Item>
+                            <Button
+                              icon="xmark"
+                              color="red"
+                              tooltip="Убрать из корзины"
+                              onClick={() =>
+                                act('remove_from_loadout', { name: item.name })
+                              }
+                            />
+                          </Flex.Item>
                         </Flex>
                       </Box>
                     ))

@@ -95,11 +95,27 @@
 	to_chat(GLOB.player_list, span_alert("В БОЙ!"))
 	last_reds = LAZYLEN(red_team)
 	last_blues = LAZYLEN(blue_team)
+	// [HORIZON-ADD] Выдать всем выжившим бойцам их pending loadout — те
+	// предметы которые они купили в магазине между раундами, но не успели
+	// подтвердить кнопкой 'ПОГНАЛИ!'.
+	for(var/mob/living/carbon/human/H as anything in GLOB.human_list)
+		if(!H.ckey)
+			continue
+		var/datum/violence_player/VP = players?[H.ckey]
+		if(!VP || !LAZYLEN(VP.loadout_items))
+			continue
+		// Только если игрок в команде.
+		if(!H.mind?.has_antag_datum(/datum/antagonist/combatant/red) && !H.mind?.has_antag_datum(/datum/antagonist/combatant/blue))
+			continue
+		VP.equip_everything(H)
+		to_chat(H, span_notice("Снаряжение выдано автоматически (раунд начался). Удачи!"))
 	// [HORIZON-ADD] Закрываем все открытые UI магазинов закупки. Магазин был
 	// открыт prepare_new_round() на 30 секунд до старта боя; игроки должны
 	// успеть купить что нужно до 'В БОЙ!', после чего окно принудительно
 	// закрывается чтобы не висело открытым во время боя.
+	// Используем close_uis(src_object) вместо ui.close() — это вызывает
+	// надёжный close-floу и срабатывает для всех UI с этим src_object.
 	for(var/datum/tgui/ui as anything in SStgui.all_uis)
 		if(!istype(ui?.src_object, /datum/violence_shop))
 			continue
-		ui.close()
+		SStgui.close_uis(ui.src_object)
