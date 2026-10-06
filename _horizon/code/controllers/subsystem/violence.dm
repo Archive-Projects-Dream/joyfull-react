@@ -278,8 +278,15 @@ SUBSYSTEM_DEF(violence)
 	CONFIG_SET(flag/allow_random_events, FALSE)
 	message_admins(span_danger("VM: Random events disabled!"))
 	// удаляем все спаунеры из мира, дополнительно
-	for(var/list/spawner in GLOB.mob_spawners)
-		QDEL_LIST_ASSOC(spawner)
+	// GLOB.mob_spawners is an assoc list: group name (string) -> list of
+	// /obj/effect/mob_spawn/ghost_role. Iterating an assoc list yields the
+	// STRING keys, so the old typed loop (var/list/spawner in ...) never
+	// matched anything and QDEL_LIST_ASSOC was never even called.
+	// qdel each spawner object instead — their Destroy() removes them from
+	// the global list, so we iterate over a copy of the keys.
+	for(var/spawner_group in GLOB.mob_spawners.Copy())
+		for(var/obj/effect/mob_spawn/ghost_role/spawner in GLOB.mob_spawners[spawner_group])
+			qdel(spawner)
 	message_admins(span_danger("VM: All ghost spawners removed!"))
 	// [HORIZON-ADD] Open combatant job slots immediately so players can
 	// join via the lobby team-picker buttons from t=0. Previously the
@@ -543,7 +550,9 @@ SUBSYSTEM_DEF(violence)
 	blue_team = list()
 	// сбрасываем таймер-экраны для всех бойцов — новый раунд создаст их заново
 	// через register_combatant_for_timer при спавне / переносе на ландмарк.
-	for(var/timer_ckey in timer_screens)
+	// unregister_combatant_from_timer() removes the ckey key from the list,
+	// so we must iterate over a copy to avoid skipping entries mid-loop.
+	for(var/timer_ckey in timer_screens.Copy())
 		unregister_combatant_from_timer(timer_ckey)
 	message_admins(span_danger("VM: Current round [current_round] preparing!"))
 	if(current_round != 1)
