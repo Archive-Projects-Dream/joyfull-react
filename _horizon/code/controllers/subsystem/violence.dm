@@ -240,6 +240,14 @@ SUBSYSTEM_DEF(violence)
 	for(var/list/spawner in GLOB.mob_spawners)
 		QDEL_LIST_ASSOC(spawner)
 	message_admins(span_danger("VM: All ghost spawners removed!"))
+	// [HORIZON-ADD] Open combatant job slots immediately so players can
+	// join via the lobby team-picker buttons from t=0. Previously the
+	// first prepare_new_round() that sets 999 slots was scheduled 1s + 10s
+	// after setup_everything(), leaving an 11-second window where the lobby
+	// buttons returned 'Combantant: Red is unavailable' (JOB_UNAVAILABLE_SLOTFULL)
+	// because total_positions was still 0.
+	set_combatant_positions(/datum/job/combantant/red, 999, 999)
+	set_combatant_positions(/datum/job/combantant/blue, 999, 999)
 	// готовим новый раунд
 	addtimer(CALLBACK(src, PROC_REF(new_round)), 1 SECONDS)
 	message_admins(span_danger("VM: New round preparing in background!"))

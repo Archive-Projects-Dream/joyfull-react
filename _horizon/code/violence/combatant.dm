@@ -55,6 +55,16 @@
 	supervisors = "практически всем"
 	//selection_color = "#dddddd"
 	outfit = /datum/outfit/job/combantant
+	// [HORIZON-ADD] JOB_NEW_PLAYER_JOINABLE is required by IsJobUnavailable()
+	// (code/modules/mob/dead/new_player/new_player.dm:136) — without it the
+	// job returns JOB_UNAVAILABLE_GENERIC and AttemptLateSpawn() bails out
+	// with the 'Combantant: Red is unavailable' error.
+	// JOB_EQUIP_RANK makes SSjob.equip_rank() actually equip the outfit
+	// (code/controllers/subsystem/ticker.dm:542).
+	// JOB_CANNOT_OPEN_SLOTS prevents the HoP from opening extra combatant
+	// slots outside the violence round (the slots are set to 999 by
+	// SSviolence.prepare_new_round() only when the violence round is active).
+	job_flags = JOB_NEW_PLAYER_JOINABLE | JOB_EQUIP_RANK | JOB_CANNOT_OPEN_SLOTS
 
 /datum/job/combantant/red
 	title = JOB_COMBATANT_RED
