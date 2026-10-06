@@ -129,8 +129,14 @@
 	id = /obj/item/card/id/blue
 	team = "blue"
 
-/datum/outfit/job/combantant/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/combantant/pre_equip(mob/living/carbon/human/H, visuals_only = FALSE)
 	..()
+
+	// Character-setup preview dummies must not receive traits, implants
+	// or signal handlers — everything below is a gameplay side effect.
+	// See /datum/outfit/proc/pre_equip in code/datums/outfit.dm:143.
+	if(visuals_only)
+		return
 
 	if(SSviolence.playmode == VIOLENCE_PLAYMODE_TAG)
 		ADD_TRAIT(H, TRAIT_CORPSELOCKED, "violence")
@@ -145,7 +151,13 @@
 
 	RegisterSignal(H, COMSIG_MOB_EQUIPPED_ITEM, PROC_REF(factionee_projectiles))
 
-/datum/outfit/job/combantant/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
+/datum/outfit/job/combantant/post_equip(mob/living/carbon/human/H, visuals_only = FALSE)
+	// Everything below is a gameplay side effect (ID registration, radio
+	// freqlock, HUD updates, timer screen registration, NODROP traits) —
+	// none of it should run for character-setup preview dummies.
+	// See /datum/outfit/proc/post_equip in code/datums/outfit.dm:158.
+	if(visuals_only)
+		return
 	var/obj/item/card/id/W = H.wear_id
 	if(W)
 		W.registered_name = H.real_name
