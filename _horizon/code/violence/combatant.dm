@@ -73,11 +73,11 @@
 	//selection_color = "#dd0000"
 	outfit = /datum/outfit/job/combantant/red
 
-/datum/job/combantant/red/after_spawn(mob/living/H, mob/M, latejoin)
+/datum/job/combantant/red/after_spawn(mob/living/spawned, client/player_client)
 	. = ..()
 	var/datum/antagonist/combatant/red/comb = new
-	H.mind.add_antag_datum(comb)
-	H.set_faction(list("combatant_red"))
+	spawned.mind.add_antag_datum(comb)
+	spawned.set_faction(list("combatant_red"))
 
 /datum/job/combantant/blue
 	title = JOB_COMBATANT_BLUE
@@ -86,11 +86,11 @@
 	//selection_color = "#0000dd"
 	outfit = /datum/outfit/job/combantant/blue
 
-/datum/job/combantant/blue/after_spawn(mob/living/H, mob/M, latejoin)
+/datum/job/combantant/blue/after_spawn(mob/living/spawned, client/player_client)
 	. = ..()
 	var/datum/antagonist/combatant/blue/comb = new
-	H.mind.add_antag_datum(comb)
-	H.set_faction(list("combatant_blue"))
+	spawned.mind.add_antag_datum(comb)
+	spawned.set_faction(list("combatant_blue"))
 
 /datum/id_trim/combatant
 	assignment = "white"
