@@ -135,6 +135,44 @@ SUBSYSTEM_DEF(violence)
 	qdel(timer)
 	timer_screens -= ckey
 
+/// [HORIZON-ADD] Auto-balance check: returns the team the player should join
+/// to keep both teams within 2 players of each other.
+/// Argument is the team the player WANTS to join ("red" or "blue").
+/// If joining the requested team would put that team 2+ players ahead of
+/// the other, return the OTHER team instead. Otherwise return the requested team.
+/datum/controller/subsystem/violence/proc/auto_balance_check(requested_team)
+	var/red_count = LAZYLEN(red_team)
+	var/blue_count = LAZYLEN(blue_team)
+	if(requested_team == "red" && red_count - blue_count >= 1)
+		// Red is already at least as big as blue — joining would make red +1 over blue.
+		// If red would be 2+ ahead, swap.
+		if(red_count + 1 - blue_count >= 2)
+			return "blue"
+	else if(requested_team == "blue" && blue_count - red_count >= 1)
+		if(blue_count + 1 - red_count >= 2)
+			return "red"
+	return requested_team
+
+/// [HORIZON-ADD] Returns a turf on a landmark of the requested team.
+/// Used by new_round() to relocate combatants to their team spawn points
+/// without having to send them back to the lobby.
+/datum/controller/subsystem/violence/proc/get_team_spawn_turf(team)
+	var/landmark_name = team == "red" ? JOB_COMBATANT_RED : JOB_COMBATANT_BLUE
+	var/list/landmarks = LAZYACCESS(GLOB.jobspawn_overrides, landmark_name)
+	if(!length(landmarks))
+		return null
+	var/obj/effect/landmark/start/chosen = pick(landmarks)
+	return get_turf(chosen)
+
+/// [HORIZON-ADD] Opens the violence shop TGUI for the given mob.
+/// Called by prepare_new_round() for every new_player who has a
+/// violence_player datum, so they can buy gear before the next round.
+/datum/controller/subsystem/violence/proc/open_violence_shop(mob/dead/new_player/player)
+	if(!istype(player) || !player.ckey)
+		return
+	var/datum/violence_shop/shop = new(player.ckey)
+	shop.ui_interact(player)
+
 /// Helper that sets both total_positions and spawn_positions on a combatant job.
 /// Replaces the legacy SSjob.SetJobPositions(job_type, total, spawn, force) API
 /// which was removed in modern TG. The modern way is direct assignment to

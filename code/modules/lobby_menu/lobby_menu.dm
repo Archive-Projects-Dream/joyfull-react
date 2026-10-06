@@ -500,7 +500,14 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 			if(!SSticker?.IsRoundInProgress())
 				to_chat(player, span_warning("Раунд ещё не начался — подождите, пока админ запустит Violence."))
 				return TRUE
-			player.AttemptLateSpawn(JOB_COMBATANT_RED)
+			// [HORIZON-ADD] Auto-balance: if joining Red would put Red 2+ players
+			// ahead of Blue, redirect the player to Blue instead.
+			var/join_team = SSviolence.auto_balance_check("red")
+			if(join_team != "red")
+				to_chat(player, span_notice("Команда Красных переполнена — вы автоматически вступаете в команду Синих."))
+				player.AttemptLateSpawn(JOB_COMBATANT_BLUE)
+			else
+				player.AttemptLateSpawn(JOB_COMBATANT_RED)
 			return TRUE
 		if("violence_join_blue")
 			if(!SSviolence?.active)
@@ -509,7 +516,14 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 			if(!SSticker?.IsRoundInProgress())
 				to_chat(player, span_warning("Раунд ещё не начался — подождите, пока админ запустит Violence."))
 				return TRUE
-			player.AttemptLateSpawn(JOB_COMBATANT_BLUE)
+			// [HORIZON-ADD] Auto-balance: if joining Blue would put Blue 2+ players
+			// ahead of Red, redirect the player to Red instead.
+			var/join_team = SSviolence.auto_balance_check("blue")
+			if(join_team != "blue")
+				to_chat(player, span_notice("Команда Синих переполнена — вы автоматически вступаете в команду Красных."))
+				player.AttemptLateSpawn(JOB_COMBATANT_RED)
+			else
+				player.AttemptLateSpawn(JOB_COMBATANT_BLUE)
 			return TRUE
 		if("refresh_preview")
 			INVOKE_ASYNC(src, PROC_REF(update_character_preview), TRUE)
