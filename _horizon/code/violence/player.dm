@@ -27,11 +27,18 @@
 		var/obj/item/O = new item(get_turf(H))
 		if(H.equip_to_appropriate_slot(O, FALSE, TRUE))
 			continue
-		if(H.put_in_hands(item))
+		// put_in_hands expects the item INSTANCE, not the typepath
+		// (code/modules/mob/inventory.dm:231)
+		if(H.put_in_hands(O))
 			continue
-		var/obj/item/storage/B = (locate() in H)
-		if(B && O)
-			O.forceMove(B)
+		// locate() needs an explicit type — without one it returns the
+		// first movable in the mob's contents (uniform, radio, etc.)
+		var/obj/item/storage/B = locate(/obj/item/storage) in H
+		if(B)
+			// Modern TG storage lives in the atom_storage component;
+			// attempt_insert runs size/signal checks instead of the
+			// raw forceMove the old code used.
+			B.atom_storage?.attempt_insert(O, H, override = TRUE, messages = FALSE)
 	saved_items = list()
 	loadout_items = list()
 
