@@ -211,19 +211,9 @@ SUBSYSTEM_DEF(violence)
 	var/obj/effect/landmark/violence/V = GLOB.violence_landmark
 	V.load_map()
 	message_admins(span_danger("VM: Map loaded!"))
-	// включаем киллкаунтер
-	GLOB.prikol_mode = TRUE
-	message_admins(span_danger("VM: KC enabled!"))
-	// включаем турнирный режим
-	GLOB.is_tournament_rules = TRUE
-	message_admins(span_danger("VM: Tournament mode enabled!"))
-	message_admins(span_danger("VM: Map seeded!"))
 	// генерируем штуки для закупа
 	generate_violence_gear()
 	message_admins(span_danger("VM: Gear generated!"))
-	// отключаем ивенты станции
-	GLOB.disable_fucking_station_shit_please = TRUE
-	message_admins(span_danger("VM: Misc station things disabled!"))
 	// включаем режим насилия, который немного изменяет правила игры
 	active = TRUE
 	message_admins(span_danger("VM: Active!"))
@@ -245,8 +235,6 @@ SUBSYSTEM_DEF(violence)
 	// The legacy experience/positions subsystem was rewritten; SSjob now
 	// discovers combatant jobs automatically via SSjob.all_occupations and
 	// the job_categories bitfield on /datum/job (see code/datums/job_configs/).
-	// Combatant jobs are flagged with EXP_TYPE_COMBATANT_RED / BLUE so they
-	// show up correctly in any UI that filters by experience category.
 	message_admins(span_danger("VM: Combatant jobs registered via SSjob!"))
 	// удаляем все CTF-машины из мира. Modern TG: GLOB.machines удалён,
 	// итерация машин идёт через SSmachines.get_machines_by_type_and_subtypes().
@@ -254,9 +242,6 @@ SUBSYSTEM_DEF(violence)
 	for(var/obj/machinery/ctf/CTF as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/ctf))
 		qdel(CTF)
 	message_admins(span_danger("VM: CTF removed!"))
-	// выставляем особый параллакс
-	GLOB.forced_parallax_type = 100
-	message_admins(span_danger("VM: Parallax adjusted!"))
 	// маркируем все текущие атомы, чтобы чистильщик их не удалил
 	for(var/atom/A in main_area)
 		A.flags_1 |= KEEP_ON_ARENA_1

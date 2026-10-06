@@ -36,11 +36,6 @@
 #define JOB_HUNTER "Hunter"
 #define JOB_TRADER "Trader"
 
-// Experience categories used by SSviolence to group combatant jobs for the spawn menu.
-// These are Horizon-Dream-specific extensions; the standard EXP_TYPE_* set lives in code/__DEFINES/jobs.dm.
-#define EXP_TYPE_COMBATANT_RED (1<<20)
-#define EXP_TYPE_COMBATANT_BLUE (1<<21)
-
 /// Atom flags_1 bit: marks atoms that should survive SSviolence's clean_arena() sweep.
 /// Set on roundstart fixtures so they are not qdel'd between rounds.
 #define KEEP_ON_ARENA_1 (1<<19)
