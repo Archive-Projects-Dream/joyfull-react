@@ -135,13 +135,25 @@ SUBSYSTEM_DEF(violence)
 			return "red"
 	return requested_team
 
-/datum/controller/subsystem/violence/proc/get_team_spawn_turf(team)
+// возвращает перемешанный список точек спауна команды
+/datum/controller/subsystem/violence/proc/get_team_spawn_turfs(team)
 	var/landmark_name = team == "red" ? JOB_COMBATANT_RED : JOB_COMBATANT_BLUE
 	var/list/landmarks = LAZYACCESS(GLOB.jobspawn_overrides, landmark_name)
-	if(!length(landmarks))
+	var/list/spawns = list()
+	for(var/obj/effect/landmark/start/L as anything in landmarks)
+		var/turf/T = get_turf(L)
+		if(T)
+			spawns += T
+	return shuffle(spawns)
+
+// берёт первую точку списка и переставляет её в конец —
+// так бойцы распределяются по всем ландмаркам, а не кучкуются на одной
+/datum/controller/subsystem/violence/proc/take_spawn_from_list(list/spawns)
+	if(!length(spawns))
 		return null
-	var/obj/effect/landmark/start/chosen = pick(landmarks)
-	return get_turf(chosen)
+	. = spawns[1]
+	if(length(spawns) > 1)
+		spawns.Swap(1, length(spawns))
 
 /datum/controller/subsystem/violence/proc/open_violence_shop(mob/user)
 	if(!user || !user.ckey)
@@ -459,7 +471,9 @@ SUBSYSTEM_DEF(violence)
 	for(var/obj/machinery/door/poddoor/D in main_area)
 		INVOKE_ASYNC(D, TYPE_PROC_REF(/obj/machinery/door/poddoor, close))
 
-// новый раунд, отправляет всех в лобби и очищает арену
+// новый раунд: выжившие бойцы остаются на арене — лечатся и переносятся на
+// ландмарки своих команд, мёртвые возвращаются в лобби как new_player со
+// сброшенными покупками. Зрителей без команды не трогаем.
 /datum/controller/subsystem/violence/proc/new_round()
 	current_round++
 	// проверяем, был ли предыдущий раунд финальным
@@ -474,26 +488,42 @@ SUBSYSTEM_DEF(violence)
 		unregister_combatant_from_timer(timer_ckey)
 	message_admins(span_danger("VM: Current round [current_round] preparing!"))
 	if(current_round != 1)
-		for(var/mob/M in GLOB.player_list)
+		// перемешанные точки спауна команд
+		var/list/red_spawns = get_team_spawn_turfs("red")
+		var/list/blue_spawns = get_team_spawn_turfs("blue")
+		for(var/mob/M in GLOB.player_list.Copy())
 			var/datum/violence_player/VP = vp_get_player(M?.ckey)
 			if(!VP)
 				continue
+			// уже сидит в лобби — не трогаем
+			if(isnewplayer(M))
+				continue
+			var/mob/living/carbon/human/H = ishuman(M) ? M : null
+			var/is_fighter = H?.mind?.has_antag_datum(/datum/antagonist/combatant/red) || H?.mind?.has_antag_datum(/datum/antagonist/combatant/blue)
+			// зрители и админы, не играющие в раунде, — не трогаем
+			if(!is_fighter && VP.team != "red" && VP.team != "blue")
+				continue
+			// выживший боец: лечение и перенос на точку своей команды
+			if(is_fighter && H.stat != DEAD && H.client)
+				var/is_red = H.mind.has_antag_datum(/datum/antagonist/combatant/red)
+				VP.team = is_red ? "red" : "blue"
+				H.revive(HEAL_ALL)
+				var/turf/spawn_turf
+				if(is_red)
+					spawn_turf = take_spawn_from_list(red_spawns)
+					LAZYOR(red_team, H.mind)
+				else
+					spawn_turf = take_spawn_from_list(blue_spawns)
+					LAZYOR(blue_team, H.mind)
+				if(spawn_turf)
+					H.forceMove(spawn_turf)
+				register_combatant_for_timer(H)
+				SEND_SOUND(H, sound(null, channel = CHANNEL_EVENT_MUSIC))
+				continue
+			// мёртвый боец: сброс покупок и возврат в лобби
 			var/saved_ckey = M.ckey
-			if(ishuman(M))
-				var/mob/living/carbon/human/H = M
-				if(H.mind?.has_antag_datum(/datum/antagonist/combatant/red) || H.mind?.has_antag_datum(/datum/antagonist/combatant/blue))
-					if(H.stat != DEAD)
-						var/list/saved_gear = H.get_all_gear()
-						for(var/obj/item/I as anything in saved_gear)
-							if(QDELETED(I) || (I.type in blacklisted_types))
-								continue
-							VP.saved_items += I.type
-					else
-						VP.saved_items = list()
-						VP.loadout_items = list()
-			else
-				VP.saved_items = list()
-				VP.loadout_items = list()
+			VP.saved_items = list()
+			VP.loadout_items = list()
 			M.mind?.remove_all_antag_datums()
 			SEND_SOUND(M, sound(null, channel = CHANNEL_EVENT_MUSIC))
 			qdel(M)
