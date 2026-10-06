@@ -43,6 +43,9 @@ export type ServerState = {
   videoUrl: string | null;
   backgroundUrl: string | null;
   serverName: string | null;
+  // [HORIZON-ADD] Violence gamemode: when TRUE the standard Ready/Join Game
+  // buttons are replaced with Join Red Team / Join Blue Team buttons.
+  violenceMode: boolean;
 };
 
 function sendAction(action: string, payload?: Record<string, unknown>) {
@@ -344,7 +347,7 @@ export function LobbyMenu() {
                 {t('observe')}
               </LobbyButton>
 
-              {ss.canReady && (
+              {ss.canReady && !ss.violenceMode && (
                 <LobbyButton
                   delay={typingDelay(6)}
                   icon={ss.isReady ? 'check' : 'xmark'}
@@ -355,7 +358,7 @@ export function LobbyMenu() {
                 </LobbyButton>
               )}
 
-              {!ss.canReady && ss.canJoin && (
+              {!ss.canReady && ss.canJoin && !ss.violenceMode && (
                 <LobbyButton
                   delay={typingDelay(6)}
                   icon="users"
@@ -363,6 +366,26 @@ export function LobbyMenu() {
                 >
                   {t('joinGame')}
                 </LobbyButton>
+              )}
+
+              {/* [HORIZON-ADD] Violence gamemode: replaces Ready / Join Game with team picker. */}
+              {ss.violenceMode && (
+                <>
+                  <LobbyButton
+                    delay={typingDelay(6)}
+                    icon="flag"
+                    onClick={() => sendAction('violence_join_red')}
+                  >
+                    {t('violenceJoinRed')}
+                  </LobbyButton>
+                  <LobbyButton
+                    delay={typingDelay(6.5)}
+                    icon="flag"
+                    onClick={() => sendAction('violence_join_blue')}
+                  >
+                    {t('violenceJoinBlue')}
+                  </LobbyButton>
+                </>
               )}
 
               {!!ss.canPoll && (

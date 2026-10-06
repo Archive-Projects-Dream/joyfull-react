@@ -55,6 +55,10 @@ const en = {
   closeLabel: 'Close',
   on: 'On',
   off: 'Off',
+
+  // Violence gamemode team picker
+  violenceJoinRed: 'Join Red Team',
+  violenceJoinBlue: 'Join Blue Team',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -106,6 +110,10 @@ const ru: Record<TranslationKey, string> = {
   closeLabel: 'Закрыть',
   on: 'Вкл',
   off: 'Выкл',
+
+  // Violence gamemode team picker
+  violenceJoinRed: 'Вступить к Красным',
+  violenceJoinBlue: 'Вступить к Синим',
 };
 
 const dictionaries: Record<LobbyLanguage, Record<TranslationKey, string>> = {

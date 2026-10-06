@@ -156,6 +156,10 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 		"adminReadyCount" = SSticker.total_admins_ready,
 		"adminCount" = length(GLOB.admins),
 		"shiftTime" = (SSticker.round_start_time == 0) ? "Pre-Game" : round_timestamp(),
+		// [HORIZON-ADD] Push violenceMode every tick so the lobby UI updates the
+		// moment SSviolence activates (e.g. after a force_violence_round verb
+		// has just fired) without needing the player to re-open the lobby.
+		"violenceMode" = SSviolence?.active || FALSE,
 	))
 	// [HORIZON-ADD] Watch for preference edits so the character preview can refresh
 	var/update_count = length(client?.prefs?.recently_updated_keys)
@@ -321,6 +325,13 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 		"videoUrl" = get_lobby_video_url(),
 		"backgroundUrl" = get_lobby_background_url(),
 		"previewUrls" = preview_urls,
+		// [HORIZON-ADD] Violence gamemode: when SSviolence.active is TRUE, the
+		// lobby replaces the standard "Ready" / "Join Game" buttons with
+		// "Join Red Team" / "Join Blue Team" buttons that latejoin the player
+		// directly into /datum/job/combantant/red or /blue. The standard job
+		// preference menu is bypassed entirely so the player never has to
+		// dig through latejoin_menu to find the combatant roles.
+		"violenceMode" = SSviolence?.active || FALSE,
 	))
 
 	check_new_polls()
@@ -477,6 +488,29 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 			if(current_prefs.write_preference(language_preference, language))
 				current_prefs.save_preferences()
 				language_preference.apply_to_client(client, language)
+		// [HORIZON-ADD] Violence gamemode: lobby buttons for joining a combatant team directly.
+		// Bypasses the standard latejoin_menu and AttemptLateSpawn()s the player into
+		// /datum/job/combantant/red or /blue. Only honoured when SSviolence.active is TRUE
+		// (i.e. the violence round is actually running); if the round has not started or
+		// has already ended, the player gets a chat error instead.
+		if("violence_join_red")
+			if(!SSviolence?.active)
+				to_chat(player, span_warning("Невозможно вступить в команду Красных — раунд Violence ещё не запущен или уже завершился."))
+				return TRUE
+			if(!SSticker?.IsRoundInProgress())
+				to_chat(player, span_warning("Раунд ещё не начался — подождите, пока админ запустит Violence."))
+				return TRUE
+			player.AttemptLateSpawn(JOB_COMBATANT_RED)
+			return TRUE
+		if("violence_join_blue")
+			if(!SSviolence?.active)
+				to_chat(player, span_warning("Невозможно вступить в команду Синих — раунд Violence ещё не запущен или уже завершился."))
+				return TRUE
+			if(!SSticker?.IsRoundInProgress())
+				to_chat(player, span_warning("Раунд ещё не начался — подождите, пока админ запустит Violence."))
+				return TRUE
+			player.AttemptLateSpawn(JOB_COMBATANT_BLUE)
+			return TRUE
 		if("refresh_preview")
 			INVOKE_ASYNC(src, PROC_REF(update_character_preview), TRUE)
 
