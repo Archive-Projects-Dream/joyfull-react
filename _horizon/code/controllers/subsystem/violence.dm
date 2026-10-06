@@ -606,11 +606,18 @@ SUBSYSTEM_DEF(violence)
 			// что выглядело как баг (игрок оказывался голым на секунду).
 			var/list/current_gear = H.get_all_gear()
 			for(var/obj/item/old_item as anything in current_gear)
+				if(QDELETED(old_item))
+					continue
 				if(old_item.type in blacklisted_types)
 					continue // базовая экипировка outfit — оставляем.
 				qdel(old_item)
 			// Также снимаем и удаляем held items (если они не базовые).
+			// ВАЖНО: qdel() в предыдущем цикле мог установить элементы
+			// held_items в null (doUnEquip делает held_items[i] = null),
+			// поэтому нужна null-проверка — иначе 'Cannot read null.type'.
 			for(var/obj/item/held_item as anything in H.held_items)
+				if(QDELETED(held_item))
+					continue
 				if(held_item.type in blacklisted_types)
 					continue
 				qdel(held_item)
