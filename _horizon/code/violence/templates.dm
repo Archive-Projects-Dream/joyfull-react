@@ -23,6 +23,7 @@
 	max_players = 24
 	theme = VIOLENCE_THEME_STD
 
+/*
 /datum/map_template/violence/centralpolygon
 	name = "Тренировочный Центр"
 	description = "Здесь проходят обучение все офицеры Нанотрейзен."
@@ -84,7 +85,7 @@
 /datum/map_template/violence/pool
 	name = "Бассейн"
 	description = "Плыли мы по морю, ветер мачту рвал..."
-	mappath = "_maps/violence/violence10.dmm"
+	mappath = "_maps/violence/violence9.dmm"
 	weight = 6
 	min_players = 0
 	max_players = 16
@@ -146,4 +147,14 @@
 	weight = 5
 	min_players = 32
 	max_players = 64
+	theme = VIOLENCE_THEME_STD
+*/
+
+/datum/map_template/violence/okinawa
+	name = "Окинава"
+	description = "Борьба за последний клочок земли происходит именно здесь."
+	mappath = "_maps/violence/violence9.dmm"
+	weight = 8
+	min_players = 0
+	max_players = 32
 	theme = VIOLENCE_THEME_STD

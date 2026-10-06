@@ -54,3 +54,18 @@ GLOBAL_VAR(violence_landmark)
 	addtimer(CALLBACK(src, PROC_REF(announce_map_loaded), current_map.name, current_map.description), 3 SECONDS)
 	if(!bounds)
 		CRASH("Loading Violence map failed!")
+
+// MARK: Landmark
+/obj/effect/landmark/start/combatant
+	name = "Combantant"
+	icon_state = JOB_ASSISTANT
+	jobspawn_override = TRUE
+	delete_after_roundstart = FALSE
+
+/obj/effect/landmark/start/combatant/red
+	name = JOB_COMBATANT_RED
+	color = "#ff0000"
+
+/obj/effect/landmark/start/combatant/blue
+	name = JOB_COMBATANT_BLUE
+	color = "#0000ff"
