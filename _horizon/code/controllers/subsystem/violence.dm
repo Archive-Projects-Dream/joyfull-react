@@ -548,6 +548,28 @@ SUBSYSTEM_DEF(violence)
 	message_admins(span_danger("VM: Current round [current_round] preparing!"))
 	if(current_round != 1)
 		for(var/mob/M in GLOB.player_list)
+			// [HORIZON-ADD] Гибнутые/дастленные бойцы становятся /mob/dead/observer
+			// (ghostize() в gib()/dust() создаёт призрака и удаляет тело).
+			// Раньше цикл пропускал их через if(!ishuman(M)) continue —
+			// и игрок застревал в призраке навсегда, не возвращаясь в лобби.
+			// Теперь обрабатываем observer отдельно: переносим в new_player.
+			if(isobserver(M))
+				var/mob/dead/observer/O = M
+				var/datum/violence_player/VP = vp_get_player(O.ckey)
+				if(!VP)
+					continue
+				// Сбрасываем покупки мёртвого игрока.
+				VP.saved_items = list()
+				VP.loadout_items = list()
+				SEND_SOUND(O, sound(null, channel = CHANNEL_EVENT_MUSIC))
+				var/mob/dead/new_player/NP = new()
+				if(O.mind)
+					O.mind.remove_all_antag_datums()
+					O.mind.transfer_to(NP)
+				else
+					NP.ckey = O.ckey
+				qdel(O)
+				continue
 			if(!ishuman(M))
 				continue
 			var/mob/living/carbon/human/H = M
