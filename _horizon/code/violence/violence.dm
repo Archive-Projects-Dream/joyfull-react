@@ -96,46 +96,27 @@
 	var/datum/violence_shop/shop = new(ckey)
 	shop.ui_interact(src)
 
-/client/proc/force_violence_map()
-	set category = "Адм.Насилие"
-	set name = "Violence Map"
-
+ADMIN_VERB(force_violence_map, R_FUN, "Violence Map", "Выбрать карту для следующего раунда Violence", "Admin.Violence")
 	var/list/maplist = list()
-
 	for(var/item in subtypesof(/datum/map_template/violence))
 		LAZYADD(maplist, item)
-
-	var/chosen_map = tgui_input_list(usr, "Maps?", "Gay Bitch Industries", maplist)
-
+	var/chosen_map = tgui_input_list(user, "Maps?", "Gay Bitch Industries", maplist)
 	if(!chosen_map)
 		return
-
 	SSviolence.forced_map = chosen_map
+	log_admin("[key_name(user)] устанавливает карту [chosen_map] для насилия.")
+	message_admins("[key_name_admin(user)] устанавливает карту [chosen_map] для насилия.")
 
-	log_admin("[key_name(src)] устанавливает карту [chosen_map] для насилия.")
-	message_admins("[key_name_admin(src)] устанавливает карту [chosen_map] для насилия.")
-
-/client/proc/force_violence_mode()
-	set category = "Адм.Насилие"
-	set name = "Violence Mode"
-
+ADMIN_VERB(force_violence_mode, R_FUN, "Violence Mode", "Выбрать игровой режим Violence (стенка на стенку / тэг-тим)", "Admin.Violence")
 	var/list/modelist = list(VIOLENCE_PLAYMODE_TEAMFIGHT, VIOLENCE_PLAYMODE_TAG)
-
-	var/chosen_mode = tgui_input_list(usr, "Modes?", "Cum Fuck Fuck Fuck Fuck", modelist)
-
+	var/chosen_mode = tgui_input_list(user, "Modes?", "Cum Fuck Fuck Fuck Fuck", modelist)
 	if(!chosen_mode)
 		return
-
 	SSviolence.playmode = chosen_mode
+	log_admin("[key_name(user)] выбирает режим [chosen_mode] для насилия.")
+	message_admins("[key_name_admin(user)] выбирает режим [chosen_mode] для насилия.")
 
-	log_admin("[key_name(src)] выбирает режим [chosen_mode] для насилия.")
-	message_admins("[key_name_admin(src)] выбирает режим [chosen_mode] для насилия.")
-
-/client/proc/violence_friendlyfire()
-	set category = "Адм.Насилие"
-	set name = "Violence Friendlyfire"
-
+ADMIN_VERB(violence_friendlyfire, R_FUN, "Violence Friendlyfire", "Переключить огонь по своим для режима Violence", "Admin.Violence")
 	SSviolence.friendlyfire = !SSviolence.friendlyfire
-
-	log_admin("[key_name(src)] [SSviolence.friendlyfire ? "включает" : "выключает"] огонь по своим для насилия.")
-	message_admins("[key_name_admin(src)] [SSviolence.friendlyfire ? "включает" : "выключает"] огонь по своим для насилия.")
+	log_admin("[key_name(user)] [SSviolence.friendlyfire ? "включает" : "выключает"] огонь по своим для насилия.")
+	message_admins("[key_name_admin(user)] [SSviolence.friendlyfire ? "включает" : "выключает"] огонь по своим для насилия.")
