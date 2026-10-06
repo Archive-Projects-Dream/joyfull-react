@@ -120,3 +120,22 @@ ADMIN_VERB(violence_friendlyfire, R_FUN, "Violence Friendlyfire", "Перекл�
 	SSviolence.friendlyfire = !SSviolence.friendlyfire
 	log_admin("[key_name(user)] [SSviolence.friendlyfire ? "включает" : "выключает"] огонь по своим для насилия.")
 	message_admins("[key_name_admin(user)] [SSviolence.friendlyfire ? "включает" : "выключает"] огонь по своим для насилия.")
+
+ADMIN_VERB(force_violence_round, R_ADMIN, "Force Violence Round", "Принудительно запустить режим Violence в следующем раунде (pre-game)", "Admin.Violence")
+	// Проверяем, что раунд еще не начался — violence может быть выбран только как roundstart ruleset.
+	if(SSticker.current_state >= GAME_STATE_PLAYING)
+		tgui_alert(user, "Раунд уже начался — Violence можно выбрать только до roundstart!", "Нельзя сменить режим")
+		return
+	// Чистим очередь ruleset'ов — violence это solo ruleset, он подавит любые другие попытки.
+	for(var/datum/dynamic_ruleset/queued as anything in SSdynamic.queued_rulesets)
+		SSdynamic.unqueue_ruleset(queued)
+		qdel(queued)
+	// Блокируем midround / latejoin rulesets — violence ведет свои раунды и не должен перекрываться всплывающими эвентами станции.
+	SSdynamic.rulesets_to_spawn[ROUNDSTART] = 1
+	SSdynamic.rulesets_to_spawn[LIGHT_MIDROUND] = 0
+	SSdynamic.rulesets_to_spawn[HEAVY_MIDROUND] = 0
+	SSdynamic.rulesets_to_spawn[LATEJOIN] = 0
+	// Заставляем dynamic взять именно violence — прямо в очередь.
+	SSdynamic.queue_ruleset(/datum/dynamic_ruleset/roundstart/violence)
+	log_admin("[key_name(user)] принудительно запускает режим Violence в следующем раунде.")
+	message_admins("[key_name_admin(user)] принудительно запускает режим Violence в следующем раунде. Правильный порядок запуска: ждать полного начала раунда (start game).")
