@@ -458,7 +458,7 @@ SUBSYSTEM_DEF(violence)
 			dead.mind.add_antag_datum(/datum/antagonist/combatant/red)
 			H.set_faction(list("combatant_red"))
 			H.w_uniform?.set_greyscale("#eb0c07")
-	H.revive(TRUE)
+	H.revive(HEAL_ALL)
 	H.equip_to_slot_or_del(new_card, ITEM_SLOT_ID)
 	new_card.update_label()
 	H.sec_hud_set_security_status()
@@ -595,7 +595,7 @@ SUBSYSTEM_DEF(violence)
 					continue
 				LAZYADD(VP.saved_items, I.type)
 			// Полное лечение.
-			H.revive(TRUE, excess_healing = INFINITY)
+			H.revive(HEAL_ALL, excess_healing = INFINITY)
 			// Телепорт на ландмарк команды.
 			var/turf/spawn_turf = get_team_spawn_turf(team)
 			if(spawn_turf)
