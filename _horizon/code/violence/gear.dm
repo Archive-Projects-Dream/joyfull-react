@@ -59,7 +59,7 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 /datum/violence_gear/melee/combat
 	name = "Боевой нож"
 	cost = 70
-	items = list(/obj/item/kitchen/knife/combat)
+	items = list(/obj/item/knife/combat)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/melee/bat
@@ -78,11 +78,11 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 	cat = "Пистолеты"
 
 /datum/violence_gear/pistol/handmade
-	name = "Самодельный"
+	name = ".38 Revolver"
 	cost = 200
 	items = list(
-		/obj/item/gun/ballistic/automatic/pistol/fallout/m9mm/handmade,
-		/obj/item/ammo_box/magazine/fallout/m9mm
+		/obj/item/gun/ballistic/revolver/c38,
+		/obj/item/ammo_box/magazine/internal/cylinder/rev38
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
@@ -90,38 +90,38 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 	name = "Пистолет"
 	cost = 250
 	items = list(
-		/obj/item/gun/ballistic/automatic/pistol/fallout/pistol45,
-		/obj/item/ammo_box/magazine/fallout/m45
+		/obj/item/gun/ballistic/automatic/pistol/hd_gun/ppk,
+		/obj/item/ammo_box/magazine/ppk22lr
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/pistol/mateba
-	name = "Матеба"
+	name = "Revolver Gado"
 	cost = 500
 	items = list(
-		/obj/item/gun/ballistic/revolver/mateba,
-		/obj/item/ammo_box/a357
+		/obj/item/gun/ballistic/revolver/hd_gun/gado,
+		/obj/item/ammo_box/speedloader/c357
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/pistol/deagle
-	name = "Пустынный орёл"
+	name = "Aniquilador .50"
 	cost = 750
 	items = list(
-		/obj/item/gun/ballistic/automatic/pistol/deagle,
-		/obj/item/ammo_box/magazine/m50
+		/obj/item/gun/ballistic/automatic/pistol/hd_gun/aniquilador,
+		/obj/item/ammo_box/magazine/aniquilador
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/rifle
 	cat = "Винтовки"
 
-/datum/violence_gear/rifle/HK416
-	name = "HK416"
+/datum/violence_gear/rifle/CTR2
+	name = "CTR2"
 	cost = 450
 	items = list(
-		/obj/item/gun/ballistic/automatic/HK416,
-		/obj/item/ammo_box/magazine/HK416
+		/obj/item/gun/ballistic/automatic/hd_gun/remis/smg/thump,
+		/obj/item/ammo_box/magazine/thump45
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
@@ -134,39 +134,49 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
-/datum/violence_gear/rifle/mp5
-	name = "MP5"
+/datum/violence_gear/rifle/r9saber
+	name = "R7 Saber"
 	cost = 550
 	items = list(
-		/obj/item/gun/ballistic/automatic/mp5,
-		/obj/item/ammo_box/magazine/mp5
+		/obj/item/gun/ballistic/automatic/hd_gun/remis/smg/solitario/suppressed,
+		/obj/item/ammo_box/magazine/hksmg380
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/rifle/assaultrifle
-	name = "Штурмовая винтовка"
-	cost = 600
+	name = "Assault Rifle 5.45mm"
+	cost = 750
 	items = list(
-		/obj/item/gun/ballistic/automatic/fallout/assaultrifle,
-		/obj/item/ammo_box/magazine/fallout/r20
+		/obj/item/gun/ballistic/automatic/hd_gun/remis/abyss/warfare,
+		/obj/item/ammo_box/magazine/a545
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
-/datum/violence_gear/rifle/M41A
-	name = "M41A"
-	cost = 625
+
+/datum/violence_gear/rifle/nk49
+	name = "NK-49"
+	cost = 600
 	items = list(
-		/obj/item/gun/ballistic/automatic/M41A,
-		/obj/item/ammo_box/magazine/m41a
+		/obj/item/gun/ballistic/automatic/hd_gun/remis/winter,
+		/obj/item/ammo_box/magazine/a556winter
+	)
+	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
+
+/datum/violence_gear/rifle/G36
+	name = "G36"
+	cost = 800
+	items = list(
+		/obj/item/gun/ballistic/automatic/hd_gun/remis/g36,
+		/obj/item/ammo_box/magazine/a556g36
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/rifle/z8
-	name = "Z8"
-	cost = 800
+	name = "JSD"
+	cost = 1000
 	items = list(
-		/obj/item/gun/ballistic/automatic/m90/unrestricted/z8,
-		/obj/item/ammo_box/magazine/a556carbine
+		/obj/item/gun/ballistic/automatic/hd_gun/remis/svd,
+		/obj/item/ammo_box/magazine/a762svd
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
@@ -186,24 +196,24 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 	name = "Дезинтегратор"
 	cost = 300
 	items = list(
-		/obj/item/gun/ballistic/shotgun/fallout/lever,
+		/obj/item/gun/ballistic/shotgun/hd_gun/denominator,
 		/obj/item/storage/box/lethalshot
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
-/datum/violence_gear/shotgun/bulldog
-	name = "Bulldog"
+/datum/violence_gear/shotgun/pashi
+	name = "Automatic Pashi"
 	cost = 325
 	items = list(
-		/obj/item/gun/ballistic/shotgun/bulldog/unrestricted,
-		/obj/item/ammo_box/magazine/m12g,
+		/obj/item/gun/ballistic/shotgun/hd_gun/abyss,
+		/obj/item/ammo_box/magazine/abyss_shotgun_drum,
 		/obj/item/storage/box/lethalshot
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/heavygun
 	cat = "Тяжёлое оружие"
-
+/*
 /datum/violence_gear/heavygun/hecate
 	name = "Hecate II"
 	cost = 450
@@ -212,13 +222,13 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 		/obj/item/ammo_box/magazine/sniper_rounds/penetrator
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
+*/
 
 /datum/violence_gear/heavygun/rocketlauncher
 	name = "PML-9"
 	cost = 500
 	items = list(
-		/obj/item/gun/ballistic/rocketlauncher/unrestricted,
-		/obj/item/ammo_casing/caseless/rocket
+		/obj/item/gun/ballistic/rocketlauncher/unrestricted
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE)
 
@@ -227,7 +237,7 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 	cost = 825
 	items = list(
 		/obj/item/gun/ballistic/automatic/l6_saw/unrestricted,
-		/obj/item/ammo_box/magazine/mm712x82
+		/obj/item/ammo_box/magazine/m7mm
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE)
 
@@ -238,9 +248,9 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 	name = "Бронежилет"
 	cost = 200
 	items = list(
-		/obj/item/clothing/suit/armor/vest/hecu,
-		/obj/item/clothing/mask/gas/heavy/m40,
-		/obj/item/clothing/head/helmet/hecu,
+		/obj/item/clothing/suit/armor/vest,
+		/obj/item/clothing/mask/gas,
+		/obj/item/clothing/head/helmet,
 		/obj/item/clothing/gloves/combat
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE)
@@ -249,21 +259,22 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 	name = "Пуленепробиваемый"
 	cost = 450
 	items = list(
-		/obj/item/clothing/suit/armor/bulletproof/hecu,
-		/obj/item/clothing/mask/gas/heavy/gp7vm,
-		/obj/item/clothing/head/helmet/alt/hecu,
+		/obj/item/clothing/suit/armor/bulletproof,
+		/obj/item/clothing/mask/gas/sechailer,
+		/obj/item/clothing/head/helmet/alt,
 		/obj/item/clothing/gloves/combat
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE)
 
+// MARL: СДЕЛАТЬ СТАТЫ ВЫШЕ ЧЕМ У БУЛЛЕТ
 /datum/violence_gear/armor/pcv
 	name = "PCV MARK II"
 	cost = 650
 	items = list(
-		/obj/item/clothing/suit/space/hev_suit/pcv,
+		/obj/item/clothing/head/helmet/marine/security,
 		/obj/item/clothing/gloves/combat,
-		/obj/item/clothing/mask/gas/heavy/m40,
-		/obj/item/clothing/head/helmet/space/hev_suit/pcv,
+		/obj/item/clothing/mask/gas/sechailer/swat/spacepol,
+		/obj/item/clothing/suit/armor/vest/marine/security,
 		/obj/item/clothing/shoes/combat/swat
 	)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE)
@@ -272,7 +283,7 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 	name = "Дедушка"
 	cost = 900
 	items = list(
-		/obj/item/clothing/suit/space/hardsuit/deathsquad,
+		/obj/item/mod/control/pre_equipped/apocryphal,
 		/obj/item/clothing/gloves/combat,
 		/obj/item/clothing/mask/gas/sechailer/swat,
 		/obj/item/clothing/shoes/combat/swat
@@ -285,7 +296,7 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 /datum/violence_gear/shield/buckler
 	name = "Деревянный щит"
 	cost = 200
-	items = list(/obj/item/shield/riot/buckler)
+	items = list(/obj/item/shield/buckler)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE)
 
 /datum/violence_gear/shield/riot
@@ -295,9 +306,9 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE)
 
 /datum/violence_gear/shield/kevlar
-	name = "Кевларовый щит"
+	name = "Ballistic shield"
 	cost = 600
-	items = list(/obj/item/shield/riot/kevlar)
+	items = list(/obj/item/shield/ballistic)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE)
 
 /datum/violence_gear/misc
@@ -350,31 +361,31 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 /datum/violence_gear/ammo/m9mm
 	name = "П. Обойма 9mm"
 	cost = 25
-	items = list(/obj/item/ammo_box/magazine/fallout/m9mm)
+	items = list(/obj/item/ammo_box/magazine/internal/cylinder/rev38)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/ammo/m45
 	name = "П. Обойма .45"
 	cost = 30
-	items = list(/obj/item/ammo_box/magazine/fallout/m45)
+	items = list(/obj/item/ammo_box/magazine/ppk22lr)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/ammo/a357
 	name = "П. Зарядник .357"
 	cost = 40
-	items = list(/obj/item/ammo_box/a357)
+	items = list(/obj/item/ammo_box/speedloader/c357)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/ammo/m50
 	name = "П. Обойма .50ae"
 	cost = 50
-	items = list(/obj/item/ammo_box/magazine/m50)
+	items = list(/obj/item/ammo_box/magazine/aniquilador)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
-/datum/violence_gear/ammo/HK416
-	name = "А. Магазин HK416"
+/datum/violence_gear/ammo/CTR2
+	name = "А. Магазин CTR2"
 	cost = 75
-	items = list(/obj/item/ammo_box/magazine/HK416)
+	items = list(/obj/item/ammo_box/magazine/thump45)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/ammo/smgm45
@@ -383,28 +394,28 @@ GLOBAL_LIST_EMPTY(violence_gear_datums)
 	items = list(/obj/item/ammo_box/magazine/smgm45)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
-/datum/violence_gear/ammo/MP5
-	name = "А. Магазин MP5"
+/datum/violence_gear/ammo/r9saber
+	name = "А. Магазин R9 Saber"
 	cost = 100
-	items = list(/obj/item/ammo_box/magazine/mp5)
+	items = list(/obj/item/ammo_box/magazine/hksmg380)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/ammo/r20
-	name = "А. Магазин 5.56mm"
+	name = "А. Магазин 5.45mm"
 	cost = 125
-	items = list(/obj/item/ammo_box/magazine/fallout/r20)
+	items = list(/obj/item/ammo_box/magazine/a545)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
-/datum/violence_gear/ammo/m41a
-	name = "А. Магазин 4.6x30mm"
+/datum/violence_gear/ammo/a556g36
+	name = "А. Магазин G36 5.56mm"
 	cost = 175
-	items = list(/obj/item/ammo_box/magazine/m41a)
+	items = list(/obj/item/ammo_box/magazine/a556g36)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
-/datum/violence_gear/ammo/a556carbine
-	name = "А. Магазин 6.8mm"
+/datum/violence_gear/ammo/a762svd
+	name = "А. Магазин 7.62mm"
 	cost = 150
-	items = list(/obj/item/ammo_box/magazine/a556carbine)
+	items = list(/obj/item/ammo_box/magazine/a762svd)
 	allowed_themes = list(VIOLENCE_THEME_STD, VIOLENCE_THEME_WARFARE, VIOLENCE_THEME_HOTLINE)
 
 /datum/violence_gear/random
