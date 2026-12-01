@@ -29,7 +29,7 @@
 	///The span applied to messages associated with this team.
 	var/team_span = ""
 	///assoc list for classes. If there's only one, it'll just equip. Otherwise, it lets you pick which outfit!
-	var/list/ctf_gear = list("Rifleman" = /datum/outfit/ctf, "Assaulter" = /datum/outfit/ctf/assault, "Marksman" = /datum/outfit/ctf/marksman)
+	var/list/ctf_gear = list("Rifleman" = /datum/outfit/ctf, "Assaulter" = /datum/outfit/ctf/assault, "Marksman" = /datum/outfit/ctf/marksman, "AK-545" = /datum/outfit/ctf/hd/ak, "Combat Shotgun" = /datum/outfit/ctf/hd/combat, "SVD" = /datum/outfit/ctf/hd/svd, "PPSh" = /datum/outfit/ctf/hd/ppsh) // [HORIZON-EDIT] GunRework: hd_gun presets
 	var/list/instagib_gear = list("Instagib" = /datum/outfit/ctf/instagib)
 	///Var that holds a copy of ctf_gear so that if instagib mode is enabled (overwritting ctf_gear) it can be reverted with this var.
 	var/list/default_gear = list()
@@ -53,7 +53,7 @@
 	icon_state = "syndbeacon"
 	team = RED_TEAM
 	team_span = "redteamradio"
-	ctf_gear = list("Rifleman" = /datum/outfit/ctf/red, "Assaulter" = /datum/outfit/ctf/assault/red, "Marksman" = /datum/outfit/ctf/marksman/red)
+	ctf_gear = list("Rifleman" = /datum/outfit/ctf/red, "Assaulter" = /datum/outfit/ctf/assault/red, "Marksman" = /datum/outfit/ctf/marksman/red, "AK-545" = /datum/outfit/ctf/red/hd/ak, "Combat Shotgun" = /datum/outfit/ctf/red/hd/combat, "SVD" = /datum/outfit/ctf/red/hd/svd, "PPSh" = /datum/outfit/ctf/red/hd/ppsh) // [HORIZON-EDIT] GunRework: hd_gun presets
 	instagib_gear = list("Instagib" = /datum/outfit/ctf/red/instagib)
 
 /obj/machinery/ctf/spawner/blue
@@ -61,7 +61,7 @@
 	icon_state = "bluebeacon"
 	team = BLUE_TEAM
 	team_span = "blueteamradio"
-	ctf_gear = list("Rifleman" = /datum/outfit/ctf/blue, "Assaulter" = /datum/outfit/ctf/assault/blue, "Marksman" = /datum/outfit/ctf/marksman/blue)
+	ctf_gear = list("Rifleman" = /datum/outfit/ctf/blue, "Assaulter" = /datum/outfit/ctf/assault/blue, "Marksman" = /datum/outfit/ctf/marksman/blue, "AK-545" = /datum/outfit/ctf/blue/hd/ak, "Combat Shotgun" = /datum/outfit/ctf/blue/hd/combat, "SVD" = /datum/outfit/ctf/blue/hd/svd, "PPSh" = /datum/outfit/ctf/blue/hd/ppsh) // [HORIZON-EDIT] GunRework: hd_gun presets
 	instagib_gear = list("Instagib" = /datum/outfit/ctf/blue/instagib)
 
 /obj/machinery/ctf/spawner/green
@@ -69,7 +69,7 @@
 	icon_state = "greenbeacon"
 	team = GREEN_TEAM
 	team_span = "greenteamradio"
-	ctf_gear = list("Rifleman" = /datum/outfit/ctf/green, "Assaulter" = /datum/outfit/ctf/assault/green, "Marksman" = /datum/outfit/ctf/marksman/green)
+	ctf_gear = list("Rifleman" = /datum/outfit/ctf/green, "Assaulter" = /datum/outfit/ctf/assault/green, "Marksman" = /datum/outfit/ctf/marksman/green, "AK-545" = /datum/outfit/ctf/green/hd/ak, "Combat Shotgun" = /datum/outfit/ctf/green/hd/combat, "SVD" = /datum/outfit/ctf/green/hd/svd, "PPSh" = /datum/outfit/ctf/green/hd/ppsh) // [HORIZON-EDIT] GunRework: hd_gun presets
 	instagib_gear = list("Instagib" = /datum/outfit/ctf/green/instagib)
 
 /obj/machinery/ctf/spawner/yellow
@@ -77,7 +77,7 @@
 	icon_state = "yellowbeacon"
 	team = YELLOW_TEAM
 	team_span = "yellowteamradio"
-	ctf_gear = list("Rifleman" = /datum/outfit/ctf/yellow, "Assaulter" = /datum/outfit/ctf/assault/yellow, "Marksman" = /datum/outfit/ctf/marksman/yellow)
+	ctf_gear = list("Rifleman" = /datum/outfit/ctf/yellow, "Assaulter" = /datum/outfit/ctf/assault/yellow, "Marksman" = /datum/outfit/ctf/marksman/yellow, "AK-545" = /datum/outfit/ctf/yellow/hd/ak, "Combat Shotgun" = /datum/outfit/ctf/yellow/hd/combat, "SVD" = /datum/outfit/ctf/yellow/hd/svd, "PPSh" = /datum/outfit/ctf/yellow/hd/ppsh) // [HORIZON-EDIT] GunRework: hd_gun presets
 	instagib_gear = list("Instagib" = /datum/outfit/ctf/yellow/instagib)
 
 /obj/machinery/ctf/spawner/attack_ghost(mob/user)

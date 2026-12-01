@@ -31,6 +31,7 @@
 /datum/outfit/ctf/post_equip(mob/living/carbon/human/human_to_equip, visuals_only=FALSE)
 	if(visuals_only)
 		return
+	give_hd_weapons(human_to_equip) // [HORIZON-ADD] GunRework: hd_gun presets
 	var/list/no_drops = list()
 
 	if(has_card)
