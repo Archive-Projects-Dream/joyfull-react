@@ -147,6 +147,7 @@
 			if(!body)
 				continue
 			team_alive[team] += body
+			to_chat(body, span_notice("You are fighting for the [team] team. Choose your class before the match starts."))
 			RegisterSignal(body, COMSIG_LIVING_DEATH, PROC_REF(on_fighter_death))
 			RegisterSignal(body, COMSIG_QDELETING, PROC_REF(on_fighter_death))
 			ADD_TRAIT(body, TRAIT_IMMOBILIZED, ARENA_TRAIT)
@@ -171,6 +172,7 @@
 		body.AddComponent(/datum/component/temporary_body, old_mind = old_mind, return_on_death = TRUE)
 	body.ckey = player_client.ckey
 	body.add_faction(team)
+	ADD_TRAIT(body, TRAIT_ARENA_PLAYER, ARENA_TRAIT)
 	bodies += body
 	body_teams[body] = team
 	return body
