@@ -43,9 +43,7 @@ SUBSYSTEM_DEF(arena)
 		else
 			match.abort("The Arena round has ended.")
 			match.stage = ARENA_STAGE_CLEANUP
-			match.cleanup()
-			match.stage = ARENA_STAGE_DONE
-			QDEL_NULL(match)
+			INVOKE_ASYNC(match, PROC_REF(cleanup))
 	roster = list()
 	spawn_points = list()
 	forced_map = null
