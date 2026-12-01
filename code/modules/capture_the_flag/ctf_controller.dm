@@ -211,7 +211,8 @@
 /datum/ctf_team/Destroy(force)
 	for(var/player in team_members)
 		var/datum/component/ctf_player/ctf_player = team_members[player]
-		ctf_player.end_game()
+		if(ctf_player)
+			ctf_player.end_game()
 	return ..()
 
 ///Increases this teams number of points by the provided amount.
@@ -223,14 +224,16 @@
 	points = 0
 	for(var/player in team_members)
 		var/datum/component/ctf_player/ctf_player = team_members[player]
-		ctf_player.end_game()
+		if(ctf_player)
+			ctf_player.end_game()
 	team_members = list()
 
 ///Sends a message to all players in this team.
 /datum/ctf_team/proc/message_team(message)
 	for(var/player in team_members)
 		var/datum/component/ctf_player/ctf_player = team_members[player]
-		ctf_player.send_message(message)
+		if(ctf_player)
+			ctf_player.send_message(message)
 
 ///Creates a CTF game with the provided team ID then returns a reference to the new controller. If a controller already exists provides a reference to it.
 /proc/create_ctf_game(game_id)
