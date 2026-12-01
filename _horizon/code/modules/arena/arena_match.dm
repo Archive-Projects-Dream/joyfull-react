@@ -1,27 +1,28 @@
-/// One match on one map. Created by SSarena, loads the map into a reservation, plays it and frees everything at the end.
+/// One arena match. Owns one lazy-map reservation and all temporary player state.
 /datum/arena_match
 	var/datum/lazy_template/arena/template
 	var/datum/turf_reservation/reservation
 	var/stage = ARENA_STAGE_LOADING
 	/// world.time at which the current stage ends
 	var/stage_end = 0
-	/// ckeys that were taken into this match
+	/// ckey -> preferred queue side (A, B, or auto)
 	var/list/roster
-	/// team -> list of ckeys
+	/// team -> list of ckeys assigned to this match
 	var/list/team_ckeys = list()
-	/// team -> list of bodies that are still alive (team fight only)
+	/// team -> bodies that are still alive (team fight only)
 	var/list/team_alive = list()
-	/// every body we created, so they can be removed at the end
+	/// Every temporary body created by this match
 	var/list/mob/living/carbon/human/bodies = list()
-	/// bodies that already got their class
+	/// Bodies that already received a class preset
 	var/list/equipped = list()
-	/// The ghost CTF game, only for CTF maps
+	/// Private CTF controller for arena maps
 	var/datum/ctf_controller/ctf
 	var/winner
+	var/cleanup_done = FALSE
 
-/datum/arena_match/New(datum/lazy_template/arena/template, list/roster)
-	src.template = template
-	src.roster = roster
+/datum/arena_match/New(datum/lazy_template/arena/new_template, list/new_roster)
+	template = new_template
+	roster = new_roster?.Copy() || list()
 
 /datum/arena_match/Destroy()
 	template = null
@@ -29,16 +30,23 @@
 	ctf = null
 	bodies = null
 	equipped = null
+	team_ckeys = null
+	team_alive = null
+	roster = null
 	return ..()
 
-/// Sleeps (map loading), call it with INVOKE_ASYNC.
+/// Sleeps while loading; always call through INVOKE_ASYNC.
 /datum/arena_match/proc/start()
+	if(QDELETED(src) || !template)
+		return
 	SSarena.clear_spawns()
 	reservation = template.lazy_load()
 	if(!reservation)
 		abort("The map could not be loaded.")
 		return
-	assign_teams()
+	if(!assign_teams())
+		abort("The loaded map does not provide the configured teams.")
+		return
 	announce(span_boldannounce("Arena: [template.name]. [template.description]"))
 	if(template.mode == ARENA_MODE_CTF)
 		start_ctf()
@@ -46,6 +54,8 @@
 		start_teamfight()
 
 /datum/arena_match/proc/abort(reason)
+	if(stage == ARENA_STAGE_ENDING || stage == ARENA_STAGE_CLEANUP || stage == ARENA_STAGE_DONE)
+		return
 	announce(span_warning("Arena: match cancelled. [reason]"))
 	stage = ARENA_STAGE_ENDING
 	stage_end = world.time
@@ -54,21 +64,45 @@
 /datum/arena_match/proc/announce(message)
 	to_chat(GLOB.player_list, message)
 
-/// Round robin over the shuffled roster. CTF uses the teams the map has, a team fight uses red and blue.
+/// Map queue-side preferences (A/B) onto the actual team identifiers used by the loaded map.
 /datum/arena_match/proc/assign_teams()
-	var/list/teams = list(ARENA_TEAM_RED, ARENA_TEAM_BLUE)
+	var/list/teams = template.team_order?.Copy()
 	if(template.mode == ARENA_MODE_CTF)
-		ctf = GLOB.ctf_games[CTF_GHOST_CTF_GAME_ID]
-		teams = ctf ? assoc_to_keys(ctf.teams) : list()
+		ctf = GLOB.ctf_games[CTF_ARENA_GAME_ID]
+		if(!ctf)
+			return FALSE
+		for(var/team in teams)
+			if(!(team in ctf.teams))
+				return FALSE
 	if(length(teams) < 2)
-		return
-	var/list/shuffled = shuffle(roster.Copy())
+		return FALSE
+
 	for(var/team in teams)
 		team_ckeys[team] = list()
-	var/index = 0
-	for(var/ckey in shuffled)
-		team_ckeys[teams[(index % length(teams)) + 1]] += ckey
-		index++
+
+	var/list/auto_queue = list()
+	for(var/ckey in roster)
+		var/preference = roster[ckey]
+		if(preference == ARENA_QUEUE_TEAM_A)
+			team_ckeys[teams[1]] += ckey
+		else if(preference == ARENA_QUEUE_TEAM_B)
+			team_ckeys[teams[2]] += ckey
+		else
+			auto_queue += ckey
+
+	for(var/ckey in shuffle(auto_queue))
+		var/min_count = INFINITY
+		var/list/least_populated = list()
+		for(var/team in teams)
+			var/team_size = length(team_ckeys[team])
+			if(team_size < min_count)
+				min_count = team_size
+				least_populated = list(team)
+			else if(team_size == min_count)
+				least_populated += team
+		team_ckeys[pick(least_populated)] += ckey
+
+	return TRUE
 
 /datum/arena_match/proc/get_client(ckey)
 	var/client/player_client = GLOB.directory[ckey]
@@ -79,59 +113,83 @@
 // MARK: Team fight
 /datum/arena_match/proc/start_teamfight()
 	if(length(team_ckeys) < 2)
-		abort("The map has no teams.")
+		abort("The map has fewer than two teams.")
 		return
+
 	for(var/team in team_ckeys)
 		var/list/spawns = SSarena.spawn_points[team]?.Copy()
 		if(!length(spawns))
 			abort("The map has no spawn points for the [team] team.")
 			return
+
 		team_alive[team] = list()
 		for(var/ckey in team_ckeys[team])
 			var/client/player_client = get_client(ckey)
 			if(!player_client)
 				continue
-			var/mob/living/carbon/human/body = spawn_body(player_client, get_turf(pick(spawns)), team)
+			var/turf/spawn_turf = get_turf(pick(spawns))
+			if(!spawn_turf)
+				continue
+			var/mob/living/carbon/human/body = spawn_body(player_client, spawn_turf, team)
+			if(!body)
+				continue
 			team_alive[team] += body
 			RegisterSignal(body, COMSIG_LIVING_DEATH, PROC_REF(on_fighter_death))
 			RegisterSignal(body, COMSIG_QDELETING, PROC_REF(on_fighter_death))
 			ADD_TRAIT(body, TRAIT_IMMOBILIZED, ARENA_TRAIT)
 			INVOKE_ASYNC(src, PROC_REF(pick_class), body, team)
+
 	stage = ARENA_STAGE_FREEZE
 	stage_end = world.time + ARENA_FREEZE_TIME
-	announce(span_notice("Arena: pick a class, the fight starts in [DisplayTimeText(ARENA_FREEZE_TIME)]."))
+	announce(span_notice("Arena: pick a class. The fight starts in [DisplayTimeText(ARENA_FREEZE_TIME)]."))
 
 /datum/arena_match/proc/spawn_body(client/player_client, turf/where, team)
+	if(!player_client || !where || !isobserver(player_client.mob))
+		return null
+
 	var/mob/living/carbon/human/body = new(where)
 	player_client.prefs.safe_transfer_prefs_to(body, is_antag = TRUE)
 	if(body.dna.species.outfit_important_for_life)
 		body.set_species(/datum/species/human)
+
+	// Attach before assigning the client, matching the CTF temporary-body lifecycle.
 	var/datum/mind/old_mind = player_client.mob.mind
-	body.PossessByPlayer(player_client.ckey)
 	if(old_mind)
 		body.AddComponent(/datum/component/temporary_body, old_mind = old_mind, return_on_death = TRUE)
+	body.ckey = player_client.ckey
 	body.add_faction(team)
 	bodies += body
 	return body
 
-/// Radial menu with the hd_gun presets of CTF, the first one is the default when nothing was picked.
+/// Pick one of the HD CTF presets. Cancelling the radial menu falls back to AK-545.
 /datum/arena_match/proc/pick_class(mob/living/carbon/human/body, team)
 	var/static/list/class_keys = list("AK-545" = "ak", "Combat Shotgun" = "combat", "SVD" = "svd", "PPSh" = "ppsh")
+	if(QDELETED(body) || stage != ARENA_STAGE_FREEZE)
+		return
+
 	var/list/options = list()
 	var/list/outfits = list()
 	for(var/class_name in class_keys)
-		var/datum/outfit/ctf/class = text2path("/datum/outfit/ctf/[team]/hd/[class_keys[class_name]]")
-		outfits[class_name] = class
+		var/datum/outfit/ctf/class_type = text2path("/datum/outfit/ctf/[team]/hd/[class_keys[class_name]]")
+		if(!class_type)
+			continue
+		outfits[class_name] = class_type
 		var/datum/radial_menu_choice/option = new
-		option.image = image(icon = initial(class.icon), icon_state = initial(class.icon_state))
-		option.info = span_boldnotice("[initial(class.class_description)]")
+		option.image = image(icon = initial(class_type.icon), icon_state = initial(class_type.icon_state))
+		option.info = span_boldnotice("[initial(class_type.class_description)]")
 		options[class_name] = option
+
 	var/choice = show_radial_menu(body, body, options, radius = 38, require_near = FALSE)
 	if(QDELETED(body) || stage != ARENA_STAGE_FREEZE || (body in equipped))
 		return
-	equip_class(body, outfits[choice] || outfits[outfits[1]])
+
+	var/datum/outfit/chosen_outfit = outfits[choice] || outfits["AK-545"]
+	if(chosen_outfit)
+		equip_class(body, chosen_outfit)
 
 /datum/arena_match/proc/equip_class(mob/living/carbon/human/body, outfit_type)
+	if(QDELETED(body) || !outfit_type || (body in equipped))
+		return
 	equipped += body
 	body.equipOutfit(outfit_type)
 
@@ -144,22 +202,29 @@
 // MARK: CTF
 /datum/arena_match/proc/start_ctf()
 	if(!ctf || length(ctf.teams) < 2)
-		abort("The map has no CTF teams.")
+		abort("The arena CTF map has no valid teams.")
 		return
+
 	var/datum/lazy_template/arena/ctf/ctf_template = template
 	ctf.setup_rules(ctf_template.points_to_win)
 	RegisterSignal(ctf, COMSIG_CTF_VICTORY, PROC_REF(on_ctf_victory))
 	ctf.start_ctf()
+
 	for(var/team in team_ckeys)
 		var/datum/ctf_team/ctf_team = ctf.teams[team]
+		if(!ctf_team?.spawner)
+			abort("The [team] CTF team has no spawn controller.")
+			return
 		for(var/ckey in team_ckeys[team])
 			var/client/player_client = get_client(ckey)
 			if(!player_client)
 				continue
-			ctf.add_player(team, ckey)
-			INVOKE_ASYNC(ctf_team.spawner, TYPE_PROC_REF(/obj/machinery/ctf/spawner, spawn_team_member), player_client)
+			// The spawner creates and registers the CTF player component itself.
+			INVOKE_ASYNC(ctf_team.spawner, TYPE_PROC_REF(/obj/machinery/ctf/spawner, spawn_team_member), player_client, null, TRUE)
+
 	stage = ARENA_STAGE_ACTIVE
 	stage_end = world.time + ARENA_CTF_TIME
+	announce(span_notice("Arena CTF is live. First team to [ctf_template.points_to_win] captures wins."))
 
 /datum/arena_match/proc/on_ctf_victory(datum/source, winning_team)
 	SIGNAL_HANDLER
@@ -175,7 +240,8 @@
 			check_end()
 		if(ARENA_STAGE_ENDING)
 			if(world.time >= stage_end)
-				INVOKE_ASYNC(src, PROC_REF(cleanup))
+				stage = ARENA_STAGE_CLEANUP
+				cleanup()
 				stage = ARENA_STAGE_DONE
 
 /datum/arena_match/proc/begin_fighting()
@@ -183,7 +249,10 @@
 		if(QDELETED(body))
 			continue
 		if(!(body in equipped))
-			equip_class(body, text2path("/datum/outfit/ctf/[get_team(body)]/hd/ak"))
+			var/team = get_team(body)
+			var/datum/outfit/default_outfit = text2path("/datum/outfit/ctf/[team]/hd/ak")
+			if(default_outfit)
+				equip_class(body, default_outfit)
 		REMOVE_TRAIT(body, TRAIT_IMMOBILIZED, ARENA_TRAIT)
 	stage = ARENA_STAGE_ACTIVE
 	stage_end = world.time + ARENA_TEAMFIGHT_TIME
@@ -198,8 +267,20 @@
 /datum/arena_match/proc/check_end()
 	if(template.mode == ARENA_MODE_CTF)
 		if(world.time >= stage_end)
-			finish(null)
+			var/best_team
+			var/best_score = -1
+			var/tied = FALSE
+			for(var/team in ctf.teams)
+				var/score = ctf.get_points(team)
+				if(score > best_score)
+					best_score = score
+					best_team = team
+					tied = FALSE
+				else if(score == best_score)
+					tied = TRUE
+			finish(tied ? null : best_team)
 		return
+
 	var/list/teams_left = list()
 	for(var/team in team_alive)
 		if(length(team_alive[team]))
@@ -208,22 +289,21 @@
 		finish(length(teams_left) ? teams_left[1] : null)
 		return
 	if(world.time >= stage_end)
-		// time is out: more survivors win, equal is a draw
 		var/best_team
-		var/best_count = 0
-		var/tie = FALSE
+		var/best_count = -1
+		var/tied = FALSE
 		for(var/team in teams_left)
 			var/count = length(team_alive[team])
 			if(count > best_count)
 				best_team = team
 				best_count = count
-				tie = FALSE
+				tied = FALSE
 			else if(count == best_count)
-				tie = TRUE
-		finish(tie ? null : best_team)
+				tied = TRUE
+		finish(tied ? null : best_team)
 
 /datum/arena_match/proc/finish(winning_team)
-	if(stage == ARENA_STAGE_ENDING || stage == ARENA_STAGE_DONE)
+	if(stage == ARENA_STAGE_ENDING || stage == ARENA_STAGE_CLEANUP || stage == ARENA_STAGE_DONE)
 		return
 	stage = ARENA_STAGE_ENDING
 	stage_end = world.time + 8 SECONDS
@@ -234,29 +314,45 @@
 	else
 		announce(span_boldannounce("Arena: a draw."))
 
-/// Sleeps (reservation wipe), call it with INVOKE_ASYNC.
 /datum/arena_match/proc/cleanup()
+	if(cleanup_done)
+		return
+	cleanup_done = TRUE
+
 	if(ctf)
 		UnregisterSignal(ctf, COMSIG_CTF_VICTORY)
 		ctf.stop_ctf()
+
 	for(var/mob/living/carbon/human/body as anything in bodies)
 		if(!QDELETED(body))
-			qdel(body) // temporary_body puts the player back into the ghost
+			qdel(body)
+
 	if(reservation)
-		// ghosts watching the map must not be swept away with it
+		// Ghosts observing from inside the map must be moved before its turf block is released.
 		var/turf/safe_turf = get_safe_turf()
-		for(var/mob/dead/observer/ghost in GLOB.player_list)
-			if(in_reservation(ghost))
-				ghost.forceMove(safe_turf)
+		if(safe_turf)
+			for(var/mob/dead/observer/ghost in GLOB.player_list)
+				if(in_reservation(ghost))
+					ghost.forceMove(safe_turf)
 		template.reservations -= reservation
 		qdel(reservation)
 		reservation = null
+
 	SSarena.clear_spawns()
 
 /datum/arena_match/proc/get_safe_turf()
-	return get_turf(pick(GLOB.newplayer_start)) || locate(world.maxx / 2, world.maxy / 2, SSmapping.station_start)
+	var/turf/safe_turf = get_turf(pick(GLOB.newplayer_start))
+	if(safe_turf)
+		return safe_turf
+	if(SSmapping.station_start)
+		safe_turf = locate(round(world.maxx / 2), round(world.maxy / 2), SSmapping.station_start)
+	if(!safe_turf)
+		safe_turf = locate(1, 1, 1)
+	return safe_turf
 
 /datum/arena_match/proc/in_reservation(atom/movable/thing)
+	if(!reservation || QDELETED(thing))
+		return FALSE
 	var/turf/thing_turf = get_turf(thing)
 	if(!thing_turf)
 		return FALSE
