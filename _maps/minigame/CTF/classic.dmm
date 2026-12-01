@@ -7,7 +7,7 @@
 /turf/open/floor/plating,
 /area/arena/ctf)
 "bp" = (
-/obj/item/ctf_flag/red,
+/obj/item/ctf_flag/arena/red,
 /turf/open/floor/circuit/green/anim,
 /area/arena/ctf)
 "bM" = (
@@ -246,7 +246,7 @@
 /turf/open/floor/circuit/green/anim,
 /area/arena/ctf)
 "yy" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/circuit/green/off,
 /area/arena/ctf)
 "zr" = (
@@ -265,7 +265,7 @@
 /turf/open/floor/iron/dark,
 /area/arena/ctf)
 "AI" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/circuit,
 /area/arena/ctf)
 "AJ" = (
@@ -359,7 +359,7 @@
 /turf/open/floor/circuit/green/off,
 /area/arena/ctf)
 "Gn" = (
-/obj/item/ctf_flag/blue,
+/obj/item/ctf_flag/arena/blue,
 /turf/open/floor/circuit/green/anim,
 /area/arena/ctf)
 "GW" = (
@@ -441,7 +441,7 @@
 /turf/open/floor/iron/dark,
 /area/arena/ctf)
 "LW" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/iron/bluespace,
 /area/arena/ctf)
 "Mb" = (
@@ -451,7 +451,7 @@
 /turf/open/floor/iron/dark,
 /area/arena/ctf)
 "Mz" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/circuit/red,
 /area/arena/ctf)
 "MR" = (
