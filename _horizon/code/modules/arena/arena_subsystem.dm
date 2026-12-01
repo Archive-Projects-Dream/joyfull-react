@@ -149,7 +149,8 @@ SUBSYSTEM_DEF(arena)
 		return forced_map.fits(player_count) ? forced_map : null
 
 	var/list/weighted = list()
-	for(var/key, template as anything in GLOB.lazy_templates)
+	for(var/template_key in GLOB.lazy_templates)
+		var/datum/lazy_template/template = GLOB.lazy_templates[template_key]
 		if(!istype(template, /datum/lazy_template/arena))
 			continue
 		var/datum/lazy_template/arena/candidate = template
@@ -300,7 +301,8 @@ ADMIN_VERB(arena_set_map, R_ADMIN, "Arena Map", "Pick the map of the next Arena 
 		tgui_alert(user, "Arena is not currently running.", "Arena")
 		return
 	var/list/choices = list()
-	for(var/key, template as anything in GLOB.lazy_templates)
+	for(var/template_key in GLOB.lazy_templates)
+		var/datum/lazy_template/template = GLOB.lazy_templates[template_key]
 		if(istype(template, /datum/lazy_template/arena))
 			var/datum/lazy_template/arena/arena_template = template
 			choices["[arena_template.name] ([arena_template.mode])"] = arena_template
