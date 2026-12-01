@@ -37,11 +37,15 @@ SUBSYSTEM_DEF(arena)
 	can_fire = FALSE
 	countdown_end = 0
 	if(match)
-		match.abort("The Arena round has ended.")
-		match.stage = ARENA_STAGE_CLEANUP
-		match.cleanup()
-		match.stage = ARENA_STAGE_DONE
-		QDEL_NULL(match)
+		if(match.stage == ARENA_STAGE_LOADING)
+			// lazy_load() can yield. Let start() release its reservation after it resumes.
+			match.cancel_requested = TRUE
+		else
+			match.abort("The Arena round has ended.")
+			match.stage = ARENA_STAGE_CLEANUP
+			match.cleanup()
+			match.stage = ARENA_STAGE_DONE
+			QDEL_NULL(match)
 	roster = list()
 	spawn_points = list()
 	forced_map = null
