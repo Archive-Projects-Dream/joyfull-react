@@ -170,7 +170,9 @@ SUBSYSTEM_DEF(arena)
 	spawn_points[spawn_point.team] += spawn_point
 
 /datum/controller/subsystem/arena/proc/unregister_spawn(obj/effect/landmark/arena_spawn/spawn_point)
-	spawn_points[spawn_point.team] -= spawn_point
+	var/list/team_spawns = spawn_points[spawn_point.team]
+	if(team_spawns)
+		team_spawns -= spawn_point
 
 /datum/controller/subsystem/arena/proc/clear_spawns()
 	spawn_points = list()
