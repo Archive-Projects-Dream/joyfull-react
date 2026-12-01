@@ -143,9 +143,12 @@
 		var/choice = show_radial_menu(new_team_member.mob, src, display_classes, radius = 38)
 		if(!choice && arena_override)
 			// An arena match must not leave a queued player without a class because they closed the menu.
-			for(var/class_name in ctf_gear)
-				choice = class_name
-				break
+			if("AK-545" in ctf_gear)
+				choice = "AK-545"
+			else
+				for(var/class_name in ctf_gear)
+					choice = class_name
+					break
 		if(!choice || (!arena_override && !(GLOB.ghost_role_flags & GHOSTROLE_MINIGAME)) || !isobserver(new_team_member.mob) || ctf_game.ctf_enabled == FALSE || !(new_team_member.ckey in ctf_game.get_players(team)))
 			return // picked nothing or the match no longer accepts this player
 
