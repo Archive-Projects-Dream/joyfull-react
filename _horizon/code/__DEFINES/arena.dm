@@ -29,6 +29,7 @@
 #define ARENA_CTF_TIME (20 MINUTES)
 
 #define ARENA_TRAIT "arena"
+#define TRAIT_ARENA_PLAYER "arena_player"
 
 /// from /datum/ctf_controller/victory(): (winning_team)
 #define COMSIG_CTF_VICTORY "ctf_victory"
