@@ -491,7 +491,7 @@
 /area/arena/ctf)
 "Qn" = (
 /obj/effect/turf_decal/tile/blue/full,
-/obj/item/ctf_flag/blue,
+/obj/item/ctf_flag/arena/blue,
 /turf/open/floor/iron/large,
 /area/arena/ctf)
 "Qp" = (
@@ -592,7 +592,7 @@
 /area/arena/ctf)
 "Ub" = (
 /obj/effect/turf_decal/tile/red/full,
-/obj/item/ctf_flag/red,
+/obj/item/ctf_flag/arena/red,
 /turf/open/floor/iron/large,
 /area/arena/ctf)
 "UD" = (
