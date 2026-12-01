@@ -166,7 +166,7 @@
 	finish(winning_team)
 
 // MARK: Flow
-/datum/arena_match/proc/process()
+/datum/arena_match/proc/run_stage()
 	switch(stage)
 		if(ARENA_STAGE_FREEZE)
 			if(world.time >= stage_end)

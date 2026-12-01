@@ -31,7 +31,7 @@ SUBSYSTEM_DEF(arena)
 
 /datum/controller/subsystem/arena/fire()
 	if(match)
-		match.process()
+		match.run_stage()
 		if(match.stage == ARENA_STAGE_DONE)
 			QDEL_NULL(match)
 			next_match_at = world.time + ARENA_INTERMISSION
@@ -45,7 +45,7 @@ SUBSYSTEM_DEF(arena)
 	if(length(ready) < ARENA_MIN_PLAYERS)
 		if(world.time >= last_waiting_notice + 1 MINUTES)
 			last_waiting_notice = world.time
-			to_chat(GLOB.observer_list, span_notice("Arena: waiting for players ([length(ready)]/[ARENA_MIN_PLAYERS]). Use \"Arena: Join\" in the Ghost tab."))
+			to_chat(GLOB.current_observers_list, span_notice("Arena: waiting for players ([length(ready)]/[ARENA_MIN_PLAYERS]). Use \"Arena: Join\" in the Ghost tab."))
 		return
 	var/datum/lazy_template/arena/chosen = pick_map(length(ready))
 	if(!chosen)
