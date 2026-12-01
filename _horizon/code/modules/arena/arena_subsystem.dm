@@ -77,10 +77,11 @@ SUBSYSTEM_DEF(arena)
 
 /datum/controller/subsystem/arena/proc/get_queue_count(side, exclude_ckey)
 	var/count = 0
-	for(var/ckey in roster)
+	var/list/ready = get_ready_roster()
+	for(var/ckey in ready)
 		if(ckey == exclude_ckey)
 			continue
-		if(roster[ckey] == side)
+		if(ready[ckey] == side)
 			count++
 	return count
 
@@ -199,6 +200,38 @@ SUBSYSTEM_DEF(arena)
 		to_chat(src, span_notice("You left the Arena queue."))
 	else
 		to_chat(src, span_notice("You are not in the Arena queue."))
+
+/mob/dead/observer/verb/arena_respawn()
+	set name = "Arena: Respawn"
+	set category = "Ghost"
+	set desc = "Respawn in your current Arena CTF team when the cooldown is over."
+	var/datum/arena_match/current_match = SSarena.match
+	if(!current_match || current_match.stage != ARENA_STAGE_ACTIVE || current_match.template.mode != ARENA_MODE_CTF || !current_match.ctf?.ctf_enabled)
+		to_chat(src, span_warning("There is no active Arena CTF match."))
+		return
+
+	var/player_team
+	for(var/team in current_match.team_ckeys)
+		if(ckey in current_match.team_ckeys[team])
+			player_team = team
+			break
+	if(!player_team)
+		to_chat(src, span_warning("You are not registered in the current Arena match."))
+		return
+
+	var/datum/component/ctf_player/player_component = current_match.ctf.get_player_component(player_team, ckey)
+	if(!player_component)
+		to_chat(src, span_warning("Your Arena team membership has expired."))
+		return
+	if(!player_component.can_respawn)
+		to_chat(src, span_warning("You cannot respawn yet."))
+		return
+	var/datum/ctf_team/team_datum = current_match.ctf.teams[player_team]
+	if(!team_datum?.spawner)
+		to_chat(src, span_warning("Your team's spawn controller is unavailable."))
+		return
+	INVOKE_ASYNC(team_datum.spawner, TYPE_PROC_REF(/obj/machinery/ctf/spawner, spawn_team_member), client, player_component, TRUE)
+	to_chat(src, span_notice("Respawning in the [player_team] team."))
 
 /mob/dead/observer/verb/arena_status()
 	set name = "Arena: Lobby Status"
