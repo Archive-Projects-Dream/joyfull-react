@@ -51,7 +51,6 @@
 		if(!QDELETED(src))
 			stage = ARENA_STAGE_CLEANUP
 			cleanup()
-			stage = ARENA_STAGE_DONE
 			if(SSarena.match == src)
 				QDEL_NULL(SSarena.match)
 		return
@@ -257,8 +256,7 @@
 		if(ARENA_STAGE_ENDING)
 			if(world.time >= stage_end)
 				stage = ARENA_STAGE_CLEANUP
-				cleanup()
-				stage = ARENA_STAGE_DONE
+				INVOKE_ASYNC(src, PROC_REF(cleanup))
 
 /datum/arena_match/proc/begin_fighting()
 	for(var/mob/living/carbon/human/body as anything in bodies)
@@ -352,6 +350,9 @@
 		reservation = null
 
 	SSarena.clear_spawns()
+	stage = ARENA_STAGE_DONE
+	if(!SSarena.can_fire && SSarena.match == src)
+		QDEL_NULL(SSarena.match)
 
 /datum/arena_match/proc/get_safe_turf()
 	var/turf/safe_turf = get_turf(pick(GLOB.newplayer_start))
