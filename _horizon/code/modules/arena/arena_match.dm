@@ -225,7 +225,8 @@
 			var/client/player_client = get_client(ckey)
 			if(!player_client)
 				continue
-			// The spawner creates and registers the CTF player component itself.
+			// The CTF spawner validates team membership before it creates the player component.
+			ctf.add_player(team, ckey)
 			INVOKE_ASYNC(ctf_team.spawner, TYPE_PROC_REF(/obj/machinery/ctf/spawner, spawn_team_member), player_client, null, TRUE)
 
 	stage = ARENA_STAGE_ACTIVE
