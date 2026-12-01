@@ -327,6 +327,19 @@
 	desc = "A yellow banner used to play capture the flag."
 	team = YELLOW_TEAM
 
+// Arena flags point at the isolated arena controller rather than the regular Ghost CTF game.
+/obj/item/ctf_flag/arena/red
+	parent_type = /obj/item/ctf_flag/red
+	game_id = CTF_ARENA_GAME_ID
+
+/obj/item/ctf_flag/arena/blue
+	parent_type = /obj/item/ctf_flag/blue
+	game_id = CTF_ARENA_GAME_ID
+
+/obj/item/ctf_flag/arena/green
+	parent_type = /obj/item/ctf_flag/green
+	game_id = CTF_ARENA_GAME_ID
+
 /obj/effect/ctf
 	density = FALSE
 	anchored = TRUE
@@ -450,6 +463,12 @@
 /obj/structure/barricade/security/ctf/make_debris()
 	new /obj/effect/ctf/dead_barricade(get_turf(src))
 
+/obj/structure/barricade/security/ctf/arena
+	parent_type = /obj/structure/barricade/security/ctf
+
+/obj/structure/barricade/security/ctf/arena/make_debris()
+	new /obj/effect/ctf/dead_barricade/arena(get_turf(src))
+
 /obj/effect/ctf/dead_barricade
 	name = "dead barrier"
 	desc = "It provided cover in fire fights. And now it's gone."
@@ -470,6 +489,15 @@
 /obj/effect/ctf/dead_barricade/proc/respawn()
 	if(!QDELETED(src))
 		new /obj/structure/barricade/security/ctf(get_turf(src))
+		qdel(src)
+
+/obj/effect/ctf/dead_barricade/arena
+	parent_type = /obj/effect/ctf/dead_barricade
+	game_id = CTF_ARENA_GAME_ID
+
+/obj/effect/ctf/dead_barricade/arena/respawn()
+	if(!QDELETED(src))
+		new /obj/structure/barricade/security/ctf/arena(get_turf(src))
 		qdel(src)
 
 /obj/structure/table/reinforced/ctf
