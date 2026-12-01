@@ -123,6 +123,11 @@
 			attack_ghost(ghost)
 
 /obj/machinery/ctf/spawner/proc/spawn_team_member(client/new_team_member, datum/component/ctf_player/ctf_player_component, arena_override = FALSE)
+	if(QDELETED(src) || !new_team_member || !new_team_member.mob || !isobserver(new_team_member.mob) || !ctf_game?.ctf_enabled || !(new_team_member.ckey in ctf_game.get_players(team)))
+		return
+	if(!arena_override && !(GLOB.ghost_role_flags & GHOSTROLE_MINIGAME))
+		return
+
 	var/datum/outfit/chosen_class
 
 	if(ctf_gear.len == 1) //no choices to make
@@ -149,12 +154,15 @@
 				for(var/class_name in ctf_gear)
 					choice = class_name
 					break
-		if(!choice || (!arena_override && !(GLOB.ghost_role_flags & GHOSTROLE_MINIGAME)) || !isobserver(new_team_member.mob) || ctf_game.ctf_enabled == FALSE || !(new_team_member.ckey in ctf_game.get_players(team)))
+		if(!choice || QDELETED(src) || !new_team_member?.mob || !isobserver(new_team_member.mob) || !ctf_game?.ctf_enabled || !(new_team_member.ckey in ctf_game.get_players(team)))
 			return // picked nothing or the match no longer accepts this player
 
 		chosen_class = ctf_gear[choice]
 
-	var/turf/spawn_point = pick(get_adjacent_open_turfs(get_turf(src)))
+	var/list/spawn_turfs = get_adjacent_open_turfs(get_turf(src))
+	if(!length(spawn_turfs))
+		return
+	var/turf/spawn_point = pick(spawn_turfs)
 	var/mob/living/carbon/human/player_mob = new(spawn_point)
 	new_team_member.prefs.safe_transfer_prefs_to(player_mob, is_antag = TRUE)
 	if(player_mob.dna.species.outfit_important_for_life)
@@ -174,6 +182,8 @@
 	else
 		player_mob.mind.TakeComponent(ctf_player_component)
 	player_mob.add_faction(team)
+	if(arena_override)
+		to_chat(player_mob, span_notice("You are fighting for the [team] team. Use Arena: Respawn in the Ghost tab after death when your cooldown ends."))
 	player_mob.equipOutfit(chosen_class)
 	player_mob.add_traits(player_traits, CAPTURE_THE_FLAG_TRAIT)
 	return player_mob //used in medisim_game.dm
