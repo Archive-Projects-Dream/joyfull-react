@@ -4,42 +4,42 @@
 	dir = 8
 	},
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/arena/ctf)
+/area/centcom/ctf)
 "bM" = (
 /obj/effect/turf_decal/stripes{
 	dir = 4
 	},
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "bT" = (
-/obj/machinery/ctf/spawner/arena/blue,
+/obj/machinery/ctf/spawner/blue,
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "da" = (
 /obj/structure/chair/comfy/brown{
 	dir = 4;
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "dx" = (
 /obj/structure/shipping_container/nanotrasen{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "eW" = (
 /turf/open/floor/iron/stairs/medium{
 	dir = 4
 	},
-/area/arena/ctf)
+/area/centcom/ctf)
 "fn" = (
 /obj/structure/steam_vent/fast{
 	resistance_flags = 115
 	},
 /turf/open/floor/plating,
-/area/arena/ctf)
+/area/centcom/ctf)
 "fp" = (
 /obj/structure/railing/corner{
 	dir = 4;
@@ -47,7 +47,7 @@
 	},
 /obj/effect/turf_decal/tile/dark_red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "fr" = (
 /obj/effect/turf_decal/stripes{
 	dir = 4
@@ -59,16 +59,16 @@
 	dir = 4
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "fA" = (
 /obj/structure/chair/sofa/bench/right{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "fH" = (
 /turf/open/floor/plating,
-/area/arena/ctf)
+/area/centcom/ctf)
 "gT" = (
 /obj/effect/turf_decal/stripes,
 /obj/effect/turf_decal/tile/dark/half{
@@ -76,21 +76,21 @@
 	},
 /obj/effect/turf_decal/tile/red/half,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "iK" = (
 /obj/effect/turf_decal/stripes{
 	dir = 10
 	},
 /obj/effect/turf_decal/tile/red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "jf" = (
 /obj/effect/turf_decal/stripes{
 	dir = 1
 	},
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "lB" = (
 /obj/structure/railing{
 	dir = 8;
@@ -98,47 +98,47 @@
 	},
 /obj/effect/turf_decal/tile/dark_blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "lF" = (
 /turf/open/floor/iron/stairs/right{
 	dir = 4
 	},
-/area/arena/ctf)
+/area/centcom/ctf)
 "lK" = (
 /obj/structure/trap/ctf/red,
 /obj/machinery/door/airlock/public/glass{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "mE" = (
 /turf/open/floor/iron/stairs/medium{
 	dir = 8
 	},
-/area/arena/ctf)
+/area/centcom/ctf)
 "no" = (
 /turf/open/floor/iron/dark/smooth_large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "nJ" = (
 /obj/structure/railing{
 	resistance_flags = 115
 	},
 /obj/effect/turf_decal/tile/dark_red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "oP" = (
 /obj/effect/turf_decal/stripes,
 /obj/effect/turf_decal/tile/red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "qH" = (
 /obj/effect/turf_decal/tile/red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "qM" = (
 /obj/machinery/atmospherics/components/unary/hypertorus/core,
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/arena/ctf)
+/area/centcom/ctf)
 "rJ" = (
 /obj/effect/turf_decal/stripes{
 	dir = 9
@@ -148,42 +148,42 @@
 	dir = 1
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "sa" = (
 /turf/open/floor/iron/stairs/left,
-/area/arena/ctf)
+/area/centcom/ctf)
 "tr" = (
 /turf/open/floor/iron/white/smooth_large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "tO" = (
 /obj/structure/railing{
 	resistance_flags = 115
 	},
 /obj/effect/turf_decal/tile/dark_blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "ua" = (
 /obj/effect/turf_decal/stripes/corner,
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "uo" = (
 /obj/effect/turf_decal/stripes{
 	dir = 5
 	},
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "uP" = (
 /obj/structure/chair/sofa/bench/left{
 	dir = 4;
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "ve" = (
 /turf/closed/indestructible/fakedoor,
-/area/arena/ctf)
+/area/centcom/ctf)
 "wk" = (
 /obj/effect/turf_decal/stripes{
 	dir = 1
@@ -195,20 +195,20 @@
 	dir = 4
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "wW" = (
 /obj/structure/chair/sofa/bench/left{
 	dir = 1;
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "xL" = (
 /obj/structure/table/wood{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "ya" = (
 /obj/effect/turf_decal/tile/dark/half{
 	dir = 4
@@ -217,26 +217,26 @@
 	dir = 8
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "yj" = (
 /obj/structure/chair/comfy/teal{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "ys" = (
 /turf/open/floor/iron/stairs/right,
-/area/arena/ctf)
+/area/centcom/ctf)
 "yA" = (
 /turf/closed/indestructible/riveted,
-/area/arena/ctf)
+/area/centcom/ctf)
 "yB" = (
 /obj/effect/turf_decal/stripes{
 	dir = 9
 	},
 /obj/effect/turf_decal/tile/red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "yC" = (
 /obj/structure/railing{
 	dir = 8;
@@ -247,7 +247,7 @@
 	},
 /obj/effect/turf_decal/tile/red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "zb" = (
 /obj/effect/turf_decal/stripes{
 	dir = 4
@@ -259,41 +259,41 @@
 	dir = 4
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "zd" = (
 /turf/template_noop,
 /area/template_noop)
 "zj" = (
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/arena/ctf)
+/area/centcom/ctf)
 "zB" = (
 /obj/effect/turf_decal/tile/dark/half,
 /obj/effect/turf_decal/tile/red/half{
 	dir = 1
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "AW" = (
 /obj/structure/chair/sofa/bench/left{
 	dir = 8;
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Bx" = (
 /obj/effect/turf_decal/stripes/corner{
 	dir = 1
 	},
 /obj/effect/turf_decal/tile/red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "BU" = (
 /obj/structure/chair/comfy/brown{
 	dir = 8;
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Cj" = (
 /obj/structure/railing{
 	dir = 1;
@@ -301,12 +301,12 @@
 	},
 /obj/effect/turf_decal/tile/dark_blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Dw" = (
 /obj/machinery/door/poddoor/shutters/indestructible/preopen,
 /obj/effect/turf_decal/tile/dark_red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Ea" = (
 /obj/structure/railing/corner{
 	dir = 8;
@@ -314,7 +314,7 @@
 	},
 /obj/effect/turf_decal/tile/dark_blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Ex" = (
 /obj/effect/turf_decal/stripes{
 	dir = 8
@@ -326,7 +326,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Fj" = (
 /obj/effect/turf_decal/stripes{
 	dir = 1
@@ -336,67 +336,67 @@
 	dir = 1
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Fu" = (
 /obj/structure/chair/comfy/teal{
 	dir = 1;
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Ga" = (
 /obj/structure/trap/ctf/blue,
 /obj/machinery/door/airlock/public/glass{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Go" = (
 /obj/structure/closet/secure_closet/medical3{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "GN" = (
 /obj/machinery/door/poddoor/shutters/indestructible,
 /turf/closed/indestructible/riveted,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Ia" = (
 /obj/structure/table{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Jh" = (
 /obj/effect/turf_decal/stripes{
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "JM" = (
 /obj/effect/turf_decal/stripes{
 	dir = 10
 	},
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Kq" = (
 /turf/open/floor/iron/stairs/left{
 	dir = 8
 	},
-/area/arena/ctf)
+/area/centcom/ctf)
 "KA" = (
-/obj/machinery/ctf/spawner/arena/red,
+/obj/machinery/ctf/spawner/red,
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "KL" = (
 /obj/effect/turf_decal/stripes{
 	dir = 4
 	},
 /obj/effect/turf_decal/tile/red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Md" = (
 /obj/effect/turf_decal/stripes{
 	dir = 8
@@ -408,32 +408,32 @@
 	dir = 8
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "ME" = (
 /obj/effect/turf_decal/tile/dark_red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "MG" = (
 /obj/structure/window/reinforced/fulltile/indestructible,
 /turf/open/floor/plating,
-/area/arena/ctf)
+/area/centcom/ctf)
 "MP" = (
 /obj/effect/turf_decal/tile/dark_blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "MS" = (
 /turf/open/floor/iron/stairs/medium,
-/area/arena/ctf)
+/area/centcom/ctf)
 "NF" = (
 /obj/machinery/door/poddoor/shutters/indestructible/preopen,
 /obj/effect/turf_decal/tile/dark_blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Or" = (
 /turf/open/floor/iron/stairs/medium{
 	dir = 1
 	},
-/area/arena/ctf)
+/area/centcom/ctf)
 "OW" = (
 /obj/structure/railing{
 	dir = 4;
@@ -444,7 +444,7 @@
 	},
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Pj" = (
 /obj/structure/railing{
 	dir = 4;
@@ -452,17 +452,17 @@
 	},
 /obj/effect/turf_decal/tile/dark_red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Pk" = (
 /turf/open/floor/iron/stairs/right{
 	dir = 1
 	},
-/area/arena/ctf)
+/area/centcom/ctf)
 "Px" = (
 /turf/open/floor/iron/stairs/right{
 	dir = 8
 	},
-/area/arena/ctf)
+/area/centcom/ctf)
 "PB" = (
 /obj/structure/railing{
 	dir = 1;
@@ -470,30 +470,30 @@
 	},
 /obj/effect/turf_decal/tile/dark_red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "PH" = (
 /obj/structure/chair/sofa/bench/right{
 	dir = 4;
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "PP" = (
 /obj/effect/turf_decal/stripes{
 	dir = 1
 	},
 /obj/effect/turf_decal/tile/red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Qi" = (
 /obj/machinery/door/poddoor/shutters/indestructible/preopen,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Qn" = (
 /obj/effect/turf_decal/tile/blue/full,
-/obj/item/ctf_flag/arena/blue,
+/obj/item/ctf_flag/blue,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Qp" = (
 /obj/effect/turf_decal/stripes,
 /obj/effect/turf_decal/tile/dark{
@@ -503,35 +503,35 @@
 	dir = 8
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Qr" = (
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "QO" = (
 /obj/structure/shipping_container/gorlex/red{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "QU" = (
 /obj/effect/turf_decal/stripes,
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "QY" = (
 /obj/structure/chair/sofa/bench/right{
 	dir = 8;
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Rf" = (
 /obj/effect/turf_decal/stripes{
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Rh" = (
 /obj/structure/window/reinforced/fulltile{
 	max_integrity = 5000;
@@ -539,7 +539,7 @@
 	atom_integrity = 5000
 	},
 /turf/open/floor/plating,
-/area/arena/ctf)
+/area/centcom/ctf)
 "RG" = (
 /obj/effect/turf_decal/stripes{
 	dir = 6
@@ -549,18 +549,18 @@
 	},
 /obj/effect/turf_decal/tile/red/anticorner,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "RL" = (
 /obj/machinery/atmospherics/components/unary/hypertorus/waste_output{
 	dir = 4
 	},
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/arena/ctf)
+/area/centcom/ctf)
 "RX" = (
 /turf/open/floor/iron/stairs/left{
 	dir = 4
 	},
-/area/arena/ctf)
+/area/centcom/ctf)
 "Se" = (
 /obj/effect/turf_decal/tile/dark/half{
 	dir = 8
@@ -569,78 +569,78 @@
 	dir = 4
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Tc" = (
 /obj/structure/chair/sofa/bench/left{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Ty" = (
 /obj/effect/turf_decal/stripes{
 	dir = 5
 	},
 /obj/effect/turf_decal/tile/red/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "TB" = (
 /obj/effect/turf_decal/tile/dark{
 	dir = 1
 	},
 /obj/effect/turf_decal/tile/blue/anticorner,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Ub" = (
 /obj/effect/turf_decal/tile/red/full,
-/obj/item/ctf_flag/arena/red,
+/obj/item/ctf_flag/red,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "UD" = (
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "VK" = (
 /obj/effect/turf_decal/tile/dark/half{
 	dir = 1
 	},
 /obj/effect/turf_decal/tile/blue/half,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "VS" = (
 /turf/open/floor/iron/stairs/left{
 	dir = 1
 	},
-/area/arena/ctf)
+/area/centcom/ctf)
 "XC" = (
 /obj/machinery/rnd/server{
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "XE" = (
 /obj/effect/turf_decal/stripes{
 	dir = 6
 	},
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Yp" = (
 /obj/effect/turf_decal/tile/dark,
 /obj/effect/turf_decal/tile/red/anticorner{
 	dir = 1
 	},
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 "YZ" = (
 /obj/structure/chair/sofa/bench/right{
 	dir = 1;
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white,
-/area/arena/ctf)
+/area/centcom/ctf)
 "Zp" = (
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/large,
-/area/arena/ctf)
+/area/centcom/ctf)
 
 (1,1,1) = {"
 zd
