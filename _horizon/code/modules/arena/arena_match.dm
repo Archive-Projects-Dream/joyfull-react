@@ -21,6 +21,7 @@
 	var/datum/ctf_controller/ctf
 	var/winner
 	var/cleanup_done = FALSE
+	var/cancel_requested = FALSE
 
 /datum/arena_match/New(datum/lazy_template/arena/new_template, list/new_roster)
 	template = new_template
@@ -46,6 +47,14 @@
 		return
 	SSarena.clear_spawns()
 	reservation = template.lazy_load()
+	if(cancel_requested || QDELETED(src) || !SSarena.can_fire)
+		if(!QDELETED(src))
+			stage = ARENA_STAGE_CLEANUP
+			cleanup()
+			stage = ARENA_STAGE_DONE
+			if(SSarena.match == src)
+				QDEL_NULL(SSarena.match)
+		return
 	if(!reservation)
 		abort("The map could not be loaded.")
 		return
