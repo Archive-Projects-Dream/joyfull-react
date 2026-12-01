@@ -2,7 +2,8 @@
 /datum/unit_test/arena_team_assignment
 
 /datum/unit_test/arena_team_assignment/Run()
-	var/datum/lazy_template/arena/teamfight/training_ground/test_template = new
+	var/datum/lazy_template/arena/test_template = GLOB.lazy_templates["arena_training_ground"]
+	TEST_ASSERT(istype(test_template, /datum/lazy_template/arena/teamfight/training_ground), "The Arena training map template should be registered.")
 	var/list/test_roster = list(
 		"arena_test_a" = ARENA_QUEUE_TEAM_A,
 		"arena_test_b" = ARENA_QUEUE_TEAM_B,
