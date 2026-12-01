@@ -149,6 +149,7 @@
 	clear_control_points()
 	respawn_barricades()
 	var/datum/ctf_team/winning_ctf_team = teams[winning_team]
+	SEND_SIGNAL(src, COMSIG_CTF_VICTORY, winning_team) // [HORIZON-ADD] Arena
 	for(var/team in teams)
 		var/datum/ctf_team/ctf_team = teams[team]
 		ctf_team.message_team("<span class='narsie [winning_ctf_team.team_span]'>[winning_team] team wins!</span>")
