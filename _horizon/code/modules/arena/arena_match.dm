@@ -283,6 +283,18 @@
 
 /datum/arena_match/proc/check_end()
 	if(template.mode == ARENA_MODE_CTF)
+		// A disconnected team forfeits; ghosts waiting for their respawn cooldown still count.
+		var/list/connected_teams = list()
+		for(var/team in ctf.teams)
+			var/datum/ctf_team/ctf_team = ctf.teams[team]
+			for(var/ckey in ctf_team.team_members)
+				if(GLOB.directory[ckey])
+					connected_teams += team
+					break
+		if(length(connected_teams) <= 1)
+			finish(length(connected_teams) ? connected_teams[1] : null)
+			return
+
 		if(world.time >= stage_end)
 			var/best_team
 			var/best_score = -1
@@ -297,6 +309,12 @@
 					tied = TRUE
 			finish(tied ? null : best_team)
 		return
+
+	// An abandoned body must not keep a team alive after its player disconnects.
+	for(var/team in team_alive)
+		for(var/mob/living/carbon/human/body as anything in team_alive[team].Copy())
+			if(QDELETED(body) || !body.client)
+				team_alive[team] -= body
 
 	var/list/teams_left = list()
 	for(var/team in team_alive)
