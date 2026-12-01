@@ -60,7 +60,8 @@
 	if(!assign_teams())
 		abort("The loaded map does not provide the configured teams.")
 		return
-	announce(span_boldannounce("Arena: [template.name]. [template.description]"))
+	var/list/teams = template.team_order
+	announce(span_boldannounce("Arena: [template.name]. [template.description] Team A: [teams[1]], Team B: [teams[2]]."))
 	if(template.mode == ARENA_MODE_CTF)
 		start_ctf()
 	else
@@ -321,6 +322,7 @@
 /datum/arena_match/proc/finish(winning_team)
 	if(stage == ARENA_STAGE_ENDING || stage == ARENA_STAGE_CLEANUP || stage == ARENA_STAGE_DONE)
 		return
+	SSarena.matches_played++
 	stage = ARENA_STAGE_ENDING
 	stage_end = world.time + 8 SECONDS
 	winner = winning_team
