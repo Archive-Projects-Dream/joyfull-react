@@ -282,7 +282,7 @@ ADMIN_VERB(force_arena_round, R_ADMIN, "Force Arena Round", "Run the arena mode 
 	if(SSticker.current_state >= GAME_STATE_PLAYING)
 		tgui_alert(user, "The round has already started, the arena can only be chosen before roundstart.", "Too late")
 		return
-	for(var/datum/dynamic_ruleset/roundstart/queued as anything in SSdynamic.queued_rulesets)
+	for(var/datum/dynamic_ruleset/queued as anything in SSdynamic.queued_rulesets)
 		SSdynamic.unqueue_ruleset(queued)
 		qdel(queued)
 	SSdynamic.rulesets_to_spawn[ROUNDSTART] = 1
