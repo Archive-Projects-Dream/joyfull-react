@@ -4,40 +4,40 @@
 	dir = 8
 	},
 /turf/open/floor/mineral/titanium/yellow,
-/area/centcom/ctf)
+/area/arena/ctf)
 "av" = (
 /obj/structure/barricade/security/ctf,
 /turf/open/floor/mineral/titanium/yellow,
-/area/centcom/ctf)
+/area/arena/ctf)
 "bh" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "bN" = (
 /obj/effect/turf_decal/siding/purple/corner{
 	dir = 4
 	},
 /turf/open/floor/mineral/titanium/purple,
-/area/centcom/ctf)
+/area/arena/ctf)
 "cb" = (
 /obj/effect/turf_decal/tile/green/anticorner/contrasted,
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "ck" = (
 /turf/closed/indestructible/syndicate,
-/area/centcom/ctf)
+/area/arena/ctf)
 "cl" = (
 /obj/machinery/power/shuttle_engine/heater{
 	dir = 8
 	},
 /turf/closed/indestructible/syndicate,
-/area/centcom/ctf)
+/area/arena/ctf)
 "cu" = (
-/obj/machinery/ctf/spawner/green,
+/obj/machinery/ctf/spawner/arena/green,
 /turf/open/floor/circuit/green,
-/area/centcom/ctf)
+/area/arena/ctf)
 "cy" = (
 /obj/machinery/computer{
 	dir = 8;
@@ -47,21 +47,21 @@
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "cK" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle/indestructible,
 /turf/open/floor/plating,
-/area/centcom/ctf)
+/area/arena/ctf)
 "cO" = (
 /obj/item/ctf_flag/green,
 /turf/open/floor/circuit/green/anim,
-/area/centcom/ctf)
+/area/arena/ctf)
 "ds" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "dt" = (
 /obj/structure/window/reinforced/spawner/directional/north{
 	resistance_flags = 64
@@ -71,7 +71,7 @@
 	},
 /obj/structure/flora/bush/flowers_yw/style_random,
 /turf/open/floor/grass,
-/area/centcom/ctf)
+/area/arena/ctf)
 "dS" = (
 /obj/machinery/computer{
 	dir = 4;
@@ -81,25 +81,25 @@
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "es" = (
 /obj/machinery/computer{
 	dir = 4;
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "eM" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 1;
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "fa" = (
 /obj/machinery/power/shuttle_engine/huge,
 /turf/template_noop,
-/area/centcom/ctf)
+/area/arena/ctf)
 "fj" = (
 /obj/structure/table/abductor,
 /obj/effect/light_emitter{
@@ -107,7 +107,7 @@
 	set_luminosity = 4
 	},
 /turf/open/floor/plating/abductor2,
-/area/centcom/ctf)
+/area/arena/ctf)
 "fl" = (
 /obj/structure/table/abductor,
 /obj/effect/light_emitter{
@@ -115,43 +115,43 @@
 	set_luminosity = 4
 	},
 /turf/open/floor/plating/abductor,
-/area/centcom/ctf)
+/area/arena/ctf)
 "fS" = (
 /turf/closed/indestructible/alien,
-/area/centcom/ctf)
+/area/arena/ctf)
 "fU" = (
 /turf/closed/indestructible/riveted/plastinum,
-/area/centcom/ctf)
+/area/arena/ctf)
 "gr" = (
 /obj/effect/turf_decal/siding/purple{
 	dir = 4
 	},
 /turf/open/floor/mineral/titanium/purple,
-/area/centcom/ctf)
+/area/arena/ctf)
 "gw" = (
 /obj/structure/barricade/security/ctf,
 /turf/open/floor/mineral/titanium/tiled,
-/area/centcom/ctf)
+/area/arena/ctf)
 "gC" = (
 /obj/structure/table/reinforced/ctf,
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "hc" = (
 /turf/template_noop,
 /area/template_noop)
 "ho" = (
 /turf/open/floor/circuit/off,
-/area/centcom/ctf)
+/area/arena/ctf)
 "hQ" = (
 /obj/structure/table/reinforced/ctf,
 /obj/effect/turf_decal/trimline/red/warning{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "hW" = (
 /turf/open/floor/plating/airless,
-/area/centcom/ctf)
+/area/arena/ctf)
 "iN" = (
 /obj/effect/turf_decal/siding/white/corner{
 	dir = 1
@@ -160,11 +160,11 @@
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/tiled/white,
-/area/centcom/ctf)
+/area/arena/ctf)
 "jq" = (
 /obj/structure/barricade/security/ctf,
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "jR" = (
 /obj/machinery/door/poddoor/shutters/radiation{
 	id = "vault";
@@ -172,45 +172,45 @@
 	resistance_flags = 64
 	},
 /turf/open/floor/engine,
-/area/centcom/ctf)
+/area/arena/ctf)
 "kr" = (
 /obj/structure/table/reinforced/ctf,
 /obj/effect/turf_decal/trimline/red/warning{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "kU" = (
 /obj/effect/powerup/ammo,
 /obj/structure/window/reinforced/spawner/directional/west,
 /turf/open/floor/circuit/red/anim,
-/area/centcom/ctf)
+/area/arena/ctf)
 "lB" = (
 /obj/effect/turf_decal/siding/white/corner{
 	color = "#121212";
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "lI" = (
 /obj/machinery/power/shuttle_engine/heater,
 /turf/closed/indestructible/syndicate,
-/area/centcom/ctf)
+/area/arena/ctf)
 "lL" = (
 /obj/structure/table/reinforced/ctf,
 /obj/effect/turf_decal/tile/red/anticorner/contrasted,
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "lS" = (
 /obj/structure/sign/warning/radiation/rad_area{
 	resistance_flags = 64
 	},
 /turf/closed/indestructible/riveted/plastinum,
-/area/centcom/ctf)
+/area/arena/ctf)
 "lY" = (
 /obj/effect/turf_decal/tile/green/fourcorners,
 /turf/open/floor/iron,
-/area/centcom/ctf)
+/area/arena/ctf)
 "mb" = (
 /obj/effect/mob_spawn/corpse/human/abductor,
 /obj/structure/table/optable/abductor,
@@ -222,87 +222,87 @@
 /area/space/nearstation)
 "me" = (
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "mr" = (
 /turf/open/floor/engine,
-/area/centcom/ctf)
+/area/arena/ctf)
 "mW" = (
 /turf/open/floor/circuit,
-/area/centcom/ctf)
+/area/arena/ctf)
 "nj" = (
 /obj/structure/barricade/security/ctf,
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "nx" = (
 /obj/machinery/computer{
 	dir = 8;
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "nT" = (
 /obj/structure/window/reinforced/spawner/directional/south{
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/tiled,
-/area/centcom/ctf)
+/area/arena/ctf)
 "nV" = (
 /obj/structure/window/reinforced/spawner/directional/west{
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/tiled,
-/area/centcom/ctf)
+/area/arena/ctf)
 "ot" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "oL" = (
 /obj/structure/window/reinforced/spawner/directional/north{
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/tiled,
-/area/centcom/ctf)
+/area/arena/ctf)
 "pR" = (
-/obj/machinery/ctf/spawner/red,
+/obj/machinery/ctf/spawner/arena/red,
 /turf/open/floor/circuit/red,
-/area/centcom/ctf)
+/area/arena/ctf)
 "rB" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 8;
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "rI" = (
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 4
 	},
 /turf/open/floor/plating/airless,
-/area/centcom/ctf)
+/area/arena/ctf)
 "rR" = (
 /obj/machinery/power/shuttle_engine/large,
 /turf/open/floor/plating/airless,
-/area/centcom/ctf)
+/area/arena/ctf)
 "sc" = (
 /obj/effect/turf_decal/tile/red,
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "sz" = (
 /turf/open/floor/mineral/titanium/purple,
-/area/centcom/ctf)
+/area/arena/ctf)
 "tM" = (
 /obj/effect/turf_decal/tile/red/fourcorners,
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "tN" = (
 /obj/structure/table/reinforced/ctf,
 /obj/effect/turf_decal/trimline/green/warning{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "tW" = (
 /obj/machinery/button/door{
 	id = "vault";
@@ -311,13 +311,13 @@
 	resistance_flags = 64
 	},
 /turf/open/floor/engine,
-/area/centcom/ctf)
+/area/arena/ctf)
 "uo" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "uz" = (
 /obj/structure/table/reinforced/ctf,
 /obj/machinery/button/door{
@@ -326,85 +326,85 @@
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "uA" = (
 /obj/structure/table/reinforced/ctf,
 /obj/effect/turf_decal/tile/green/anticorner/contrasted{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "vy" = (
 /obj/effect/turf_decal/tile/red/anticorner/contrasted{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "vL" = (
 /obj/effect/turf_decal/siding/white{
 	color = "#121212";
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "vN" = (
 /obj/effect/turf_decal/siding/purple{
 	dir = 8
 	},
 /turf/open/floor/mineral/titanium/purple,
-/area/centcom/ctf)
+/area/arena/ctf)
 "vR" = (
 /obj/structure/window/reinforced/spawner/directional/west,
 /turf/open/floor/circuit/off,
-/area/centcom/ctf)
+/area/arena/ctf)
 "vY" = (
 /obj/effect/turf_decal/tile/red/anticorner/contrasted{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "wO" = (
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "xl" = (
 /obj/effect/turf_decal/tile/green/half/contrasted{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "xK" = (
 /obj/structure/window/reinforced/spawner/directional/east,
 /turf/open/floor/circuit/off,
-/area/centcom/ctf)
+/area/arena/ctf)
 "xS" = (
 /obj/effect/turf_decal/tile/green/half/contrasted,
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "xU" = (
 /obj/machinery/computer{
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "yc" = (
 /obj/effect/turf_decal/siding/white/corner{
 	color = "#121212";
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "yn" = (
 /obj/effect/turf_decal/siding/white/corner{
 	color = "#121212"
 	},
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "yw" = (
 /obj/effect/turf_decal/siding/white/corner{
 	dir = 4
 	},
 /turf/open/floor/mineral/titanium/tiled/white,
-/area/centcom/ctf)
+/area/arena/ctf)
 "yV" = (
 /obj/effect/turf_decal/trimline/red/warning{
 	dir = 8
@@ -413,18 +413,18 @@
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "zg" = (
 /obj/effect/turf_decal/tile/green/half/contrasted{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "zs" = (
 /obj/structure/barricade/security/ctf,
 /obj/effect/turf_decal/tile/green/fourcorners,
 /turf/open/floor/iron,
-/area/centcom/ctf)
+/area/arena/ctf)
 "zx" = (
 /obj/effect/light_emitter{
 	set_cap = 1;
@@ -437,59 +437,59 @@
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Ai" = (
 /obj/structure/window/reinforced/spawner/directional/south{
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "AN" = (
 /obj/effect/turf_decal/siding/white/corner{
 	color = "#121212";
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Bh" = (
 /obj/effect/turf_decal/siding/blue{
 	dir = 8
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Bi" = (
 /obj/effect/turf_decal/trimline/red/warning{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Cb" = (
 /turf/open/floor/glass/reinforced,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Ce" = (
 /obj/effect/turf_decal/siding/blue{
 	dir = 4
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Cq" = (
 /obj/effect/powerup/ammo,
 /turf/open/floor/circuit,
-/area/centcom/ctf)
+/area/arena/ctf)
 "CA" = (
 /obj/effect/spawner/structure/window/hollow/reinforced/directional,
 /turf/template_noop,
-/area/centcom/ctf)
+/area/arena/ctf)
 "CU" = (
 /obj/structure/window/reinforced/spawner/directional/east{
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/tiled,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Db" = (
 /obj/effect/turf_decal/tile/red/fourcorners,
 /turf/open/floor/iron,
-/area/centcom/ctf)
+/area/arena/ctf)
 "El" = (
 /obj/effect/turf_decal/trimline/green/warning{
 	dir = 8
@@ -498,29 +498,29 @@
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Fc" = (
 /obj/effect/turf_decal/siding/yellow{
 	dir = 4
 	},
 /turf/open/floor/mineral/titanium/yellow,
-/area/centcom/ctf)
+/area/arena/ctf)
 "FM" = (
 /obj/effect/turf_decal/tile/red/half/contrasted,
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "FP" = (
 /obj/machinery/power/shuttle_engine/heater{
 	dir = 4
 	},
 /turf/closed/indestructible/syndicate,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Gi" = (
 /obj/effect/turf_decal/siding/purple/corner{
 	dir = 8
 	},
 /turf/open/floor/mineral/titanium/purple,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Gx" = (
 /obj/effect/light_emitter{
 	set_cap = 1;
@@ -540,13 +540,13 @@
 	},
 /obj/structure/flora/bush/fullgrass/style_random,
 /turf/open/floor/grass,
-/area/centcom/ctf)
+/area/arena/ctf)
 "HM" = (
 /obj/effect/turf_decal/tile/green/anticorner/contrasted{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "HN" = (
 /obj/structure/window/reinforced/spawner/directional/west{
 	resistance_flags = 64
@@ -559,87 +559,87 @@
 	},
 /obj/structure/flora/bush/ferny/style_random,
 /turf/open/floor/grass,
-/area/centcom/ctf)
+/area/arena/ctf)
 "HZ" = (
 /obj/effect/powerup/speed{
 	respawn_time = 600
 	},
 /turf/open/floor/circuit,
-/area/centcom/ctf)
+/area/arena/ctf)
 "ID" = (
 /obj/effect/turf_decal/siding/white{
 	color = "#121212";
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "IN" = (
 /obj/effect/turf_decal/trimline/red/warning{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "IQ" = (
 /obj/effect/turf_decal/tile/green{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Jr" = (
 /obj/effect/turf_decal/tile/green/fourcorners,
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Jt" = (
 /turf/open/floor/mineral/titanium/tiled/white,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Ju" = (
 /turf/open/floor/circuit/red/anim,
-/area/centcom/ctf)
+/area/arena/ctf)
 "JO" = (
 /turf/open/floor/circuit/green,
-/area/centcom/ctf)
+/area/arena/ctf)
 "JP" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 4;
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "KF" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "KO" = (
 /obj/machinery/power/shuttle_engine/heater,
 /obj/structure/window/reinforced/spawner/directional/north,
 /turf/open/floor/plating,
-/area/centcom/ctf)
+/area/arena/ctf)
 "KZ" = (
 /obj/effect/powerup/ammo,
 /obj/structure/window/reinforced/spawner/directional/east,
 /turf/open/floor/circuit/green/anim,
-/area/centcom/ctf)
+/area/arena/ctf)
 "LQ" = (
 /turf/open/floor/circuit/green/anim,
-/area/centcom/ctf)
+/area/arena/ctf)
 "LS" = (
 /obj/item/ctf_flag/red,
 /turf/open/floor/circuit/red/anim,
-/area/centcom/ctf)
+/area/arena/ctf)
 "MC" = (
 /obj/structure/barricade/security/ctf,
 /obj/effect/turf_decal/tile/red/fourcorners,
 /turf/open/floor/iron,
-/area/centcom/ctf)
+/area/arena/ctf)
 "MH" = (
 /obj/structure/table/reinforced/ctf,
 /obj/effect/turf_decal/tile/green/anticorner/contrasted{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "ML" = (
 /obj/effect/turf_decal/siding/white/corner{
 	dir = 4
@@ -648,22 +648,22 @@
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/tiled/white,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Na" = (
 /turf/closed/indestructible/opsglass,
-/area/centcom/ctf)
+/area/arena/ctf)
 "NA" = (
 /obj/effect/turf_decal/siding/white{
 	dir = 4
 	},
 /turf/open/floor/mineral/titanium/tiled/white,
-/area/centcom/ctf)
+/area/arena/ctf)
 "NQ" = (
 /obj/effect/turf_decal/tile/green/anticorner/contrasted{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Ou" = (
 /obj/effect/turf_decal/trimline/red/warning{
 	dir = 4
@@ -672,11 +672,11 @@
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "OQ" = (
 /obj/structure/barricade/security/ctf,
 /turf/open/floor/circuit/off,
-/area/centcom/ctf)
+/area/arena/ctf)
 "OX" = (
 /obj/machinery/button/door{
 	id = "vault";
@@ -685,128 +685,128 @@
 	resistance_flags = 64
 	},
 /turf/open/floor/engine,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Pm" = (
 /obj/effect/turf_decal/tile/red/anticorner/contrasted,
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Pn" = (
 /obj/structure/trap/ctf/green,
 /obj/effect/turf_decal/tile/green/fourcorners,
 /turf/open/floor/iron,
-/area/centcom/ctf)
+/area/arena/ctf)
 "PU" = (
 /obj/effect/turf_decal/siding/white/corner{
 	dir = 8
 	},
 /turf/open/floor/mineral/titanium/tiled/white,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Qe" = (
 /turf/template_noop,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Qt" = (
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "QE" = (
 /obj/effect/turf_decal/siding/white/corner,
 /turf/open/floor/mineral/titanium/tiled/white,
-/area/centcom/ctf)
+/area/arena/ctf)
 "QT" = (
 /obj/effect/turf_decal/siding/white{
 	dir = 8
 	},
 /turf/open/floor/mineral/titanium/tiled/white,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Rc" = (
 /obj/effect/turf_decal/tile/red/half/contrasted{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/pod/dark,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Ri" = (
 /obj/structure/trap/ctf/red,
 /obj/effect/turf_decal/tile/red/fourcorners,
 /turf/open/floor/iron,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Rl" = (
 /obj/effect/turf_decal/siding/white/corner{
 	dir = 1
 	},
 /turf/open/floor/mineral/titanium/tiled/white,
-/area/centcom/ctf)
+/area/arena/ctf)
 "RE" = (
 /obj/effect/turf_decal/tile/red/anticorner/contrasted{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "RH" = (
 /obj/effect/turf_decal/tile/red/half/contrasted{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "RT" = (
 /obj/effect/turf_decal/tile/green/anticorner/contrasted{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "RV" = (
 /turf/open/floor/mineral/titanium/tiled,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Ss" = (
 /turf/open/floor/mineral/titanium/yellow,
-/area/centcom/ctf)
+/area/arena/ctf)
 "SS" = (
 /obj/machinery/power/shuttle_engine/propulsion,
 /turf/open/floor/plating/airless,
-/area/centcom/ctf)
+/area/arena/ctf)
 "SU" = (
 /turf/open/floor/circuit/red,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Tb" = (
 /obj/structure/table/reinforced/ctf,
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Us" = (
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Vl" = (
 /obj/effect/turf_decal/siding/purple/corner,
 /turf/open/floor/mineral/titanium/purple,
-/area/centcom/ctf)
+/area/arena/ctf)
 "VK" = (
 /obj/structure/window/reinforced/spawner/directional/south{
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/tiled/white,
-/area/centcom/ctf)
+/area/arena/ctf)
 "VR" = (
 /obj/effect/turf_decal/siding/purple/corner{
 	dir = 1
 	},
 /turf/open/floor/mineral/titanium/purple,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Wd" = (
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 8
 	},
 /turf/open/floor/plating/airless,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Wt" = (
 /obj/structure/table/reinforced/ctf,
 /obj/effect/turf_decal/tile/red/anticorner/contrasted{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "WB" = (
 /obj/effect/turf_decal/trimline/green/warning{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Xe" = (
 /obj/effect/turf_decal/trimline/green/warning{
 	dir = 4
@@ -815,24 +815,24 @@
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "YB" = (
 /obj/structure/table/reinforced/ctf,
 /obj/effect/turf_decal/trimline/green/warning{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Zf" = (
 /obj/effect/turf_decal/tile/green,
 /turf/open/floor/mineral/plastitanium/pod/light,
-/area/centcom/ctf)
+/area/arena/ctf)
 "Zk" = (
 /obj/machinery/computer{
 	resistance_flags = 64
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/centcom/ctf)
+/area/arena/ctf)
 
 (1,1,1) = {"
 hc
