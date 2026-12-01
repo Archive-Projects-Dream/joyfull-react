@@ -584,7 +584,7 @@
 		return TRUE
 	if(ishuman(target))
 		var/mob/living/carbon/human/human = target
-		if(human.mind?.GetComponent(/datum/component/ctf_player))
+		if(human.mind?.GetComponent(/datum/component/ctf_player) || HAS_TRAIT(human, TRAIT_ARENA_PLAYER))
 			return TRUE
 	return FALSE
 
