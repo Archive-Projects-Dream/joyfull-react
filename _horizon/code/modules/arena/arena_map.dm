@@ -1,15 +1,14 @@
-/// A map the arena can play on. Loaded into a turf reservation (any number of z-levels), freed when the match ends.
+/// A map the arena can play on. Loaded into a turf reservation and freed after each match.
 /datum/lazy_template/arena
 	map_dir = "_maps/minigame/arena"
-	/// Shown in the announcement
 	var/name = "Arena"
 	var/description = ""
 	var/mode = ARENA_MODE_TEAMFIGHT
-	/// Chance to be picked relative to the other maps
+	/// Teams in the order used by the lobby's Team A / Team B preferences.
+	var/list/team_order = list(ARENA_TEAM_RED, ARENA_TEAM_BLUE)
+	/// Chance to be picked relative to other compatible maps.
 	var/weight = 10
-	/// Players needed to pick this map, 0 for no limit
 	var/min_players = 0
-	/// Players this map can hold, 0 for no limit
 	var/max_players = 0
 
 /datum/lazy_template/arena/proc/fits(player_count)
@@ -17,7 +16,7 @@
 		return FALSE
 	if(max_players && player_count > max_players)
 		return FALSE
-	return TRUE
+	return length(team_order) >= 2
 
 // MARK: Team fight
 /datum/lazy_template/arena/teamfight
@@ -27,10 +26,10 @@
 	key = "arena_training_ground"
 	map_name = "training_ground"
 	name = "Training Ground"
-	description = "Two spawns, a yard and some wooden cover."
+	description = "Two spawns, a yard and wooden cover."
 	max_players = 24
 
-/// Fullbright, no power, nobody can teleport out
+/// Arena maps are no-power spaces, with teleportation and suicide disabled.
 /area/arena
 	name = "Arena"
 	icon_state = "ctf"
@@ -41,39 +40,44 @@
 	flags_1 = NONE
 	area_flags = NOTELEPORT | NO_DEATH_MESSAGE | BLOCK_SUICIDE
 
-// MARK: CTF, the maps are the ones of the ghost CTF
+/area/arena/ctf
+	name = "Arena CTF"
+
+// MARK: CTF
 /datum/lazy_template/arena/ctf
 	map_dir = "_maps/minigame/CTF"
 	mode = ARENA_MODE_CTF
-	/// Score needed to win
 	var/points_to_win = 3
 
 /datum/lazy_template/arena/ctf/classic
 	key = "arena_ctf_classic"
 	map_name = "classic"
 	name = "Classic"
-	description = "The original CTF map."
+	description = "The original two-team CTF map."
+	team_order = list("Red", "Blue")
 
 /datum/lazy_template/arena/ctf/downtown
 	key = "arena_ctf_downtown"
 	map_name = "downtown"
 	name = "Downtown"
-	description = "A CTF map that takes place in a terrestrial city."
+	description = "A CTF map set in a terrestrial city."
+	team_order = list("Red", "Blue")
 
 /datum/lazy_template/arena/ctf/cruiser
 	key = "arena_ctf_cruiser"
 	map_name = "cruiser"
 	name = "Cruiser"
-	description = "A CTF map that takes place across multiple space ships."
+	description = "A CTF map spread across multiple spacecraft."
+	team_order = list("Red", "Green")
 
 /datum/lazy_template/arena/ctf/turbine
 	key = "arena_ctf_turbine"
 	map_name = "turbine"
 	name = "Turbine"
-	description = "A CTF map that takes place in a familiar facility."
+	description = "A CTF map set in a familiar facility."
+	team_order = list("Red", "Blue")
 
-// MARK: Spawn points
-/// Where a team fight team appears. CTF maps use their own spawner machines.
+// MARK: Teamfight spawns
 /obj/effect/landmark/arena_spawn
 	name = "Arena spawn"
 	var/team = ARENA_TEAM_RED
@@ -95,3 +99,17 @@
 	name = "Arena spawn (blue)"
 	team = ARENA_TEAM_BLUE
 	color = "#0000ff"
+
+// MARK: Isolated CTF spawners
+// These use their own controller so arena matches never mutate the regular Ghost CTF game.
+/obj/machinery/ctf/spawner/arena/red
+	parent_type = /obj/machinery/ctf/spawner/red
+	game_id = CTF_ARENA_GAME_ID
+
+/obj/machinery/ctf/spawner/arena/blue
+	parent_type = /obj/machinery/ctf/spawner/blue
+	game_id = CTF_ARENA_GAME_ID
+
+/obj/machinery/ctf/spawner/arena/green
+	parent_type = /obj/machinery/ctf/spawner/green
+	game_id = CTF_ARENA_GAME_ID
