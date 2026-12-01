@@ -40,10 +40,10 @@ SUBSYSTEM_DEF(arena)
 		if(match.stage == ARENA_STAGE_LOADING)
 			// lazy_load() can yield. Let start() release its reservation after it resumes.
 			match.cancel_requested = TRUE
-		else
+		else if(match.stage != ARENA_STAGE_CLEANUP)
 			match.abort("The Arena round has ended.")
 			match.stage = ARENA_STAGE_CLEANUP
-			INVOKE_ASYNC(match, PROC_REF(cleanup))
+			INVOKE_ASYNC(match, TYPE_PROC_REF(/datum/arena_match, cleanup))
 	roster = list()
 	spawn_points = list()
 	forced_map = null
