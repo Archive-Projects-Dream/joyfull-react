@@ -40,6 +40,8 @@ SUBSYSTEM_DEF(arena)
 		if(match.stage == ARENA_STAGE_LOADING)
 			// lazy_load() can yield. Let start() release its reservation after it resumes.
 			match.cancel_requested = TRUE
+		else if(match.stage == ARENA_STAGE_DONE)
+			QDEL_NULL(match)
 		else if(match.stage != ARENA_STAGE_CLEANUP)
 			match.abort("The Arena round has ended.")
 			match.stage = ARENA_STAGE_CLEANUP
