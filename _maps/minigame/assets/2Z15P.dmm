@@ -1,0 +1,8380 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"ae" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/item/stack/rods/ten,
+/obj/structure/ladder,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"ag" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"ai" = (
+/obj/item/ammo_box/magazine/a545,
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 4
+	},
+/area/violence)
+"aj" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/effect/decal/cleanable/blood/splatter/over_window,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"an" = (
+/obj/effect/decal/cleanable/blood/hitsplatter,
+/obj/machinery/light/dim/directional/north,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"av" = (
+/obj/effect/decal/cleanable/blood/drip,
+/obj/effect/spawner/random/trash/garbage{
+	pixel_x = 2;
+	pixel_y = -5
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"aw" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/structure/table/wood,
+/obj/effect/spawner/random/medical/medkit,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"ay" = (
+/obj/machinery/door/airlock/wood,
+/turf/open/floor/wood/parquet,
+/area/violence)
+"aD" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/turf/open/floor/concrete,
+/area/violence)
+"aO" = (
+/obj/effect/mob_spawn/corpse/human/russian/ranged{
+	pixel_x = -1;
+	pixel_y = -6
+	},
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 5
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"aU" = (
+/turf/closed/wall,
+/area/violence)
+"aX" = (
+/obj/structure/stairs/south,
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"aY" = (
+/obj/effect/turf_decal/tile/blue/half,
+/obj/effect/turf_decal/tile/blue{
+	dir = 1
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"ba" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 17;
+	pixel_y = 2
+	},
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"bk" = (
+/obj/structure/fence{
+	dir = 4
+	},
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"bt" = (
+/obj/effect/decal/cleanable/blood/drip,
+/obj/effect/decal/cleanable/blood/hitsplatter{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"bu" = (
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"bD" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/effect/spawner/random/engineering/tank,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"bI" = (
+/obj/structure/table,
+/obj/item/storage/medkit/coroner{
+	pixel_x = 9;
+	pixel_y = 7
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"bQ" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/item/reagent_containers/cup/blastoff_ampoule{
+	pixel_x = 6;
+	pixel_y = 4
+	},
+/obj/item/reagent_containers/cup/blastoff_ampoule{
+	pixel_x = -10;
+	pixel_y = -1
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"ca" = (
+/obj/structure/fence{
+	dir = 8
+	},
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"cd" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/mob_spawn/corpse/human/bartender,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/gibs/bubblegum,
+/obj/effect/decal/cleanable/blood/footprints{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"ci" = (
+/turf/open/floor/wood/parquet,
+/area/violence)
+"cj" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/side{
+	dir = 8
+	},
+/area/violence)
+"cl" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"cm" = (
+/obj/structure/railing{
+	dir = 9
+	},
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"cn" = (
+/obj/structure/chair/comfy/black{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/mob_spawn/corpse/human/assistant/spanishflu_infection,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 1
+	},
+/area/violence)
+"cp" = (
+/obj/effect/decal/cleanable/blood/tracks,
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"cr" = (
+/obj/structure/table,
+/obj/item/storage/medkit/toxin{
+	pixel_x = -3;
+	pixel_y = -7
+	},
+/obj/item/storage/medkit/regular{
+	pixel_x = -4;
+	pixel_y = 11
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"cs" = (
+/obj/effect/turf_decal/tile/bar/half{
+	color = "#ffffff";
+	dir = 1
+	},
+/turf/closed/indestructible/binary,
+/area/violence)
+"cu" = (
+/obj/structure/chair/wood{
+	dir = 8;
+	pixel_x = -4;
+	pixel_y = 4
+	},
+/obj/effect/mine/explosive,
+/turf/open/floor/wood/parquet,
+/area/violence)
+"cA" = (
+/obj/effect/spawner/structure/flipped_table,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"cB" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/wood/tile,
+/area/violence)
+"cI" = (
+/obj/machinery/chem_heater,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"cZ" = (
+/obj/structure/table,
+/obj/item/storage/medkit/fire{
+	pixel_x = 11;
+	pixel_y = 8
+	},
+/obj/item/storage/medkit/o2{
+	pixel_x = -10;
+	pixel_y = 8
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"da" = (
+/obj/structure/grille,
+/turf/open/floor/concrete,
+/area/violence)
+"dc" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/garbage,
+/turf/open/floor/concrete,
+/area/violence)
+"df" = (
+/obj/item/clothing/head/helmet{
+	pixel_x = -1;
+	pixel_y = 0
+	},
+/obj/item/clothing/head/helmet{
+	pixel_x = 7;
+	pixel_y = -8
+	},
+/obj/item/clothing/head/helmet{
+	pixel_x = -11;
+	pixel_y = -8
+	},
+/obj/item/clothing/head/helmet{
+	pixel_x = 8;
+	pixel_y = 0
+	},
+/obj/item/clothing/head/helmet{
+	pixel_x = -11;
+	pixel_y = 1
+	},
+/obj/item/clothing/head/helmet{
+	pixel_x = 8;
+	pixel_y = 9
+	},
+/obj/item/clothing/head/helmet{
+	pixel_x = -1;
+	pixel_y = 10
+	},
+/obj/item/clothing/head/helmet{
+	pixel_x = -11;
+	pixel_y = 10
+	},
+/obj/structure/rack,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"dg" = (
+/obj/structure/curtain/bounty,
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"dk" = (
+/obj/structure/stairs/south,
+/obj/structure/railing{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"dm" = (
+/obj/structure/chair/sofa/corp/left{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"ds" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/table/wood,
+/obj/effect/spawner/random/contraband,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"dC" = (
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 11;
+	pixel_y = 0
+	},
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"dG" = (
+/obj/effect/spawner/random/exotic,
+/turf/open/floor/concrete,
+/area/violence)
+"dU" = (
+/obj/effect/mapping_helpers/airlock/access/all/security,
+/obj/machinery/door/airlock/security/glass,
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"eg" = (
+/obj/item/grenade/c4,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"eh" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/mob_spawn/corpse/human/scientist,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/gibs/bubblegum,
+/obj/effect/decal/cleanable/blood/footprints,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"ek" = (
+/obj/structure/chair/office{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"em" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/structure/curtain/bounty/start_closed,
+/turf/open/floor/iron,
+/area/violence)
+"en" = (
+/obj/structure/table,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 2;
+	pixel_y = -7
+	},
+/obj/item/reagent_containers/cup/soda_cans/random,
+/obj/item/reagent_containers/cup/soda_cans/random{
+	pixel_x = 7;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/cup/soda_cans/random{
+	pixel_x = -9;
+	pixel_y = 7
+	},
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"eo" = (
+/obj/structure/table/wood,
+/obj/effect/spawner/random/food_or_drink/booze,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"eq" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"er" = (
+/obj/effect/decal/cleanable/blood/hitsplatter,
+/obj/effect/decal/cleanable/blood/splatter{
+	pixel_x = 0;
+	pixel_y = 29
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"ev" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/machinery/chem_dispenser/drinks/beer/fullupgrade{
+	dir = 8;
+	pixel_x = -4;
+	pixel_y = 6
+	},
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"ey" = (
+/obj/structure/decoration/bush/ferny/second,
+/turf/open/floor/grass,
+/area/violence)
+"eB" = (
+/obj/effect/decal/cleanable/ash{
+	pixel_x = -8;
+	pixel_y = -6
+	},
+/obj/effect/spawner/random/trash/garbage{
+	pixel_x = 7;
+	pixel_y = 0
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"eL" = (
+/obj/item/grenade/frag,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"eO" = (
+/obj/structure/decoration/bush/fullgrass,
+/turf/open/floor/grass,
+/area/violence)
+"eP" = (
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"eQ" = (
+/obj/structure/fence,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"eS" = (
+/obj/machinery/vending/cigarette,
+/turf/open/floor/iron,
+/area/violence)
+"fc" = (
+/obj/effect/spawner/random/trash/mopbucket,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"ff" = (
+/obj/structure/decoration/bush/ferny/style_random,
+/turf/open/floor/grass,
+/area/violence)
+"fj" = (
+/obj/structure/stairs/north,
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"fz" = (
+/obj/structure/fence/end{
+	dir = 8
+	},
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"fB" = (
+/obj/structure/decoration/bush/flowers_yw/first,
+/turf/open/floor/grass,
+/area/violence)
+"fG" = (
+/obj/effect/spawner/random/trash/soap,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"fI" = (
+/obj/effect/decal/cleanable/vomit,
+/turf/open/floor/iron/cafeteria,
+/area/violence)
+"fN" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood/drip,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"gb" = (
+/obj/effect/turf_decal/tile/bar/half{
+	dir = 8
+	},
+/obj/effect/landmark/start/combatant/red,
+/turf/open/floor/concrete,
+/area/violence)
+"gc" = (
+/obj/effect/turf_decal/tile/blue{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 1
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"gh" = (
+/obj/machinery/recharge_station,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"gj" = (
+/obj/structure/decoration/bush/flowers_pp/second,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+"gk" = (
+/obj/machinery/light/small/directional/east,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"gy" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/mob_spawn/corpse/human,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood/trail_holder,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"gz" = (
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"gA" = (
+/obj/effect/spawner/random/trash/mess{
+	pixel_x = -8;
+	pixel_y = -4
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"gI" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"gM" = (
+/obj/effect/decal/cleanable/generic,
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"gR" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/machinery/light/cold/directional/south,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"gU" = (
+/obj/effect/mob_spawn/corpse/human/russian/ranged/trooper{
+	pixel_x = 0;
+	pixel_y = 11
+	},
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"gW" = (
+/turf/closed/wall/concrete,
+/area/violence)
+"gX" = (
+/obj/structure/railing,
+/turf/open/floor/iron/dark/side{
+	dir = 9
+	},
+/area/violence)
+"hc" = (
+/obj/effect/turf_decal/tile/blue/anticorner,
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"hj" = (
+/obj/machinery/door/airlock/public,
+/turf/open/floor/concrete/slab_4,
+/area/violence)
+"hk" = (
+/obj/item/gun/ballistic/automatic/hd_gun/remis/svd,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"hp" = (
+/obj/item/storage/box/syndie_kit/frag_grenades,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/structure/extinguisher_cabinet/directional/north,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"hs" = (
+/obj/effect/turf_decal/tile/blue/anticorner{
+	dir = 1
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"hv" = (
+/obj/machinery/light/dim/directional/north,
+/turf/open/floor/wood,
+/area/violence)
+"hx" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"hz" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 10
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"hB" = (
+/obj/effect/spawner/random/trash/bin,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"hD" = (
+/obj/structure/railing{
+	dir = 10
+	},
+/turf/open/floor/iron/dark,
+/area/violence)
+"hE" = (
+/obj/effect/decal/cleanable/glass,
+/turf/open/floor/iron,
+/area/violence)
+"hF" = (
+/obj/effect/spawner/random/trash/bin,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"hG" = (
+/obj/structure/chair/wood{
+	dir = 4;
+	pixel_x = 3;
+	pixel_y = 2
+	},
+/turf/open/floor/wood/parquet,
+/area/violence)
+"hJ" = (
+/obj/effect/mob_spawn/corpse/human/assistant,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 11;
+	pixel_y = 0
+	},
+/obj/effect/decal/cleanable/blood/footprints,
+/turf/open/floor/iron,
+/area/violence)
+"hK" = (
+/obj/structure/railing{
+	dir = 10
+	},
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"hQ" = (
+/obj/effect/mob_spawn/corpse/human/russian/ranged/trooper,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 11;
+	pixel_y = -8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"hT" = (
+/obj/item/stack/sheet/iron/fifty,
+/obj/effect/decal/cleanable/rubble,
+/turf/open/floor/concrete,
+/area/violence)
+"hU" = (
+/obj/machinery/vending/coffee{
+	pixel_x = 0;
+	pixel_y = 3
+	},
+/turf/open/floor/wood/parquet,
+/area/violence)
+"hV" = (
+/obj/effect/spawner/structure/window,
+/obj/effect/decal/cleanable/blood/splatter/over_window,
+/turf/open/floor/concrete,
+/area/violence)
+"hX" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/machinery/chem_dispenser/drinks/fullupgrade{
+	dir = 8;
+	pixel_x = -5;
+	pixel_y = 8
+	},
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"hY" = (
+/obj/effect/decal/cleanable/greenglow/radioactive,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"ii" = (
+/obj/structure/flora/tree/jungle/small,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+"ik" = (
+/obj/structure/table/wood,
+/obj/effect/spawner/random/food_or_drink/cups,
+/turf/open/floor/wood/parquet,
+/area/violence)
+"im" = (
+/obj/structure/chair/sofa/corp/right,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"iq" = (
+/obj/effect/turf_decal/tile/blue/half,
+/obj/effect/turf_decal/tile/blue{
+	dir = 4
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"ir" = (
+/obj/item/melee/baseball_bat/ablative{
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/obj/effect/decal/cleanable/blood/drip{
+	pixel_x = 10;
+	pixel_y = 2
+	},
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"iu" = (
+/obj/structure/chair/wood{
+	dir = 1;
+	pixel_x = 0;
+	pixel_y = 9
+	},
+/turf/open/floor/wood/parquet,
+/area/violence)
+"iv" = (
+/obj/structure/decoration/bush/ferny,
+/turf/open/floor/grass,
+/area/violence)
+"iA" = (
+/obj/effect/mine/explosive,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"iD" = (
+/obj/structure/table/reinforced,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"iK" = (
+/obj/structure/bed/maint{
+	pixel_x = 0;
+	pixel_y = 9
+	},
+/obj/effect/spawner/random/trash/ghetto_containers{
+	pixel_x = -4;
+	pixel_y = -1
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete,
+/area/violence)
+"iM" = (
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"iO" = (
+/obj/effect/decal/cleanable/blood/gibs/core{
+	pixel_x = -5;
+	pixel_y = 7
+	},
+/obj/item/storage/medkit/emergency{
+	pixel_x = 4;
+	pixel_y = 5
+	},
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"iP" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"iS" = (
+/obj/effect/turf_decal/tile/blue/half{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 8
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"jc" = (
+/obj/structure/table,
+/obj/item/kitchen/fork/plastic{
+	pixel_x = 7;
+	pixel_y = 2
+	},
+/obj/item/knife/plastic{
+	pixel_x = -11;
+	pixel_y = 4
+	},
+/obj/item/kitchen/fork/plastic{
+	pixel_x = 11;
+	pixel_y = 2
+	},
+/obj/item/food/burger/human{
+	pixel_x = -7;
+	pixel_y = 2
+	},
+/obj/item/food/donkpocket/warm/gondola{
+	pixel_x = 1;
+	pixel_y = 9
+	},
+/obj/item/food/donkpocket/warm/teriyaki{
+	pixel_x = 4;
+	pixel_y = -2
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"jf" = (
+/obj/effect/decal/cleanable/blood/trail,
+/obj/item/reagent_containers/cup/glass/bottle/maraschino{
+	pixel_x = -9;
+	pixel_y = -1
+	},
+/obj/item/reagent_containers/cup/glass/bottle/sake{
+	pixel_x = 8;
+	pixel_y = 1
+	},
+/turf/open/floor/iron,
+/area/violence)
+"jz" = (
+/obj/effect/decal/cleanable/blood/gibs/core,
+/obj/structure/extinguisher_cabinet/directional/north,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"jU" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"ka" = (
+/obj/item/storage/toolbox/emergency,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"kh" = (
+/obj/machinery/light/cold/directional/north,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"km" = (
+/obj/machinery/grill,
+/obj/item/food/sausage{
+	pixel_x = 0;
+	pixel_y = 3
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"kn" = (
+/obj/effect/decal/cleanable/molten_object/large,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"kp" = (
+/obj/effect/decal/cleanable/vomit,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"kw" = (
+/obj/structure/chair/sofa/corp/right,
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"ky" = (
+/obj/structure/table/wood,
+/obj/effect/spawner/random/food_or_drink/any_snack_or_beverage,
+/turf/open/floor/concrete,
+/area/violence)
+"kE" = (
+/obj/effect/mob_spawn/corpse/human/assistant,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/concrete,
+/area/violence)
+"kF" = (
+/obj/effect/decal/cleanable/insectguts,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"kG" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/mob_spawn/corpse/human,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 16;
+	pixel_y = 3
+	},
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 4
+	},
+/area/violence)
+"kR" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/cafeteria,
+/area/violence)
+"kS" = (
+/obj/structure/decoration/bush/jungle/second,
+/turf/open/floor/grass,
+/area/violence)
+"ll" = (
+/obj/effect/decal/cleanable/blood/splatter/oil,
+/turf/open/floor/concrete,
+/area/violence)
+"lm" = (
+/obj/item/storage/box/syndie_kit/frag_grenades,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"lo" = (
+/turf/closed/wall/concrete/reinforced,
+/area/violence)
+"lp" = (
+/obj/structure/decoration/bush/leafy/third,
+/turf/open/floor/grass,
+/area/violence)
+"lF" = (
+/obj/structure/railing,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = -4;
+	pixel_y = 21
+	},
+/turf/open/floor/iron/dark/side{
+	dir = 1
+	},
+/area/violence)
+"lN" = (
+/obj/structure/decoration/bush/jungle/b/first,
+/turf/open/floor/grass,
+/area/violence)
+"lQ" = (
+/obj/structure/chair/wood{
+	pixel_x = 0;
+	pixel_y = -3
+	},
+/obj/machinery/light/dim/directional/west,
+/turf/open/floor/wood/parquet,
+/area/violence)
+"lV" = (
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 13;
+	pixel_y = 13
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"mc" = (
+/turf/open/floor/iron/kitchen/small,
+/area/violence)
+"mm" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/side{
+	dir = 8
+	},
+/area/violence)
+"mn" = (
+/obj/structure/chair/stool/bar/directional/east,
+/turf/open/floor/iron/cafeteria,
+/area/violence)
+"mo" = (
+/obj/machinery/power/smes/full,
+/turf/open/floor/concrete,
+/area/violence)
+"mt" = (
+/turf/closed/indestructible/binary,
+/area/violence)
+"mw" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/closed/wall/concrete,
+/area/violence)
+"my" = (
+/obj/structure/chair/stool/bar/directional/north,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"mz" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/engineering/toolbox,
+/turf/open/floor/concrete,
+/area/violence)
+"mC" = (
+/obj/effect/spawner/random/trash/deluxe_garbage{
+	pixel_x = 4;
+	pixel_y = 4
+	},
+/obj/effect/mob_spawn/corpse/human/damaged{
+	pixel_x = 0;
+	pixel_y = -7
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete,
+/area/violence)
+"mG" = (
+/obj/effect/mob_spawn/corpse/human/russian/ranged/trooper,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"mM" = (
+/obj/structure/ladder,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"mO" = (
+/turf/open/floor/catwalk_floor/iron_dark,
+/area/violence)
+"mV" = (
+/obj/effect/mine/explosive,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"nk" = (
+/obj/effect/turf_decal/tile/bar/half{
+	color = "#ffffff";
+	dir = 1
+	},
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"nn" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/structure/window/reinforced/spawner/directional/north,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"nu" = (
+/obj/effect/mob_spawn/corpse/human/intern,
+/obj/effect/decal/cleanable/vomit{
+	pixel_x = 10;
+	pixel_y = -11
+	},
+/obj/effect/decal/cleanable/vomit/toxic{
+	pixel_x = 8;
+	pixel_y = 5
+	},
+/obj/effect/decal/cleanable/vomit/old{
+	pixel_x = 1;
+	pixel_y = 2
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/burned/directional/east,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"nA" = (
+/obj/effect/decal/cleanable/rubble,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"nC" = (
+/obj/effect/decal/cleanable/rubble,
+/obj/structure/railing,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"nG" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/closed/wall/concrete,
+/area/violence)
+"nJ" = (
+/obj/effect/decal/cleanable/blood/drip,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"nL" = (
+/obj/structure/flora/tree/jungle/small,
+/obj/structure/decoration/bush/jungle/c/second,
+/turf/open/floor/grass,
+/area/violence)
+"nO" = (
+/obj/structure/flora/tree/jungle,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+"nT" = (
+/obj/effect/decal/cleanable/shreds,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/indestructible/plating,
+/area/violence)
+"nU" = (
+/obj/structure/flora/tree/jungle,
+/turf/open/floor/grass,
+/area/violence)
+"oa" = (
+/obj/machinery/computer/arcade/orion_trail{
+	dir = 4;
+	pixel_x = -5;
+	pixel_y = 4
+	},
+/turf/open/floor/iron,
+/area/violence)
+"of" = (
+/obj/effect/spawner/random/trash/garbage{
+	pixel_x = -8;
+	pixel_y = 0
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"oh" = (
+/obj/structure/table/wood,
+/obj/machinery/coffeemaker{
+	pixel_x = -1;
+	pixel_y = 13
+	},
+/turf/open/floor/wood,
+/area/violence)
+"oo" = (
+/obj/structure/reagent_dispensers/fueltank,
+/turf/open/floor/iron,
+/area/violence)
+"ot" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"ow" = (
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/structure/table/glass,
+/turf/open/floor/concrete,
+/area/violence)
+"ox" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/turf_decal/tile/bar/half{
+	dir = 4
+	},
+/obj/effect/landmark/start/combatant/red,
+/turf/open/floor/concrete,
+/area/violence)
+"oy" = (
+/obj/machinery/light/small/directional/west,
+/turf/open/floor/iron,
+/area/violence)
+"oD" = (
+/obj/effect/mob_spawn/corpse/human/hos,
+/obj/effect/decal/cleanable/blood/drip,
+/obj/effect/decal/cleanable/blood/footprints{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"oH" = (
+/obj/effect/decal/cleanable/glass{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/blood/footprints,
+/turf/open/floor/iron,
+/area/violence)
+"oK" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/clothing,
+/turf/open/floor/concrete,
+/area/violence)
+"oM" = (
+/obj/structure/chair/wood{
+	dir = 4;
+	pixel_x = 7;
+	pixel_y = 2
+	},
+/turf/open/floor/wood/parquet,
+/area/violence)
+"oY" = (
+/obj/structure/curtain/bounty,
+/obj/effect/decal/cleanable/blood/tracks{
+	pixel_x = 0;
+	pixel_y = 0;
+	dir = 1
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"pb" = (
+/turf/open/floor/catwalk_floor/titanium,
+/area/violence)
+"pe" = (
+/obj/item/vending_refill/coffee{
+	pixel_x = -4;
+	pixel_y = 7
+	},
+/obj/structure/table/wood,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"pk" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/side{
+	dir = 10
+	},
+/area/violence)
+"pl" = (
+/obj/effect/mob_spawn/corpse/human/secoff,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"pm" = (
+/obj/effect/decal/cleanable/ants/fire{
+	pixel_x = -6;
+	pixel_y = 2
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"pn" = (
+/obj/effect/spawner/random/trash/graffiti,
+/turf/closed/wall,
+/area/violence)
+"pu" = (
+/obj/effect/decal/cleanable/blood/hitsplatter{
+	dir = 1;
+	pixel_x = 0;
+	pixel_y = -7
+	},
+/turf/open/floor/iron,
+/area/violence)
+"py" = (
+/obj/structure/railing,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"pA" = (
+/obj/structure/closet/crate/cardboard,
+/obj/effect/spawner/random/maintenance,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"pL" = (
+/obj/effect/mob_spawn/corpse/human/cargo_tech,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 11;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"pQ" = (
+/obj/structure/decoration/bush/jungle/b/second,
+/turf/open/floor/grass,
+/area/violence)
+"pT" = (
+/obj/effect/decal/cleanable/blood/splatter{
+	pixel_x = 2;
+	pixel_y = 2
+	},
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"pU" = (
+/obj/structure/chair/sofa/corp{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"pV" = (
+/obj/structure/chair/stool/directional/east,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"pY" = (
+/obj/structure/closet/secure_closet/freezer/kitchen/all_access{
+	pixel_x = -11;
+	pixel_y = 9
+	},
+/obj/item/ammo_box/magazine/m9mm/ap{
+	pixel_x = 12;
+	pixel_y = 11
+	},
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"qq" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/side{
+	dir = 9
+	},
+/area/violence)
+"qu" = (
+/obj/effect/decal/cleanable/rubble,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"qz" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/structure/curtain/bounty/start_closed,
+/obj/effect/decal/cleanable/blood/trail,
+/turf/open/floor/iron,
+/area/violence)
+"qA" = (
+/obj/effect/decal/cleanable/blood/drip,
+/turf/open/floor/iron,
+/area/violence)
+"qC" = (
+/obj/structure/railing,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = -11;
+	pixel_y = 17
+	},
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 8;
+	pixel_y = 19
+	},
+/turf/open/floor/iron/dark/side{
+	dir = 1
+	},
+/area/violence)
+"qJ" = (
+/obj/structure/chair/comfy/black{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/mob_spawn/corpse/human/intern,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"qL" = (
+/obj/item/trash/boritos/red{
+	pixel_x = -8;
+	pixel_y = -5
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"qQ" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/engineering/toolbox,
+/turf/open/floor/concrete,
+/area/violence)
+"qU" = (
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"qW" = (
+/obj/effect/turf_decal/tile/blue/half{
+	dir = 1
+	},
+/obj/effect/turf_decal/tile/blue,
+/obj/effect/turf_decal/tile/blue{
+	dir = 8
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"ra" = (
+/obj/structure/curtain/bounty/start_closed,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"rb" = (
+/obj/structure/table/reinforced,
+/obj/item/pneumatic_cannon/ghetto,
+/turf/open/floor/concrete,
+/area/violence)
+"rd" = (
+/obj/effect/mine/explosive,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"rl" = (
+/obj/structure/chair/plastic{
+	dir = 8;
+	pixel_x = 1;
+	pixel_y = 5
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"ro" = (
+/obj/structure/railing{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/violence)
+"rp" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/table/wood,
+/obj/effect/spawner/random/medical/injector,
+/obj/effect/spawner/random/medical/injector,
+/obj/effect/spawner/random/medical/injector,
+/obj/effect/spawner/random/medical/injector,
+/turf/open/floor/concrete,
+/area/violence)
+"rt" = (
+/obj/structure/curtain/bounty/start_closed,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"rz" = (
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/effect/mine/explosive,
+/turf/open/floor/concrete,
+/area/violence)
+"rB" = (
+/obj/structure/table/glass,
+/obj/effect/spawner/random/contraband,
+/turf/open/floor/concrete,
+/area/violence)
+"rK" = (
+/obj/effect/mob_spawn/corpse/human/assistant{
+	pixel_x = 3;
+	pixel_y = 5
+	},
+/obj/structure/bed/maint{
+	pixel_x = 1;
+	pixel_y = 5
+	},
+/obj/effect/decal/cleanable/vomit{
+	pixel_x = 7;
+	pixel_y = 3
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete,
+/area/violence)
+"rN" = (
+/obj/structure/decoration/bush/generic/third,
+/turf/open/floor/grass,
+/area/violence)
+"rT" = (
+/obj/item/knife/butcher{
+	pixel_x = -11;
+	pixel_y = 0
+	},
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"rY" = (
+/obj/effect/decal/cleanable/glass,
+/turf/open/floor/concrete,
+/area/violence)
+"sa" = (
+/obj/structure/window/reinforced/plasma{
+	dir = 8
+	},
+/obj/machinery/vending/wardrobe/chem_wardrobe,
+/turf/open/floor/iron/dark/side{
+	dir = 9
+	},
+/area/violence)
+"sj" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/engineering/tool_advanced,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"st" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/turf/open/floor/concrete,
+/area/violence)
+"su" = (
+/obj/effect/turf_decal/tile/blue/half,
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"sw" = (
+/obj/effect/decal/cleanable/plasma,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"sE" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/item/ammo_box/magazine/a545{
+	pixel_x = 2;
+	pixel_y = 2
+	},
+/obj/item/ammo_box/magazine/a545{
+	pixel_x = -10;
+	pixel_y = -6
+	},
+/obj/effect/decal/cleanable/blood{
+	pixel_x = -6;
+	pixel_y = 1
+	},
+/obj/item/reagent_containers/cup/glass/bottle/grenadine{
+	pixel_x = 9;
+	pixel_y = 0
+	},
+/obj/item/reagent_containers/cup/glass/bottle/vodka{
+	pixel_x = -8;
+	pixel_y = 7
+	},
+/turf/open/floor/iron/dark/side,
+/area/violence)
+"sK" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/structure/grille,
+/turf/open/floor/concrete,
+/area/violence)
+"sT" = (
+/obj/effect/decal/cleanable/blood/gibs/up,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"sX" = (
+/obj/structure/closet/secure_closet/freezer/kitchen/mining{
+	pixel_x = -9;
+	pixel_y = 0
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"tc" = (
+/turf/open/floor/wood,
+/area/violence)
+"tk" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/effect/mob_spawn/corpse/human/russian/ranged/trooper,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"tl" = (
+/obj/effect/decal/cleanable/blood/splatter,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"to" = (
+/obj/effect/decal/cleanable/blood,
+/obj/structure/extinguisher_cabinet/directional/north,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"ts" = (
+/obj/structure/chair/stool/directional/east,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/cafeteria,
+/area/violence)
+"tv" = (
+/obj/structure/decoration/bush/jungle/c/first,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+"tG" = (
+/obj/effect/decal/cleanable/blood/footprints,
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 9
+	},
+/obj/item/ammo_box/magazine/a545,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"tM" = (
+/obj/machinery/door/airlock/multi_tile/public/glass,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"tQ" = (
+/obj/structure/chair/sofa/corp/left,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"tW" = (
+/obj/structure/extinguisher_cabinet/directional/east,
+/turf/open/floor/iron/dark/side{
+	dir = 1
+	},
+/area/violence)
+"ub" = (
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/violence)
+"uh" = (
+/obj/item/ammo_box/magazine/a545,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"ui" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/effect/decal/cleanable/blood/splatter/over_window{
+	pixel_x = 6;
+	pixel_y = 5
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"uj" = (
+/obj/structure/chair/sofa/corp{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/blood/trail,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"uk" = (
+/obj/structure/decoration/bush/lavendergrass,
+/turf/open/floor/grass,
+/area/violence)
+"um" = (
+/obj/structure/decoration/bush/ferny/style_random,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+"un" = (
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"uo" = (
+/obj/structure/table/wood,
+/obj/item/storage/box/coffeepack{
+	pixel_x = 7;
+	pixel_y = 0
+	},
+/turf/open/floor/wood,
+/area/violence)
+"us" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"uz" = (
+/obj/item/stack/rods/ten,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"uH" = (
+/obj/structure/extinguisher_cabinet/directional/north,
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"uN" = (
+/obj/structure/table/reinforced,
+/turf/open/floor/iron/kitchen/herringbone,
+/area/violence)
+"vb" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"vl" = (
+/obj/machinery/door/airlock/multi_tile/public/glass{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_4,
+/area/violence)
+"vn" = (
+/obj/effect/decal/cleanable/concrete_dust,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"vp" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/engineering/tool_advanced,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"vq" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+"vt" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete,
+/area/violence)
+"vx" = (
+/obj/structure/table,
+/obj/item/storage/medkit/emergency{
+	pixel_x = -4;
+	pixel_y = -3
+	},
+/obj/item/storage/medkit/emergency{
+	pixel_x = -4;
+	pixel_y = 9
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"vE" = (
+/obj/effect/decal/cleanable/blood/tracks,
+/obj/effect/decal/cleanable/blood/hitsplatter{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/violence)
+"vL" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"vM" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"vU" = (
+/obj/structure/stairs/east,
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 8
+	},
+/area/violence)
+"vV" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"vX" = (
+/obj/structure/extinguisher_cabinet/directional/west,
+/turf/open/floor/iron,
+/area/violence)
+"vY" = (
+/obj/item/trash/boritos/green{
+	pixel_x = -8;
+	pixel_y = 6
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"vZ" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"wb" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"wr" = (
+/obj/effect/decal/cleanable/blood/footprints,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"ws" = (
+/obj/machinery/recharger{
+	pixel_x = 6;
+	pixel_y = 7
+	},
+/obj/structure/table,
+/obj/machinery/recharger{
+	pixel_x = -6;
+	pixel_y = 7
+	},
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"ww" = (
+/obj/effect/mob_spawn/corpse/human/doctor,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 1;
+	pixel_y = 3
+	},
+/obj/effect/decal/cleanable/blood/splatter{
+	pixel_x = 3;
+	pixel_y = 7
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"wF" = (
+/obj/structure/table/reinforced,
+/obj/machinery/chem_dispenser/drinks/beer{
+	pixel_x = 0;
+	pixel_y = 9
+	},
+/turf/open/floor/iron/kitchen/herringbone,
+/area/violence)
+"wG" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/vomit,
+/turf/open/floor/concrete,
+/area/violence)
+"wH" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 5
+	},
+/obj/effect/decal/cleanable/blood/drip,
+/turf/open/floor/iron,
+/area/violence)
+"wI" = (
+/obj/effect/decal/cleanable/blood/gibs/body{
+	pixel_x = 1;
+	pixel_y = -13
+	},
+/turf/open/floor/iron/dark/diagonal{
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/area/violence)
+"wM" = (
+/obj/effect/spawner/random/trash/food_packaging{
+	pixel_x = 7;
+	pixel_y = 7
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete{
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/area/violence)
+"wP" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/side{
+	dir = 6
+	},
+/area/violence)
+"wS" = (
+/obj/structure/table/wood,
+/turf/open/floor/wood/parquet,
+/area/violence)
+"wW" = (
+/turf/open/floor/grass,
+/area/violence)
+"wX" = (
+/obj/machinery/vending/cola/space_up,
+/turf/open/floor/iron,
+/area/violence)
+"wY" = (
+/obj/structure/chair/sofa/corp{
+	dir = 1
+	},
+/obj/effect/mob_spawn/corpse/human/commander,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood/trail_holder{
+	dir = 9
+	},
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"xf" = (
+/obj/machinery/light/small/directional/east,
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"xh" = (
+/turf/open/floor/wood/tile,
+/area/violence)
+"xj" = (
+/obj/effect/mob_spawn/corpse/human/bartender,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/hitsplatter{
+	dir = 4
+	},
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"xw" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"xx" = (
+/obj/structure/chair/stool/bar/directional/west,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"xy" = (
+/turf/open/floor/iron/cafeteria,
+/area/violence)
+"xB" = (
+/obj/structure/chair/wood{
+	dir = 4;
+	pixel_x = 5;
+	pixel_y = 2
+	},
+/turf/open/floor/wood/parquet,
+/area/violence)
+"xK" = (
+/turf/open/floor/iron/dark/side{
+	dir = 1
+	},
+/area/violence)
+"xP" = (
+/obj/structure/table,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = -5;
+	pixel_y = -11
+	},
+/obj/item/reagent_containers/cup/soda_cans/random{
+	pixel_x = 8;
+	pixel_y = 8
+	},
+/obj/item/reagent_containers/cup/soda_cans/random{
+	pixel_x = 1;
+	pixel_y = 0
+	},
+/obj/item/reagent_containers/cup/soda_cans/random{
+	pixel_x = -8;
+	pixel_y = 6
+	},
+/turf/open/floor/iron/dark/airless{
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/area/violence)
+"xW" = (
+/obj/item/gun/ballistic/automatic/pistol/hd_gun/m1911{
+	pixel_x = -8;
+	pixel_y = -4
+	},
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"yf" = (
+/obj/structure/fence/door/opened{
+	dir = 8
+	},
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"yq" = (
+/obj/effect/spawner/random/exotic,
+/obj/structure/window/reinforced/spawner/directional/west,
+/turf/open/floor/concrete,
+/area/violence)
+"yw" = (
+/obj/effect/turf_decal/tile/bar/anticorner{
+	dir = 4
+	},
+/obj/effect/landmark/start/combatant/red,
+/turf/open/floor/concrete,
+/area/violence)
+"yK" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete,
+/area/violence)
+"yM" = (
+/obj/machinery/light/small/directional/south,
+/turf/open/floor/iron/kitchen/herringbone,
+/area/violence)
+"yQ" = (
+/obj/structure/chair/stool/bar/directional/west,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/light/small/directional/north,
+/turf/open/floor/iron/cafeteria,
+/area/violence)
+"yR" = (
+/obj/item/ammo_casing/c9mm{
+	pixel_x = -13;
+	pixel_y = 0
+	},
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"yS" = (
+/obj/structure/railing,
+/turf/open/floor/iron/dark/side{
+	dir = 5
+	},
+/area/violence)
+"zf" = (
+/obj/machinery/light/small/directional/west,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"zh" = (
+/obj/effect/turf_decal/box,
+/obj/effect/turf_decal/box,
+/turf/open/floor/concrete,
+/area/violence)
+"zj" = (
+/obj/item/storage/toolbox/electrical,
+/obj/structure/table/reinforced,
+/obj/machinery/light/dim/directional/north,
+/turf/open/floor/concrete,
+/area/violence)
+"zl" = (
+/obj/structure/chair/stool/bar/directional/west,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"zo" = (
+/obj/structure/fence/door,
+/turf/open/floor/concrete,
+/area/violence)
+"zp" = (
+/obj/structure/flora/bush/lavendergrass/style_4,
+/turf/open/floor/grass,
+/area/violence)
+"zq" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/obj/effect/turf_decal/tile/bar/half{
+	dir = 1
+	},
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"zu" = (
+/obj/effect/decal/cleanable/chem_pile,
+/turf/open/indestructible/plating,
+/area/violence)
+"zv" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/clothing,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"zz" = (
+/obj/item/storage/toolbox/emergency,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"zA" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"zE" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/turf/open/floor/concrete,
+/area/violence)
+"zK" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/plastic,
+/turf/open/floor/concrete,
+/area/violence)
+"zQ" = (
+/obj/structure/curtain/bounty/start_closed,
+/obj/structure/window/reinforced/plasma/spawner/directional/north,
+/turf/open/floor/concrete/slab_4,
+/area/violence)
+"zV" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/closed/wall/concrete/reinforced,
+/area/violence)
+"zX" = (
+/obj/structure/chair/stool/bar/directional/west,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"Af" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/obj/item/storage/toolbox/emergency,
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"Ag" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/chair/wood{
+	dir = 8;
+	pixel_x = -7;
+	pixel_y = 1
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/mob_spawn/corpse/human/assistant,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/concrete,
+/area/violence)
+"Ap" = (
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"Ax" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/effect/spawner/random/engineering/tank,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"AA" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"AE" = (
+/obj/effect/decal/cleanable/blood/drip,
+/obj/item/gun/ballistic/automatic/hd_gun/remis/abyss/warfare/m545/ak{
+	pixel_x = 9;
+	pixel_y = 5
+	},
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"AM" = (
+/obj/effect/decal/cleanable/glass{
+	dir = 1
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"AO" = (
+/obj/effect/spawner/random/trash/deluxe_garbage{
+	pixel_x = -4;
+	pixel_y = 5
+	},
+/obj/effect/mob_spawn/corpse/human/assistant/brainrot_infection{
+	pixel_x = 2;
+	pixel_y = -12
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete,
+/area/violence)
+"AQ" = (
+/obj/item/clothing/suit/armor/vest{
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/obj/item/clothing/suit/armor/vest{
+	pixel_x = 10;
+	pixel_y = -9
+	},
+/obj/item/clothing/suit/armor/vest{
+	pixel_x = -1;
+	pixel_y = -9
+	},
+/obj/item/clothing/suit/armor/vest{
+	pixel_x = -10;
+	pixel_y = -10
+	},
+/obj/item/clothing/suit/armor/vest{
+	pixel_x = 10;
+	pixel_y = -2
+	},
+/obj/item/clothing/suit/armor/vest{
+	pixel_x = -10;
+	pixel_y = 1
+	},
+/obj/item/clothing/suit/armor/vest{
+	pixel_x = 10;
+	pixel_y = 10
+	},
+/obj/item/clothing/suit/armor/vest{
+	pixel_x = 0;
+	pixel_y = 10
+	},
+/obj/item/clothing/suit/armor/vest{
+	pixel_x = -10;
+	pixel_y = 10
+	},
+/obj/structure/rack,
+/turf/open/floor/iron/dark/smooth_corner,
+/area/violence)
+"AR" = (
+/obj/effect/turf_decal/tile/bar/half{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/bar/half{
+	dir = 4
+	},
+/obj/effect/landmark/start/combatant/red,
+/turf/open/floor/concrete,
+/area/violence)
+"AS" = (
+/obj/effect/turf_decal/tile/bar/half{
+	dir = 1
+	},
+/obj/effect/landmark/start/combatant/red,
+/turf/open/floor/concrete,
+/area/violence)
+"AU" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood/footprints,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"Bb" = (
+/obj/structure/closet/secure_closet/freezer/kitchen/maintenance{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Be" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"Bh" = (
+/obj/effect/mob_spawn/corpse/human/bartender{
+	pixel_x = -4;
+	pixel_y = -4
+	},
+/obj/effect/decal/cleanable/blood/old,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Bn" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"Bq" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/side{
+	dir = 4
+	},
+/area/violence)
+"Br" = (
+/obj/structure/flora/tree/jungle/small,
+/obj/structure/decoration/bush/generic/third,
+/turf/open/floor/grass,
+/area/violence)
+"Bt" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/indestructible/plating,
+/area/violence)
+"Bu" = (
+/obj/structure/ladder,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"By" = (
+/obj/structure/stairs/east,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"BB" = (
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/mob_spawn/corpse/human/assistant,
+/turf/open/floor/concrete,
+/area/violence)
+"BD" = (
+/obj/effect/mine/shrapnel,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"BF" = (
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"Cf" = (
+/obj/structure/stairs/north,
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"Ci" = (
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/effect/spawner/random/engineering/tank,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"Cp" = (
+/obj/structure/table/reinforced/plasmarglass,
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"Cr" = (
+/obj/structure/table/reinforced,
+/obj/item/gun/ballistic/automatic/hd_gun/remis/winter{
+	pixel_x = -4;
+	pixel_y = 0
+	},
+/obj/item/gun/ballistic/automatic/hd_gun/remis/winter{
+	pixel_x = -5;
+	pixel_y = -8
+	},
+/obj/item/gun/ballistic/automatic/hd_gun/remis/winter{
+	pixel_x = -3;
+	pixel_y = 8
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"Cu" = (
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 8
+	},
+/obj/item/gun/ballistic/automatic/hd_gun/remis/abyss/warfare/m545/ak,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"Cy" = (
+/obj/structure/chair/wood{
+	pixel_x = 0;
+	pixel_y = -2
+	},
+/turf/open/floor/wood/parquet,
+/area/violence)
+"CJ" = (
+/obj/item/ammo_casing/c9mm{
+	pixel_x = -10;
+	pixel_y = -1
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"CP" = (
+/obj/effect/turf_decal/tile/blue/anticorner{
+	dir = 4
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"CR" = (
+/obj/effect/turf_decal/box,
+/turf/open/floor/concrete,
+/area/violence)
+"CZ" = (
+/obj/effect/decal/cleanable/plastic,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"Da" = (
+/obj/structure/chair/wood{
+	dir = 1;
+	pixel_x = 1;
+	pixel_y = 8
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/wood/parquet,
+/area/violence)
+"Dd" = (
+/obj/structure/bed/maint{
+	pixel_x = 2;
+	pixel_y = -2
+	},
+/obj/effect/decal/cleanable/blood/splatter,
+/obj/effect/spawner/random/trash/ghetto_containers{
+	pixel_x = 6;
+	pixel_y = -6
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete,
+/area/violence)
+"Dj" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/window/reinforced/spawner/directional/south,
+/turf/open/floor/concrete,
+/area/violence)
+"Ds" = (
+/obj/structure/table/wood,
+/obj/item/storage/box/coffeepack/robusta{
+	pixel_x = -2;
+	pixel_y = 3
+	},
+/obj/item/storage/box/coffeepack/robusta{
+	pixel_x = -9;
+	pixel_y = 6
+	},
+/turf/open/floor/wood,
+/area/violence)
+"Dy" = (
+/turf/open/space/openspace,
+/area/violence)
+"DC" = (
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 1
+	},
+/area/violence)
+"DG" = (
+/obj/effect/decal/cleanable/generic,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"DH" = (
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 12;
+	pixel_y = -3
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"DJ" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/confetti,
+/turf/open/floor/concrete,
+/area/violence)
+"DL" = (
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"DN" = (
+/obj/machinery/computer/arcade/battle{
+	dir = 4;
+	pixel_x = -5;
+	pixel_y = 4
+	},
+/turf/open/floor/iron,
+/area/violence)
+"DV" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood/splatter,
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 6
+	},
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 5
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"Ea" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/turf/open/floor/concrete,
+/area/violence)
+"Ef" = (
+/obj/machinery/light/cold/directional/east,
+/turf/open/floor/iron,
+/area/violence)
+"Ek" = (
+/turf/open/floor/iron/kitchen/herringbone,
+/area/violence)
+"El" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/structure/table/wood,
+/obj/effect/spawner/random/contraband,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"En" = (
+/obj/structure/table,
+/obj/item/toy/cards/deck/syndicate{
+	pixel_x = -6;
+	pixel_y = 14
+	},
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Eq" = (
+/obj/effect/decal/cleanable/ash,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete,
+/area/violence)
+"Es" = (
+/turf/open/floor/concrete,
+/area/violence)
+"EQ" = (
+/obj/effect/decal/cleanable/plasma,
+/obj/effect/decal/cleanable/garbage,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"EU" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/table/wood,
+/obj/effect/spawner/random/food_or_drink/any_snack_or_beverage,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"EY" = (
+/obj/structure/chair/sofa/corp{
+	dir = 8
+	},
+/obj/effect/mob_spawn/corpse/human/cmo,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood/trail_holder,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"EZ" = (
+/obj/structure/closet/crate/large,
+/obj/item/stack/medical/suture,
+/turf/open/floor/concrete,
+/area/violence)
+"Fh" = (
+/obj/structure/closet/firecloset/full,
+/turf/open/floor/concrete,
+/area/violence)
+"Fj" = (
+/obj/structure/closet/crate/trashcart/filled,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"Fm" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete,
+/area/violence)
+"Fr" = (
+/obj/structure/chair/sofa/corp/right{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"Fs" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/item/ammo_box/magazine/a545,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"Fu" = (
+/obj/structure/decoration/bush/lavendergrass/second,
+/turf/open/floor/grass,
+/area/violence)
+"Fy" = (
+/obj/structure/chair/wood{
+	dir = 8;
+	pixel_x = -7;
+	pixel_y = 1
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/wood/parquet,
+/area/violence)
+"FI" = (
+/obj/structure/platform/iron,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"FN" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood/splatter{
+	pixel_x = 1;
+	pixel_y = -9
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"FO" = (
+/obj/machinery/door/airlock/engineering,
+/turf/open/floor/concrete,
+/area/violence)
+"FT" = (
+/obj/effect/mine/shrapnel,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"Gb" = (
+/obj/structure/stairs/north,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"Gj" = (
+/obj/structure/table/reinforced,
+/obj/item/reagent_containers/cup/glass/bottle/molotov{
+	pixel_x = 2;
+	pixel_y = 15
+	},
+/obj/item/reagent_containers/cup/glass/bottle/molotov{
+	pixel_x = -2;
+	pixel_y = 15
+	},
+/obj/item/reagent_containers/cup/glass/bottle/molotov{
+	pixel_x = 10;
+	pixel_y = 9
+	},
+/obj/item/reagent_containers/cup/glass/bottle/molotov{
+	pixel_x = -8;
+	pixel_y = 10
+	},
+/turf/open/floor/iron/kitchen/herringbone,
+/area/violence)
+"Gl" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/item/grenade/frag,
+/obj/item/grenade/frag,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"Gm" = (
+/turf/open/indestructible/plating,
+/area/violence)
+"Gn" = (
+/obj/effect/decal/cleanable/vomit{
+	pixel_x = 4;
+	pixel_y = 18
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"Gq" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/clothing,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"Gt" = (
+/obj/effect/decal/cleanable/blood/drip,
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"GG" = (
+/obj/structure/railing,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"GH" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/engineering/toolbox,
+/turf/open/floor/concrete,
+/area/violence)
+"GM" = (
+/obj/effect/spawner/random/trash/graffiti{
+	pixel_x = -6;
+	pixel_y = -3
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"GP" = (
+/obj/structure/chair/stool/directional/west,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"GS" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/mob_spawn/corpse/human/assistant,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/gibs,
+/turf/open/floor/concrete,
+/area/violence)
+"GV" = (
+/obj/structure/decoration/bush/grassy/first,
+/turf/open/floor/grass,
+/area/violence)
+"GZ" = (
+/obj/structure/chair/office,
+/obj/effect/mob_spawn/corpse/human/assistant,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = -7;
+	pixel_y = -6
+	},
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood/trail_holder,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 6;
+	pixel_y = 7
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"Hf" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/blood/trail_holder{
+	dir = 9
+	},
+/turf/open/floor/iron/dark,
+/area/violence)
+"Hh" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_4,
+/area/violence)
+"Hq" = (
+/obj/machinery/door/airlock,
+/obj/effect/mapping_helpers/airlock/access/all/service/bar,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Ht" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"HL" = (
+/obj/effect/turf_decal/tile/bar/half{
+	dir = 4
+	},
+/obj/effect/landmark/start/combatant/red,
+/turf/open/floor/concrete,
+/area/violence)
+"HN" = (
+/obj/effect/mine/explosive,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"HO" = (
+/obj/item/vending_refill/coffee{
+	pixel_x = 4;
+	pixel_y = 5
+	},
+/obj/structure/table/wood,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"HQ" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood/oil/slippery,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"HT" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"HV" = (
+/obj/structure/table/glass,
+/obj/structure/window/reinforced/spawner/directional/north,
+/turf/open/floor/concrete,
+/area/violence)
+"Ib" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/engineering/toolbox,
+/turf/open/floor/concrete,
+/area/violence)
+"Ih" = (
+/obj/structure/railing{
+	dir = 1
+	},
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"Ik" = (
+/obj/machinery/light/dim/directional/north,
+/obj/effect/decal/cleanable/blood/oil{
+	pixel_x = 12;
+	pixel_y = -9
+	},
+/obj/effect/decal/cleanable/shreds{
+	pixel_x = -7;
+	pixel_y = 8
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"ID" = (
+/obj/machinery/chem_master,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"II" = (
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/clothing,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"IM" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/window/reinforced/spawner/directional/south,
+/turf/open/floor/concrete,
+/area/violence)
+"IQ" = (
+/obj/structure/bed/maint{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/obj/effect/spawner/random/trash/deluxe_garbage{
+	pixel_x = -7;
+	pixel_y = 11
+	},
+/obj/structure/reagent_dispensers/fueltank,
+/turf/open/floor/concrete,
+/area/violence)
+"IU" = (
+/obj/effect/mine/explosive,
+/obj/structure/curtain/bounty/start_closed,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"IV" = (
+/obj/effect/decal/cleanable/blood/gibs,
+/turf/open/floor/concrete,
+/area/violence)
+"IW" = (
+/obj/machinery/smartfridge/food,
+/turf/open/floor/iron/kitchen/small,
+/area/violence)
+"IY" = (
+/obj/structure/decoration/bush/grassy,
+/turf/open/floor/grass,
+/area/violence)
+"Je" = (
+/obj/item/vending_refill/coffee{
+	pixel_x = 5;
+	pixel_y = 5
+	},
+/obj/structure/table/wood,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Jf" = (
+/obj/structure/window/reinforced/spawner/directional/north,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"Ji" = (
+/obj/structure/railing,
+/turf/open/floor/iron/dark/side{
+	dir = 1
+	},
+/area/violence)
+"Jj" = (
+/obj/effect/decal/cleanable/vomit/purple{
+	pixel_x = 8;
+	pixel_y = -3
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"Jn" = (
+/obj/effect/spawner/random/trash/grime{
+	pixel_x = 3;
+	pixel_y = -3
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"Jq" = (
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"Jr" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/kitchen/small,
+/area/violence)
+"JI" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/item/reagent_containers/cup/blastoff_ampoule{
+	pixel_x = 7;
+	pixel_y = 5
+	},
+/obj/item/reagent_containers/cup/blastoff_ampoule{
+	pixel_x = -7;
+	pixel_y = 3
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"JW" = (
+/obj/effect/decal/cleanable/garbage{
+	pixel_x = 7;
+	pixel_y = 3
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"JZ" = (
+/obj/machinery/vending/cola/pwr_game,
+/turf/open/floor/iron,
+/area/violence)
+"Kd" = (
+/obj/effect/spawner/random/trash/graffiti{
+	pixel_x = -4;
+	pixel_y = 4
+	},
+/obj/effect/decal/cleanable/concrete_dust,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"Ke" = (
+/obj/structure/closet/secure_closet/freezer/meat/open{
+	pixel_x = 3;
+	pixel_y = -2
+	},
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Kj" = (
+/obj/effect/decal/cleanable/rubble,
+/obj/effect/decal/cleanable/blood/oil/slippery,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Kp" = (
+/obj/structure/table/wood,
+/obj/effect/spawner/random/food_or_drink/cups,
+/turf/open/floor/wood,
+/area/violence)
+"Ks" = (
+/obj/effect/turf_decal/tile/bar/anticorner{
+	dir = 1
+	},
+/obj/effect/landmark/start/combatant/red,
+/turf/open/floor/concrete,
+/area/violence)
+"KG" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/wood/parquet,
+/area/violence)
+"KI" = (
+/obj/machinery/vending/security,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"KJ" = (
+/obj/machinery/chem_dispenser/fullupgrade,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/smooth_corner,
+/area/violence)
+"KO" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"KR" = (
+/obj/structure/window/reinforced/spawner/directional/north,
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/table/glass,
+/obj/effect/spawner/random/engineering/tool_advanced,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"KX" = (
+/obj/effect/spawner/random/exotic,
+/obj/structure/window/reinforced/spawner/directional/east,
+/turf/open/floor/concrete,
+/area/violence)
+"Li" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/blood/splatter,
+/turf/open/floor/iron/dark/side{
+	dir = 4
+	},
+/area/violence)
+"Lo" = (
+/obj/effect/turf_decal/tile/blue/half{
+	dir = 1
+	},
+/obj/effect/turf_decal/tile/blue,
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"LA" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"LB" = (
+/obj/machinery/vending/wardrobe/sec_wardrobe{
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 8
+	},
+/area/violence)
+"LE" = (
+/obj/effect/turf_decal/tile/blue,
+/obj/effect/turf_decal/tile/blue{
+	dir = 8
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"LF" = (
+/turf/open/floor/iron,
+/area/violence)
+"LR" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/window/reinforced/spawner/directional/north,
+/turf/open/floor/concrete,
+/area/violence)
+"Mb" = (
+/obj/structure/curtain/bounty/start_closed,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/mob_spawn/corpse/human{
+	pixel_x = 1;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"Mo" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/obj/machinery/door/poddoor/shutters/indestructible,
+/turf/open/floor/concrete,
+/area/violence)
+"Mp" = (
+/obj/effect/mine/explosive,
+/turf/open/floor/grass,
+/area/violence)
+"Ms" = (
+/obj/item/ammo_casing/c9mm{
+	pixel_x = 12;
+	pixel_y = 4
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Mv" = (
+/obj/effect/decal/cleanable/blood/trail_holder{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"Mw" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/chair/wood{
+	dir = 8;
+	pixel_x = -7;
+	pixel_y = 1
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"MB" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"MH" = (
+/obj/structure/chair/wood{
+	dir = 4;
+	pixel_x = 3;
+	pixel_y = 1
+	},
+/turf/open/floor/wood/parquet,
+/area/violence)
+"Nf" = (
+/obj/structure/chair/office,
+/obj/effect/mob_spawn/corpse/human/clown,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 6;
+	pixel_y = 3
+	},
+/obj/effect/decal/cleanable/blood/gibs{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"No" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/obj/effect/turf_decal/tile/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Nr" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/window/reinforced/spawner/directional/north,
+/turf/open/floor/concrete,
+/area/violence)
+"Ns" = (
+/obj/effect/decal/cleanable/blood/oil/slippery{
+	pixel_x = 1;
+	pixel_y = 20
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"Nv" = (
+/obj/structure/curtain/bounty/start_closed,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"NA" = (
+/obj/machinery/light/small/directional/west,
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"NF" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/structure/ladder,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"NS" = (
+/obj/structure/ore_box,
+/turf/open/floor/concrete,
+/area/violence)
+"NV" = (
+/obj/effect/decal/cleanable/greenglow,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"NZ" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/table/wood,
+/obj/effect/spawner/random/maintenance,
+/obj/effect/spawner/random/maintenance,
+/obj/effect/spawner/random/maintenance,
+/obj/effect/spawner/random/maintenance,
+/turf/open/floor/concrete,
+/area/violence)
+"Od" = (
+/obj/effect/mob_spawn/corpse/human/secoff,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"Ok" = (
+/obj/effect/decal/cleanable/plastic,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"Or" = (
+/obj/machinery/light/dim/directional/east,
+/turf/open/floor/wood/tile,
+/area/violence)
+"Ow" = (
+/obj/structure/chair/sofa/corp/corner,
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 5
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"Oy" = (
+/obj/structure/decoration/bush/large/first,
+/turf/open/floor/grass,
+/area/violence)
+"OC" = (
+/obj/effect/mapping_helpers/airlock/access/all/security,
+/obj/machinery/door/airlock/security/glass,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"OF" = (
+/obj/structure/chair/sofa/corp,
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/blood/trail_holder{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"OL" = (
+/obj/structure/railing{
+	dir = 6
+	},
+/turf/open/floor/iron/dark,
+/area/violence)
+"OM" = (
+/obj/effect/turf_decal/tile/blue/half,
+/obj/effect/turf_decal/tile/blue{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 1
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"OU" = (
+/obj/structure/chair/sofa/corp/corner{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"OZ" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/ants/fire,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Pf" = (
+/obj/structure/table/optable,
+/obj/effect/mob_spawn/corpse/human/assistant,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 1;
+	pixel_y = 3
+	},
+/obj/effect/decal/cleanable/vomit{
+	pixel_x = 10;
+	pixel_y = -11
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"Po" = (
+/obj/effect/decal/cleanable/blood/splatter{
+	pixel_x = 2;
+	pixel_y = 6
+	},
+/obj/effect/decal/cleanable/blood/drip{
+	pixel_x = -2;
+	pixel_y = 15
+	},
+/obj/effect/decal/cleanable/blood/drip{
+	pixel_x = 0;
+	pixel_y = 11
+	},
+/obj/effect/decal/cleanable/blood/drip{
+	pixel_x = 4;
+	pixel_y = 10
+	},
+/obj/effect/decal/cleanable/blood/drip{
+	pixel_x = 0;
+	pixel_y = -4
+	},
+/obj/effect/decal/cleanable/blood/drip{
+	pixel_x = 21;
+	pixel_y = -6
+	},
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"Pq" = (
+/obj/structure/chair/sofa/corp,
+/obj/effect/mob_spawn/corpse/human/ce,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood/trail_holder,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"Pz" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/table/wood,
+/obj/effect/spawner/random/contraband,
+/turf/open/floor/concrete,
+/area/violence)
+"PA" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt,
+/obj/item/melee/baseball_bat,
+/turf/open/floor/concrete,
+/area/violence)
+"PG" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"PH" = (
+/obj/structure/railing{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"PL" = (
+/obj/structure/decoration/bush/jungle/c/first,
+/turf/open/floor/grass,
+/area/violence)
+"PS" = (
+/obj/effect/mob_spawn/corpse/human/russian/ranged/trooper,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = -6;
+	pixel_y = 1
+	},
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 8;
+	pixel_y = -3
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"PT" = (
+/obj/item/ammo_box/magazine/a545,
+/turf/open/floor/iron,
+/area/violence)
+"PV" = (
+/obj/effect/decal/cleanable/blood/hitsplatter{
+	pixel_x = 6;
+	pixel_y = -5
+	},
+/obj/effect/decal/cleanable/blood/gibs/torso{
+	pixel_x = 4;
+	pixel_y = 6
+	},
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"Qa" = (
+/obj/structure/bed/maint{
+	pixel_x = 1;
+	pixel_y = 4
+	},
+/obj/effect/spawner/random/trash/garbage,
+/turf/open/floor/concrete,
+/area/violence)
+"Qi" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/obj/effect/turf_decal/tile/blue/half{
+	dir = 4
+	},
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Qk" = (
+/obj/structure/table/wood,
+/obj/item/coffee_cartridge/fancy{
+	pixel_x = 3;
+	pixel_y = 0
+	},
+/obj/item/coffee_cartridge/bootleg{
+	pixel_x = 6;
+	pixel_y = 8
+	},
+/turf/open/floor/wood,
+/area/violence)
+"Qm" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"Qo" = (
+/obj/machinery/computer/operating{
+	pixel_x = -3;
+	pixel_y = 0;
+	dir = 4
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"Qs" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/item/reagent_containers/cup/blastoff_ampoule{
+	pixel_x = 8;
+	pixel_y = 7
+	},
+/obj/item/reagent_containers/cup/blastoff_ampoule{
+	pixel_x = -6;
+	pixel_y = 3
+	},
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"Qv" = (
+/obj/effect/turf_decal/tile/blue/half{
+	dir = 1
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 8
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"QI" = (
+/obj/effect/decal/cleanable/glass{
+	dir = 8
+	},
+/obj/structure/extinguisher_cabinet/directional/north,
+/turf/open/floor/iron,
+/area/violence)
+"QJ" = (
+/obj/machinery/light/small/directional/east,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"QK" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/table,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = -14;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/cup/soda_cans/random{
+	pixel_x = 8;
+	pixel_y = 8
+	},
+/obj/item/reagent_containers/cup/soda_cans/random{
+	pixel_x = 2;
+	pixel_y = 2
+	},
+/obj/item/reagent_containers/cup/soda_cans/random{
+	pixel_x = -7;
+	pixel_y = 11
+	},
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"QP" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"QZ" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/effect/mob_spawn/corpse/human/intern,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 1;
+	pixel_y = 3
+	},
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"Rg" = (
+/obj/structure/ladder,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"Rk" = (
+/obj/machinery/light/dim/directional/south,
+/turf/open/floor/wood/parquet,
+/area/violence)
+"Rs" = (
+/obj/structure/table/reinforced/plasmarglass,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"RA" = (
+/obj/machinery/door/airlock,
+/turf/closed/wall/concrete,
+/area/violence)
+"RK" = (
+/obj/effect/decal/cleanable/blood/splatter,
+/obj/effect/mob_spawn/corpse/human/cook{
+	pixel_x = -4;
+	pixel_y = 6
+	},
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"RM" = (
+/obj/structure/table/glass,
+/turf/open/floor/concrete,
+/area/violence)
+"RN" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/glass,
+/obj/item/food/cornchips/purple{
+	pixel_x = 9;
+	pixel_y = -7
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"RP" = (
+/obj/structure/chair/plastic{
+	dir = 4;
+	pixel_x = 5;
+	pixel_y = 2
+	},
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"Sa" = (
+/obj/structure/table,
+/obj/item/storage/medkit/surgery{
+	pixel_x = 5;
+	pixel_y = 4
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"Sd" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"Se" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/item/reagent_containers/cup/blastoff_ampoule{
+	pixel_x = 1;
+	pixel_y = -1
+	},
+/obj/item/reagent_containers/cup/blastoff_ampoule{
+	pixel_x = 9;
+	pixel_y = 7
+	},
+/obj/item/reagent_containers/cup/blastoff_ampoule{
+	pixel_x = -8;
+	pixel_y = 4
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"Sf" = (
+/obj/effect/decal/cleanable/blood/drip,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"Sm" = (
+/obj/structure/decoration/bush/flowers_pp/second,
+/obj/structure/decoration/bush/jungle/c/first,
+/turf/open/floor/grass,
+/area/violence)
+"Ss" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"St" = (
+/obj/effect/spawner/structure/window,
+/turf/open/floor/concrete,
+/area/violence)
+"Su" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/item/grenade/frag,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"Sv" = (
+/obj/structure/railing/corner/end{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/blood/drip,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"Sz" = (
+/obj/structure/curtain/bounty,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/cafeteria,
+/area/violence)
+"SB" = (
+/obj/effect/mob_spawn/corpse/human/prisoner,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"SD" = (
+/obj/machinery/vending/boozeomat,
+/turf/open/floor/iron/kitchen/small,
+/area/violence)
+"SF" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/obj/effect/turf_decal/tile/blue{
+	dir = 4
+	},
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"SG" = (
+/obj/item/food/energybar{
+	pixel_x = -5;
+	pixel_y = -3
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"SL" = (
+/obj/structure/closet/crate/cardboard,
+/obj/effect/spawner/random/maintenance,
+/turf/open/floor/concrete,
+/area/violence)
+"SM" = (
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"SQ" = (
+/obj/machinery/light/cold/directional/north,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"ST" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"SV" = (
+/obj/structure/extinguisher_cabinet/directional/east,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"Tj" = (
+/obj/machinery/vending/cola,
+/turf/open/floor/iron,
+/area/violence)
+"Tk" = (
+/obj/structure/decoration/bush/jungle/c/third,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+"Tl" = (
+/obj/machinery/door/airlock,
+/turf/open/floor/wood,
+/area/violence)
+"Tq" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/item/assembly/igniter{
+	pixel_x = 4;
+	pixel_y = -6
+	},
+/obj/item/reagent_containers/cup/glass/bottle/maltliquor{
+	pixel_x = 11;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/cup/glass/bottle/trappist{
+	pixel_x = -9;
+	pixel_y = 1
+	},
+/obj/structure/closet/secure_closet/bar/all_access,
+/turf/open/floor/iron,
+/area/violence)
+"Ty" = (
+/obj/structure/decoration/bush/grassy/second,
+/turf/open/floor/grass,
+/area/violence)
+"TA" = (
+/obj/effect/mob_spawn/corpse/human/assistant,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = 11;
+	pixel_y = 0
+	},
+/obj/effect/decal/cleanable/blood/footprints{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/violence)
+"TD" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"TG" = (
+/obj/structure/fence{
+	dir = 4
+	},
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"TW" = (
+/obj/effect/decal/cleanable/blood/trail_holder{
+	dir = 10
+	},
+/obj/effect/decal/cleanable/blood/splatter{
+	pixel_x = 30;
+	pixel_y = 1
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"TY" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/item/gun/ballistic/automatic/hd_gun/remis/abyss/warfare/m545/ak{
+	pixel_x = -5;
+	pixel_y = 11
+	},
+/obj/item/ammo_box/magazine/a545,
+/obj/effect/mob_spawn/corpse/human/russian/ranged/trooper,
+/obj/effect/decal/cleanable/blood/trail_holder{
+	dir = 10
+	},
+/obj/item/reagent_containers/cup/glass/bottle/shochu{
+	pixel_x = 9;
+	pixel_y = 0
+	},
+/obj/item/reagent_containers/cup/glass/bottle/wine_voltaic{
+	pixel_x = -7;
+	pixel_y = 4
+	},
+/turf/open/floor/iron/dark/side,
+/area/violence)
+"Ue" = (
+/obj/effect/mine/explosive,
+/turf/open/floor/concrete,
+/area/violence)
+"Uh" = (
+/obj/effect/decal/cleanable/blood/drip,
+/obj/structure/window/reinforced/spawner/directional/west,
+/turf/open/floor/iron,
+/area/violence)
+"Uq" = (
+/obj/structure/table,
+/obj/item/gun/ballistic/automatic/hd_gun/remis/smg/bolsa{
+	pixel_x = -8;
+	pixel_y = 1
+	},
+/turf/open/floor/iron/cafeteria,
+/area/violence)
+"Uu" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/blood/drip{
+	pixel_x = -2;
+	pixel_y = 8
+	},
+/obj/effect/decal/cleanable/blood/drip{
+	pixel_x = 15;
+	pixel_y = 2
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"Uw" = (
+/obj/structure/flora/bush/jungle/a/style_2,
+/obj/structure/decoration/bush/fullgrass,
+/turf/open/floor/grass,
+/area/violence)
+"UX" = (
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"UY" = (
+/obj/effect/decal/cleanable/blood/oil/slippery,
+/turf/open/floor/concrete,
+/area/violence)
+"Va" = (
+/obj/machinery/vending/dinnerware,
+/turf/open/floor/iron/kitchen/small,
+/area/violence)
+"Ve" = (
+/obj/machinery/oven/range,
+/turf/open/floor/iron/kitchen/small,
+/area/violence)
+"Vf" = (
+/obj/effect/decal/cleanable/blood/splatter/oil,
+/turf/open/floor/iron/cafeteria,
+/area/violence)
+"Vj" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood/tracks,
+/obj/machinery/light/cold/directional/west,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"Vn" = (
+/obj/structure/closet/secure_closet/freezer/meat/all_access,
+/turf/open/floor/iron/kitchen/small,
+/area/violence)
+"Vo" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/iron/dark,
+/area/violence)
+"Vy" = (
+/obj/effect/turf_decal/tile/blue/half{
+	dir = 4
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 1
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"VJ" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/turf/open/floor/iron,
+/area/violence)
+"VR" = (
+/obj/effect/turf_decal/tile/blue/anticorner{
+	dir = 8
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"VS" = (
+/obj/machinery/space_heater,
+/obj/structure/extinguisher_cabinet/directional/west,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"VT" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/turf/open/floor/iron,
+/area/violence)
+"VV" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/structure/chair/office{
+	dir = 4
+	},
+/obj/effect/mob_spawn/corpse/human/miner,
+/obj/effect/decal/cleanable/blood,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/iron/dark/side{
+	dir = 5
+	},
+/area/violence)
+"We" = (
+/obj/structure/ladder,
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"Wk" = (
+/obj/machinery/light/dim/directional/north,
+/turf/open/floor/wood/parquet,
+/area/violence)
+"Wm" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/chair/wood{
+	dir = 4;
+	pixel_x = 7;
+	pixel_y = 2
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"Wo" = (
+/obj/effect/decal/cleanable/blood/splatter/oil{
+	pixel_x = 11;
+	pixel_y = 4
+	},
+/obj/structure/reagent_dispensers/fueltank,
+/turf/open/floor/concrete,
+/area/violence)
+"WG" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/machinery/light/small/directional/east,
+/turf/open/floor/iron/dark/airless,
+/area/violence)
+"WL" = (
+/obj/effect/turf_decal/tile/bar/half{
+	color = "#ffffff";
+	dir = 1
+	},
+/obj/effect/mine/explosive,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"WZ" = (
+/obj/machinery/vending/cola/shamblers,
+/turf/open/floor/iron,
+/area/violence)
+"Xa" = (
+/obj/structure/closet/crate/cardboard,
+/obj/effect/spawner/random/maintenance,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"Xf" = (
+/obj/item/gun/ballistic/automatic/hd_gun/remis/abyss/warfare/m545/ak{
+	pixel_x = -5;
+	pixel_y = 11
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"Xi" = (
+/obj/structure/window/reinforced/plasma{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/side{
+	dir = 8
+	},
+/area/violence)
+"Xj" = (
+/obj/structure/chair/wood{
+	dir = 8;
+	pixel_x = -3;
+	pixel_y = -2
+	},
+/turf/open/floor/wood/parquet,
+/area/violence)
+"Xk" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/chair/wood{
+	dir = 4;
+	pixel_x = 7;
+	pixel_y = 2
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"Xm" = (
+/obj/structure/chair/comfy/black{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/mob_spawn/corpse/human/assistant,
+/obj/effect/decal/cleanable/blood{
+	pixel_x = -15;
+	pixel_y = 3
+	},
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/iron/dark/smooth_half,
+/area/violence)
+"Xn" = (
+/obj/effect/decal/cleanable/blood/splatter{
+	pixel_x = -3;
+	pixel_y = -10
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"XD" = (
+/obj/structure/table/reinforced,
+/obj/item/food/taco{
+	pixel_x = 5;
+	pixel_y = 9
+	},
+/obj/item/food/taco{
+	pixel_x = 1;
+	pixel_y = 7
+	},
+/obj/item/food/taco{
+	pixel_x = 4;
+	pixel_y = 2
+	},
+/turf/open/floor/iron/kitchen/small,
+/area/violence)
+"XE" = (
+/obj/structure/railing{
+	dir = 1
+	},
+/obj/item/ammo_box/magazine/a545,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"XF" = (
+/obj/structure/sink/kitchen,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/violence)
+"XJ" = (
+/obj/structure/chair/wood{
+	dir = 8;
+	pixel_x = -5;
+	pixel_y = 1
+	},
+/turf/open/floor/wood/parquet,
+/area/violence)
+"XK" = (
+/obj/structure/chair/sofa/corp{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"XL" = (
+/obj/structure/chair/office/light{
+	dir = 8;
+	pixel_x = 2;
+	pixel_y = 6
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/blood/splatter,
+/turf/open/floor/concrete,
+/area/violence)
+"XM" = (
+/obj/structure/decoration/bush/generic/third,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+"XT" = (
+/obj/effect/decal/cleanable/ash/large{
+	pixel_x = 0;
+	pixel_y = -13
+	},
+/obj/effect/decal/cleanable/plastic,
+/turf/open/floor/concrete,
+/area/violence)
+"XY" = (
+/obj/structure/chair/sofa/corp,
+/turf/open/floor/iron/dark/small,
+/area/violence)
+"Ya" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/table/wood,
+/obj/effect/spawner/random/food_or_drink/donuts,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"Yd" = (
+/obj/structure/table/reinforced,
+/obj/machinery/chem_dispenser/drinks{
+	pixel_x = 0;
+	pixel_y = 10
+	},
+/turf/open/floor/iron/kitchen/herringbone,
+/area/violence)
+"Yg" = (
+/obj/structure/railing{
+	dir = 1
+	},
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"Yj" = (
+/obj/machinery/vending/hotdog,
+/turf/open/floor/iron,
+/area/violence)
+"Yk" = (
+/obj/effect/spawner/random/trash/soap,
+/turf/open/floor/iron/kitchen/herringbone,
+/area/violence)
+"Yn" = (
+/obj/structure/fence/end{
+	dir = 4
+	},
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"Yr" = (
+/obj/effect/turf_decal/tile/blue/half{
+	dir = 1
+	},
+/obj/effect/landmark/start/combatant/blue,
+/turf/open/floor/concrete/pavement,
+/area/violence)
+"YE" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/item/storage/toolbox/emergency,
+/turf/open/floor/catwalk_floor,
+/area/violence)
+"YF" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/effect/mine/explosive,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/violence)
+"YR" = (
+/obj/structure/flora/tree/jungle/small,
+/turf/open/floor/grass,
+/area/violence)
+"YT" = (
+/obj/effect/decal/cleanable/blood/drip,
+/obj/structure/closet/crate/trashcart/filled,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"YU" = (
+/obj/structure/decoration/bush/flowers_pp/second,
+/obj/structure/decoration/bush/ferny/style_random,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+"YZ" = (
+/obj/effect/decal/cleanable/blood/drip,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"Za" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/glitter,
+/turf/open/floor/concrete,
+/area/violence)
+"Zb" = (
+/obj/structure/table/reinforced/plasmarglass,
+/obj/effect/decal/cleanable/blood/splatter/over_window,
+/turf/open/floor/iron/dark/smooth_large,
+/area/violence)
+"Zf" = (
+/obj/effect/decal/cleanable/blood/footprints{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/diagonal,
+/area/violence)
+"Zi" = (
+/obj/effect/decal/cleanable/blood/old,
+/obj/effect/decal/cleanable/blood/innards{
+	pixel_x = 2;
+	pixel_y = 5
+	},
+/turf/open/floor/concrete,
+/area/violence)
+"Zj" = (
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/fuel_pool,
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 9
+	},
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"Zn" = (
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 6;
+	pixel_x = 0;
+	pixel_y = 11
+	},
+/obj/effect/decal/cleanable/blood/gibs/torso,
+/turf/open/floor/iron/dark/textured_large,
+/area/violence)
+"Zq" = (
+/obj/effect/decal/cleanable/blood/gibs/down,
+/obj/structure/railing,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"ZB" = (
+/obj/effect/decal/cleanable/garbage{
+	pixel_x = 1;
+	pixel_y = 11
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete/slab_2,
+/area/violence)
+"ZI" = (
+/obj/effect/decal/cleanable/blood/hitsplatter{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/violence)
+"ZL" = (
+/obj/effect/decal/cleanable/blood/oil/slippery{
+	pixel_x = 2;
+	pixel_y = 1
+	},
+/turf/open/floor/concrete/slab_1,
+/area/violence)
+"ZS" = (
+/obj/structure/decoration/bush/flowers_yw/first,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+"ZX" = (
+/obj/structure/decoration/bush/grassy/second,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/grass,
+/area/violence)
+
+(1,1,1) = {"
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+cs
+"}
+(2,1,1) = {"
+mt
+Es
+Es
+Es
+Es
+Es
+BF
+BF
+BF
+BF
+BF
+BF
+BF
+BF
+Es
+Es
+Es
+Ue
+Es
+Ue
+BF
+UX
+UX
+WL
+UX
+BF
+Es
+Es
+Ue
+Es
+Es
+Es
+cs
+"}
+(3,1,1) = {"
+mt
+Es
+eO
+Mp
+YR
+wW
+Qm
+lo
+lo
+lo
+lo
+lo
+zV
+Qm
+Es
+Es
+Es
+Es
+Es
+Es
+BF
+rd
+UX
+nk
+UX
+BF
+Ue
+Es
+Es
+Es
+Es
+Es
+cs
+"}
+(4,1,1) = {"
+mt
+Es
+wW
+wW
+Uw
+IY
+Qm
+aD
+Ks
+gb
+gb
+gb
+zq
+Qm
+Es
+Es
+Es
+Es
+Ue
+Es
+BF
+rd
+UX
+UX
+UX
+BF
+ot
+ot
+Es
+Es
+ot
+ot
+cs
+"}
+(5,1,1) = {"
+mt
+Es
+Mp
+wW
+nU
+wW
+Qm
+Mo
+AS
+AR
+AR
+AR
+zq
+BF
+Es
+Es
+Es
+aX
+da
+gW
+mV
+UX
+rd
+WL
+rd
+BF
+gW
+da
+Cf
+Fm
+ot
+Es
+cs
+"}
+(6,1,1) = {"
+mt
+Es
+wW
+wW
+Mp
+wW
+BF
+Mo
+yw
+ox
+HL
+HL
+zq
+BF
+ot
+ot
+Es
+dk
+da
+gW
+BF
+rd
+UX
+nk
+rd
+mV
+gW
+da
+fj
+ot
+Es
+Es
+cs
+"}
+(7,1,1) = {"
+mt
+Es
+wW
+wW
+Mp
+YR
+BF
+lo
+lo
+lo
+lo
+lo
+lo
+BF
+ot
+Es
+Es
+Es
+un
+un
+Qm
+UX
+UX
+UX
+UX
+BF
+un
+vZ
+Es
+Es
+ot
+Es
+cs
+"}
+(8,1,1) = {"
+mt
+Es
+wW
+YR
+wW
+wW
+BF
+BF
+BF
+BF
+Qm
+Qm
+BF
+BF
+ot
+Es
+Es
+ot
+vZ
+nU
+Qm
+UX
+UX
+nk
+UX
+BF
+nO
+vZ
+Es
+ot
+ot
+Es
+cs
+"}
+(9,1,1) = {"
+mt
+Es
+wW
+wW
+wW
+zp
+BF
+Es
+Es
+Es
+Es
+Es
+BF
+Es
+Es
+Es
+Es
+Es
+vZ
+ZS
+Qm
+UX
+UX
+nk
+UX
+BF
+gj
+un
+oK
+vt
+zv
+ot
+cs
+"}
+(10,1,1) = {"
+mt
+Es
+wW
+zp
+wW
+wW
+BF
+Es
+Es
+Es
+Es
+Es
+Jf
+Ib
+zE
+GH
+Es
+Es
+LA
+YR
+Qm
+UX
+rd
+UX
+UX
+BF
+ii
+vZ
+II
+Fm
+Gq
+ot
+cs
+"}
+(11,1,1) = {"
+mt
+Es
+pQ
+fB
+iv
+wW
+BF
+Es
+SL
+BF
+BF
+BF
+Jf
+Es
+Es
+st
+Es
+Es
+un
+tv
+Qm
+UX
+UX
+nk
+UX
+BF
+ey
+vZ
+II
+ot
+Gq
+ot
+cs
+"}
+(12,1,1) = {"
+mt
+Es
+wW
+wW
+wW
+wW
+BF
+Es
+BF
+BF
+kS
+BF
+nn
+mz
+Ea
+qQ
+Es
+Es
+un
+nO
+Qm
+UX
+UX
+nk
+UX
+BF
+nU
+un
+Es
+Es
+Es
+Es
+cs
+"}
+(13,1,1) = {"
+mt
+Es
+Mp
+wW
+nU
+GV
+BF
+Es
+BF
+nU
+wW
+Qm
+vZ
+Es
+Es
+Es
+Es
+Es
+vZ
+vZ
+gI
+UX
+UX
+UX
+UX
+BF
+un
+un
+Es
+Es
+Es
+Es
+cs
+"}
+(14,1,1) = {"
+mt
+Es
+wW
+wW
+wW
+zp
+BF
+Es
+BF
+wW
+Fu
+Qm
+un
+Es
+Es
+ot
+ot
+Es
+vZ
+nU
+BF
+UX
+UX
+nk
+rd
+BF
+nU
+un
+Es
+Es
+Es
+Es
+cs
+"}
+(15,1,1) = {"
+mt
+Es
+wW
+wW
+nL
+PL
+BF
+ot
+BF
+Oy
+fB
+Qm
+un
+LR
+yq
+IM
+ot
+Es
+un
+uk
+BF
+UX
+UX
+nk
+UX
+BF
+rN
+vZ
+ow
+rB
+KO
+Es
+cs
+"}
+(16,1,1) = {"
+mt
+Ue
+nU
+vq
+wW
+wW
+Qm
+Es
+BF
+BF
+YR
+Qm
+un
+dG
+ot
+dG
+ot
+Es
+un
+YR
+BF
+UX
+UX
+UX
+UX
+BF
+Br
+vZ
+BB
+ot
+KO
+Es
+cs
+"}
+(17,1,1) = {"
+mt
+Es
+ot
+ot
+Es
+Es
+ot
+ot
+ot
+Qm
+BF
+BF
+un
+Nr
+KX
+Dj
+ot
+Es
+un
+lp
+BF
+UX
+UX
+nk
+UX
+BF
+fB
+vZ
+aw
+rp
+NZ
+Es
+cs
+"}
+(18,1,1) = {"
+mt
+lo
+gW
+RA
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+un
+Es
+Es
+Es
+ot
+Es
+un
+nU
+Qm
+rd
+UX
+nk
+UX
+BF
+nU
+un
+Ea
+Ea
+Ea
+ot
+cs
+"}
+(19,1,1) = {"
+mt
+lo
+KJ
+Zj
+Vj
+HT
+AU
+Bn
+xw
+Nv
+kG
+gW
+vZ
+Es
+kE
+lV
+ot
+ot
+vZ
+vZ
+Qm
+UX
+UX
+UX
+UX
+BF
+un
+un
+Es
+Es
+ot
+ot
+cs
+"}
+(20,1,1) = {"
+mt
+lo
+ID
+zA
+cI
+bQ
+my
+eP
+HQ
+gW
+qJ
+gW
+vZ
+Es
+Es
+IV
+Es
+ot
+vZ
+nU
+Qm
+UX
+UX
+nk
+UX
+BF
+nU
+un
+KR
+vp
+sj
+Es
+cs
+"}
+(21,1,1) = {"
+mt
+lo
+cd
+DV
+eh
+Se
+my
+eP
+gR
+gW
+gW
+gW
+un
+Es
+Es
+DH
+Es
+Es
+un
+wW
+Qm
+UX
+UX
+nk
+UX
+BF
+wW
+un
+Ci
+bD
+Ax
+Es
+cs
+"}
+(22,1,1) = {"
+mt
+lo
+ev
+hX
+Qs
+JI
+my
+eP
+Be
+rt
+gy
+gW
+un
+Es
+Es
+ot
+ot
+Es
+un
+YR
+Qm
+UX
+UX
+UX
+UX
+BF
+YR
+un
+Fm
+ot
+ot
+Es
+cs
+"}
+(23,1,1) = {"
+mt
+lo
+zX
+zl
+zl
+xx
+vL
+eP
+vL
+gW
+Xm
+gW
+un
+Es
+Es
+ot
+ot
+Es
+un
+uk
+Qm
+UX
+UX
+nk
+UX
+BF
+ff
+un
+zE
+zE
+zE
+Es
+cs
+"}
+(24,1,1) = {"
+mt
+lo
+jz
+eP
+fN
+vL
+vL
+eP
+gR
+gW
+gW
+gW
+un
+Es
+ot
+Es
+Es
+Es
+vZ
+nU
+BF
+UX
+UX
+WL
+UX
+BF
+nU
+un
+El
+ds
+Pz
+Fm
+mt
+"}
+(25,1,1) = {"
+mt
+lo
+SQ
+YZ
+eP
+vL
+Be
+YZ
+FN
+Mb
+ba
+nG
+un
+Es
+ot
+Es
+ot
+Es
+vZ
+wb
+Qm
+UX
+UX
+UX
+UX
+BF
+un
+un
+rz
+GS
+KO
+ot
+mt
+"}
+(26,1,1) = {"
+mt
+lo
+vU
+By
+XE
+pl
+Bn
+eq
+Fs
+gW
+cn
+gW
+un
+Es
+Es
+Es
+ot
+Es
+un
+nU
+Qm
+UX
+UX
+nk
+UX
+BF
+nU
+un
+HV
+RM
+YF
+ot
+mt
+"}
+(27,1,1) = {"
+mt
+lo
+gW
+gW
+mw
+sa
+Xi
+cj
+gW
+gW
+gW
+gW
+vZ
+Es
+Es
+Es
+ot
+Es
+un
+YU
+Qm
+UX
+UX
+nk
+UX
+BF
+wW
+un
+Es
+Es
+ot
+ot
+mt
+"}
+(28,1,1) = {"
+mt
+lo
+xj
+wr
+zQ
+xK
+LF
+wH
+qz
+jf
+TY
+gW
+vZ
+Es
+Es
+Es
+ot
+Es
+un
+YR
+BF
+UX
+UX
+UX
+UX
+BF
+YR
+un
+Es
+Es
+Es
+ot
+mt
+"}
+(29,1,1) = {"
+mt
+lo
+kh
+BF
+hj
+xK
+LF
+VT
+em
+Tq
+sE
+gW
+vZ
+Es
+Es
+Es
+ot
+Es
+un
+wW
+BF
+UX
+UX
+nk
+UX
+BF
+wW
+vZ
+Es
+Es
+Es
+ot
+mt
+"}
+(30,1,1) = {"
+mt
+lo
+BF
+pT
+zQ
+tW
+Ef
+gW
+gW
+gW
+gW
+gW
+un
+ot
+Es
+Es
+ot
+Es
+un
+nU
+BF
+UX
+UX
+nk
+UX
+BF
+nO
+vZ
+ot
+Es
+ot
+ot
+mt
+"}
+(31,1,1) = {"
+mt
+lo
+Hh
+vl
+gW
+gW
+gW
+gW
+pA
+vZ
+vZ
+un
+un
+Es
+Es
+Es
+ot
+Es
+un
+un
+BF
+UX
+UX
+UX
+UX
+BF
+vZ
+un
+ot
+ot
+ot
+Es
+mt
+"}
+(32,1,1) = {"
+mt
+lo
+un
+vZ
+vZ
+un
+un
+un
+vZ
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+ot
+ot
+Es
+Es
+zh
+nk
+nk
+nk
+nk
+CR
+Es
+Es
+Es
+Es
+ot
+Es
+mt
+"}
+(33,1,1) = {"
+mt
+lo
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+ot
+ot
+ot
+CR
+nk
+nk
+nk
+nk
+zh
+ot
+Es
+Fm
+Es
+ot
+Es
+mt
+"}
+(34,1,1) = {"
+mt
+lo
+vZ
+Xa
+NF
+vZ
+un
+un
+un
+un
+un
+un
+un
+Es
+Es
+Es
+Es
+vb
+un
+LA
+BF
+UX
+UX
+UX
+UX
+BF
+vZ
+vZ
+Es
+Es
+ot
+Es
+mt
+"}
+(35,1,1) = {"
+mt
+lo
+Hq
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+un
+Es
+Es
+Es
+ot
+ot
+vZ
+nU
+BF
+UX
+UX
+nk
+UX
+BF
+nU
+vZ
+Es
+Wm
+Xk
+Es
+mt
+"}
+(36,1,1) = {"
+mt
+lo
+UX
+RK
+pV
+gW
+hU
+oM
+lQ
+ik
+Da
+St
+un
+Es
+Es
+Es
+Es
+Es
+vZ
+Tk
+BF
+UX
+UX
+nk
+UX
+BF
+lN
+vZ
+Es
+ky
+Ya
+Es
+mt
+"}
+(37,1,1) = {"
+mt
+lo
+Ms
+UX
+En
+gW
+Wk
+wS
+Cy
+wS
+iu
+St
+un
+Es
+ot
+Es
+Es
+Es
+un
+YR
+BF
+UX
+UX
+UX
+UX
+BF
+YR
+vZ
+Es
+eo
+EU
+Es
+mt
+"}
+(38,1,1) = {"
+mt
+gW
+an
+UX
+GP
+gW
+ci
+Fy
+ci
+ci
+KG
+gW
+un
+Es
+ot
+ot
+Es
+Es
+un
+PL
+BF
+UX
+UX
+nk
+UX
+BF
+Fu
+vZ
+Es
+Mw
+Ag
+Es
+mt
+"}
+(39,1,1) = {"
+mt
+gW
+Ke
+UX
+xW
+gW
+xh
+xh
+xh
+xB
+ci
+ay
+Es
+Es
+ot
+ot
+ot
+Es
+un
+nU
+BF
+UX
+UX
+nk
+UX
+BF
+nU
+vZ
+ot
+ot
+ot
+Es
+mt
+"}
+(40,1,1) = {"
+mt
+gW
+pY
+yR
+Bh
+gW
+Kp
+uo
+xh
+ik
+Rk
+gW
+hF
+Es
+Es
+ot
+ot
+ot
+un
+un
+Qm
+UX
+UX
+UX
+UX
+BF
+LA
+un
+ot
+Es
+ot
+Es
+mt
+"}
+(41,1,1) = {"
+mt
+gW
+Bb
+UX
+UX
+gW
+tc
+Ds
+xh
+Xj
+ci
+St
+un
+Es
+Es
+ot
+Es
+ot
+un
+nO
+BF
+UX
+UX
+nk
+UX
+BF
+nU
+un
+ot
+ot
+ot
+Fm
+mt
+"}
+(42,1,1) = {"
+mt
+gW
+sX
+rT
+CJ
+gW
+hv
+Kp
+xh
+hG
+MH
+St
+vZ
+Es
+Es
+Es
+Es
+Es
+un
+ZX
+BF
+UX
+UX
+nk
+UX
+BF
+Sm
+un
+Es
+ot
+ot
+Es
+mt
+"}
+(43,1,1) = {"
+mt
+gW
+MB
+Sd
+UX
+Tl
+tc
+Qk
+cB
+wS
+ik
+St
+vZ
+Es
+Es
+Es
+SL
+Es
+un
+ii
+BF
+UX
+UX
+UX
+UX
+BF
+YR
+un
+Es
+ot
+ot
+Es
+mt
+"}
+(44,1,1) = {"
+mt
+gW
+HO
+pe
+Je
+gW
+tc
+oh
+Or
+XJ
+cu
+St
+fG
+Es
+Es
+ot
+ot
+Es
+un
+XM
+BF
+UX
+UX
+nk
+UX
+BF
+uk
+un
+Es
+Es
+ot
+Es
+mt
+"}
+(45,1,1) = {"
+mt
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+fc
+ot
+ot
+ot
+ot
+Es
+un
+nO
+BF
+UX
+UX
+WL
+UX
+BF
+nU
+un
+SL
+Es
+ot
+Es
+mt
+"}
+(46,1,1) = {"
+mt
+gW
+rK
+IQ
+mC
+ra
+av
+Fj
+Jn
+Kd
+YT
+ca
+un
+Es
+ot
+ot
+ot
+Es
+un
+vZ
+BF
+UX
+UX
+UX
+UX
+BF
+un
+un
+SL
+Es
+Es
+Es
+mt
+"}
+(47,1,1) = {"
+mt
+gW
+Qa
+Zi
+eB
+pn
+UY
+of
+Sf
+JW
+wM
+zo
+vZ
+ot
+Es
+Es
+Es
+Es
+un
+nO
+BF
+UX
+UX
+nk
+UX
+BF
+BF
+BF
+BF
+gI
+mM
+BF
+mt
+"}
+(48,1,1) = {"
+mt
+gW
+iK
+AO
+Dd
+aU
+gA
+Fj
+GM
+Fj
+kF
+bk
+ZB
+Bu
+un
+un
+Es
+Es
+un
+Ty
+Qm
+UX
+UX
+nk
+UX
+BF
+gW
+gW
+FO
+gW
+gW
+ZL
+mt
+"}
+(49,1,1) = {"
+mt
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+un
+ot
+ot
+un
+YR
+Qm
+UX
+UX
+UX
+UX
+BF
+gW
+Fh
+UY
+hT
+gW
+BF
+mt
+"}
+(50,1,1) = {"
+mt
+gW
+eS
+oy
+vX
+Tj
+oy
+WZ
+PT
+oa
+oa
+DN
+oa
+zf
+tM
+un
+ot
+Es
+un
+PL
+Qm
+UX
+UX
+nk
+UX
+BF
+gW
+Ik
+Es
+pm
+gW
+BF
+mt
+"}
+(51,1,1) = {"
+mt
+gW
+wX
+LF
+LF
+Yj
+LF
+JZ
+pu
+TA
+ub
+vE
+hJ
+SM
+SM
+un
+ot
+Es
+un
+nU
+BF
+UX
+UX
+nk
+UX
+BF
+gW
+Es
+Es
+Wo
+gW
+BF
+mt
+"}
+(52,1,1) = {"
+mt
+gW
+gW
+Gb
+SM
+nJ
+SM
+SM
+SM
+AE
+gU
+SM
+kp
+SM
+gW
+vZ
+Es
+ot
+un
+un
+BF
+UX
+UX
+UX
+UX
+BF
+gW
+mo
+Ns
+mo
+gW
+BF
+mt
+"}
+(53,1,1) = {"
+mt
+gW
+gW
+Gb
+SM
+SB
+cA
+nJ
+uh
+SM
+SM
+SV
+SM
+hB
+gW
+vZ
+Es
+ot
+un
+nU
+BF
+UX
+UX
+nk
+UX
+BF
+gW
+zj
+Es
+rb
+gW
+BF
+mt
+"}
+(54,1,1) = {"
+mt
+gW
+gW
+gW
+gW
+dg
+gW
+gW
+gW
+gW
+Sz
+gW
+gW
+gW
+gW
+vZ
+Es
+ot
+un
+ey
+Qm
+UX
+UX
+nk
+UX
+gI
+gW
+mo
+XT
+mo
+gW
+vn
+mt
+"}
+(55,1,1) = {"
+mt
+gW
+AQ
+Od
+gW
+bu
+iM
+ai
+gW
+ts
+fI
+kR
+Yd
+Yk
+gW
+vZ
+Es
+ot
+un
+ii
+zV
+No
+Qi
+Qi
+SF
+lo
+gW
+gW
+gW
+gW
+gW
+BF
+mt
+"}
+(56,1,1) = {"
+mt
+gW
+df
+eP
+gW
+dC
+eP
+PV
+gW
+Uq
+Vf
+xy
+uN
+yM
+gW
+un
+Es
+Es
+un
+um
+lo
+hs
+su
+Yr
+VR
+lo
+BF
+BF
+BF
+RP
+ir
+BF
+mt
+"}
+(57,1,1) = {"
+mt
+gW
+oD
+tG
+dU
+Zn
+eP
+DL
+gW
+yQ
+mn
+xy
+wF
+Ek
+gW
+un
+Es
+SL
+vZ
+nO
+lo
+Yr
+su
+Yr
+su
+lo
+yK
+km
+Za
+jc
+vY
+zK
+mt
+"}
+(58,1,1) = {"
+mt
+gW
+to
+Cu
+gW
+iD
+Cr
+DL
+gW
+XD
+IW
+Jr
+Gj
+Ek
+gW
+un
+BF
+BF
+vZ
+un
+ST
+qW
+LE
+gc
+OM
+ST
+SG
+DJ
+Uu
+rl
+ot
+ot
+mt
+"}
+(59,1,1) = {"
+mt
+gW
+KI
+aO
+gW
+pL
+Gn
+DL
+gW
+XF
+mc
+mc
+mc
+yM
+gW
+un
+Po
+da
+Rg
+da
+lo
+Yr
+iq
+Lo
+su
+lo
+ot
+km
+RN
+qL
+ot
+ot
+mt
+"}
+(60,1,1) = {"
+mt
+gW
+LB
+ZI
+OC
+iO
+sT
+DC
+gW
+Ve
+Jr
+Vn
+Va
+SD
+gW
+Fj
+BF
+BF
+BF
+BF
+ST
+Yr
+aY
+Qv
+su
+ST
+wG
+Eq
+XL
+PA
+sK
+dc
+mt
+"}
+(61,1,1) = {"
+mt
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+CP
+iS
+Vy
+hc
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+mt
+"}
+(62,1,1) = {"
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+cs
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+"}
+
+(1,1,2) = {"
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+"}
+(2,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(3,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(4,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(5,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+vV
+vV
+vV
+YE
+TD
+TD
+vV
+TD
+TD
+TD
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(6,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+us
+Ht
+Ht
+us
+us
+us
+us
+Ht
+us
+us
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(7,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(8,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(9,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(10,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(11,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(12,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(13,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(14,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(15,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(16,1,2) = {"
+mt
+lo
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(17,1,2) = {"
+mt
+lo
+Hf
+VV
+Li
+Bq
+Bq
+Bq
+Bq
+Bq
+Bq
+wP
+hD
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(18,1,2) = {"
+mt
+lo
+Nf
+Cp
+Cp
+ek
+qU
+qU
+qU
+PS
+Xf
+qU
+gX
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(19,1,2) = {"
+mt
+lo
+ek
+Zb
+Cp
+qU
+qU
+qU
+bt
+im
+Gl
+dm
+Ji
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(20,1,2) = {"
+mt
+lo
+qU
+Gt
+GZ
+iP
+hz
+qU
+qU
+XY
+Su
+XK
+Ji
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(21,1,2) = {"
+mt
+lo
+qU
+qU
+Mv
+qU
+QP
+qU
+qU
+tQ
+aj
+Fr
+Ji
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(22,1,2) = {"
+mt
+lo
+qU
+qU
+hQ
+qU
+cl
+qU
+qU
+qU
+qU
+qU
+Ji
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(23,1,2) = {"
+mt
+lo
+qU
+qU
+qU
+qU
+hx
+qU
+Gt
+qU
+qU
+qU
+Ji
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(24,1,2) = {"
+mt
+lo
+Af
+AA
+qU
+qU
+hx
+Xn
+qU
+qU
+qU
+qU
+Ji
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(25,1,2) = {"
+mt
+lo
+Dy
+Dy
+PH
+Gt
+hx
+qU
+qU
+qU
+qU
+qU
+Ji
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(26,1,2) = {"
+mt
+lo
+Dy
+Dy
+PH
+qU
+ag
+qU
+qU
+qU
+qU
+qU
+Ji
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(27,1,2) = {"
+mt
+lo
+qU
+Gt
+qU
+qU
+kw
+ui
+gz
+gz
+Rs
+dm
+Ji
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(28,1,2) = {"
+mt
+lo
+uH
+qU
+qU
+qU
+Pq
+Rs
+gz
+gz
+Rs
+wY
+qC
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(29,1,2) = {"
+mt
+lo
+qU
+qU
+qU
+qU
+OF
+Rs
+Rs
+Rs
+aj
+XK
+lF
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(30,1,2) = {"
+mt
+lo
+qU
+qU
+qU
+qU
+Ow
+uj
+EY
+pU
+pU
+OU
+yS
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(31,1,2) = {"
+mt
+lo
+Vo
+qq
+mm
+mm
+mm
+mm
+mm
+mm
+mm
+pk
+OL
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(32,1,2) = {"
+mt
+lo
+Dy
+tc
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(33,1,2) = {"
+mt
+lo
+Dy
+tc
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(34,1,2) = {"
+mt
+lo
+Dy
+tc
+Rg
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(35,1,2) = {"
+mt
+lo
+eQ
+yf
+eQ
+eQ
+eQ
+eQ
+eQ
+eQ
+eQ
+Yn
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(36,1,2) = {"
+mt
+lo
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+TG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(37,1,2) = {"
+mt
+lo
+Es
+pb
+Es
+Es
+Es
+Es
+Es
+Es
+SL
+TG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(38,1,2) = {"
+mt
+lo
+Es
+pb
+Es
+Es
+Es
+Es
+mO
+Es
+Es
+TG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(39,1,2) = {"
+mt
+lo
+Es
+FI
+Es
+Es
+Es
+Es
+mO
+Es
+Es
+TG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(40,1,2) = {"
+mt
+lo
+Es
+FI
+Es
+Es
+Es
+Es
+FI
+Es
+Es
+TG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(41,1,2) = {"
+mt
+lo
+Es
+pb
+Es
+SL
+NS
+Es
+FI
+Es
+Es
+TG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(42,1,2) = {"
+mt
+lo
+Es
+pb
+Es
+EZ
+NS
+Es
+mO
+Es
+Es
+TG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(43,1,2) = {"
+mt
+lo
+Es
+Es
+Es
+Es
+Es
+Es
+mO
+Es
+Es
+TG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(44,1,2) = {"
+mt
+lo
+SL
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+Es
+fz
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(45,1,2) = {"
+mt
+lo
+Es
+Es
+Es
+BF
+BF
+BF
+BF
+BF
+BF
+uz
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(46,1,2) = {"
+mt
+lo
+Es
+Es
+Es
+BF
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+mt
+"}
+(47,1,2) = {"
+mt
+lo
+Es
+OZ
+Es
+BF
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Rg
+Dy
+mt
+"}
+(48,1,2) = {"
+mt
+lo
+ll
+UX
+Sd
+gk
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+ae
+vV
+hK
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+cm
+PG
+PG
+PG
+py
+Dy
+mt
+"}
+(49,1,2) = {"
+mt
+lo
+qu
+Kj
+nA
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+GG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Yg
+eL
+UX
+UX
+py
+Dy
+mt
+"}
+(50,1,2) = {"
+mt
+lo
+Gm
+zu
+Bt
+zz
+SM
+zf
+en
+QZ
+gh
+zf
+VS
+oo
+St
+GG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Yg
+Ap
+Ap
+Ap
+py
+Dy
+mt
+"}
+(51,1,2) = {"
+mt
+lo
+nT
+Ss
+Ss
+Sv
+SM
+SM
+xP
+QK
+ws
+SM
+SM
+hE
+rY
+GG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Yg
+Ap
+Ap
+Ap
+py
+Dy
+mt
+"}
+(52,1,2) = {"
+mt
+lo
+qA
+Dy
+Dy
+ro
+LF
+qA
+VJ
+VJ
+Uh
+VJ
+LF
+LF
+St
+GG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Yg
+Ap
+Ap
+Ap
+py
+Dy
+mt
+"}
+(53,1,2) = {"
+mt
+lo
+LF
+Dy
+Dy
+ro
+LF
+LF
+LF
+LF
+LF
+LF
+LF
+LF
+St
+GG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Yg
+eg
+UX
+UX
+py
+Dy
+mt
+"}
+(54,1,2) = {"
+mt
+lo
+hB
+WG
+jU
+SM
+SM
+QJ
+SM
+SM
+SM
+QJ
+hB
+qA
+St
+GG
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Dy
+Yg
+ka
+UX
+UX
+py
+Dy
+mt
+"}
+(55,1,2) = {"
+mt
+lo
+IU
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+gW
+hE
+St
+GG
+Dy
+Dy
+Dy
+Dy
+Es
+Es
+Es
+Es
+Es
+Es
+Yg
+un
+un
+un
+Zq
+Dy
+mt
+"}
+(56,1,2) = {"
+mt
+lo
+DG
+vM
+HN
+lm
+gW
+vx
+gM
+NA
+Jq
+cr
+gW
+LF
+St
+GG
+Dy
+Dy
+Dy
+Dy
+Es
+Es
+Es
+Es
+Es
+Es
+Ih
+Ap
+Ap
+Ap
+GG
+Dy
+mt
+"}
+(57,1,2) = {"
+mt
+lo
+BD
+sw
+vM
+CZ
+gW
+cZ
+Jq
+Jq
+Jq
+Jq
+gW
+qA
+St
+GG
+Dy
+Dy
+Dy
+Dy
+Es
+Es
+Es
+Es
+Es
+Es
+Ih
+Dy
+Ap
+Dy
+GG
+Dy
+mt
+"}
+(58,1,2) = {"
+mt
+lo
+NV
+SM
+Jj
+kn
+gW
+Sa
+wI
+Pf
+Zf
+cp
+oY
+oH
+hV
+GG
+Dy
+Dy
+Dy
+Dy
+Es
+Es
+Es
+Es
+Es
+Es
+Ih
+Dy
+tl
+Dy
+GG
+Dy
+mt
+"}
+(59,1,2) = {"
+mt
+lo
+hp
+FT
+SM
+iA
+gW
+er
+Jq
+Qo
+Jq
+Jq
+gW
+hE
+AM
+Ok
+tk
+vV
+We
+hK
+Es
+Es
+Es
+Es
+Es
+Es
+Ih
+Dy
+Ap
+Dy
+GG
+Dy
+mt
+"}
+(60,1,2) = {"
+mt
+lo
+HN
+hY
+nu
+EQ
+gW
+ww
+TW
+xf
+Jq
+bI
+gW
+QI
+rY
+Ap
+Ap
+Ap
+Ap
+nC
+Es
+Es
+Es
+Es
+Es
+Es
+Ih
+hk
+mG
+Ap
+GG
+Dy
+mt
+"}
+(61,1,2) = {"
+mt
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+lo
+mt
+"}
+(62,1,2) = {"
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+mt
+"}
