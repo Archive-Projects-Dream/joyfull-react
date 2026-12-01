@@ -16,6 +16,8 @@ GLOBAL_DATUM_INIT(ctf_panel, /datum/ctf_panel, new())
 	var/list/teams = list()
 
 	for(var/game_reference in GLOB.ctf_games)
+		if(game_reference == CTF_ARENA_GAME_ID)
+			continue // Arena has its own ghost lobby and team/respawn flow.
 		var/datum/ctf_controller/ctf_controller = GLOB.ctf_games[game_reference]
 		for(var/datum/ctf_team/team_reference as anything in ctf_controller.teams)
 			if (!ctf_controller.ctf_enabled)
