@@ -178,7 +178,7 @@
 /// Pick one of the HD CTF presets. Cancelling the radial menu falls back to AK-545.
 /datum/arena_match/proc/pick_class(mob/living/carbon/human/body, team)
 	var/static/list/class_keys = list("AK-545" = "ak", "Combat Shotgun" = "combat", "SVD" = "svd", "PPSh" = "ppsh")
-	if(QDELETED(body) || stage != ARENA_STAGE_FREEZE)
+	if(QDELETED(body) || body.stat == DEAD || stage != ARENA_STAGE_FREEZE)
 		return
 
 	var/list/options = list()
@@ -202,7 +202,7 @@
 		equip_class(body, chosen_outfit)
 
 /datum/arena_match/proc/equip_class(mob/living/carbon/human/body, outfit_type)
-	if(QDELETED(body) || !outfit_type || (body in equipped))
+	if(QDELETED(body) || body.stat == DEAD || !outfit_type || (body in equipped))
 		return
 	equipped += body
 	body.equipOutfit(outfit_type)
