@@ -81,6 +81,9 @@
 	instagib_gear = list("Instagib" = /datum/outfit/ctf/yellow/instagib)
 
 /obj/machinery/ctf/spawner/attack_ghost(mob/user)
+	if(game_id == CTF_ARENA_GAME_ID)
+		to_chat(user, span_notice("Join or change sides through the Arena lobby ghost verb."))
+		return
 	if(ctf_game.ctf_enabled == FALSE)
 		if(user.client && user.client.holder)
 			var/response = tgui_alert(user, "Enable this CTF game?", "CTF", list("Yes", "No"))
@@ -119,7 +122,7 @@
 		if(istype(ghost))
 			attack_ghost(ghost)
 
-/obj/machinery/ctf/spawner/proc/spawn_team_member(client/new_team_member, datum/component/ctf_player/ctf_player_component)
+/obj/machinery/ctf/spawner/proc/spawn_team_member(client/new_team_member, datum/component/ctf_player/ctf_player_component, arena_override = FALSE)
 	var/datum/outfit/chosen_class
 
 	if(ctf_gear.len == 1) //no choices to make
@@ -138,9 +141,13 @@
 
 		sort_list(display_classes)
 		var/choice = show_radial_menu(new_team_member.mob, src, display_classes, radius = 38)
-		if(!choice || !(GLOB.ghost_role_flags & GHOSTROLE_MINIGAME) || !isobserver(new_team_member.mob) || ctf_game.ctf_enabled == FALSE || !(new_team_member.ckey in ctf_game.get_players(team)))
-			return //picked nothing, admin disabled it, cheating to respawn faster, cheating to respawn... while in game?,
-				   //there isn't a game going on any more, you are no longer a member of this team (perhaps a new match already started?)
+		if(!choice && arena_override)
+			// An arena match must not leave a queued player without a class because they closed the menu.
+			for(var/class_name in ctf_gear)
+				choice = class_name
+				break
+		if(!choice || (!arena_override && !(GLOB.ghost_role_flags & GHOSTROLE_MINIGAME)) || !isobserver(new_team_member.mob) || ctf_game.ctf_enabled == FALSE || !(new_team_member.ckey in ctf_game.get_players(team)))
+			return // picked nothing or the match no longer accepts this player
 
 		chosen_class = ctf_gear[choice]
 
