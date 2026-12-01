@@ -108,6 +108,7 @@
 #include "alerts.dm"
 #include "anchored_mobs.dm"
 #include "anonymous_themes.dm"
+#include "arena.dm"
 #include "antag_conversion.dm"
 #include "antag_moodlets.dm"
 #include "area_contents.dm"
