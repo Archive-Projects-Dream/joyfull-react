@@ -22,4 +22,12 @@
 	TEST_ASSERT("arena_test_a" in test_match.team_ckeys[ARENA_TEAM_RED], "Team A preference should map to the first map team.")
 	TEST_ASSERT("arena_test_b" in test_match.team_ckeys[ARENA_TEAM_BLUE], "Team B preference should map to the second map team.")
 
+	// HD CTF weapons use is_ctf_target() to filter hits. Team Fight bodies must pass
+	// that same filter without receiving the CTF respawn component.
+	var/mob/living/carbon/human/arena_dummy = allocate(/mob/living/carbon/human/consistent)
+	ADD_TRAIT(arena_dummy, TRAIT_ARENA_PLAYER, ARENA_TRAIT)
+	TEST_ASSERT(is_ctf_target(arena_dummy), "Arena Team Fight players should be valid HD weapon targets.")
+	REMOVE_TRAIT(arena_dummy, TRAIT_ARENA_PLAYER, ARENA_TRAIT)
+	qdel(arena_dummy)
+
 	qdel(test_match)
