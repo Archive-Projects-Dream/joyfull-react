@@ -6,7 +6,7 @@
 /turf/open/floor/mineral/titanium/yellow,
 /area/arena/ctf)
 "av" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/mineral/titanium/yellow,
 /area/arena/ctf)
 "bh" = (
@@ -53,7 +53,7 @@
 /turf/open/floor/plating,
 /area/arena/ctf)
 "cO" = (
-/obj/item/ctf_flag/green,
+/obj/item/ctf_flag/arena/green,
 /turf/open/floor/circuit/green/anim,
 /area/arena/ctf)
 "ds" = (
@@ -129,7 +129,7 @@
 /turf/open/floor/mineral/titanium/purple,
 /area/arena/ctf)
 "gw" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/mineral/titanium/tiled,
 /area/arena/ctf)
 "gC" = (
@@ -162,7 +162,7 @@
 /turf/open/floor/mineral/titanium/tiled/white,
 /area/arena/ctf)
 "jq" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/mineral/titanium/blue,
 /area/arena/ctf)
 "jR" = (
@@ -230,7 +230,7 @@
 /turf/open/floor/circuit,
 /area/arena/ctf)
 "nj" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/mineral/plastitanium/pod/light,
 /area/arena/ctf)
 "nx" = (
@@ -421,7 +421,7 @@
 /turf/open/floor/mineral/plastitanium/pod/dark,
 /area/arena/ctf)
 "zs" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /obj/effect/turf_decal/tile/green/fourcorners,
 /turf/open/floor/iron,
 /area/arena/ctf)
@@ -625,11 +625,11 @@
 /turf/open/floor/circuit/green/anim,
 /area/arena/ctf)
 "LS" = (
-/obj/item/ctf_flag/red,
+/obj/item/ctf_flag/arena/red,
 /turf/open/floor/circuit/red/anim,
 /area/arena/ctf)
 "MC" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /obj/effect/turf_decal/tile/red/fourcorners,
 /turf/open/floor/iron,
 /area/arena/ctf)
@@ -674,7 +674,7 @@
 /turf/open/floor/mineral/plastitanium,
 /area/arena/ctf)
 "OQ" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/circuit/off,
 /area/arena/ctf)
 "OX" = (
