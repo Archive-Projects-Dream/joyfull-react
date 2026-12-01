@@ -45,7 +45,7 @@
 
 // MARK: CTF
 /datum/lazy_template/arena/ctf
-	map_dir = "_maps/minigame/CTF"
+	map_dir = "_maps/minigame/arena_ctf"
 	mode = ARENA_MODE_CTF
 	var/points_to_win = 3
 
