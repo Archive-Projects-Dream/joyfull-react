@@ -13,6 +13,8 @@
 	var/list/team_alive = list()
 	/// Every temporary body created by this match
 	var/list/mob/living/carbon/human/bodies = list()
+	/// Body -> arena team, retained after death for result and cleanup handling.
+	var/list/body_teams = list()
 	/// Bodies that already received a class preset
 	var/list/equipped = list()
 	/// Private CTF controller for arena maps
@@ -22,13 +24,16 @@
 
 /datum/arena_match/New(datum/lazy_template/arena/new_template, list/new_roster)
 	template = new_template
-	roster = new_roster?.Copy() || list()
+	roster = list()
+	if(new_roster)
+		roster = new_roster.Copy()
 
 /datum/arena_match/Destroy()
 	template = null
 	reservation = null
 	ctf = null
 	bodies = null
+	body_teams = null
 	equipped = null
 	team_ckeys = null
 	team_alive = null
@@ -159,6 +164,7 @@
 	body.ckey = player_client.ckey
 	body.add_faction(team)
 	bodies += body
+	body_teams[body] = team
 	return body
 
 /// Pick one of the HD CTF presets. Cancelling the radial menu falls back to AK-545.
@@ -246,7 +252,7 @@
 
 /datum/arena_match/proc/begin_fighting()
 	for(var/mob/living/carbon/human/body as anything in bodies)
-		if(QDELETED(body))
+		if(QDELETED(body) || body.stat == DEAD)
 			continue
 		if(!(body in equipped))
 			var/team = get_team(body)
@@ -259,10 +265,7 @@
 	announce(span_userdanger("Arena: fight!"))
 
 /datum/arena_match/proc/get_team(mob/living/carbon/human/body)
-	for(var/team in team_alive)
-		if(body in team_alive[team])
-			return team
-	return ARENA_TEAM_RED
+	return body_teams[body] || ARENA_TEAM_RED
 
 /datum/arena_match/proc/check_end()
 	if(template.mode == ARENA_MODE_CTF)
