@@ -276,7 +276,7 @@
 /turf/open/floor/wood,
 /area/arena/ctf)
 "gu" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /turf/open/floor/iron,
 /area/arena/ctf)
@@ -417,7 +417,7 @@
 /turf/open/floor/carpet/red,
 /area/arena/ctf)
 "iD" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/circuit/green/off,
 /area/arena/ctf)
 "iJ" = (
@@ -463,7 +463,7 @@
 	},
 /area/arena/ctf)
 "jk" = (
-/obj/item/ctf_flag/red,
+/obj/item/ctf_flag/arena/red,
 /turf/open/floor/circuit/green/anim,
 /area/arena/ctf)
 "jl" = (
@@ -585,7 +585,7 @@
 /turf/open/floor/carpet/red,
 /area/arena/ctf)
 "lK" = (
-/obj/item/ctf_flag/blue,
+/obj/item/ctf_flag/arena/blue,
 /turf/open/floor/circuit/green/anim,
 /area/arena/ctf)
 "lL" = (
@@ -915,7 +915,7 @@
 /turf/open/floor/iron,
 /area/arena/ctf)
 "vU" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /obj/effect/turf_decal/tile/red/fourcorners,
 /turf/open/floor/iron,
 /area/arena/ctf)
@@ -1012,7 +1012,7 @@
 /area/arena/ctf)
 "xD" = (
 /obj/effect/decal/cleanable/blood/oil,
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible{
 	dir = 4;
 	mouse_opacity = 0;
@@ -1034,7 +1034,7 @@
 "yp" = (
 /obj/effect/turf_decal/siding/yellow,
 /obj/effect/decal/cleanable/blood/oil,
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/iron/dark,
 /area/arena/ctf)
 "yJ" = (
@@ -1321,7 +1321,7 @@
 /obj/effect/turf_decal/siding/white{
 	dir = 1
 	},
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/iron/dark,
 /area/arena/ctf)
 "Dm" = (
@@ -1403,7 +1403,7 @@
 /obj/effect/turf_decal/siding/yellow{
 	dir = 1
 	},
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/iron/dark,
 /area/arena/ctf)
 "Fs" = (
@@ -1849,7 +1849,7 @@
 /area/arena/ctf)
 "OP" = (
 /obj/effect/turf_decal/siding/yellow,
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/iron/dark,
 /area/arena/ctf)
 "OU" = (
@@ -2026,7 +2026,7 @@
 /area/arena/ctf)
 "Tb" = (
 /obj/effect/turf_decal/siding/white,
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/iron/dark,
 /area/arena/ctf)
 "Te" = (
@@ -2077,7 +2077,7 @@
 /turf/open/floor/iron,
 /area/arena/ctf)
 "UG" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /turf/open/floor/iron/dark,
 /area/arena/ctf)
 "UV" = (
@@ -2097,7 +2097,7 @@
 /turf/open/floor/iron,
 /area/arena/ctf)
 "Vi" = (
-/obj/structure/barricade/security/ctf,
+/obj/structure/barricade/security/ctf/arena,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible{
 	dir = 4;
 	mouse_opacity = 0;
