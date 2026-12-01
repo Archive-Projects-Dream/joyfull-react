@@ -140,9 +140,12 @@
 			var/client/player_client = get_client(ckey)
 			if(!player_client)
 				continue
-			var/turf/spawn_turf = get_turf(pick(spawns))
-			if(!spawn_turf)
+			var/obj/effect/landmark/arena_spawn/spawn_point = pick(spawns)
+			var/turf/spawn_origin = get_turf(spawn_point)
+			if(!spawn_origin)
 				continue
+			var/list/open_spawn_turfs = get_adjacent_open_turfs(spawn_origin)
+			var/turf/spawn_turf = length(open_spawn_turfs) ? pick(open_spawn_turfs) : spawn_origin
 			var/mob/living/carbon/human/body = spawn_body(player_client, spawn_turf, team)
 			if(!body)
 				continue
