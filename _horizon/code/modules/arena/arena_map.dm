@@ -1,6 +1,7 @@
 /// A map the arena can play on. Loaded into a turf reservation (any number of z-levels), freed when the match ends.
 /datum/lazy_template/arena
 	map_dir = "_maps/minigame/arena"
+	z_bottom_first = TRUE
 	/// Shown in the announcement
 	var/name = "Arena"
 	var/description = ""

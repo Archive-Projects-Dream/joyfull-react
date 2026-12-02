@@ -17,6 +17,8 @@
 	var/place_on_top = FALSE
 	/// type of turf reservation
 	var/turf_reservation_type = /datum/turf_reservation
+	/// [HORIZON-ADD] The first z level of the map file is the lowest one, like in the map editors. A reservation counts its levels from the top
+	var/z_bottom_first = FALSE
 
 /datum/lazy_template/New()
 	reservations = list()
@@ -78,8 +80,10 @@
 	var/list/obj/machinery/atmospherics/loaded_atmospherics = list()
 
 	for(var/z_idx in parsed_template.parsed_bounds[MAP_MAXZ] to 1 step -1)
-		var/turf/bottom_left = reservation.bottom_left_turfs[z_idx]
-		var/turf/top_right = reservation.top_right_turfs[z_idx]
+		// [HORIZON-EDIT] z_bottom_first: the level of the file is not the index of the reservation
+		var/reservation_idx = z_bottom_first ? parsed_template.parsed_bounds[MAP_MAXZ] + 1 - z_idx : z_idx
+		var/turf/bottom_left = reservation.bottom_left_turfs[reservation_idx]
+		var/turf/top_right = reservation.top_right_turfs[reservation_idx]
 
 		// Make our turfs dead to atmos
 		// Cache for sonic speed
