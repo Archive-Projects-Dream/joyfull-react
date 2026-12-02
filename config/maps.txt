@@ -63,3 +63,6 @@ endmap
 
 map runtimestation_minimal
 endmap
+
+map arena_hub
+endmap

@@ -1,0 +1,33 @@
+/// Somebody who takes part in the series. Exists from the moment a team was chosen until the server round ends.
+/datum/arena_player
+	var/ckey
+	var/name
+	var/team
+	/// Key of the class from SSarena.class_names
+	var/class = ARENA_DEFAULT_CLASS
+	var/kills = 0
+	var/deaths = 0
+	var/round_kills = 0
+	/// Number of the round in which this player was spawned, 0 while they only wait in the queue
+	var/round_number = 0
+	/// The body in the current round, null when the player waits as a ghost
+	var/mob/living/carbon/human/body
+
+/datum/arena_player/New(client/owner, team)
+	ckey = owner?.ckey
+	name = owner?.prefs?.read_preference(/datum/preference/name/real_name) || ckey
+	src.team = team
+
+/datum/arena_player/Destroy()
+	body = null
+	return ..()
+
+/datum/arena_player/proc/get_client()
+	return GLOB.directory[ckey]
+
+/datum/arena_player/proc/is_alive()
+	return !QDELETED(body) && body.stat != DEAD && body.client
+
+/// The outfit of a class for a team, the presets are the ones of the CTF
+/proc/arena_class_outfit(class_id, team)
+	return text2path("/datum/outfit/ctf/[team]/hd/[class_id]")

@@ -266,7 +266,7 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 	SIGNAL_HANDLER
 	send_update(list(
 		"gamePhase" = "pregame",
-		"canReady" = TRUE,
+		"canReady" = !SSarena.mode_selected, // [HORIZON-EDIT] Arena
 		"canJoin" = FALSE,
 	))
 
@@ -307,7 +307,7 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 	window.send_message("init", list(
 		"gamePhase" = game_phase,
 		"isReady" = istype(player) && player.ready == PLAYER_READY_TO_PLAY,
-		"canReady" = game_phase == "pregame" || game_phase == "startup",
+		"canReady" = (game_phase == "pregame" || game_phase == "startup") && !SSarena.mode_selected, // [HORIZON-EDIT] Arena: nobody gets ready, everyone joins after the start
 		"canJoin" = game_phase == "setting_up" || game_phase == "playing",
 		"canObserve" = SSticker.current_state > GAME_STATE_STARTUP,
 		"assetsReady" = (SSearly_assets.initialized == INITIALIZATION_INNEW_REGULAR) || (SSatoms.initialized == INITIALIZATION_INNEW_REGULAR),
@@ -407,6 +407,8 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 
 	switch(action)
 		if("ready_toggle")
+			if(SSarena.mode_selected) // [HORIZON-ADD] Arena
+				return TRUE
 			if(player.ready == PLAYER_NOT_READY)
 				player.auto_deadmin_on_ready_or_latejoin()
 				player.ready()
@@ -416,6 +418,10 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 		if("join")
 			if(!SSticker?.IsRoundInProgress())
 				to_chat(player, span_boldwarning("The round is either not ready, or has already finished..."))
+				return TRUE
+
+			if(SSarena.mode_active) // [HORIZON-ADD] Arena: the teams are chosen in the arena menu
+				SSarena.open_menu(player)
 				return TRUE
 
 			var/relevant_cap

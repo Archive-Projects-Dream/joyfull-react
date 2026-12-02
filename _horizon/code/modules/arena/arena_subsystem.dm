@@ -1,3 +1,4 @@
+/// Runs the arena mode: a series of rounds, the players and their teams, the kill feed.
 SUBSYSTEM_DEF(arena)
 	name = "Arena"
 	wait = 1 SECONDS
@@ -5,64 +6,135 @@ SUBSYSTEM_DEF(arena)
 	runlevels = RUNLEVEL_GAME
 	can_fire = FALSE
 
-	/// The match that is running now
+	/// The mode was chosen for the round, set before roundstart so the lobby has no Ready
+	var/mode_selected = FALSE
+	/// The mode is running
+	var/mode_active = FALSE
+	var/list/teams = list(ARENA_TEAM_RED, ARENA_TEAM_BLUE)
+	/// class key -> name
+	var/list/class_names = list(
+		"ak" = "AK-545",
+		"combat" = "Combat Shotgun",
+		"svd" = "SVD",
+		"ppsh" = "PPSh",
+	)
+	/// The round that is played now
 	var/datum/arena_match/match
-	/// ckeys that want to play, they stay here between matches
-	var/list/roster = list()
+	/// ckey -> /datum/arena_player, everybody who chose a team, kept for the whole series
+	var/list/players = list()
 	/// team -> list of spawn landmarks of the loaded map
 	var/list/spawn_points = list()
-	/// team -> matches won since the mode started
+	/// team -> rounds won
 	var/list/wins = list()
-	var/matches_played = 0
+	var/draws = 0
+	/// Number of the current (or the last started) round
+	var/round_number = 0
+	var/series_over = FALSE
 	/// Admin override for the next map
 	var/datum/lazy_template/arena/forced_map
 	var/datum/lazy_template/arena/last_map
-	/// world.time after which the next match may start
-	var/next_match_at = 0
+	/// Templates that failed to load, they are not picked again
+	var/list/broken_maps = list()
+	/// world.time after which the next round may start
+	var/next_round_at = 0
 	var/last_waiting_notice = 0
+	/// list(text, expires)
+	var/list/killfeed = list()
+	var/killfeed_dirty = FALSE
+	var/next_screen_sync = 0
+	var/atom/movable/screen/arena_killfeed/killfeed_screen
 
 /datum/controller/subsystem/arena/proc/enable()
+	mode_selected = TRUE
+	mode_active = TRUE
 	can_fire = TRUE
-	next_match_at = world.time + ARENA_INTERMISSION
+	next_round_at = world.time + 5 SECONDS
+	wins = list(ARENA_TEAM_RED = 0, ARENA_TEAM_BLUE = 0)
+	killfeed_screen = new
+	SSevents.can_fire = FALSE
+	for(var/mob/dead/observer/ghost as anything in GLOB.current_observers_list)
+		ghost.hud_used?.add_screen_object(/atom/movable/screen/ghost/arena_join, HUD_GHOST_ARENA, update_screen = TRUE)
 
 /datum/controller/subsystem/arena/stat_entry(msg)
-	msg = "[match ? match.stage : "idle"]|R:[length(roster)]"
+	msg = "[get_stage()]|R:[round_number]/[ARENA_SERIES_ROUNDS]|P:[length(players)]"
 	return ..()
 
 /datum/controller/subsystem/arena/fire()
+	update_killfeed()
+	if(series_over)
+		return
 	if(match)
 		match.run_stage()
 		if(match.stage == ARENA_STAGE_DONE)
-			QDEL_NULL(match)
-			next_match_at = world.time + ARENA_INTERMISSION
+			round_finished()
 		return
-	if(world.time < next_match_at)
+	if(world.time < next_round_at)
 		return
-	try_start_match()
+	try_start_round()
 
-/datum/controller/subsystem/arena/proc/try_start_match()
-	var/list/ready = get_ready_ckeys()
-	if(length(ready) < ARENA_MIN_PLAYERS)
-		if(world.time >= last_waiting_notice + 1 MINUTES)
-			last_waiting_notice = world.time
-			to_chat(GLOB.current_observers_list, span_notice("Arena: waiting for players ([length(ready)]/[ARENA_MIN_PLAYERS]). Use \"Arena: Join\" in the Ghost tab."))
-		return
-	var/datum/lazy_template/arena/chosen = pick_map(length(ready))
+/datum/controller/subsystem/arena/proc/get_stage()
+	if(series_over)
+		return ARENA_STAGE_OVER
+	return match ? match.stage : ARENA_STAGE_WAITING
+
+/// Deciseconds until the end of the current stage
+/datum/controller/subsystem/arena/proc/get_time_left()
+	if(!match || match.stage == ARENA_STAGE_LOADING)
+		return 0
+	return max(0, match.stage_end - world.time)
+
+// MARK: Rounds
+/datum/controller/subsystem/arena/proc/try_start_round()
+	var/list/participants = get_participants()
+	for(var/team in teams)
+		if(!length(get_team_players(team)))
+			if(world.time >= last_waiting_notice + 1 MINUTES)
+				last_waiting_notice = world.time
+				to_chat(GLOB.current_observers_list, span_notice("Arena: both teams need a player to start. Use the Arena button below to join a team."))
+			return
+	var/datum/lazy_template/arena/chosen = pick_map(length(participants))
 	if(!chosen)
+		next_round_at = world.time + 30 SECONDS
+		message_admins("Arena: there is no map to play on.")
 		return
 	forced_map = null
 	last_map = chosen
-	matches_played++
-	match = new(chosen, ready)
+	round_number++
+	match = new(chosen, round_number)
 	INVOKE_ASYNC(match, TYPE_PROC_REF(/datum/arena_match, start))
 
-/// Roster members that are connected and are ghosts right now
-/datum/controller/subsystem/arena/proc/get_ready_ckeys()
-	. = list()
-	for(var/ckey in roster)
-		var/client/player_client = GLOB.directory[ckey]
-		if(player_client && isobserver(player_client.mob))
-			. += ckey
+/datum/controller/subsystem/arena/proc/round_finished()
+	if(match.aborted)
+		round_number--
+		broken_maps += match.template
+	QDEL_NULL(match)
+	for(var/datum/arena_player/player as anything in players_list())
+		player.body = null
+	if(round_number >= ARENA_SERIES_ROUNDS)
+		end_series()
+		return
+	next_round_at = world.time + 2 SECONDS
+
+/datum/controller/subsystem/arena/proc/round_won(winning_team)
+	if(winning_team)
+		wins[winning_team]++
+	else
+		draws++
+
+/datum/controller/subsystem/arena/proc/end_series()
+	series_over = TRUE
+	var/result
+	if(wins[ARENA_TEAM_RED] > wins[ARENA_TEAM_BLUE])
+		result = "The red team wins the series"
+	else if(wins[ARENA_TEAM_BLUE] > wins[ARENA_TEAM_RED])
+		result = "The blue team wins the series"
+	else
+		result = "The series ended in a draw"
+	to_chat(world, span_boldannounce("Arena: [result], [wins[ARENA_TEAM_RED]] : [wins[ARENA_TEAM_BLUE]] ([draws] draws). The round ends soon."))
+	addtimer(CALLBACK(src, PROC_REF(end_server_round)), 20 SECONDS)
+
+/datum/controller/subsystem/arena/proc/end_server_round()
+	SSticker.force_ending = FORCE_END_ROUND
 
 /datum/controller/subsystem/arena/proc/pick_map(player_count)
 	if(forced_map)
@@ -72,56 +144,150 @@ SUBSYSTEM_DEF(arena)
 		if(!istype(template, /datum/lazy_template/arena))
 			continue
 		var/datum/lazy_template/arena/candidate = template
+		if(candidate in broken_maps)
+			continue
 		if(!candidate.fits(player_count))
 			continue
-		if(candidate == last_map && length(weighted) >= 1)
+		if(candidate == last_map)
 			continue
 		weighted[candidate] = candidate.weight
-	if(!length(weighted) && last_map?.fits(player_count))
+	if(!length(weighted) && last_map && !(last_map in broken_maps))
 		return last_map
 	return pick_weight(weighted)
 
-/datum/controller/subsystem/arena/proc/add_win(team)
-	wins[team] = (wins[team] || 0) + 1
+// MARK: Players and teams
+/datum/controller/subsystem/arena/proc/get_player(ckey)
+	return players[ckey]
 
+/// Everybody who has a team, connected or not
+/datum/controller/subsystem/arena/proc/players_list()
+	. = list()
+	for(var/ckey in players)
+		. += players[ckey]
+
+/// Players with a team who are connected
+/datum/controller/subsystem/arena/proc/get_participants()
+	. = list()
+	for(var/datum/arena_player/player as anything in players_list())
+		if(player.get_client())
+			. += player
+
+/datum/controller/subsystem/arena/proc/get_team_players(team)
+	. = list()
+	for(var/datum/arena_player/player as anything in get_participants())
+		if(player.team == team)
+			. += player
+
+/datum/controller/subsystem/arena/proc/get_team_count(team)
+	return length(get_team_players(team))
+
+/// A team is closed if it would exceed the other one by more than ARENA_MAX_TEAM_DIFF players
+/datum/controller/subsystem/arena/proc/team_closed(team)
+	var/other_team = (team == ARENA_TEAM_RED) ? ARENA_TEAM_BLUE : ARENA_TEAM_RED
+	return get_team_count(team) + 1 - get_team_count(other_team) > ARENA_MAX_TEAM_DIFF
+
+/datum/controller/subsystem/arena/proc/get_class_data()
+	. = list()
+	for(var/id in class_names)
+		var/datum/outfit/ctf/class = arena_class_outfit(id, ARENA_TEAM_RED)
+		. += list(list("id" = id, "name" = class_names[id], "desc" = initial(class.class_description)))
+
+/datum/controller/subsystem/arena/proc/open_menu(mob/user)
+	if(!mode_active)
+		to_chat(user, span_warning("The arena mode is not running."))
+		return
+	GLOB.arena_menu.ui_interact(user)
+
+/// A person chose a team, from the lobby or as a ghost
+/datum/controller/subsystem/arena/proc/join_team(client/joiner, team)
+	if(!(team in teams) || !joiner?.mob)
+		return FALSE
+	if(series_over)
+		to_chat(joiner, span_warning("The series is over."))
+		return FALSE
+	var/datum/arena_player/player = get_player(joiner.ckey)
+	if(player)
+		to_chat(joiner, span_warning("You are already in the [player.team] team."))
+		return FALSE
+	if(team_closed(team))
+		to_chat(joiner, span_warning("The [team] team is full, choose the other one."))
+		return FALSE
+	if(isnewplayer(joiner.mob))
+		var/mob/dead/new_player/lobby_mob = joiner.mob
+		if(!lobby_mob.make_me_an_observer(skip_confirm = TRUE))
+			return FALSE
+	if(!isobserver(joiner.mob))
+		return FALSE
+	player = new(joiner, team)
+	players[joiner.ckey] = player
+	if(match?.stage == ARENA_STAGE_PREP)
+		match.spawn_player(player)
+	else
+		to_chat(joiner, span_notice("You joined the [team] team. You will enter the arena in the next preparation stage."))
+	if(!player.body)
+		open_menu(joiner.mob)
+	return TRUE
+
+/datum/controller/subsystem/arena/proc/pick_class(client/chooser, class)
+	var/datum/arena_player/player = get_player(chooser.ckey)
+	if(!player || !(class in class_names))
+		return FALSE
+	player.class = class
+	match?.change_class(player)
+	return TRUE
+
+/// A player that is on a team but is not in the round yet, enters during the preparation
+/datum/controller/subsystem/arena/proc/enter_round(client/enterer)
+	var/datum/arena_player/player = get_player(enterer.ckey)
+	if(!player || player.body || match?.stage != ARENA_STAGE_PREP)
+		return FALSE
+	match.spawn_player(player)
+	return TRUE
+
+// MARK: Spawns
 /datum/controller/subsystem/arena/proc/register_spawn(obj/effect/landmark/arena_spawn/spawn_point)
 	LAZYINITLIST(spawn_points[spawn_point.team])
 	spawn_points[spawn_point.team] += spawn_point
 
 /datum/controller/subsystem/arena/proc/unregister_spawn(obj/effect/landmark/arena_spawn/spawn_point)
-	spawn_points[spawn_point.team] -= spawn_point
+	LAZYREMOVE(spawn_points[spawn_point.team], spawn_point)
 
 /datum/controller/subsystem/arena/proc/clear_spawns()
 	spawn_points = list()
 
-/datum/controller/subsystem/arena/proc/join(client/joining)
-	if(joining.ckey in roster)
-		return FALSE
-	roster += joining.ckey
-	return TRUE
+// MARK: Kill feed
+/datum/controller/subsystem/arena/proc/team_color(team)
+	return (team == ARENA_TEAM_RED) ? "#ff6060" : "#6080ff"
 
-/datum/controller/subsystem/arena/proc/leave(client/leaving)
-	roster -= leaving.ckey
-
-// MARK: Verbs
-/mob/dead/observer/verb/arena_join()
-	set name = "Arena: Join"
-	set category = "Ghost"
-	set desc = "Take part in the next arena match."
-	if(!SSarena.can_fire)
-		to_chat(src, span_warning("The arena mode is not running."))
-		return
-	if(SSarena.join(client))
-		to_chat(src, span_notice("You will play in the next arena match."))
+/datum/controller/subsystem/arena/proc/add_killfeed(datum/arena_player/killer, datum/arena_player/victim, weapon)
+	var/victim_text = "<span style='color: [team_color(victim.team)]'>[victim.name]</span>"
+	var/line
+	if(killer && killer != victim)
+		line = "<span style='color: [team_color(killer.team)]'>[killer.name]</span> \[[weapon]\] [victim_text]"
 	else
-		to_chat(src, span_notice("You are already in the arena queue."))
+		line = "[victim_text] died"
+	killfeed += list(list(line, world.time + ARENA_KILLFEED_TIME))
+	if(length(killfeed) > ARENA_KILLFEED_LINES)
+		killfeed.Cut(1, length(killfeed) - ARENA_KILLFEED_LINES + 1)
+	killfeed_dirty = TRUE
 
-/mob/dead/observer/verb/arena_leave()
-	set name = "Arena: Leave"
-	set category = "Ghost"
-	set desc = "Stop taking part in arena matches."
-	SSarena.leave(client)
-	to_chat(src, span_notice("You left the arena queue."))
+/datum/controller/subsystem/arena/proc/update_killfeed()
+	if(!killfeed_screen)
+		return
+	for(var/list/entry as anything in killfeed.Copy())
+		if(entry[2] <= world.time)
+			killfeed -= list(entry)
+			killfeed_dirty = TRUE
+	if(killfeed_dirty)
+		killfeed_dirty = FALSE
+		var/list/lines = list()
+		for(var/list/entry as anything in killfeed)
+			lines += entry[1]
+		killfeed_screen.maptext = lines.len ? MAPTEXT("<div style='text-align: right'>[jointext(lines, "<br>")]</div>") : ""
+	if(world.time >= next_screen_sync)
+		next_screen_sync = world.time + 10 SECONDS
+		for(var/client/player_client as anything in GLOB.clients)
+			player_client.screen |= killfeed_screen
 
 // MARK: Mode
 /datum/dynamic_ruleset/roundstart/arena
@@ -136,11 +302,13 @@ SUBSYSTEM_DEF(arena)
 /datum/dynamic_ruleset/roundstart/arena/execute()
 	for(var/category in SSdynamic.rulesets_to_spawn)
 		SSdynamic.rulesets_to_spawn[category] = 0
+	// Nobody gets a job, everyone enters through Join Game
+	for(var/mob/dead/new_player/lobby_mob as anything in GLOB.new_player_list)
+		lobby_mob.ready = PLAYER_NOT_READY
 	SSarena.enable()
-	GLOB.communications_controller.command_report_main_content = "Your sector is hosting a team championship. Enjoy your shift!"
 
 /datum/dynamic_ruleset/roundstart/arena/round_result()
-	SSticker.mode_result = "arena - [SSarena.matches_played] matches, red [SSarena.wins[ARENA_TEAM_RED] || 0] : [SSarena.wins[ARENA_TEAM_BLUE] || 0] blue"
+	SSticker.mode_result = "arena - [SSarena.round_number] rounds, red [SSarena.wins[ARENA_TEAM_RED] || 0] : [SSarena.wins[ARENA_TEAM_BLUE] || 0] blue, [SSarena.draws] draws"
 	SSticker.news_report = "arena"
 	return TRUE
 
@@ -156,16 +324,17 @@ ADMIN_VERB(force_arena_round, R_ADMIN, "Force Arena Round", "Run the arena mode 
 	SSdynamic.rulesets_to_spawn[HEAVY_MIDROUND] = 0
 	SSdynamic.rulesets_to_spawn[LATEJOIN] = 0
 	SSdynamic.queue_ruleset(/datum/dynamic_ruleset/roundstart/arena)
+	SSarena.mode_selected = TRUE
 	log_admin("[key_name(user)] forced the arena mode for the next round.")
 	message_admins("[key_name_admin(user)] forced the arena mode for the next round.")
 
-ADMIN_VERB(arena_set_map, R_ADMIN, "Arena Map", "Pick the map of the next arena match.", "Admin.Arena")
+ADMIN_VERB(arena_set_map, R_ADMIN, "Arena Map", "Pick the map of the next arena round.", "Admin.Arena")
 	var/list/choices = list()
 	for(var/key, template in GLOB.lazy_templates)
 		if(istype(template, /datum/lazy_template/arena))
 			var/datum/lazy_template/arena/arena_template = template
 			choices["[arena_template.name] ([arena_template.mode])"] = arena_template
-	var/choice = tgui_input_list(user, "Map for the next match", "Arena", choices)
+	var/choice = tgui_input_list(user, "Map for the next round", "Arena", choices)
 	if(!choice)
 		return
 	SSarena.forced_map = choices[choice]

@@ -119,10 +119,12 @@
 		if(istype(ghost))
 			attack_ghost(ghost)
 
-/obj/machinery/ctf/spawner/proc/spawn_team_member(client/new_team_member, datum/component/ctf_player/ctf_player_component)
+/obj/machinery/ctf/spawner/proc/spawn_team_member(client/new_team_member, datum/component/ctf_player/ctf_player_component, datum/outfit/preselected_class) // [HORIZON-EDIT] Arena: preselected_class
 	var/datum/outfit/chosen_class
 
-	if(ctf_gear.len == 1) //no choices to make
+	if(preselected_class) // [HORIZON-ADD] Arena: the class is chosen in the arena menu, no radial
+		chosen_class = preselected_class
+	else if(ctf_gear.len == 1) //no choices to make
 		for(var/key in ctf_gear)
 			chosen_class = ctf_gear[key]
 

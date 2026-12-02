@@ -1,0 +1,9 @@
+{
+	"version": 1,
+	"map_name": "Arena Hub",
+	"map_path": "map_files/arena_hub",
+	"map_file": "arena_hub.dmm",
+	"minetype": "none",
+	"space_ruin_levels": 0,
+	"space_empty_levels": 0
+}
