@@ -167,16 +167,16 @@
 	for(var/mob/living/carbon/human/body as anything in owners)
 		// Whoever did not pick in time is closed out of the window
 		SStgui.close_user_uis(body, GLOB.arena_menu)
-	open_spawn_shutters()
+	open_poddoors()
 	stage = ARENA_STAGE_ACTIVE
 	stage_end = world.time + ((template.mode == ARENA_MODE_CTF) ? ARENA_CTF_ROUND_TIME : ARENA_ROUND_TIME)
 	announce("fight!")
 
-/// The maps keep the teams behind hardened shutters during the preparation, they open when the fight begins
-/datum/arena_match/proc/open_spawn_shutters()
-	for(var/obj/machinery/door/poddoor/shutters/indestructible/shutters as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/door/poddoor/shutters/indestructible))
-		if(shutters.density && in_reservation(shutters))
-			INVOKE_ASYNC(shutters, TYPE_PROC_REF(/obj/machinery/door, open))
+/// The maps keep the teams behind blast doors and shutters during the preparation, they all open when the fight begins
+/datum/arena_match/proc/open_poddoors()
+	for(var/obj/machinery/door/poddoor/door as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/door/poddoor))
+		if(door.density && in_reservation(door))
+			INVOKE_ASYNC(door, TYPE_PROC_REF(/obj/machinery/door, open))
 
 /// CTF allows respawns: a dead player comes back when the CTF cooldown is over
 /datum/arena_match/proc/respawn_ctf_players()
