@@ -85,9 +85,12 @@
 /// Puts a player into the round, they must be a ghost and the round must have no body of theirs yet
 /datum/arena_match/proc/spawn_player(datum/arena_player/player)
 	var/client/player_client = player.get_client()
-	if(!player_client || !isobserver(player_client.mob) || !QDELETED(player.body))
+	if(!player_client || !QDELETED(player.body))
 		return
 	if(stage != ARENA_STAGE_PREP && stage != ARENA_STAGE_ACTIVE)
+		return
+	SSarena.release_hub_body(player_client)
+	if(!isobserver(player_client.mob))
 		return
 	var/mob/living/carbon/human/body = (template.mode == ARENA_MODE_CTF) ? spawn_ctf_body(player, player_client) : spawn_fighter(player, player_client)
 	if(!body)
@@ -249,9 +252,10 @@
 	for(var/mob/living/carbon/human/body as anything in owners.Copy())
 		if(!QDELETED(body))
 			qdel(body)
+	SSarena.send_players_to_hub()
 	if(reservation)
-		// Ghosts of the dead are standing in the arena, take them out before it is gone
-		var/turf/safe_turf = get_safe_turf()
+		// Other ghosts are standing in the arena too, take them out before it is gone
+		var/turf/safe_turf = SSarena.get_hub_turf()
 		for(var/mob/dead/observer/ghost as anything in GLOB.current_observers_list)
 			if(safe_turf && in_reservation(ghost))
 				ghost.forceMove(safe_turf)
@@ -260,10 +264,6 @@
 		reservation = null
 	SSarena.clear_spawns()
 	stage = ARENA_STAGE_DONE
-
-/datum/arena_match/proc/get_safe_turf()
-	var/obj/effect/landmark/observer_start/hub_point = locate(/obj/effect/landmark/observer_start) in GLOB.landmarks_list
-	return hub_point ? get_turf(hub_point) : get_turf(pick(GLOB.newplayer_start))
 
 /datum/arena_match/proc/in_reservation(atom/movable/thing)
 	var/turf/thing_turf = get_turf(thing)

@@ -52,8 +52,11 @@ SUBSYSTEM_DEF(arena)
 	var/list/atom/movable/screen/arena_respawn_timer/ctf_respawn_screens = list()
 
 /// Launch flags: the config flag ARENA_MODE or the parameter of the server start (DreamDaemon -params "arena=1") choose the arena before the lobby opens
+/datum/controller/subsystem/arena/proc/launched_by_flags()
+	return CONFIG_GET(flag/arena_mode) || text2num(world.params[ARENA_LAUNCH_PARAMETER])
+
 /datum/controller/subsystem/arena/Initialize()
-	if(CONFIG_GET(flag/arena_mode) || text2num(world.params[ARENA_LAUNCH_PARAMETER]))
+	if(launched_by_flags())
 		select_mode()
 		log_game("The arena mode was chosen by the launch flags.")
 	return SS_INIT_SUCCESS
@@ -197,6 +200,15 @@ SUBSYSTEM_DEF(arena)
 		if(player.get_client())
 			. += player
 
+/// Is this the living body of somebody who plays in the round
+/datum/controller/subsystem/arena/proc/is_fighter(atom/target)
+	if(!mode_active || !ishuman(target))
+		return FALSE
+	for(var/datum/arena_player/player as anything in players_list())
+		if(player.body == target)
+			return TRUE
+	return FALSE
+
 /datum/controller/subsystem/arena/proc/get_team_players(team)
 	. = list()
 	for(var/datum/arena_player/player as anything in get_participants())
@@ -237,11 +249,8 @@ SUBSYSTEM_DEF(arena)
 	if(team_closed(team))
 		to_chat(joiner, span_warning("The [team] team is full, choose the other one."))
 		return FALSE
-	if(isnewplayer(joiner.mob))
-		var/mob/dead/new_player/lobby_mob = joiner.mob
-		if(!lobby_mob.make_me_an_observer(skip_confirm = TRUE))
-			return FALSE
-	if(!isobserver(joiner.mob))
+	if(!spawn_hub_body(joiner))
+		to_chat(joiner, span_warning("You cannot join the arena from this body."))
 		return FALSE
 	player = new(joiner, team)
 	players[joiner.ckey] = player

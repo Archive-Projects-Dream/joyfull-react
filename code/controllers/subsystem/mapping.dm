@@ -113,6 +113,16 @@ SUBSYSTEM_DEF(mapping)
 /datum/controller/subsystem/mapping/Initialize()
 	if(initialized)
 		return SS_INIT_SUCCESS
+	// [HORIZON-ADD] Arena: the launch flags make the hub the map of the server, so it exists from the start and the players wait in it
+	if(SSarena.launched_by_flags() && current_map.map_name != ARENA_HUB_MAP_NAME)
+		var/datum/map_config/hub_config = load_map_config("arena_hub", error_if_missing = TRUE)
+		if(hub_config.defaulted)
+			qdel(hub_config)
+			stack_trace("The arena hub map config could not be loaded.")
+		else
+			QDEL_NULL(current_map)
+			current_map = hub_config
+	// [/HORIZON-ADD]
 	if(current_map.defaulted)
 		var/datum/map_config/old_config = current_map
 		current_map = config.defaultmap

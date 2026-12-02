@@ -28,6 +28,8 @@
 #define ARENA_KILLFEED_TIME (8 SECONDS)
 #define ARENA_KILLFEED_LINES 6
 /// Parameter of the server start that runs the arena: DreamDaemon -params "arena=1"
+/// map_name of _maps/map_jsons/arena_hub.json
+#define ARENA_HUB_MAP_NAME "Arena Hub"
 #define ARENA_LAUNCH_PARAMETER "arena"
 #define ARENA_DEFAULT_CLASS "ak"
 

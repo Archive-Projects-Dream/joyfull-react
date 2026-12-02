@@ -1,5 +1,5 @@
 /// Makes a regular ballistic gun usable in capture the flag: endless ammo, no safety, the gun is deleted on drop
-/// and its projectiles only hurt CTF players, like the beam projectiles of the old CTF guns.
+/// and its projectiles only hurt the players, like the beam projectiles of the old CTF guns.
 /datum/element/ctf_weapon
 
 /datum/element/ctf_weapon/Attach(datum/target)
@@ -35,7 +35,8 @@
 	new_round.AddElement(/datum/element/delete_on_drop)
 	mag.give_round(new_round, replace_spent = TRUE)
 
-/// Projectile side: ignores everything that is not a CTF target and finishes unshielded players.
+/// Projectile side: the shot passes through everybody who does not play and does not damage the map. The players take the normal damage
+/// of the ammo, the armor decides the rest.
 /datum/element/ctf_projectile
 
 /datum/element/ctf_projectile/Attach(datum/target)
@@ -43,24 +44,16 @@
 	if(!istype(target, /obj/projectile))
 		return ELEMENT_INCOMPATIBLE
 	RegisterSignal(target, COMSIG_PROJECTILE_SELF_PREHIT, PROC_REF(on_prehit))
-	RegisterSignal(target, COMSIG_PROJECTILE_SELF_ON_HIT, PROC_REF(on_hit))
 
 /datum/element/ctf_projectile/Detach(datum/source)
-	UnregisterSignal(source, list(COMSIG_PROJECTILE_SELF_PREHIT, COMSIG_PROJECTILE_SELF_ON_HIT))
+	UnregisterSignal(source, COMSIG_PROJECTILE_SELF_PREHIT)
 	return ..()
 
 /datum/element/ctf_projectile/proc/on_prehit(obj/projectile/source, atom/target)
 	SIGNAL_HANDLER
-	if(is_ctf_target(target))
+	if(is_ctf_target(target) || SSarena.is_fighter(target))
 		return NONE
 	if(isliving(target))
 		return PROJECTILE_INTERRUPT_HIT_PHASE // don't hit anyone who is not playing
 	source.damage = 0
 	return NONE
-
-/datum/element/ctf_projectile/proc/on_hit(obj/projectile/source, atom/movable/firer, atom/target, angle, hit_limb, blocked, pierce_hit)
-	SIGNAL_HANDLER
-	if(blocked || !iscarbon(target) || !is_ctf_target(target))
-		return
-	var/mob/living/carbon/victim = target
-	victim.apply_damage(150)
