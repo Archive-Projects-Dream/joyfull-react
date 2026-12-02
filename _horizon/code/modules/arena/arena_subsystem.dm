@@ -1,8 +1,10 @@
+/// Runs the arena in every round of this server, the same as the admin verb but before the lobby opens
+/datum/config_entry/flag/arena_mode
+
 /// Runs the arena mode: a series of rounds, the players and their teams, the kill feed.
 SUBSYSTEM_DEF(arena)
 	name = "Arena"
 	wait = 1 SECONDS
-	ss_flags = SS_NO_INIT
 	runlevels = RUNLEVEL_GAME
 	can_fire = FALSE
 
@@ -43,6 +45,29 @@ SUBSYSTEM_DEF(arena)
 	var/killfeed_dirty = FALSE
 	var/next_screen_sync = 0
 	var/atom/movable/screen/arena_killfeed/killfeed_screen
+	/// ckey -> world.time when the dead CTF player respawns
+	var/list/ctf_respawn_end_times = list()
+	/// ckey -> the countdown on their screen
+	var/list/atom/movable/screen/arena_respawn_timer/ctf_respawn_screens = list()
+
+/// Launch flags: the config flag ARENA_MODE or the parameter of the server start (DreamDaemon -params "arena=1") choose the arena before the lobby opens
+/datum/controller/subsystem/arena/Initialize()
+	if(CONFIG_GET(flag/arena_mode) || text2num(world.params[ARENA_LAUNCH_PARAMETER]))
+		select_mode()
+		log_game("The arena mode was chosen by the launch flags.")
+	return SS_INIT_SUCCESS
+
+/// Makes the arena the only ruleset of the round, the lobby has no Ready from now on. Works only before roundstart.
+/datum/controller/subsystem/arena/proc/select_mode()
+	for(var/datum/dynamic_ruleset/queued as anything in SSdynamic.queued_rulesets)
+		SSdynamic.unqueue_ruleset(queued)
+		qdel(queued)
+	SSdynamic.rulesets_to_spawn[ROUNDSTART] = 1
+	SSdynamic.rulesets_to_spawn[LIGHT_MIDROUND] = 0
+	SSdynamic.rulesets_to_spawn[HEAVY_MIDROUND] = 0
+	SSdynamic.rulesets_to_spawn[LATEJOIN] = 0
+	SSdynamic.queue_ruleset(/datum/dynamic_ruleset/roundstart/arena)
+	mode_selected = TRUE
 
 /datum/controller/subsystem/arena/proc/enable()
 	mode_selected = TRUE
@@ -61,6 +86,7 @@ SUBSYSTEM_DEF(arena)
 
 /datum/controller/subsystem/arena/fire()
 	update_killfeed()
+	update_ctf_respawn_timers()
 	if(series_over)
 		return
 	if(match)
@@ -108,6 +134,7 @@ SUBSYSTEM_DEF(arena)
 		round_number--
 		broken_maps += match.template
 	QDEL_NULL(match)
+	clear_all_ctf_respawn_timers()
 	for(var/datum/arena_player/player as anything in players_list())
 		player.body = null
 	if(round_number >= ARENA_SERIES_ROUNDS)
@@ -316,15 +343,7 @@ ADMIN_VERB(force_arena_round, R_ADMIN, "Force Arena Round", "Run the arena mode 
 	if(SSticker.current_state >= GAME_STATE_PLAYING)
 		tgui_alert(user, "The round has already started, the arena can only be chosen before roundstart.", "Too late")
 		return
-	for(var/datum/dynamic_ruleset/queued as anything in SSdynamic.queued_rulesets)
-		SSdynamic.unqueue_ruleset(queued)
-		qdel(queued)
-	SSdynamic.rulesets_to_spawn[ROUNDSTART] = 1
-	SSdynamic.rulesets_to_spawn[LIGHT_MIDROUND] = 0
-	SSdynamic.rulesets_to_spawn[HEAVY_MIDROUND] = 0
-	SSdynamic.rulesets_to_spawn[LATEJOIN] = 0
-	SSdynamic.queue_ruleset(/datum/dynamic_ruleset/roundstart/arena)
-	SSarena.mode_selected = TRUE
+	SSarena.select_mode()
 	log_admin("[key_name(user)] forced the arena mode for the next round.")
 	message_admins("[key_name_admin(user)] forced the arena mode for the next round.")
 

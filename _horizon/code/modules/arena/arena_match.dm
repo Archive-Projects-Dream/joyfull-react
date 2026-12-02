@@ -99,9 +99,13 @@
 	RegisterSignal(body, COMSIG_MOB_AFTER_APPLY_DAMAGE, PROC_REF(on_body_damaged))
 	RegisterSignal(body, COMSIG_LIVING_DEATH, PROC_REF(on_body_death))
 	RegisterSignal(body, COMSIG_QDELETING, PROC_REF(on_body_deleted))
-	if(stage == ARENA_STAGE_PREP)
-		GLOB.arena_menu.ui_interact(body)
-	to_chat(body, span_userdanger("You fight for the [player.team] team!"))
+	SSarena.clear_ctf_respawn_timer(player.ckey)
+	if(template.mode == ARENA_MODE_CTF)
+		to_chat(body, span_userdanger("You fight for the [player.team] team! Change your equipment at the beacon of your team."))
+	else
+		if(stage == ARENA_STAGE_PREP)
+			GLOB.arena_menu.ui_interact(body)
+		to_chat(body, span_userdanger("You fight for the [player.team] team!"))
 
 /datum/arena_match/proc/spawn_fighter(datum/arena_player/player, client/player_client)
 	var/turf/spawn_turf = get_spawn_turf(player.team)
@@ -142,9 +146,9 @@
 	body.delete_equipment()
 	body.equipOutfit(arena_class_outfit(player.class, player.team))
 
-/// The player picked another class during the preparation
+/// The player picked another class: in the preparation, or at the beacon in CTF
 /datum/arena_match/proc/change_class(datum/arena_player/player)
-	if(stage != ARENA_STAGE_PREP || QDELETED(player.body))
+	if(QDELETED(player.body) || (stage != ARENA_STAGE_PREP && template.mode != ARENA_MODE_CTF))
 		return
 	equip_class(player, player.body)
 

@@ -63,6 +63,7 @@
 #include "code\modules\buildmode\tgui_browser.dm"
 #include "code\modules\buildmode\submodes\builder.dm"
 #include "code\modules\client\preferences\directional_attack.dm"
+#include "code\modules\arena\arena_ctf.dm"
 #include "code\modules\arena\arena_map.dm"
 #include "code\modules\arena\arena_match.dm"
 #include "code\modules\arena\arena_player.dm"

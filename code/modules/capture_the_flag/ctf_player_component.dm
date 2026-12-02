@@ -53,6 +53,8 @@
 	player_mob.dust()
 	player_mob = null
 	can_respawn = FALSE
+	if(SSarena.mode_active) // [HORIZON-ADD] Arena: the countdown on the screen
+		SSarena.start_ctf_respawn_timer(ckey_reference, world.time + ctf_game.respawn_cooldown)
 	addtimer(CALLBACK(src, PROC_REF(allow_respawns)), ctf_game.respawn_cooldown, TIMER_UNIQUE)
 	if(death_drop)
 		new death_drop(death_turf)
@@ -68,6 +70,7 @@
 
 ///Called when the associated CTF game ends or their associated team is deleted, dusts the player and deletes this component to ensure no data from it is carried over to future games.
 /datum/component/ctf_player/proc/end_game()
+	SSarena.clear_ctf_respawn_timer(ckey_reference) // [HORIZON-ADD] Arena
 	if(player_mob)
 		for(var/obj/item/ctf_flag/flag in player_mob)
 			player_mob.dropItemToGround(flag)

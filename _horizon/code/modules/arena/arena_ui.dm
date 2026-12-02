@@ -34,7 +34,8 @@ GLOBAL_DATUM_INIT(arena_menu, /datum/arena_menu, new)
 		"rounds" = ARENA_SERIES_ROUNDS,
 		"team" = player?.team,
 		"class" = player?.class,
-		"can_pick_class" = !!(player?.body && stage == ARENA_STAGE_PREP),
+		"ctf" = SSarena.match?.template.mode == ARENA_MODE_CTF,
+		"can_pick_class" = !!(player?.body && stage == ARENA_STAGE_PREP && SSarena.match.template.mode != ARENA_MODE_CTF),
 		"can_enter" = !!(player && !player.body && stage == ARENA_STAGE_PREP),
 		"teams" = teams,
 	)

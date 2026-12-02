@@ -81,6 +81,9 @@
 	instagib_gear = list("Instagib" = /datum/outfit/ctf/yellow/instagib)
 
 /obj/machinery/ctf/spawner/attack_ghost(mob/user)
+	if(SSarena.mode_active) // [HORIZON-ADD] Arena: the beacon offers the equipment, the respawn is automatic
+		select_arena_loadout(user)
+		return
 	if(ctf_game.ctf_enabled == FALSE)
 		if(user.client && user.client.holder)
 			var/response = tgui_alert(user, "Enable this CTF game?", "CTF", list("Yes", "No"))

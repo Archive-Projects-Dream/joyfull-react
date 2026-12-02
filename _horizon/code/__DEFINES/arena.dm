@@ -27,6 +27,8 @@
 #define ARENA_KILL_CREDIT_TIME (10 SECONDS)
 #define ARENA_KILLFEED_TIME (8 SECONDS)
 #define ARENA_KILLFEED_LINES 6
+/// Parameter of the server start that runs the arena: DreamDaemon -params "arena=1"
+#define ARENA_LAUNCH_PARAMETER "arena"
 #define ARENA_DEFAULT_CLASS "ak"
 
 #define ARENA_TRAIT "arena"

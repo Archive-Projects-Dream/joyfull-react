@@ -24,6 +24,7 @@ type Data = {
   rounds: number;
   team: string | null;
   class: string | null;
+  ctf: BooleanLike;
   can_pick_class: BooleanLike;
   can_enter: BooleanLike;
   teams: Team[];
@@ -159,8 +160,9 @@ const QueueStep = () => {
   const { data } = useBackend<Data>();
   return (
     <NoticeBox info>
-      You are in the {data.team} team. You enter the arena in the next
-      preparation stage and choose your equipment then.
+      {data.ctf
+        ? `You are in the ${data.team} team. You respawn automatically, choose your equipment at the beacon of your team.`
+        : `You are in the ${data.team} team. You enter the arena in the next preparation stage and choose your equipment then.`}
     </NoticeBox>
   );
 };
