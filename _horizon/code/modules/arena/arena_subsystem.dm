@@ -45,6 +45,8 @@ SUBSYSTEM_DEF(arena)
 	var/killfeed_dirty = FALSE
 	var/next_screen_sync = 0
 	var/atom/movable/screen/arena_killfeed/killfeed_screen
+	var/atom/movable/screen/arena_round_timer/round_timer_screen
+	var/next_timer_sync = 0
 	/// ckey -> world.time when the dead CTF player respawns
 	var/list/ctf_respawn_end_times = list()
 	/// ckey -> the countdown on their screen
@@ -76,6 +78,7 @@ SUBSYSTEM_DEF(arena)
 	next_round_at = world.time + 5 SECONDS
 	wins = list(ARENA_TEAM_RED = 0, ARENA_TEAM_BLUE = 0)
 	killfeed_screen = new
+	round_timer_screen = new
 	SSevents.can_fire = FALSE
 	for(var/mob/dead/observer/ghost as anything in GLOB.current_observers_list)
 		ghost.hud_used?.add_screen_object(/atom/movable/screen/ghost/arena_join, HUD_GHOST_ARENA, update_screen = TRUE)
@@ -86,6 +89,7 @@ SUBSYSTEM_DEF(arena)
 
 /datum/controller/subsystem/arena/fire()
 	update_killfeed()
+	update_round_timer()
 	update_ctf_respawn_timers()
 	if(series_over)
 		return

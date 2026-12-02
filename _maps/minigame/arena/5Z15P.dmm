@@ -1288,7 +1288,6 @@
 /turf/open/space/openspace,
 /area/arena)
 "Cb" = (
-/obj/effect/decal/cleanable/dirt/dust,
 /turf/closed/wall/r_wall,
 /area/arena)
 "Cc" = (

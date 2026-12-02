@@ -39,6 +39,7 @@
 	pre_cordon_distance = 7
 
 /datum/turf_reservation/proc/Release()
+	z_size = 0 // [HORIZON-ADD] the bounds lists are cut, nothing is above or below anymore
 	bottom_left_turfs.Cut()
 	top_right_turfs.Cut()
 
@@ -198,7 +199,6 @@
 	return TRUE
 
 /datum/turf_reservation/proc/reserve(width, height, z_size, z_reservation)
-	src.z_size = z_size
 	var/failed_reservation = FALSE
 	for(var/_ in 1 to z_size)
 		if(!_reserve_area(width, height, z_reservation))
@@ -209,6 +209,9 @@
 		Release()
 		return FALSE
 
+	// [HORIZON-EDIT] set when every level is reserved: while the bounds lists are being filled, turfs of the reserved levels
+	// asked for their neighbours (get_turf_below) and read past the end of the lists
+	src.z_size = z_size
 	generate_cordon()
 	return TRUE
 

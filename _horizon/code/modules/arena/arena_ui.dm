@@ -146,6 +146,50 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 	maptext_height = 128
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
+// MARK: Round timer
+/// Time of the current stage in the top center of the screen.
+/atom/movable/screen/arena_round_timer
+	name = "Round timer"
+	screen_loc = "NORTH,CENTER"
+	maptext_x = -128
+	maptext_y = -32
+	maptext_width = 256
+	maptext_height = 32
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	/// What is shown now, the maptext is set only when it changes
+	var/shown
+
+/atom/movable/screen/arena_round_timer/proc/show_text(text)
+	if(text == shown)
+		return
+	shown = text
+	maptext = MAPTEXT("<div align='center' style='font-size: 14pt'><span style='color: #ffffff; background-color: #101820; padding: 3px 10px'>[text]</span></div>")
+
+/datum/controller/subsystem/arena/proc/update_round_timer()
+	if(!round_timer_screen)
+		return
+	var/seconds = round(get_time_left() / 10)
+	var/clock = "[round(seconds / 60)]:[add_leading(num2text(seconds % 60), 2, "0")]"
+	var/text
+	switch(get_stage())
+		if(ARENA_STAGE_WAITING)
+			text = "WAITING FOR PLAYERS"
+		if(ARENA_STAGE_LOADING)
+			text = "LOADING THE MAP"
+		if(ARENA_STAGE_PREP)
+			text = "ROUND [round_number]/[ARENA_SERIES_ROUNDS] - PREPARATION [clock]"
+		if(ARENA_STAGE_ACTIVE)
+			text = "ROUND [round_number]/[ARENA_SERIES_ROUNDS] - [clock]"
+		if(ARENA_STAGE_ENDING, ARENA_STAGE_DONE)
+			text = "ROUND [round_number]/[ARENA_SERIES_ROUNDS] IS OVER"
+		else
+			text = "THE SERIES IS OVER"
+	round_timer_screen.show_text(text)
+	if(world.time >= next_timer_sync)
+		next_timer_sync = world.time + 10 SECONDS
+		for(var/client/player_client as anything in GLOB.clients)
+			player_client.screen |= round_timer_screen
+
 // MARK: Ghost HUD button
 /atom/movable/screen/ghost/arena_join
 	name = "Arena"

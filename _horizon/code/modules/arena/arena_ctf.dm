@@ -47,7 +47,7 @@
 	name = "Respawn"
 	screen_loc = "NORTH,CENTER"
 	maptext_x = -128
-	maptext_y = -32
+	maptext_y = -64
 	maptext_width = 256
 	maptext_height = 32
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT

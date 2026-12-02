@@ -10,8 +10,8 @@
 	gun.safety_flags &= ~GUN_SAFETY_ENABLED
 	gun.AddElement(/datum/element/delete_on_drop)
 	// spent casings must not pile up on the floor
-	for(var/obj/item/ammo_casing/casing as anything in gun.magazine?.stored_ammo)
-		casing?.AddElement(/datum/element/delete_on_drop)
+	for(var/obj/item/ammo_casing/casing as anything in gun.magazine?.ammo_list())
+		casing.AddElement(/datum/element/delete_on_drop)
 	gun.chambered?.AddElement(/datum/element/delete_on_drop)
 	RegisterSignal(gun, COMSIG_PROJECTILE_BEFORE_FIRE, PROC_REF(on_before_fire))
 	RegisterSignal(gun, COMSIG_GUN_FIRED, PROC_REF(on_fired))

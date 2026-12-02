@@ -996,7 +996,6 @@
 /turf/closed/indestructible/binary,
 /area/arena)
 "mw" = (
-/obj/effect/decal/cleanable/dirt/dust,
 /turf/closed/wall/concrete,
 /area/arena)
 "my" = (
@@ -1079,7 +1078,6 @@
 /turf/open/floor/catwalk_floor,
 /area/arena)
 "nG" = (
-/obj/effect/decal/cleanable/fuel_pool,
 /turf/closed/wall/concrete,
 /area/arena)
 "nJ" = (
@@ -2030,7 +2028,6 @@
 /turf/open/floor/concrete/slab_4,
 /area/arena)
 "zV" = (
-/obj/effect/decal/cleanable/dirt/dust,
 /turf/closed/wall/concrete/reinforced,
 /area/arena)
 "zX" = (

@@ -210,7 +210,6 @@
 /area/arena)
 "rE" = (
 /obj/effect/spawner/structure/window,
-/obj/effect/decal/cleanable/blood/splatter/over_window,
 /obj/structure/curtain/bounty/start_closed,
 /turf/closed/wall/concrete,
 /area/arena)

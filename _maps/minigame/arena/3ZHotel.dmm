@@ -222,7 +222,6 @@
 /turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
 "eT" = (
-/obj/effect/decal/cleanable/dirt/dust,
 /turf/closed/wall/mineral/wood,
 /area/arena)
 "eX" = (
