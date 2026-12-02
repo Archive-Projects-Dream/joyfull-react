@@ -32,9 +32,8 @@ SUBSYSTEM_DEF(arena)
 	/// Number of the current (or the last started) round
 	var/round_number = 0
 	var/series_over = FALSE
-	/// Admin override for the next map
-	var/datum/lazy_template/arena/forced_map
-	var/datum/lazy_template/arena/last_map
+	/// The map of the whole series, picked once for the first round. Only an admin or a broken map changes it.
+	var/datum/lazy_template/arena/series_map
 	/// Templates that failed to load, they are not picked again
 	var/list/broken_maps = list()
 	/// world.time after which the next round may start
@@ -122,13 +121,12 @@ SUBSYSTEM_DEF(arena)
 				last_waiting_notice = world.time
 				to_chat(GLOB.current_observers_list, span_notice("Arena: both teams need a player to start. Use the Arena button below to join a team."))
 			return
-	var/datum/lazy_template/arena/chosen = pick_map(length(participants))
+	var/datum/lazy_template/arena/chosen = series_map || pick_map(length(participants))
 	if(!chosen)
 		next_round_at = world.time + 30 SECONDS
 		message_admins("Arena: there is no map to play on.")
 		return
-	forced_map = null
-	last_map = chosen
+	series_map = chosen
 	round_number++
 	match = new(chosen, round_number)
 	INVOKE_ASYNC(match, TYPE_PROC_REF(/datum/arena_match, start))
@@ -137,6 +135,8 @@ SUBSYSTEM_DEF(arena)
 	if(match.aborted)
 		round_number--
 		broken_maps += match.template
+		if(series_map == match.template)
+			series_map = null // the next round picks another one
 	QDEL_NULL(match)
 	clear_all_ctf_respawn_timers()
 	for(var/datum/arena_player/player as anything in players_list())
@@ -168,8 +168,6 @@ SUBSYSTEM_DEF(arena)
 	SSticker.force_ending = FORCE_END_ROUND
 
 /datum/controller/subsystem/arena/proc/pick_map(player_count)
-	if(forced_map)
-		return forced_map
 	var/list/weighted = list()
 	for(var/key, template in GLOB.lazy_templates)
 		if(!istype(template, /datum/lazy_template/arena))
@@ -179,11 +177,7 @@ SUBSYSTEM_DEF(arena)
 			continue
 		if(!candidate.fits(player_count))
 			continue
-		if(candidate == last_map)
-			continue
 		weighted[candidate] = candidate.weight
-	if(!length(weighted) && last_map && !(last_map in broken_maps))
-		return last_map
 	return pick_weight(weighted)
 
 // MARK: Players and teams
@@ -351,15 +345,15 @@ ADMIN_VERB(force_arena_round, R_ADMIN, "Force Arena Round", "Run the arena mode 
 	log_admin("[key_name(user)] forced the arena mode for the next round.")
 	message_admins("[key_name_admin(user)] forced the arena mode for the next round.")
 
-ADMIN_VERB(arena_set_map, R_ADMIN, "Arena Map", "Pick the map of the next arena round.", "Admin.Arena")
+ADMIN_VERB(arena_set_map, R_ADMIN, "Arena Map", "Pick the map of the arena series, it is used from the next round.", "Admin.Arena")
 	var/list/choices = list()
 	for(var/key, template in GLOB.lazy_templates)
 		if(istype(template, /datum/lazy_template/arena))
 			var/datum/lazy_template/arena/arena_template = template
 			choices["[arena_template.name] ([arena_template.mode])"] = arena_template
-	var/choice = tgui_input_list(user, "Map for the next round", "Arena", choices)
+	var/choice = tgui_input_list(user, "Map of the series", "Arena", choices)
 	if(!choice)
 		return
-	SSarena.forced_map = choices[choice]
-	log_admin("[key_name(user)] set the next arena map to [choice].")
-	message_admins("[key_name_admin(user)] set the next arena map to [choice].")
+	SSarena.series_map = choices[choice]
+	log_admin("[key_name(user)] set the arena map to [choice] from the next round.")
+	message_admins("[key_name_admin(user)] set the arena map to [choice] from the next round.")
