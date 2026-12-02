@@ -1,0 +1,2095 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"ae" = (
+/obj/item/gun/ballistic/shotgun/doublebarrel/hd_gun/bobox,
+/turf/closed/indestructible/grille,
+/area/arena)
+"ak" = (
+/obj/effect/mob_spawn/corpse/human,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/effect/decal/cleanable/blood/trail_holder{
+	dir = 6
+	},
+/turf/open/misc/beach/sand,
+/area/arena)
+"aM" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/turf/open/floor/concrete/pavement,
+/area/arena)
+"aP" = (
+/obj/effect/decal/cleanable/blood/splatter/oil,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"aS" = (
+/obj/effect/mob_spawn/corpse/human/russian/ranged/trooper,
+/turf/open/water/no_planet_atmos/deep/lethal,
+/area/arena)
+"bv" = (
+/obj/effect/landmark/arena_spawn/blue,
+/turf/open/misc/beach/sand,
+/area/arena)
+"bI" = (
+/obj/effect/decal/cleanable/blood/oil,
+/turf/open/floor/concrete,
+/area/arena)
+"cf" = (
+/obj/effect/decal/cleanable/blood/oil/slippery,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"cv" = (
+/obj/structure/curtain/bounty/start_closed,
+/obj/item/shard,
+/turf/open/misc/beach/sand,
+/area/arena)
+"ef" = (
+/turf/open/water/no_planet_atmos/deep/lethal,
+/area/arena)
+"eG" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"gz" = (
+/obj/effect/mob_spawn/corpse/human/factory,
+/obj/effect/mob_spawn/corpse/human,
+/obj/effect/decal/cleanable/blood/gibs/torso,
+/obj/item/gun/ballistic/automatic/hd_gun/rifle/assault_545/ak,
+/mob/living/basic/cockroach,
+/obj/effect/turf_decal/siding/wideplating{
+	dir = 4;
+	pixel_x = -9
+	},
+/turf/open/misc/beach/coast{
+	dir = 8
+	},
+/area/arena)
+"gB" = (
+/obj/item/soap/homemade,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"gT" = (
+/obj/item/shard,
+/turf/open/floor/concrete,
+/area/arena)
+"he" = (
+/turf/open/space/openspace,
+/area/arena)
+"hm" = (
+/mob/living/basic/cockroach,
+/turf/open/indestructible/plating,
+/area/arena)
+"hS" = (
+/obj/effect/decal/cleanable/blood/innards,
+/obj/effect/turf_decal/siding/wideplating{
+	dir = 4;
+	pixel_x = -9
+	},
+/turf/open/misc/beach/coast{
+	dir = 8
+	},
+/area/arena)
+"ix" = (
+/obj/structure/reagent_dispensers/plumbed/fuel,
+/obj/structure/curtain/bounty/start_closed,
+/obj/effect/decal/cleanable/insectguts,
+/turf/open/floor/concrete,
+/area/arena)
+"jf" = (
+/obj/effect/mob_spawn/corpse/human/factory,
+/obj/structure/bed/maint,
+/obj/item/shard,
+/turf/open/floor/concrete,
+/area/arena)
+"jA" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/turf/open/misc/beach/sand,
+/area/arena)
+"jW" = (
+/mob/living/basic/cockroach,
+/obj/effect/decal/cleanable/blood/gibs/xeno/limb{
+	dir = 1
+	},
+/turf/open/floor/concrete,
+/area/arena)
+"kv" = (
+/turf/open/floor/concrete/pavement,
+/area/arena)
+"ky" = (
+/obj/effect/mob_spawn/corpse/human/russian,
+/mob/living/basic/cockroach,
+/turf/open/misc/beach/sand,
+/area/arena)
+"kz" = (
+/turf/closed/indestructible/binary,
+/area/arena)
+"lz" = (
+/obj/structure/plasticflaps,
+/turf/open/floor/concrete,
+/area/arena)
+"lE" = (
+/obj/structure/railing,
+/obj/item/grenade/frag,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"mJ" = (
+/obj/machinery/light{
+	dir = 8;
+	active_power_usage = 0;
+	power_consumption_rate = 0;
+	idle_power_usage = 0;
+	use_power = 0
+	},
+/turf/open/misc/beach/sand,
+/area/arena)
+"nd" = (
+/obj/machinery/light{
+	dir = 4;
+	active_power_usage = 0;
+	power_consumption_rate = 0;
+	idle_power_usage = 0;
+	use_power = 0
+	},
+/turf/open/space/openspace,
+/area/arena)
+"np" = (
+/obj/structure/railing{
+	dir = 1
+	},
+/obj/item/grenade/frag,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"of" = (
+/obj/structure/bed/maint,
+/turf/open/floor/concrete,
+/area/arena)
+"ox" = (
+/turf/closed/indestructible/grille,
+/area/arena)
+"oP" = (
+/obj/effect/mob_spawn/corpse/human/russian,
+/obj/effect/decal/cleanable/blood/gibs/up,
+/obj/effect/turf_decal/siding/wideplating{
+	dir = 4;
+	pixel_x = -9
+	},
+/turf/open/misc/beach/coast{
+	dir = 8
+	},
+/area/arena)
+"oT" = (
+/obj/effect/decal/cleanable/blood/splatter,
+/turf/open/misc/beach/sand,
+/area/arena)
+"pa" = (
+/obj/item/gun/ballistic/shotgun/hd_gun/riot,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"pV" = (
+/obj/machinery/light{
+	dir = 8;
+	active_power_usage = 0;
+	power_consumption_rate = 0;
+	idle_power_usage = 0;
+	use_power = 0
+	},
+/turf/open/floor/concrete,
+/area/arena)
+"qg" = (
+/obj/structure/table/wood,
+/turf/open/floor/concrete,
+/area/arena)
+"rd" = (
+/obj/machinery/light{
+	dir = 4;
+	active_power_usage = 0;
+	power_consumption_rate = 0;
+	idle_power_usage = 0;
+	use_power = 0
+	},
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"rE" = (
+/obj/effect/spawner/structure/window,
+/obj/effect/decal/cleanable/blood/splatter/over_window,
+/obj/structure/curtain/bounty/start_closed,
+/turf/closed/wall/concrete,
+/area/arena)
+"rM" = (
+/mob/living/basic/cockroach,
+/turf/open/floor/concrete/tiles,
+/area/arena)
+"rQ" = (
+/obj/structure/railing{
+	dir = 5
+	},
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"sh" = (
+/obj/item/gun/ballistic/shotgun/doublebarrel/hd_gun/bobox,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"sT" = (
+/obj/item/gun/ballistic/automatic/hd_gun/rifle/winter,
+/turf/open/space/openspace,
+/area/arena)
+"ti" = (
+/obj/effect/decal/cleanable/ash,
+/turf/open/floor/concrete,
+/area/arena)
+"tz" = (
+/turf/closed/wall/concrete,
+/area/arena)
+"tC" = (
+/obj/effect/landmark/arena_spawn/blue,
+/turf/open/floor/concrete/tiles,
+/area/arena)
+"tG" = (
+/obj/item/gun/ballistic/automatic/hd_gun/rifle/assault_545/ak,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"um" = (
+/obj/item/gun/ballistic/revolver/hd_gun/gado,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"vs" = (
+/turf/open/misc/sandy_dirt,
+/area/arena)
+"vQ" = (
+/obj/structure/stairs/stone,
+/turf/open/misc/beach/sand,
+/area/arena)
+"wb" = (
+/turf/open/misc/beach/sand,
+/area/arena)
+"wr" = (
+/obj/item/stack/rods,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"ww" = (
+/obj/structure/curtain/bounty/start_closed,
+/mob/living/basic/cockroach,
+/turf/open/misc/beach/sand,
+/area/arena)
+"wS" = (
+/obj/item/shard,
+/turf/open/misc/beach/sand,
+/area/arena)
+"xn" = (
+/obj/structure/ladder,
+/obj/effect/landmark/arena_spawn/red,
+/turf/open/floor/concrete/pavement,
+/area/arena)
+"xL" = (
+/obj/structure/curtain/bounty/start_closed,
+/turf/open/space/openspace,
+/area/arena)
+"xW" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/obj/item/grown/bananapeel,
+/turf/open/floor/concrete,
+/area/arena)
+"yz" = (
+/obj/machinery/light{
+	dir = 8;
+	active_power_usage = 0;
+	power_consumption_rate = 0;
+	idle_power_usage = 0;
+	use_power = 0
+	},
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"yF" = (
+/obj/item/stack/rods,
+/obj/structure/window{
+	dir = 1
+	},
+/turf/open/misc/beach/sand,
+/area/arena)
+"zy" = (
+/obj/effect/landmark/arena_spawn/red,
+/turf/open/misc/sandy_dirt,
+/area/arena)
+"AT" = (
+/obj/structure/ladder,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"Cl" = (
+/obj/effect/decal/cleanable/blood/oil/slippery,
+/turf/open/floor/concrete,
+/area/arena)
+"CL" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/space/openspace,
+/area/arena)
+"DM" = (
+/obj/effect/mob_spawn/corpse/human/assistant,
+/turf/open/misc/beach/sand,
+/area/arena)
+"Ee" = (
+/obj/structure/musician/piano/unanchored,
+/turf/open/floor/concrete,
+/area/arena)
+"Fe" = (
+/turf/open/floor/concrete/slab_4,
+/area/arena)
+"Fk" = (
+/mob/living/basic/cockroach,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"Go" = (
+/turf/open/floor/concrete/reinforced,
+/area/arena)
+"Gu" = (
+/turf/closed/wall/concrete/reinforced,
+/area/arena)
+"Gv" = (
+/obj/effect/landmark/arena_spawn/red,
+/turf/open/floor/concrete/pavement,
+/area/arena)
+"Gy" = (
+/obj/structure/stairs/stone{
+	dir = 1
+	},
+/turf/open/misc/beach/sand,
+/area/arena)
+"Hk" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/turf/open/space/openspace,
+/area/arena)
+"Ht" = (
+/obj/item/ammo_box/magazine/ammo_stack/a545/loaded,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"Hv" = (
+/obj/effect/decal/cleanable/blood/oil/slippery,
+/obj/structure/curtain/bounty/start_closed,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"Hx" = (
+/obj/structure/table/wood,
+/obj/structure/table/wood,
+/turf/open/floor/concrete,
+/area/arena)
+"HV" = (
+/obj/machinery/door/poddoor/shutters/indestructible,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"Ip" = (
+/turf/open/floor/concrete,
+/area/arena)
+"Ji" = (
+/obj/item/grenade/frag,
+/obj/item/grenade/frag,
+/turf/open/floor/concrete,
+/area/arena)
+"Ky" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 5
+	},
+/obj/effect/decal/remains/human,
+/turf/open/misc/beach/sand,
+/area/arena)
+"KF" = (
+/obj/structure/bed/maint,
+/obj/effect/mob_spawn/corpse/human/intern,
+/turf/open/floor/concrete,
+/area/arena)
+"KK" = (
+/obj/effect/mob_spawn/corpse/human/intern,
+/obj/structure/plasticflaps,
+/turf/open/floor/concrete,
+/area/arena)
+"KQ" = (
+/obj/effect/mob_spawn/corpse/human/assistant,
+/obj/effect/decal/cleanable/blood,
+/obj/item/shard,
+/mob/living/basic/cockroach,
+/obj/effect/turf_decal/siding/wideplating{
+	dir = 4;
+	pixel_x = -9
+	},
+/turf/open/misc/beach/coast{
+	dir = 8
+	},
+/area/arena)
+"KR" = (
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"Lr" = (
+/obj/effect/decal/cleanable/blood/trail,
+/mob/living/basic/cockroach,
+/turf/open/misc/beach/sand,
+/area/arena)
+"Mt" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/concrete,
+/area/arena)
+"MK" = (
+/obj/item/ammo_box/magazine/a545,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"ON" = (
+/obj/effect/decal/cleanable/blood/trail{
+	dir = 10
+	},
+/turf/open/misc/beach/sand,
+/area/arena)
+"OX" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/blood/splatter/oil,
+/turf/open/floor/concrete,
+/area/arena)
+"Pt" = (
+/obj/item/gun/ballistic/shotgun/hd_gun/denominator,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"Qg" = (
+/obj/item/gun/ballistic/shotgun/hd_gun/hunting,
+/turf/open/floor/concrete/reinforced,
+/area/arena)
+"Qu" = (
+/obj/item/grenade/frag,
+/obj/item/grenade/frag,
+/obj/item/grenade/frag,
+/turf/open/floor/concrete,
+/area/arena)
+"QF" = (
+/obj/item/grenade/frag,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"QR" = (
+/obj/effect/mob_spawn/corpse/human/russian,
+/obj/effect/decal/cleanable/blood/gibs,
+/obj/item/shard,
+/turf/open/misc/beach/sand,
+/area/arena)
+"Rc" = (
+/obj/item/grenade/frag,
+/turf/open/floor/concrete,
+/area/arena)
+"RY" = (
+/obj/effect/mob_spawn/corpse/human/russian/ranged/trooper,
+/obj/item/shard,
+/obj/effect/turf_decal/siding/wideplating{
+	dir = 4;
+	pixel_x = -9
+	},
+/turf/open/misc/beach/coast{
+	dir = 8
+	},
+/area/arena)
+"Sb" = (
+/obj/machinery/light{
+	dir = 1;
+	active_power_usage = 0;
+	power_consumption_rate = 0;
+	idle_power_usage = 0;
+	use_power = 0
+	},
+/turf/open/misc/beach/sand,
+/area/arena)
+"SE" = (
+/obj/machinery/light{
+	dir = 1;
+	active_power_usage = 0;
+	power_consumption_rate = 0;
+	idle_power_usage = 0;
+	use_power = 0
+	},
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"SG" = (
+/obj/item/shard,
+/turf/open/floor/concrete/slab_4,
+/area/arena)
+"Tn" = (
+/obj/structure/curtain/bounty/start_closed,
+/obj/machinery/door/poddoor/shutters/indestructible,
+/turf/open/floor/concrete,
+/area/arena)
+"TC" = (
+/obj/structure/window{
+	dir = 1
+	},
+/turf/open/space/openspace,
+/area/arena)
+"TU" = (
+/mob/living/basic/cockroach,
+/turf/open/floor/concrete,
+/area/arena)
+"TV" = (
+/obj/structure/stairs/stone,
+/obj/structure/stairs/stone{
+	dir = 1
+	},
+/turf/open/misc/beach/sand,
+/area/arena)
+"Ud" = (
+/obj/structure/railing{
+	dir = 6
+	},
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"Un" = (
+/obj/structure/ladder,
+/obj/effect/decal/cleanable/blood/gibs/robot_debris/up,
+/turf/open/floor/concrete,
+/area/arena)
+"UJ" = (
+/obj/item/shard,
+/obj/structure/window{
+	dir = 1
+	},
+/turf/open/misc/beach/sand,
+/area/arena)
+"UW" = (
+/obj/effect/landmark/arena_spawn/blue,
+/turf/open/misc/sandy_dirt,
+/area/arena)
+"UZ" = (
+/obj/structure/bed/maint,
+/obj/effect/decal/cleanable/blood/gibs/xeno/down,
+/turf/open/floor/concrete,
+/area/arena)
+"Vf" = (
+/mob/living/basic/cockroach,
+/turf/open/misc/beach/sand,
+/area/arena)
+"Vt" = (
+/obj/machinery/light{
+	dir = 4;
+	active_power_usage = 0;
+	power_consumption_rate = 0;
+	idle_power_usage = 0;
+	use_power = 0
+	},
+/turf/open/floor/concrete,
+/area/arena)
+"Wi" = (
+/obj/structure/ladder,
+/turf/open/floor/concrete/slab_4,
+/area/arena)
+"WW" = (
+/obj/item/soap/deluxe,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"Yo" = (
+/obj/effect/decal/cleanable/blood,
+/turf/open/indestructible/plating,
+/area/arena)
+"ZF" = (
+/obj/item/gun/ballistic/revolver/grenadelauncher/hd_gun,
+/turf/open/floor/concrete,
+/area/arena)
+
+(1,1,1) = {"
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+"}
+(2,1,1) = {"
+kz
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+kz
+"}
+(3,1,1) = {"
+kz
+Gu
+kv
+kv
+vQ
+tz
+KQ
+hS
+oP
+RY
+gz
+tz
+Gy
+Vf
+wb
+wb
+wb
+wb
+wb
+tz
+UW
+Gu
+kz
+"}
+(4,1,1) = {"
+kz
+Gu
+kv
+kv
+vQ
+tz
+Ky
+Lr
+ON
+wb
+ak
+tz
+Gy
+wb
+wb
+tz
+tz
+tz
+wb
+tz
+UW
+Gu
+kz
+"}
+(5,1,1) = {"
+kz
+Gu
+Sb
+wb
+vs
+ox
+wb
+QR
+Yo
+ky
+wS
+ox
+vs
+wb
+wb
+wb
+tz
+TV
+wb
+jA
+bv
+Gu
+kz
+"}
+(6,1,1) = {"
+kz
+Gu
+wb
+vs
+vs
+ox
+wb
+hm
+QR
+Vf
+DM
+ox
+vs
+vs
+vs
+wb
+tz
+tz
+tz
+tz
+bv
+Gu
+kz
+"}
+(7,1,1) = {"
+kz
+Gu
+wb
+tz
+Go
+tz
+Vf
+tz
+tz
+tz
+tz
+tz
+tz
+ww
+tz
+wb
+ox
+ox
+rM
+tz
+bv
+Gu
+kz
+"}
+(8,1,1) = {"
+kz
+Gu
+jA
+tz
+tz
+tz
+oT
+tz
+UZ
+pV
+ti
+KF
+gT
+Ip
+tz
+wb
+tz
+ox
+wb
+jA
+bv
+Gu
+kz
+"}
+(9,1,1) = {"
+kz
+Gu
+zy
+xn
+tz
+aS
+yF
+tz
+Un
+Ip
+Ip
+Ip
+Ip
+Ip
+tz
+wb
+mJ
+wb
+wb
+jA
+bv
+Gu
+kz
+"}
+(10,1,1) = {"
+kz
+Gu
+zy
+Gv
+tz
+ef
+UJ
+tz
+jf
+Ip
+Ip
+ox
+Ip
+Ip
+tz
+wb
+wb
+wb
+wb
+jA
+bv
+Gu
+kz
+"}
+(11,1,1) = {"
+kz
+Gu
+zy
+xn
+tz
+ef
+yF
+tz
+ix
+TU
+of
+ox
+jW
+Ip
+tz
+wb
+tz
+ox
+tz
+tz
+tC
+Gu
+kz
+"}
+(12,1,1) = {"
+kz
+Gu
+Gv
+Gv
+tz
+tz
+wS
+tz
+tz
+tz
+tz
+tz
+tz
+cv
+tz
+vs
+Fe
+Fe
+SG
+tz
+UW
+Gu
+kz
+"}
+(13,1,1) = {"
+kz
+Gu
+Gv
+Gv
+aM
+wb
+wb
+wb
+wb
+wb
+wb
+wb
+wb
+wb
+vs
+vs
+ox
+Fe
+Wi
+tz
+UW
+Gu
+kz
+"}
+(14,1,1) = {"
+kz
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+Gu
+kz
+"}
+(15,1,1) = {"
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+"}
+
+(1,1,2) = {"
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+"}
+(2,1,2) = {"
+kz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+kz
+"}
+(3,1,2) = {"
+kz
+tz
+he
+he
+he
+Ip
+bI
+Ip
+pV
+Ip
+Ip
+Cl
+he
+he
+he
+KR
+KR
+KR
+he
+tz
+Ip
+tz
+kz
+"}
+(4,1,2) = {"
+kz
+tz
+he
+he
+he
+xW
+Mt
+Mt
+OX
+Mt
+Mt
+Mt
+he
+he
+he
+Ip
+tz
+tz
+he
+tz
+Ip
+tz
+kz
+"}
+(5,1,2) = {"
+kz
+tz
+he
+he
+he
+KR
+he
+he
+he
+he
+he
+KR
+he
+he
+he
+KR
+Ip
+he
+he
+pa
+Ip
+tz
+kz
+"}
+(6,1,2) = {"
+kz
+tz
+he
+he
+he
+KR
+he
+he
+he
+he
+he
+gB
+he
+he
+he
+KR
+tz
+tz
+tz
+tz
+Ip
+tz
+kz
+"}
+(7,1,2) = {"
+kz
+tz
+he
+tz
+Qg
+tz
+he
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+KR
+ox
+ox
+he
+tz
+Ip
+tz
+kz
+"}
+(8,1,2) = {"
+kz
+tz
+Hk
+tz
+tz
+tz
+he
+tz
+he
+he
+he
+he
+he
+aP
+rE
+AT
+tz
+ox
+he
+KR
+Ip
+tz
+kz
+"}
+(9,1,2) = {"
+kz
+tz
+he
+AT
+ox
+he
+TC
+xL
+AT
+KR
+KR
+KR
+KR
+KR
+tz
+he
+he
+sh
+he
+KR
+Ip
+tz
+kz
+"}
+(10,1,2) = {"
+kz
+tz
+he
+KR
+tz
+he
+TC
+tz
+SE
+he
+he
+he
+he
+KR
+tz
+he
+he
+KR
+he
+KR
+Ip
+tz
+kz
+"}
+(11,1,2) = {"
+kz
+tz
+he
+AT
+ox
+he
+TC
+xL
+KR
+he
+he
+sT
+he
+KR
+tz
+he
+tz
+KR
+tz
+ox
+Ip
+tz
+kz
+"}
+(12,1,2) = {"
+kz
+tz
+he
+he
+tz
+he
+he
+tz
+tz
+tz
+tz
+tz
+tz
+Hv
+tz
+he
+KR
+KR
+WW
+tz
+Ip
+tz
+kz
+"}
+(13,1,2) = {"
+kz
+tz
+he
+he
+Hk
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+ox
+he
+AT
+tz
+Ip
+tz
+kz
+"}
+(14,1,2) = {"
+kz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+kz
+"}
+(15,1,2) = {"
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+"}
+
+(1,1,3) = {"
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+"}
+(2,1,3) = {"
+kz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+kz
+"}
+(3,1,3) = {"
+kz
+tz
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+KR
+he
+tz
+he
+tz
+kz
+"}
+(4,1,3) = {"
+kz
+tz
+he
+he
+he
+CL
+he
+CL
+he
+CL
+he
+CL
+he
+he
+he
+he
+tz
+ZF
+he
+tz
+he
+tz
+kz
+"}
+(5,1,3) = {"
+kz
+tz
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+tz
+Ip
+he
+he
+he
+tz
+kz
+"}
+(6,1,3) = {"
+kz
+tz
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+nd
+he
+tz
+tz
+tz
+tz
+he
+tz
+kz
+"}
+(7,1,3) = {"
+kz
+tz
+he
+tz
+Go
+tz
+he
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+KR
+ox
+ox
+he
+tz
+he
+tz
+kz
+"}
+(8,1,3) = {"
+kz
+tz
+Hk
+tz
+tz
+tz
+he
+tz
+KR
+yz
+KR
+KR
+Ht
+KR
+tz
+AT
+tz
+ox
+he
+he
+he
+tz
+kz
+"}
+(9,1,3) = {"
+kz
+tz
+he
+AT
+tz
+he
+TC
+KR
+AT
+he
+he
+he
+he
+KR
+tz
+he
+he
+he
+he
+he
+he
+tz
+kz
+"}
+(10,1,3) = {"
+kz
+tz
+he
+wr
+HV
+Pt
+TC
+KR
+cf
+he
+he
+he
+he
+MK
+tz
+he
+he
+he
+he
+he
+he
+tz
+kz
+"}
+(11,1,3) = {"
+kz
+tz
+he
+AT
+tz
+KR
+TC
+wr
+KR
+Ht
+KR
+MK
+rd
+tG
+tz
+he
+tz
+tz
+tz
+ox
+he
+tz
+kz
+"}
+(12,1,3) = {"
+kz
+tz
+he
+he
+tz
+he
+he
+tz
+lz
+tz
+tz
+tz
+tz
+tz
+tz
+he
+ae
+KR
+KR
+tz
+he
+tz
+kz
+"}
+(13,1,3) = {"
+kz
+tz
+he
+he
+Hk
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+ox
+nd
+AT
+tz
+he
+tz
+kz
+"}
+(14,1,3) = {"
+kz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+kz
+"}
+(15,1,3) = {"
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+"}
+
+(1,1,4) = {"
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+"}
+(2,1,4) = {"
+kz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+kz
+"}
+(3,1,4) = {"
+kz
+tz
+he
+he
+he
+np
+Fk
+KR
+KR
+KR
+KR
+lE
+he
+he
+he
+he
+he
+he
+he
+tz
+KR
+tz
+kz
+"}
+(4,1,4) = {"
+kz
+tz
+he
+he
+he
+rQ
+eG
+eG
+eG
+eG
+eG
+Ud
+he
+he
+he
+he
+tz
+he
+he
+tz
+KR
+tz
+kz
+"}
+(5,1,4) = {"
+kz
+tz
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+ox
+he
+he
+he
+KR
+tz
+kz
+"}
+(6,1,4) = {"
+kz
+tz
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+tz
+ox
+tz
+he
+KR
+tz
+kz
+"}
+(7,1,4) = {"
+kz
+tz
+he
+tz
+um
+tz
+he
+Ip
+Ip
+Ip
+Ip
+Ip
+qg
+qg
+Hx
+he
+he
+he
+he
+he
+KR
+tz
+kz
+"}
+(8,1,4) = {"
+kz
+tz
+Hk
+tz
+tz
+tz
+he
+Ip
+Ip
+Ip
+Ip
+Ee
+Ip
+Ip
+qg
+AT
+Rc
+he
+he
+he
+KR
+tz
+kz
+"}
+(9,1,4) = {"
+kz
+tz
+he
+AT
+Tn
+he
+he
+Ip
+AT
+Ip
+Ip
+Ip
+Ip
+Ip
+qg
+he
+he
+he
+he
+he
+KR
+tz
+kz
+"}
+(10,1,4) = {"
+kz
+tz
+he
+QF
+Tn
+he
+he
+Ip
+Ip
+Ip
+Ip
+Ip
+Ip
+Ip
+Ip
+he
+he
+he
+he
+he
+KR
+tz
+kz
+"}
+(11,1,4) = {"
+kz
+tz
+he
+AT
+Tn
+he
+he
+Ip
+Vt
+Ip
+Qu
+Ji
+Ip
+Ip
+Ip
+he
+tz
+tz
+tz
+tz
+KR
+tz
+kz
+"}
+(12,1,4) = {"
+kz
+tz
+he
+he
+tz
+he
+he
+tz
+tz
+KK
+tz
+tz
+ox
+tz
+tz
+he
+QF
+KR
+KR
+ox
+KR
+tz
+kz
+"}
+(13,1,4) = {"
+kz
+tz
+he
+he
+Hk
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+ox
+he
+AT
+ox
+KR
+tz
+kz
+"}
+(14,1,4) = {"
+kz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+tz
+kz
+"}
+(15,1,4) = {"
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+kz
+"}

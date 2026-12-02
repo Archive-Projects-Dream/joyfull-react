@@ -27,8 +27,38 @@
 	key = "arena_training_ground"
 	map_name = "training_ground"
 	name = "Training Ground"
-	description = "Two spawns, a yard and some wooden cover."
+	description = "Two spawns behind shutters, a yard and some wooden cover."
 	max_players = 24
+
+/datum/lazy_template/arena/teamfight/multiz_2z15p
+	key = "arena_2z15p"
+	map_name = "2Z15P"
+	name = "2Z15P"
+	description = "A two level map with shutters on the spawns."
+
+/datum/lazy_template/arena/teamfight/multiz_3zdocs
+	key = "arena_3zdocs"
+	map_name = "3ZDocs"
+	name = "3ZDocs"
+	description = "A three level map with shutters on the spawns."
+
+/datum/lazy_template/arena/teamfight/multiz_3zhotel
+	key = "arena_3zhotel"
+	map_name = "3ZHotel"
+	name = "3ZHotel"
+	description = "A three level hotel with shutters on the spawns."
+
+/datum/lazy_template/arena/teamfight/multiz_4zlevel11p
+	key = "arena_4zlevel11p"
+	map_name = "4Zlevel11P"
+	name = "4Zlevel11P"
+	description = "A four level map with shutters on the spawns."
+
+/datum/lazy_template/arena/teamfight/multiz_5z15p
+	key = "arena_5z15p"
+	map_name = "5Z15P"
+	name = "5Z15P"
+	description = "A five level map with shutters on the spawns."
 
 /// Fullbright, no power, nobody can teleport out
 /area/arena

@@ -100,7 +100,6 @@
 	RegisterSignal(body, COMSIG_LIVING_DEATH, PROC_REF(on_body_death))
 	RegisterSignal(body, COMSIG_QDELETING, PROC_REF(on_body_deleted))
 	if(stage == ARENA_STAGE_PREP)
-		ADD_TRAIT(body, TRAIT_IMMOBILIZED, ARENA_TRAIT)
 		GLOB.arena_menu.ui_interact(body)
 	to_chat(body, span_userdanger("You fight for the [player.team] team!"))
 
@@ -166,12 +165,18 @@
 
 /datum/arena_match/proc/begin_fighting()
 	for(var/mob/living/carbon/human/body as anything in owners)
-		REMOVE_TRAIT(body, TRAIT_IMMOBILIZED, ARENA_TRAIT)
 		// Whoever did not pick in time is closed out of the window
 		SStgui.close_user_uis(body, GLOB.arena_menu)
+	open_spawn_shutters()
 	stage = ARENA_STAGE_ACTIVE
 	stage_end = world.time + ((template.mode == ARENA_MODE_CTF) ? ARENA_CTF_ROUND_TIME : ARENA_ROUND_TIME)
 	announce("fight!")
+
+/// The maps keep the teams behind hardened shutters during the preparation, they open when the fight begins
+/datum/arena_match/proc/open_spawn_shutters()
+	for(var/obj/machinery/door/poddoor/shutters/indestructible/shutters as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/door/poddoor/shutters/indestructible))
+		if(shutters.density && in_reservation(shutters))
+			INVOKE_ASYNC(shutters, TYPE_PROC_REF(/obj/machinery/door, open))
 
 /// CTF allows respawns: a dead player comes back when the CTF cooldown is over
 /datum/arena_match/proc/respawn_ctf_players()
@@ -227,9 +232,6 @@
 	stage = ARENA_STAGE_ENDING
 	stage_end = world.time + ARENA_ENDING_TIME
 	winner = winning_team
-	for(var/mob/living/carbon/human/body as anything in owners)
-		ADD_TRAIT(body, TRAIT_IMMOBILIZED, ARENA_TRAIT)
-		ADD_TRAIT(body, TRAIT_HANDS_BLOCKED, ARENA_TRAIT)
 	SSarena.round_won(winning_team)
 	var/result = winning_team ? "the [winning_team] team wins the round" : "the round is a draw"
 	announce("[result] (kills: red [team_kills[ARENA_TEAM_RED]] : [team_kills[ARENA_TEAM_BLUE]] blue). Round [number]/[ARENA_SERIES_ROUNDS] is over.")
