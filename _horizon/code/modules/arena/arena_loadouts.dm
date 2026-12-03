@@ -81,7 +81,7 @@
 	. = ..()
 	if(visuals_only)
 		return
-	var/obj/item/gun/ballistic/sidearm = user.get_item_by_slot(slot_s_store)
+	var/obj/item/gun/ballistic/sidearm = user.get_item_by_slot(ITEM_SLOT_SUITSTORE)
 	if(istype(sidearm))
 		sidearm.AddElement(/datum/element/arena_weapon)
 	if(!primary_weapon)
