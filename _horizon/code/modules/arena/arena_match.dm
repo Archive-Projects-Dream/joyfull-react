@@ -362,8 +362,12 @@
 	var/attacker_ckey = attacker?.ckey
 	if(!attacker_ckey || attacker_ckey == source.ckey)
 		last_hits -= source
-		return
-	last_hits[source] = list(attacker_ckey, weapon || "bare hands", world.time)
+	else
+		last_hits[source] = list(attacker_ckey, weapon || "bare hands", world.time)
+
+	// Arena has no downed/crit phase: crossing the critical health threshold is an elimination.
+	if(source.stat != DEAD && source.health < source.crit_threshold)
+		source.death()
 
 /datum/arena_match/proc/on_body_death(mob/living/source, gibbed)
 	SIGNAL_HANDLER
