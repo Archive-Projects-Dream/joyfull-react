@@ -18,7 +18,9 @@
 /datum/controller/subsystem/arena/proc/get_music_phase()
 	if(!match)
 		return round_number ? ARENA_MUSIC_PHASE_HUB : ARENA_MUSIC_PHASE_LOBBY
-	return ARENA_MUSIC_PHASE_COMBAT
+	if(match.stage == ARENA_STAGE_ACTIVE)
+		return ARENA_MUSIC_PHASE_COMBAT
+	return ARENA_MUSIC_PHASE_HUB
 
 /// Playlists are grouped by both the round phase and the selected map mode.
 /datum/controller/subsystem/arena/proc/get_music_playlist(phase)
