@@ -72,6 +72,19 @@
 	for(var/datum/arena_player/player as anything in SSarena.get_participants())
 		spawn_player(player)
 
+/// Arena maps are combat spaces, not station-atmos puzzles. Restore breathable air only on vacuum floor tiles.
+/// Existing pressurized rooms and deliberately open space remain unchanged.
+/datum/arena_match/proc/prepare_arena_environment()
+	if(!reservation)
+		return
+	for(var/index in 1 to length(reservation.bottom_left_turfs))
+		var/turf/bottom_left = reservation.bottom_left_turfs[index]
+		var/turf/top_right = reservation.top_right_turfs[index]
+		for(var/turf/open/floor/floor in block(bottom_left, top_right))
+			if(!floor.air || floor.air.return_pressure() >= 5)
+				continue
+			floor.atmos_spawn_air("o2=22;n2=82;TEMP=293.15")
+
 /datum/arena_match/proc/abort(reason)
 	aborted = TRUE
 	message_admins("Arena: round on [template.name] was cancelled, [reason]")
