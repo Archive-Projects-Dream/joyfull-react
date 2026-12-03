@@ -328,6 +328,69 @@ SUBSYSTEM_DEF(arena)
 		open_menu(joiner.mob)
 	return TRUE
 
+/// Whether a player may switch without making the team sizes differ by more than one.
+/datum/controller/subsystem/arena/proc/team_switch_allowed(datum/arena_player/player, target_team)
+	if(!player || !(target_team in teams) || target_team == player.team || series_over)
+		return FALSE
+	if(match && match.stage != ARENA_STAGE_PREP)
+		return FALSE
+	var/old_team_after = get_team_count(player.team) - 1
+	var/new_team_after = get_team_count(target_team) + 1
+	return abs(old_team_after - new_team_after) <= ARENA_MAX_TEAM_DIFF
+
+/// Move a queued player between teams. During preparation their spawn, faction and outfit follow them.
+/datum/controller/subsystem/arena/proc/switch_team(client/switcher, target_team)
+	var/datum/arena_player/player = get_player(switcher?.ckey)
+	if(!switcher?.mob || !team_switch_allowed(player, target_team))
+		if(switcher)
+			to_chat(switcher, span_warning("You cannot switch to that team now. Teams may differ by at most one player, and switching is locked during combat."))
+		return FALSE
+
+	var/old_team = player.team
+	var/turf/new_spawn
+
+	if(match?.stage == ARENA_STAGE_PREP)
+		if(match.template.mode == ARENA_MODE_CTF)
+			var/old_ctf_team = arena_ctf_team(old_team)
+			var/new_ctf_team = arena_ctf_team(target_team)
+			var/datum/ctf_team/old_team_data = match.ctf?.teams[old_ctf_team]
+			var/datum/ctf_team/new_team_data = match.ctf?.teams[new_ctf_team]
+			if(!new_team_data?.spawner)
+				return FALSE
+			var/list/spawn_turfs = get_adjacent_open_turfs(get_turf(new_team_data.spawner))
+			new_spawn = length(spawn_turfs) ? pick(spawn_turfs) : get_turf(new_team_data.spawner)
+			if(!new_spawn)
+				return FALSE
+			var/datum/component/ctf_player/ctf_member = match.ctf.get_player_component(old_ctf_team, player.ckey)
+			if(player.body && !ctf_member)
+				return FALSE
+			if(ctf_member)
+				if(old_team_data)
+					old_team_data.team_members -= player.ckey
+				new_team_data.team_members[player.ckey] = ctf_member
+				ctf_member.team = new_ctf_team
+			if(player.body)
+				player.body.remove_faction(old_ctf_team)
+				player.body.add_faction(new_ctf_team)
+		else if(player.body)
+			new_spawn = match.get_spawn_turf(target_team)
+			if(!new_spawn)
+				return FALSE
+			player.body.remove_faction(old_team)
+			player.body.add_faction(target_team)
+
+	player.team = target_team
+	if(player.body && match?.stage == ARENA_STAGE_PREP)
+		if(new_spawn)
+			player.body.forceMove(new_spawn)
+		match.equip_class(player, player.body)
+	else if(match?.stage == ARENA_STAGE_PREP)
+		match.spawn_player(player)
+
+	to_chat(switcher, span_notice("You switched to the [target_team] team."))
+	GLOB.arena_menu.ui_interact(switcher.mob)
+	return TRUE
+
 /datum/controller/subsystem/arena/proc/pick_class(client/chooser, class)
 	var/datum/arena_player/player = get_player(chooser.ckey)
 	if(!player || !(class in class_names))
