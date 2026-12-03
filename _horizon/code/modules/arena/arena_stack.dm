@@ -54,7 +54,8 @@
 		return free_stack
 	var/list/created = list()
 	for(var/level in 1 to height)
-		var/list/traits = list()
+		// Gravity is a trait of the level: an arena stack has no generators
+		var/list/traits = list(ZTRAIT_GRAVITY = STANDARD_GRAVITY)
 		if(level > 1)
 			traits[ZTRAIT_DOWN] = TRUE
 		if(level < height)

@@ -46,6 +46,9 @@
 	AddComponent(/datum/component/plane_hide_highest_offset)
 	color = list(0.9,0,0,0, 0,0.9,0,0, 0,0,0.9,0, 0,0,0,1, 0,0,0,0)
 	transform = matrix(1, 0, 0, 0, 1, -12) // [HORIZON-ADD] Shadow-Render
+	// [HORIZON-ADD] Multi-Z depth: the level below is mirrored through a blur and the dimming above. The mirrors nest (the plate below is already blurred),
+	// so every deeper level is more diffuse and darker. The plate is not scaled by multiz, the Shadow-Render masks do not touch it.
+	add_filter("multiz_depth", 1, gauss_blur_filter(1.5))
 
 ///Contains most things in the game world
 /atom/movable/screen/plane_master/rendering_plate/game_world
