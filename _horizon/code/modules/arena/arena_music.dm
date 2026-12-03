@@ -160,6 +160,8 @@
 	var/fade_duration = max(1, music_transition_end - music_transition_start)
 	var/progress = clamp((world.time - music_transition_start) / fade_duration, 0, 1)
 	for(var/client/listener as anything in GLOB.clients)
+		if(get_music_volume(listener, ARENA_MUSIC_BASE_VOLUME) <= 0)
+			continue
 		if(listener.arena_music_revision != music_revision)
 			sync_music_client(listener)
 		else
