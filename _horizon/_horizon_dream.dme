@@ -71,6 +71,7 @@
 #include "code\modules\arena\arena_player.dm"
 #include "code\modules\arena\arena_stack.dm"
 #include "code\modules\arena\arena_subsystem.dm"
+#include "code\modules\arena\arena_music.dm"
 #include "code\modules\arena\arena_ui.dm"
 #include "code\modules\capture_the_flag\ctf_hd_classes.dm"
 #include "code\modules\hud\screen_objects.dm"
