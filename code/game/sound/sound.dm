@@ -291,7 +291,7 @@
 		if(CHANNEL_EVENT_MUSIC)
 			return list("Event music", "Music played by fighting bosses or heretics ascending.", "Music & Instruments")
 		if(CHANNEL_ARENA_MUSIC)
-			return list("Arena Music", "Soundtrack for Arena lobby, hub and combat. Set to 0 to mute it.", "Music & Instruments")
+			return list("Arena Music", "Soundtrack for Arena lobby, hub and combat. Set to 0 to mute it. It also respects the Lobby Music setting.", "Music & Instruments")
 
 	stack_trace("Sound channel [channel] is trying to pass get_channel_info despite having none set.")
 	return list("BROKEN CHANNEL", "There's a channel in the list of pre-set channels that does not have a category.", "General")
