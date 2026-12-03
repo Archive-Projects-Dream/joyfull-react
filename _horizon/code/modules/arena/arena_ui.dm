@@ -20,6 +20,13 @@ GLOBAL_DATUM_INIT(arena_menu, /datum/arena_menu, new)
 	var/datum/arena_player/player = SSarena.get_player(user.ckey)
 	var/stage = SSarena.get_stage()
 	var/list/teams = list()
+	var/switch_team
+	var/can_switch_team = FALSE
+	var/switch_team_count = 0
+	if(player)
+		switch_team = player.team == ARENA_TEAM_RED ? ARENA_TEAM_BLUE : ARENA_TEAM_RED
+		can_switch_team = SSarena.team_switch_allowed(player, switch_team)
+		switch_team_count = SSarena.get_team_count(switch_team)
 	for(var/team in SSarena.teams)
 		teams += list(list(
 			"id" = team,
@@ -37,6 +44,9 @@ GLOBAL_DATUM_INIT(arena_menu, /datum/arena_menu, new)
 		"ctf" = SSarena.match?.template.mode == ARENA_MODE_CTF,
 		"can_pick_class" = FALSE,
 		"can_enter" = !!(player && !player.body && stage == ARENA_STAGE_PREP),
+		"switch_team" = switch_team,
+		"can_switch_team" = can_switch_team,
+		"switch_team_count" = switch_team_count,
 		"teams" = teams,
 	)
 
@@ -53,6 +63,9 @@ GLOBAL_DATUM_INIT(arena_menu, /datum/arena_menu, new)
 			return TRUE
 		if("pick_class")
 			SSarena.pick_class(user_client, params["class"])
+			return TRUE
+		if("switch_team")
+			SSarena.switch_team(user_client, params["team"])
 			return TRUE
 		if("enter")
 			SSarena.enter_round(user_client)
