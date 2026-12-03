@@ -17,6 +17,8 @@
 		return ELEMENT_INCOMPATIBLE
 	var/obj/item/gun/ballistic/gun = target
 	gun.safety_flags &= ~GUN_SAFETY_ENABLED
+	for(var/datum/action/item_action/toggle_safety/safety_action in gun.actions)
+		safety_action.update_icon()
 	gun.AddElement(/datum/element/delete_on_drop)
 	for(var/obj/item/ammo_casing/casing as anything in gun.magazine?.ammo_list())
 		casing.AddElement(/datum/element/delete_on_drop)
@@ -40,6 +42,7 @@
 	var/icon = 'icons/hud/radial_ctf.dmi'
 	var/icon_state = "ctf_rifleman"
 	belt = /obj/item/storage/belt/security/webbing
+	shoes = /obj/item/clothing/shoes/combat
 
 /datum/outfit/arena/post_equip(mob/living/carbon/human/user, visuals_only = FALSE)
 	. = ..()
@@ -55,54 +58,54 @@
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/assault_545/ak
 	suit = /obj/item/clothing/suit/armor/vest/marine
 	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/a545 = 3)
+	belt_contents = list(/obj/item/ammo_box/magazine/a545 = 2, /obj/item/grenade/smokebomb = 1)
 	icon_state = "ctf_rifleman"
-	class_description = "Balanced assault rifle with a full marine armor set and three spare 5.45 magazines."
+	class_description = "Assault: medium armor and helmet, two spare 5.45 magazines, and one smoke grenade. A balanced all-rounder."
 
 /datum/outfit/arena/loadout/combat
 	name = "Bulldog"
 	primary_weapon = /obj/item/gun/ballistic/shotgun/hd_gun/bulldog/arena
 	suit = /obj/item/clothing/suit/armor/riot
 	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/m12g = 3)
+	belt_contents = list(/obj/item/ammo_box/magazine/m12g = 2)
 	icon_state = "ctf_assaulter"
-	class_description = "Close-range shotgun preset with heavy anti-melee armor and three spare 12-gauge drum magazines."
+	class_description = "Breacher: heavy anti-melee armor and helmet with two spare 12-gauge drums. Extremely strong up close, limited at range and on ammunition."
 
 /datum/outfit/arena/loadout/svd
 	name = "SVD"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/svd
 	suit = /obj/item/clothing/suit/armor/bulletproof
 	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/a762svd = 3)
+	belt_contents = list(/obj/item/ammo_box/magazine/a762svd = 2, /obj/item/grenade/smokebomb = 1)
 	icon_state = "ctf_marksman"
-	class_description = "Long-range marksman rifle with heavy bullet-resistant armor and three spare 7.62 magazines."
+	class_description = "Marksman: strong bullet protection and helmet, two spare 7.62 magazines, and smoke for repositioning. Less forgiving at close range."
 
 /datum/outfit/arena/loadout/ppsh
 	name = "PPSh"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/smg/ppsh
 	suit = /obj/item/clothing/suit/armor/vest/alt
 	head = null
-	belt_contents = list(/obj/item/ammo_box/magazine/ppsh9mm = 3)
+	belt_contents = list(/obj/item/ammo_box/magazine/ppsh9mm = 3, /obj/item/grenade/flashbang = 1)
 	icon_state = "ctf_rifleman"
-	class_description = "Mobile close-to-mid-range SMG preset with light armor and three spare 9mm magazines."
+	class_description = "Assault SMG: light armor, no helmet, three spare 9mm magazines, and one flashbang. Mobile, but vulnerable."
 
 /datum/outfit/arena/loadout/g36
 	name = "G36"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/g36
 	suit = /obj/item/clothing/suit/armor/vest/marine/pmc
 	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/a556g36 = 3)
+	belt_contents = list(/obj/item/ammo_box/magazine/a556g36 = 2, /obj/item/grenade/frag = 1)
 	icon_state = "ctf_rifleman"
-	class_description = "Versatile 5.56 carbine with PMC armor and three spare 5.56 magazines."
+	class_description = "Rifleman: PMC armor and helmet, two spare 5.56 magazines, and one fragmentation grenade. Versatile, but has less sustained ammunition."
 
 /datum/outfit/arena/loadout/solitario
 	name = "Solitario"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/smg/solitario
 	suit = /obj/item/clothing/suit/armor/vest/old
 	head = null
-	belt_contents = list(/obj/item/ammo_box/magazine/hksmg22lr = 3)
+	belt_contents = list(/obj/item/ammo_box/magazine/hksmg22lr = 4, /obj/item/grenade/smokebomb = 1)
 	icon_state = "ctf_rifleman"
-	class_description = "Lightweight SMG preset with minimal armor and three spare .22 LR magazines."
+	class_description = "Scout: minimal armor, no helmet, four spare .22 LR magazines, and smoke. High mobility and ammunition, low protection and stopping power."
 
 // Red team outfit paths.
 /datum/outfit/arena/red/ak
