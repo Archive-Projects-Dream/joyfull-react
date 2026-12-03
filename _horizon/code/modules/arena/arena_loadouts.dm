@@ -89,6 +89,11 @@
 	var/obj/item/gun/ballistic/primary = new primary_weapon(user)
 	primary.AddElement(/datum/element/arena_weapon)
 	user.put_in_hands(primary)
+	// The spare magazines are cleaned up like the loaded one: spent casings and dropped magazines must not pile up on the floor
+	for(var/obj/item/ammo_box/magazine/spare in user.belt?.contents)
+		spare.AddElement(/datum/element/delete_on_drop)
+		for(var/obj/item/ammo_casing/casing as anything in spare.ammo_list())
+			casing.AddElement(/datum/element/delete_on_drop)
 
 // Loadout definitions shared between the Red and Blue variants.
 /datum/outfit/arena/loadout/ak
