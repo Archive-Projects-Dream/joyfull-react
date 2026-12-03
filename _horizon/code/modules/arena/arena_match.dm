@@ -52,6 +52,7 @@
 	if(!reservation)
 		abort("the map could not be loaded.")
 		return
+	prepare_arena_environment()
 	if(template.mode == ARENA_MODE_CTF)
 		if(!setup_ctf())
 			return
