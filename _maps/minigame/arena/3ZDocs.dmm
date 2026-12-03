@@ -683,9 +683,6 @@
 	},
 /turf/open/floor/iron/white/textured_large,
 /area/arena)
-"gR" = (
-/turf/closed/wall/mineral/titanium/interior,
-/area/arena)
 "gY" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -717,7 +714,7 @@
 "hs" = (
 /obj/structure/ladder,
 /obj/structure/lattice/catwalk,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "hu" = (
 /turf/open/floor/catwalk_floor/iron_dark,
@@ -897,7 +894,7 @@
 "ja" = (
 /obj/structure/lattice/catwalk,
 /obj/effect/decal/cleanable/dirt/dust,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "je" = (
 /obj/structure/sink/directional/east,
@@ -1021,7 +1018,7 @@
 /area/arena)
 "jP" = (
 /obj/structure/lattice,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "jW" = (
 /obj/effect/decal/cleanable/blood{
@@ -1178,7 +1175,7 @@
 /area/arena)
 "lo" = (
 /obj/structure/lattice/catwalk,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "lp" = (
 /obj/effect/decal/cleanable/blood/trail_holder,
@@ -1496,9 +1493,6 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
-"ns" = (
-/turf/closed/wall/mineral/plastitanium/survival,
-/area/arena)
 "nt" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/iron/dark/smooth_corner{
@@ -1768,7 +1762,7 @@
 /area/arena)
 "pz" = (
 /obj/effect/spawner/structure/window/reinforced,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "pA" = (
 /obj/machinery/atmospherics/pipe/multiz/cyan/hidden/layer4{
@@ -2022,7 +2016,7 @@
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/arena)
 "rT" = (
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "rU" = (
 /obj/effect/turf_decal/stripes/red/line{
@@ -2136,9 +2130,6 @@
 	dir = 8
 	},
 /area/arena)
-"sX" = (
-/turf/closed/wall/mineral/plastitanium/survival,
-/area/arena)
 "sY" = (
 /obj/machinery/status_display/door_timer{
 	pixel_x = 0;
@@ -2200,10 +2191,6 @@
 /obj/effect/landmark/arena_spawn/blue,
 /obj/effect/turf_decal/tile/blue,
 /turf/open/floor/iron/white/smooth_large,
-/area/arena)
-"ty" = (
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/plating,
 /area/arena)
 "tA" = (
 /obj/effect/turf_decal/stripes/red/line,
@@ -2770,7 +2757,7 @@
 /area/arena)
 "zt" = (
 /obj/machinery/power/shuttle_engine/propulsion,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "zu" = (
 /obj/effect/decal/cleanable/blood/gibs/limb,
@@ -2900,7 +2887,7 @@
 /obj/structure/lattice/catwalk,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible/layer4,
 /obj/structure/cable,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "AX" = (
 /obj/machinery/vending/donksofttoyvendor,
@@ -2973,9 +2960,6 @@
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/smooth_half,
-/area/arena)
-"BT" = (
-/turf/closed/wall/r_wall,
 /area/arena)
 "BV" = (
 /obj/machinery/vending/cola/black,
@@ -3643,7 +3627,7 @@
 "In" = (
 /obj/structure/lattice/catwalk,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible/layer4,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "Io" = (
 /obj/structure/mirror/broken/directional/east,
@@ -3875,7 +3859,7 @@
 /obj/machinery/door/airlock/external{
 	name = "Transport Airlock"
 	},
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "Ks" = (
 /obj/effect/turf_decal/stripes/red/end,
@@ -4045,9 +4029,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/effect/spawner/random/maintenance,
 /turf/open/floor/plating,
-/area/arena)
-"LM" = (
-/turf/closed/wall/mineral/plastitanium/survival,
 /area/arena)
 "LP" = (
 /turf/open/floor/iron/dark/smooth_corner{
@@ -4257,7 +4238,7 @@
 /area/arena)
 "Oc" = (
 /obj/structure/window/reinforced/titanium/spawner/directional/south,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "Oe" = (
 /obj/structure/window/spawner/directional/east,
@@ -4904,7 +4885,7 @@
 "UN" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/ladder/unbreakable,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "UU" = (
 /obj/machinery/mecha_part_fabricator/maint,
@@ -4923,7 +4904,7 @@
 /obj/structure/ladder/unbreakable,
 /obj/structure/ladder/unbreakable,
 /obj/structure/lattice/catwalk,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "Va" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible/layer4,
@@ -5074,7 +5055,7 @@
 "Wr" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/marker_beacon/olive,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "Wt" = (
 /obj/machinery/door/firedoor/border_only,
@@ -5362,7 +5343,7 @@
 "Zi" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/structure/lattice/catwalk,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "Zj" = (
 /obj/structure/window/spawner/directional/south,
@@ -5876,9 +5857,9 @@ rQ
 rQ
 rQ
 QE
-gR
+Vf
 Wd
-gR
+Vf
 QE
 rQ
 rQ
@@ -5960,9 +5941,9 @@ rQ
 rQ
 rQ
 QE
-gR
+Vf
 bF
-gR
+Vf
 QE
 rQ
 rQ
@@ -5988,9 +5969,9 @@ rQ
 rQ
 rQ
 QE
-gR
+Vf
 ee
-gR
+Vf
 QE
 rQ
 rQ
@@ -6072,9 +6053,9 @@ rQ
 rQ
 rQ
 QE
-gR
+Vf
 fd
-gR
+Vf
 QE
 rQ
 rQ
@@ -6292,13 +6273,13 @@ rQ
 (21,1,1) = {"
 rQ
 rQ
-gR
 Vf
-gR
-gR
-gR
-gR
-gR
+Vf
+Vf
+Vf
+Vf
+Vf
+Vf
 rQ
 rQ
 rQ
@@ -6333,15 +6314,15 @@ rQ
 "}
 (22,1,1) = {"
 rQ
-gR
-gR
+Vf
+Vf
 Fk
 Yr
 vH
 Yr
 ol
-gR
-gR
+Vf
+Vf
 rQ
 rQ
 rQ
@@ -6463,7 +6444,7 @@ jv
 kk
 fv
 Rt
-gR
+Vf
 Rt
 ys
 aL
@@ -6585,15 +6566,15 @@ rQ
 "}
 (28,1,1) = {"
 rQ
-gR
-gR
+Vf
+Vf
 FW
 vH
 Xj
 vH
 qi
-gR
-gR
+Vf
+Vf
 rQ
 rQ
 rQ
@@ -6628,13 +6609,13 @@ rQ
 (29,1,1) = {"
 rQ
 rQ
-gR
-gR
-gR
 Vf
-gR
-gR
-gR
+Vf
+Vf
+Vf
+Vf
+Vf
+Vf
 rQ
 rQ
 rQ
@@ -7148,9 +7129,9 @@ ZG
 kd
 iS
 iS
-LM
+sL
 QR
-sX
+sL
 IR
 NE
 PK
@@ -7232,7 +7213,7 @@ zN
 NE
 NE
 ac
-ns
+sL
 fk
 sL
 NE
@@ -7977,9 +7958,9 @@ li
 io
 zc
 QE
-gR
+Vf
 UN
-gR
+Vf
 QE
 zc
 Cj
@@ -8061,9 +8042,9 @@ wL
 CL
 zc
 QE
-gR
+Vf
 lo
-gR
+Vf
 QE
 zc
 wL
@@ -8089,9 +8070,9 @@ wL
 CL
 zc
 QE
-gR
+Vf
 UN
-gR
+Vf
 QE
 rT
 rT
@@ -8173,9 +8154,9 @@ wL
 CL
 zc
 QE
-gR
+Vf
 lo
-gR
+Vf
 QE
 rT
 rT
@@ -8393,13 +8374,13 @@ rT
 (21,1,2) = {"
 rT
 rT
-gR
+Vf
 wB
-gR
-gR
-gR
+Vf
+Vf
+Vf
 wB
-gR
+Vf
 rT
 zc
 Is
@@ -8434,15 +8415,15 @@ rT
 "}
 (22,1,2) = {"
 rT
-gR
-gR
+Vf
+Vf
 Bd
 Xj
 Xj
 Xj
 oG
-gR
-gR
+Vf
+Vf
 fm
 wL
 Nq
@@ -8564,7 +8545,7 @@ jv
 cW
 xJ
 Cq
-gR
+Vf
 Cq
 xJ
 cW
@@ -8686,15 +8667,15 @@ rT
 "}
 (28,1,2) = {"
 rT
-gR
-gR
+Vf
+Vf
 Xf
 Xj
 Xj
 Xj
 Dh
-gR
-gR
+Vf
+Vf
 fm
 wL
 Yy
@@ -8721,7 +8702,7 @@ Qp
 fm
 GH
 Ht
-ty
+Wv
 zc
 rT
 rT
@@ -8729,13 +8710,13 @@ rT
 (29,1,2) = {"
 rT
 rT
-gR
+Vf
 wB
-gR
-gR
-gR
+Vf
+Vf
+Vf
 wB
-gR
+Vf
 rT
 zc
 BZ
@@ -9178,7 +9159,7 @@ tK
 pl
 wL
 zc
-ty
+Wv
 xN
 gY
 ld
@@ -9207,9 +9188,9 @@ rT
 rT
 rT
 rT
-ns
+sL
 nk
-ns
+sL
 rT
 rT
 rT
@@ -9222,7 +9203,7 @@ VG
 zc
 Eh
 xN
-ty
+Wv
 Lo
 pz
 rT
@@ -9248,11 +9229,11 @@ dV
 rT
 rT
 rT
-ns
+sL
 hu
 WC
 hu
-ns
+sL
 rT
 rT
 hu
@@ -9332,11 +9313,11 @@ Xr
 rT
 rT
 rT
-ns
+sL
 hu
 WC
 hu
-ns
+sL
 rT
 rT
 hu
@@ -9375,9 +9356,9 @@ rT
 rT
 rT
 rT
-ns
+sL
 nk
-ns
+sL
 rT
 rT
 rT
@@ -10190,9 +10171,9 @@ ou
 ou
 nm
 QE
-gR
+Vf
 UZ
-gR
+Vf
 QE
 rT
 rT
@@ -10274,9 +10255,9 @@ ou
 ou
 nm
 QE
-gR
+Vf
 Qw
-gR
+Vf
 QE
 rT
 rT
@@ -10494,13 +10475,13 @@ rT
 (21,1,3) = {"
 rT
 rT
-gR
+Vf
 jv
 jv
 jv
 jv
 jv
-gR
+Vf
 rT
 zc
 zc
@@ -10535,15 +10516,15 @@ rT
 "}
 (22,1,3) = {"
 rT
-gR
-gR
+Vf
+Vf
 dO
 Xj
 Xj
 Xj
 ji
-gR
-gR
+Vf
+Vf
 zc
 WJ
 kQ
@@ -10665,7 +10646,7 @@ jv
 ap
 xJ
 Cq
-gR
+Vf
 Cq
 xJ
 AD
@@ -10687,7 +10668,7 @@ dp
 Ne
 hM
 LW
-ty
+Wv
 Al
 YU
 Ht
@@ -10787,25 +10768,25 @@ rT
 "}
 (28,1,3) = {"
 rT
-gR
-gR
+Vf
+Vf
 YG
 Xj
 Sw
 Xj
 sl
-gR
-gR
+Vf
+Vf
 zc
 Io
 xR
 bk
 Lm
 ja
-ty
+Wv
 Eh
-ty
-ty
+Wv
+Wv
 lo
 Eh
 Eh
@@ -10814,14 +10795,14 @@ rT
 zc
 WJ
 eB
-ty
-ty
+Wv
+Wv
 OD
 gF
 Qp
 fm
 GH
-BT
+Ht
 ou
 nm
 rT
@@ -10830,13 +10811,13 @@ rT
 (29,1,3) = {"
 rT
 rT
-gR
+Vf
 jv
 jv
 jv
 jv
 jv
-gR
+Vf
 rT
 zc
 zc
@@ -10857,7 +10838,7 @@ zc
 Eh
 lo
 lo
-ty
+Wv
 Ht
 Ht
 Ht
@@ -10899,7 +10880,7 @@ zc
 Eh
 rT
 lo
-ty
+Wv
 zc
 ou
 ou
@@ -10940,7 +10921,7 @@ By
 zc
 xf
 Eh
-ty
+Wv
 ge
 zc
 ou
@@ -11265,11 +11246,11 @@ rS
 rT
 rT
 rT
-ns
+sL
 nk
 QO
 nk
-ns
+sL
 rT
 rT
 hu
@@ -11306,13 +11287,13 @@ NP
 DC
 rT
 rT
-ns
-ns
+sL
+sL
 WC
 WC
 WC
-ns
-ns
+sL
+sL
 rT
 hu
 zc
@@ -11474,13 +11455,13 @@ XA
 DC
 rT
 rT
-ns
-ns
+sL
+sL
 WC
 WC
 WC
-ns
-ns
+sL
+sL
 rT
 hu
 zc
@@ -11517,11 +11498,11 @@ DC
 rT
 rT
 rT
-ns
+sL
 nk
 nk
 nk
-ns
+sL
 rT
 rT
 hu

@@ -30,7 +30,6 @@
 /turf/open/floor/iron/dark/small,
 /area/arena)
 "an" = (
-/obj/effect/decal/cleanable/blood/hitsplatter,
 /obj/machinery/light/dim/directional/north,
 /turf/open/floor/concrete/pavement,
 /area/arena)
@@ -59,6 +58,11 @@
 /obj/machinery/door/poddoor/shutters/indestructible,
 /turf/open/floor/concrete,
 /area/arena)
+"aG" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/small/directional/east,
+/turf/open/floor/concrete,
+/area/arena)
 "aO" = (
 /obj/effect/mob_spawn/corpse/human/russian/ranged{
 	pixel_x = -1;
@@ -68,6 +72,10 @@
 	dir = 5
 	},
 /turf/open/floor/iron/dark/textured_large,
+/area/arena)
+"aR" = (
+/obj/machinery/light/small/directional/east,
+/turf/open/floor/catwalk_floor,
 /area/arena)
 "aU" = (
 /turf/closed/wall,
@@ -105,11 +113,8 @@
 /turf/open/floor/concrete/slab_2,
 /area/arena)
 "bt" = (
-/obj/effect/decal/cleanable/blood/drip,
-/obj/effect/decal/cleanable/blood/hitsplatter{
-	dir = 8
-	},
-/turf/open/floor/iron/dark/smooth_large,
+/obj/machinery/light/small/directional/east,
+/turf/open/floor/concrete,
 /area/arena)
 "bu" = (
 /obj/effect/decal/cleanable/blood/tracks{
@@ -412,7 +417,6 @@
 	},
 /area/arena)
 "er" = (
-/obj/effect/decal/cleanable/blood/hitsplatter,
 /obj/effect/decal/cleanable/blood/splatter{
 	pixel_x = 0;
 	pixel_y = 29
@@ -443,6 +447,10 @@
 	pixel_x = 7;
 	pixel_y = 0
 	},
+/obj/item/flashlight/flare/candle/infinite{
+	pixel_x = -10;
+	pixel_y = 8
+	},
 /turf/open/floor/concrete,
 /area/arena)
 "eL" = (
@@ -466,6 +474,7 @@
 /area/arena)
 "fc" = (
 /obj/effect/spawner/random/trash/mopbucket,
+/obj/machinery/light/small/directional/north,
 /turf/open/floor/concrete/slab_2,
 /area/arena)
 "ff" = (
@@ -551,6 +560,7 @@
 	pixel_y = -4
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/machinery/light/small/directional/east,
 /turf/open/floor/concrete/slab_2,
 /area/arena)
 "gI" = (
@@ -574,7 +584,8 @@
 /turf/open/floor/iron/dark/airless,
 /area/arena)
 "gW" = (
-/turf/closed/wall/concrete,
+/obj/machinery/light/small/directional/north,
+/turf/open/floor/concrete/slab_2,
 /area/arena)
 "gX" = (
 /obj/structure/railing,
@@ -643,6 +654,7 @@
 /area/arena)
 "hF" = (
 /obj/effect/spawner/random/trash/bin,
+/obj/machinery/light/small/directional/north,
 /turf/open/floor/concrete/slab_2,
 /area/arena)
 "hG" = (
@@ -959,6 +971,11 @@
 	dir = 1
 	},
 /area/arena)
+"lG" = (
+/obj/effect/decal/cleanable/blood/oil/slippery,
+/obj/item/flashlight/flare,
+/turf/open/floor/concrete,
+/area/arena)
 "lN" = (
 /obj/structure/decoration/bush/jungle/b/first,
 /turf/open/floor/grass,
@@ -1029,6 +1046,7 @@
 "mG" = (
 /obj/effect/mob_spawn/corpse/human/russian/ranged/trooper,
 /obj/effect/decal/cleanable/blood,
+/obj/machinery/light/small/directional/east,
 /turf/open/floor/catwalk_floor,
 /area/arena)
 "mM" = (
@@ -1083,7 +1101,8 @@
 /turf/open/floor/catwalk_floor,
 /area/arena)
 "nG" = (
-/turf/closed/wall/concrete,
+/obj/machinery/light/small/directional/west,
+/turf/open/floor/concrete/slab_2,
 /area/arena)
 "nJ" = (
 /obj/effect/decal/cleanable/blood/drip,
@@ -1237,12 +1256,8 @@
 /turf/closed/wall,
 /area/arena)
 "pu" = (
-/obj/effect/decal/cleanable/blood/hitsplatter{
-	dir = 1;
-	pixel_x = 0;
-	pixel_y = -7
-	},
-/turf/open/floor/iron,
+/obj/machinery/light/small/directional/north,
+/turf/open/floor/concrete/slab_1,
 /area/arena)
 "py" = (
 /obj/structure/railing,
@@ -1688,9 +1703,6 @@
 /area/arena)
 "vE" = (
 /obj/effect/decal/cleanable/blood/tracks,
-/obj/effect/decal/cleanable/blood/hitsplatter{
-	dir = 1
-	},
 /turf/open/floor/iron,
 /area/arena)
 "vL" = (
@@ -1847,9 +1859,6 @@
 "xj" = (
 /obj/effect/mob_spawn/corpse/human/bartender,
 /obj/effect/decal/cleanable/blood,
-/obj/effect/decal/cleanable/blood/hitsplatter{
-	dir = 4
-	},
 /turf/open/floor/concrete/slab_1,
 /area/arena)
 "xw" = (
@@ -2033,7 +2042,8 @@
 /turf/open/floor/concrete/slab_4,
 /area/arena)
 "zV" = (
-/turf/closed/wall/concrete/reinforced,
+/obj/machinery/light/small/directional/west,
+/turf/open/floor/concrete/slab_1,
 /area/arena)
 "zX" = (
 /obj/structure/chair/stool/bar/directional/west,
@@ -2102,6 +2112,10 @@
 	pixel_y = -12
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/item/flashlight/flare/candle/infinite{
+	pixel_x = 11;
+	pixel_y = 10
+	},
 /turf/open/floor/concrete,
 /area/arena)
 "AQ" = (
@@ -2214,6 +2228,7 @@
 /area/arena)
 "Bu" = (
 /obj/structure/ladder,
+/obj/machinery/light/small/directional/east,
 /turf/open/floor/concrete/slab_2,
 /area/arena)
 "By" = (
@@ -2348,7 +2363,12 @@
 /turf/open/floor/wood,
 /area/arena)
 "Dy" = (
-/turf/open/space/openspace,
+/turf/open/openspace,
+/area/arena)
+"DA" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/small/directional/south,
+/turf/open/floor/concrete/slab_1,
 /area/arena)
 "DC" = (
 /turf/open/floor/iron/dark/smooth_corner{
@@ -2758,6 +2778,10 @@
 "IY" = (
 /obj/structure/decoration/bush/grassy,
 /turf/open/floor/grass,
+/area/arena)
+"Ja" = (
+/obj/machinery/light/small/directional/south,
+/turf/open/floor/concrete/slab_1,
 /area/arena)
 "Je" = (
 /obj/item/vending_refill/coffee{
@@ -3219,10 +3243,6 @@
 /turf/open/floor/iron,
 /area/arena)
 "PV" = (
-/obj/effect/decal/cleanable/blood/hitsplatter{
-	pixel_x = 6;
-	pixel_y = -5
-	},
 /obj/effect/decal/cleanable/blood/gibs/torso{
 	pixel_x = 4;
 	pixel_y = 6
@@ -3339,6 +3359,11 @@
 	pixel_y = 3
 	},
 /turf/open/floor/iron/dark/airless,
+/area/arena)
+"Rf" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/small/directional/north,
+/turf/open/floor/concrete/slab_2,
 /area/arena)
 "Rg" = (
 /obj/structure/ladder,
@@ -3487,6 +3512,11 @@
 "SV" = (
 /obj/structure/extinguisher_cabinet/directional/east,
 /turf/open/floor/iron/dark/airless,
+/area/arena)
+"Ta" = (
+/obj/effect/decal/cleanable/glass,
+/obj/machinery/light/small/directional/east,
+/turf/open/floor/concrete,
 /area/arena)
 "Tj" = (
 /obj/machinery/vending/cola,
@@ -3855,6 +3885,7 @@
 	},
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/decal/cleanable/blood/splatter,
+/obj/machinery/light/small/directional/east,
 /turf/open/floor/concrete,
 /area/arena)
 "XM" = (
@@ -4005,12 +4036,9 @@
 /turf/open/floor/concrete/slab_2,
 /area/arena)
 "ZI" = (
-/obj/effect/decal/cleanable/blood/hitsplatter{
-	dir = 8
-	},
-/turf/open/floor/iron/dark/smooth_half{
-	dir = 1
-	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/small/directional/north,
+/turf/open/floor/concrete/slab_1,
 /area/arena)
 "ZL" = (
 /obj/effect/decal/cleanable/blood/oil/slippery{
@@ -4107,14 +4135,14 @@ eO
 Mp
 YR
 wW
-Qm
+DA
 lo
 lo
 lo
 lo
 lo
-zV
-Qm
+lo
+ZI
 Es
 Es
 Es
@@ -4155,14 +4183,14 @@ Es
 Es
 Es
 Ue
-Es
+bt
 BF
 rd
 UX
 UX
 UX
 BF
-ot
+aG
 ot
 Es
 Es
@@ -4190,14 +4218,14 @@ Es
 Es
 aX
 da
-gW
+mw
 mV
 UX
 rd
 WL
 rd
 BF
-gW
+mw
 da
 Cf
 Fm
@@ -4225,14 +4253,14 @@ ot
 Es
 dk
 da
-gW
+mw
 BF
 rd
 UX
 nk
 rd
 mV
-gW
+mw
 da
 fj
 ot
@@ -4247,27 +4275,27 @@ wW
 wW
 Mp
 YR
-BF
+Ja
 lo
 lo
 lo
 lo
 lo
 lo
-BF
+pu
 ot
 Es
 Es
 Es
 un
-un
+nG
 Qm
 UX
 UX
 UX
 UX
 BF
-un
+nG
 vZ
 Es
 Es
@@ -4628,17 +4656,17 @@ cs
 (18,1,1) = {"
 mt
 lo
-gW
+mw
 RA
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
 gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-un
 Es
 Es
 Es
@@ -4672,7 +4700,7 @@ Bn
 xw
 Nv
 kG
-gW
+mw
 vZ
 Es
 kE
@@ -4705,9 +4733,9 @@ bQ
 my
 eP
 HQ
-gW
+mw
 qJ
-gW
+mw
 vZ
 Es
 Es
@@ -4740,9 +4768,9 @@ Se
 my
 eP
 gR
-gW
-gW
-gW
+mw
+mw
+mw
 un
 Es
 Es
@@ -4777,7 +4805,7 @@ eP
 Be
 rt
 gy
-gW
+mw
 un
 Es
 Es
@@ -4810,9 +4838,9 @@ xx
 vL
 eP
 vL
-gW
+mw
 Xm
-gW
+mw
 un
 Es
 Es
@@ -4845,10 +4873,10 @@ vL
 vL
 eP
 gR
+mw
+mw
+mw
 gW
-gW
-gW
-un
 Es
 ot
 Es
@@ -4882,7 +4910,7 @@ YZ
 FN
 Mb
 ba
-nG
+mw
 un
 Es
 ot
@@ -4915,9 +4943,9 @@ pl
 Bn
 eq
 Fs
-gW
+mw
 cn
-gW
+mw
 un
 Es
 Es
@@ -4943,16 +4971,16 @@ mt
 (27,1,1) = {"
 mt
 lo
-gW
-gW
+mw
+mw
 mw
 sa
 Xi
 cj
-gW
-gW
-gW
-gW
+mw
+mw
+mw
+mw
 vZ
 Es
 Es
@@ -4987,7 +5015,7 @@ wH
 qz
 jf
 TY
-gW
+mw
 vZ
 Es
 Es
@@ -5022,7 +5050,7 @@ VT
 em
 Tq
 sE
-gW
+mw
 vZ
 Es
 Es
@@ -5053,12 +5081,12 @@ pT
 zQ
 tW
 Ef
+mw
+mw
+mw
+mw
+mw
 gW
-gW
-gW
-gW
-gW
-un
 ot
 Es
 Es
@@ -5085,10 +5113,10 @@ mt
 lo
 Hh
 vl
-gW
-gW
-gW
-gW
+mw
+mw
+mw
+mw
 pA
 vZ
 vZ
@@ -5224,16 +5252,16 @@ mt
 mt
 lo
 Hq
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
 gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-un
 Es
 Es
 Es
@@ -5261,7 +5289,7 @@ lo
 UX
 RK
 pV
-gW
+mw
 hU
 oM
 lQ
@@ -5296,7 +5324,7 @@ lo
 Ms
 UX
 En
-gW
+mw
 Wk
 wS
 Cy
@@ -5327,18 +5355,18 @@ mt
 "}
 (38,1,1) = {"
 mt
-gW
+mw
 an
 UX
 GP
-gW
+mw
 ci
 Fy
 ci
 ci
 KG
+mw
 gW
-un
 Es
 ot
 ot
@@ -5362,11 +5390,11 @@ mt
 "}
 (39,1,1) = {"
 mt
-gW
+mw
 Ke
 UX
 xW
-gW
+mw
 xh
 xh
 xh
@@ -5397,17 +5425,17 @@ mt
 "}
 (40,1,1) = {"
 mt
-gW
+mw
 pY
 yR
 Bh
-gW
+mw
 Kp
 uo
 xh
 ik
 Rk
-gW
+mw
 hF
 Es
 Es
@@ -5432,11 +5460,11 @@ mt
 "}
 (41,1,1) = {"
 mt
-gW
+mw
 Bb
 UX
 UX
-gW
+mw
 tc
 Ds
 xh
@@ -5467,11 +5495,11 @@ mt
 "}
 (42,1,1) = {"
 mt
-gW
+mw
 sX
 rT
 CJ
-gW
+mw
 hv
 Kp
 xh
@@ -5502,7 +5530,7 @@ mt
 "}
 (43,1,1) = {"
 mt
-gW
+mw
 MB
 Sd
 UX
@@ -5537,11 +5565,11 @@ mt
 "}
 (44,1,1) = {"
 mt
-gW
+mw
 HO
 pe
 Je
-gW
+mw
 tc
 oh
 Or
@@ -5572,17 +5600,17 @@ mt
 "}
 (45,1,1) = {"
 mt
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
 fc
 ot
 ot
@@ -5607,7 +5635,7 @@ mt
 "}
 (46,1,1) = {"
 mt
-gW
+mw
 rK
 IQ
 mC
@@ -5642,12 +5670,12 @@ mt
 "}
 (47,1,1) = {"
 mt
-gW
+mw
 Qa
 Zi
 eB
 pn
-UY
+lG
 of
 Sf
 JW
@@ -5677,7 +5705,7 @@ mt
 "}
 (48,1,1) = {"
 mt
-gW
+mw
 iK
 AO
 Dd
@@ -5702,31 +5730,31 @@ UX
 nk
 UX
 BF
-gW
-gW
+mw
+mw
 FO
-gW
-gW
+mw
+mw
 ZL
 mt
 "}
 (49,1,1) = {"
 mt
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
 gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-un
 ot
 ot
 un
@@ -5736,18 +5764,18 @@ UX
 UX
 UX
 UX
-BF
-gW
+Ja
+mw
 Fh
 UY
 hT
-gW
-BF
+mw
+pu
 mt
 "}
 (50,1,1) = {"
 mt
-gW
+mw
 eS
 oy
 vX
@@ -5772,24 +5800,24 @@ UX
 nk
 UX
 BF
-gW
+mw
 Ik
 Es
 pm
-gW
+mw
 BF
 mt
 "}
 (51,1,1) = {"
 mt
-gW
+mw
 wX
 LF
 LF
 Yj
 LF
 JZ
-pu
+LF
 TA
 ub
 vE
@@ -5807,18 +5835,18 @@ UX
 nk
 UX
 BF
-gW
+mw
 Es
 Es
 Wo
-gW
+mw
 BF
 mt
 "}
 (52,1,1) = {"
 mt
-gW
-gW
+mw
+mw
 Gb
 SM
 nJ
@@ -5830,8 +5858,8 @@ gU
 SM
 kp
 SM
-gW
-vZ
+mw
+Rf
 Es
 ot
 un
@@ -5842,18 +5870,18 @@ UX
 UX
 UX
 BF
-gW
+mw
 mo
 Ns
 mo
-gW
+mw
 BF
 mt
 "}
 (53,1,1) = {"
 mt
-gW
-gW
+mw
+mw
 Gb
 SM
 SB
@@ -5865,7 +5893,7 @@ SM
 SV
 SM
 hB
-gW
+mw
 vZ
 Es
 ot
@@ -5876,31 +5904,31 @@ UX
 UX
 nk
 UX
-BF
-gW
+Ja
+mw
 zj
 Es
 rb
-gW
-BF
+mw
+pu
 mt
 "}
 (54,1,1) = {"
 mt
-gW
-gW
-gW
-gW
+mw
+mw
+mw
+mw
 dg
-gW
-gW
-gW
-gW
+mw
+mw
+mw
+mw
 Sz
-gW
-gW
-gW
-gW
+mw
+mw
+mw
+mw
 vZ
 Es
 ot
@@ -5912,66 +5940,66 @@ UX
 nk
 UX
 gI
-gW
+mw
 mo
 XT
 mo
-gW
+mw
 vn
 mt
 "}
 (55,1,1) = {"
 mt
-gW
+mw
 AQ
 Od
-gW
+mw
 bu
 iM
 ai
-gW
+mw
 ts
 fI
 kR
 Yd
 Yk
-gW
+mw
 vZ
 Es
 ot
 un
 ii
-zV
+lo
 No
 Qi
 Qi
 SF
 lo
-gW
-gW
-gW
-gW
-gW
+mw
+mw
+mw
+mw
+mw
 BF
 mt
 "}
 (56,1,1) = {"
 mt
-gW
+mw
 df
 eP
-gW
+mw
 dC
 eP
 PV
-gW
+mw
 Uq
 Vf
 xy
 uN
 yM
+mw
 gW
-un
 Es
 Es
 un
@@ -5984,7 +6012,7 @@ VR
 lo
 BF
 BF
-BF
+zV
 RP
 ir
 BF
@@ -5992,20 +6020,20 @@ mt
 "}
 (57,1,1) = {"
 mt
-gW
+mw
 oD
 tG
 dU
 Zn
 eP
 DL
-gW
+mw
 yQ
 mn
 xy
 wF
 Ek
-gW
+mw
 un
 Es
 SL
@@ -6027,20 +6055,20 @@ mt
 "}
 (58,1,1) = {"
 mt
-gW
+mw
 to
 Cu
-gW
+mw
 iD
 Cr
 DL
-gW
+mw
 XD
 IW
 Jr
 Gj
 Ek
-gW
+mw
 un
 BF
 BF
@@ -6062,21 +6090,21 @@ mt
 "}
 (59,1,1) = {"
 mt
-gW
+mw
 KI
 aO
-gW
+mw
 pL
 Gn
 DL
-gW
+mw
 XF
 mc
 mc
 mc
 yM
+mw
 gW
-un
 Po
 da
 Rg
@@ -6097,20 +6125,20 @@ mt
 "}
 (60,1,1) = {"
 mt
-gW
+mw
 LB
-ZI
+iM
 OC
 iO
 sT
 DC
-gW
+mw
 Ve
 Jr
 Vn
 Va
 SD
-gW
+mw
 Fj
 BF
 BF
@@ -6840,7 +6868,7 @@ Cp
 qU
 qU
 qU
-bt
+Gt
 im
 Gl
 dm
@@ -7887,16 +7915,16 @@ lo
 qu
 Kj
 nA
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
 GG
 Dy
 Dy
@@ -8095,16 +8123,16 @@ mt
 mt
 lo
 IU
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
-gW
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
+mw
 hE
 St
 GG
@@ -8133,13 +8161,13 @@ DG
 vM
 HN
 lm
-gW
+mw
 vx
 gM
 NA
 Jq
 cr
-gW
+mw
 LF
 St
 GG
@@ -8168,13 +8196,13 @@ BD
 sw
 vM
 CZ
-gW
+mw
 cZ
 Jq
 Jq
 Jq
 Jq
-gW
+mw
 qA
 St
 GG
@@ -8203,7 +8231,7 @@ NV
 SM
 Jj
 kn
-gW
+mw
 Sa
 wI
 Pf
@@ -8238,13 +8266,13 @@ hp
 FT
 SM
 iA
-gW
+mw
 er
 Jq
 Qo
 Jq
 Jq
-gW
+mw
 hE
 AM
 Ok
@@ -8273,25 +8301,25 @@ HN
 hY
 nu
 EQ
-gW
+mw
 ww
 TW
 xf
 Jq
 bI
-gW
+mw
 QI
-rY
+Ta
 Ap
 Ap
-Ap
+aR
 Ap
 nC
 Es
+bt
 Es
 Es
-Es
-Es
+bt
 Es
 Ih
 hk

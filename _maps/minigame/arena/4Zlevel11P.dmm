@@ -9,7 +9,7 @@
 /obj/machinery/door/poddoor/shutters/indestructible{
 	dir = 8
 	},
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "ae" = (
 /obj/item/gun/ballistic/shotgun/doublebarrel/hd_gun/bobox,
@@ -84,7 +84,7 @@
 /turf/open/floor/concrete,
 /area/arena)
 "he" = (
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "hm" = (
 /mob/living/basic/cockroach,
@@ -161,7 +161,7 @@
 	idle_power_usage = 0;
 	use_power = 0
 	},
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "np" = (
 /obj/structure/railing{
@@ -241,7 +241,7 @@
 /area/arena)
 "sT" = (
 /obj/item/gun/ballistic/automatic/hd_gun/rifle/winter,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "ti" = (
 /obj/effect/decal/cleanable/ash,
@@ -292,7 +292,7 @@
 /area/arena)
 "xL" = (
 /obj/structure/curtain/bounty/start_closed,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "xW" = (
 /obj/structure/railing{
@@ -334,7 +334,7 @@
 /obj/structure/railing{
 	dir = 4
 	},
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "DM" = (
 /obj/effect/mob_spawn/corpse/human/assistant,
@@ -369,7 +369,7 @@
 /area/arena)
 "Hk" = (
 /obj/machinery/door/poddoor/shutters/indestructible,
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "Ht" = (
 /obj/item/ammo_box/magazine/ammo_stack/a545/loaded,
@@ -530,7 +530,7 @@
 /obj/structure/window{
 	dir = 1
 	},
-/turf/open/space/openspace,
+/turf/open/openspace,
 /area/arena)
 "TU" = (
 /mob/living/basic/cockroach,
