@@ -26,6 +26,8 @@
 #define CHANNEL_EVENT_MUSIC 1005 // Gameplay music played while fighting a strong enemy, heretic/bloodcult ascending
 #define CHANNEL_JUKEBOX 1004 // Any portable music player like boomboxes, jukeboxes, radios
 #define CHANNEL_INSTRUMENTS 1003 // MIDI shit from music instruments or In-game ambient music (elevator music)
+#define CHANNEL_ARENA_MUSIC 998 // Arena soundtrack, independently controlled in the volume mixer
+#define CHANNEL_ARENA_MUSIC_ALT 997 // Internal crossfade channel for the Arena soundtrack
 
 #define CHANNEL_ADMIN 1002 // Bwoinks, pms
 #define CHANNEL_ADMIN_SOUNDS 1001 // Admin music mostly
