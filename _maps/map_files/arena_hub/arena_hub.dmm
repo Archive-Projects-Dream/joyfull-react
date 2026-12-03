@@ -1,21 +1,111 @@
-// Arena Hub placeholder blockout. Replace this map with the final hub while keeping observer_start and new_player landmarks.
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "aa" = (
 /turf/open/space/basic,
 /area/space)
-"ab" = (
-/turf/open/floor/plating,
-/area/arena/hub)
-"ac" = (
-/obj/effect/landmark/observer_start,
-/turf/open/floor/plating,
-/area/arena/hub)
-"ad" = (
-/obj/effect/landmark/start/new_player,
-/turf/open/floor/plating,
-/area/arena/hub)
 "ae" = (
-/turf/closed/wall,
+/turf/template_noop,
+/area/space)
+"af" = (
+/turf/closed/indestructible/riveted/plastinum,
+/area/space)
+"ag" = (
+/turf/closed/indestructible/riveted/plastinum,
 /area/arena/hub)
+"ah" = (
+/turf/open/floor/cult,
+/area/arena/hub)
+"ai" = (
+/obj/effect/turf_decal/tile/green{
+	dir = 4
+	},
+/turf/open/floor/cult,
+/area/arena/hub)
+"aj" = (
+/obj/effect/turf_decal/tile/green/half/contrasted{
+	dir = 1
+	},
+/turf/open/floor/cult,
+/area/arena/hub)
+"ak" = (
+/obj/effect/turf_decal/tile/green/fourcorners,
+/turf/open/floor/cult,
+/area/arena/hub)
+"al" = (
+/obj/effect/turf_decal/tile/green{
+	dir = 1
+	},
+/turf/open/floor/cult,
+/area/arena/hub)
+"am" = (
+/obj/effect/turf_decal/tile/green/anticorner/contrasted{
+	dir = 4
+	},
+/turf/open/floor/cult,
+/area/arena/hub)
+"an" = (
+/obj/structure/barricade/security/ctf,
+/turf/open/floor/circuit/green/off,
+/area/arena/hub)
+"ao" = (
+/obj/effect/turf_decal/tile/green/anticorner/contrasted{
+	dir = 1
+	},
+/turf/open/floor/cult,
+/area/arena/hub)
+"ap" = (
+/turf/open/floor/circuit/green/off,
+/area/arena/hub)
+"aq" = (
+/obj/structure/table/wood{
+	resistance_flags = 64
+	},
+/turf/open/floor/circuit/green/off,
+/area/arena/hub)
+"ar" = (
+/obj/effect/turf_decal/tile/green/half/contrasted{
+	dir = 4
+	},
+/turf/open/floor/cult,
+/area/arena/hub)
+"as" = (
+/obj/effect/turf_decal/tile/green/half/contrasted{
+	dir = 8
+	},
+/turf/open/floor/cult,
+/area/arena/hub)
+"at" = (
+/obj/effect/landmark/observer_start,
+/turf/open/floor/circuit/green/off,
+/area/arena/hub)
+"au" = (
+/obj/effect/landmark/start/new_player,
+/turf/open/floor/circuit/green/off,
+/area/arena/hub)
+"av" = (
+/obj/effect/turf_decal/tile/green,
+/turf/open/floor/cult,
+/area/arena/hub)
+"aw" = (
+/obj/effect/turf_decal/tile/green/anticorner/contrasted,
+/turf/open/floor/cult,
+/area/arena/hub)
+"ax" = (
+/obj/effect/turf_decal/tile/green/anticorner/contrasted{
+	dir = 8
+	},
+/turf/open/floor/cult,
+/area/arena/hub)
+"ay" = (
+/obj/effect/turf_decal/tile/green{
+	dir = 8
+	},
+/turf/open/floor/cult,
+/area/arena/hub)
+"az" = (
+/obj/effect/turf_decal/tile/green/half/contrasted,
+/turf/open/floor/cult,
+/area/arena/hub)
+
 (1,1,1) = {"
 aa
 aa
@@ -289,21 +379,21 @@ aa
 aa
 aa
 aa
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
 aa
 aa
 aa
@@ -322,21 +412,21 @@ aa
 aa
 aa
 aa
+aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
 ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+aa
 aa
 aa
 aa
@@ -355,21 +445,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
 ae
+af
+af
+af
+af
+af
+af
+af
+af
+af
+ae
+ae
+aa
 aa
 aa
 aa
@@ -388,21 +478,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
+af
+ag
+ah
+av
+ar
+ak
+ar
+ai
+ah
+ag
+af
 ae
+aa
 aa
 aa
 aa
@@ -421,21 +511,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
+af
+ah
+av
+aw
+an
+an
+an
+am
+ai
+ah
+af
 ae
+aa
 aa
 aa
 aa
@@ -454,21 +544,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
+af
+av
+aw
+ap
+ap
+aq
+ap
+ap
+am
+ai
+af
 ae
+aa
 aa
 aa
 aa
@@ -487,21 +577,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
+af
+az
+an
+ap
+ap
+ap
+ap
+ap
+an
+aj
+af
 ae
+aa
 aa
 aa
 aa
@@ -520,21 +610,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ac
-ab
-ab
-ab
-ab
-ab
-ab
+af
+ak
+an
+aq
+ap
+at
+ap
+aq
+an
+ak
+af
 ae
+aa
 aa
 aa
 aa
@@ -553,21 +643,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ad
-ab
-ab
-ab
-ab
-ab
-ab
+af
+az
+an
+ap
+ap
+au
+ap
+ap
+an
+aj
+af
 ae
+aa
 aa
 aa
 aa
@@ -586,21 +676,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
+af
+ay
+ax
+ap
+ap
+aq
+ap
+ap
+ao
+al
+af
 ae
+aa
 aa
 aa
 aa
@@ -619,21 +709,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
+af
+ah
+ay
+ax
+an
+an
+an
+ao
+al
+ah
+af
 ae
+aa
 aa
 aa
 aa
@@ -652,21 +742,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
+af
+ag
+ah
+ay
+as
+ak
+as
+al
+ah
+ag
+af
 ae
+aa
 aa
 aa
 aa
@@ -685,21 +775,21 @@ aa
 aa
 aa
 aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
 ae
+af
+af
+af
+af
+af
+af
+af
+af
+af
+ae
+ae
+aa
 aa
 aa
 aa
@@ -718,21 +808,21 @@ aa
 aa
 aa
 aa
+aa
+aa
 ae
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
-ab
 ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+aa
 aa
 aa
 aa
@@ -751,21 +841,21 @@ aa
 aa
 aa
 aa
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
 aa
 aa
 aa
