@@ -273,7 +273,7 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		SEND_SIGNAL(listener, COMSIG_MOB_TTS_VOLUME_PREFERENCE_APPLIED)
 	if(mixer_channel_affected(CHANNEL_AMBIENCE, changed_channel))
 		parent.update_ambience_pref()
-	if(mixer_channel_affected(CHANNEL_ARENA_MUSIC, changed_channel))
+	if(mixer_channel_affected(CHANNEL_ARENA_MUSIC, changed_channel) || mixer_channel_affected(CHANNEL_LOBBYMUSIC, changed_channel))
 		SSarena?.sync_music_client(parent, TRUE)
 
 /datum/preferences/proc/update_channel_volume(channel)
