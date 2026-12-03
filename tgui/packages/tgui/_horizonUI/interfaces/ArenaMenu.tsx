@@ -27,6 +27,9 @@ type Data = {
   ctf: BooleanLike;
   can_pick_class: BooleanLike;
   can_enter: BooleanLike;
+  switch_team: string | null;
+  can_switch_team: BooleanLike;
+  switch_team_count: number;
   teams: Team[];
   classes: ArenaClass[];
 };
@@ -157,12 +160,27 @@ const EnterStep = () => {
 };
 
 const QueueStep = () => {
-  const { data } = useBackend<Data>();
+  const { act, data } = useBackend<Data>();
   return (
-    <NoticeBox info>
-      {data.ctf
-        ? `You are in the ${data.team} team. You respawn automatically; choose your equipment at your team's beacon.`
-        : `You are in the ${data.team} team. Choose a loadout at the beacon near your spawn during preparation. Changes made during a fight apply next round.`}
-    </NoticeBox>
+    <Stack vertical>
+      <NoticeBox info>
+        {data.ctf
+          ? `You are in the ${data.team} team. You respawn automatically; choose your equipment at your team's beacon.`
+          : `You are in the ${data.team} team. Choose a loadout at the beacon near your spawn during preparation. Changes made during a fight apply next round.`}
+      </NoticeBox>
+      <Section title="Team">
+        <Button
+          fluid
+          color={TEAM_COLORS[data.switch_team || 'red']}
+          disabled={!data.can_switch_team || !data.switch_team}
+          onClick={() => act('switch_team', { team: data.switch_team })}
+        >
+          Switch to {data.switch_team} ({data.switch_team_count} players)
+        </Button>
+        <Box color="label">
+          Teams are kept within one player of each other. Switching is locked while the fight is active.
+        </Box>
+      </Section>
+    </Stack>
   );
 };
