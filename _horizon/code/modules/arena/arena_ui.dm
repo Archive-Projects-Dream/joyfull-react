@@ -35,7 +35,7 @@ GLOBAL_DATUM_INIT(arena_menu, /datum/arena_menu, new)
 		"team" = player?.team,
 		"class" = player?.class,
 		"ctf" = SSarena.match?.template.mode == ARENA_MODE_CTF,
-		"can_pick_class" = !!(player?.body && stage == ARENA_STAGE_PREP && SSarena.match.template.mode != ARENA_MODE_CTF),
+		"can_pick_class" = FALSE,
 		"can_enter" = !!(player && !player.body && stage == ARENA_STAGE_PREP),
 		"teams" = teams,
 	)

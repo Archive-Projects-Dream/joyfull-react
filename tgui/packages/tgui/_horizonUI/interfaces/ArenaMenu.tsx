@@ -161,8 +161,8 @@ const QueueStep = () => {
   return (
     <NoticeBox info>
       {data.ctf
-        ? `You are in the ${data.team} team. You respawn automatically, choose your equipment at the beacon of your team.`
-        : `You are in the ${data.team} team. You enter the arena in the next preparation stage and choose your equipment then.`}
+        ? `You are in the ${data.team} team. You respawn automatically; choose your equipment at your team's beacon.`
+        : `You are in the ${data.team} team. Choose a loadout at the beacon near your spawn during preparation. Changes made during a fight apply next round.`}
     </NoticeBox>
   );
 };

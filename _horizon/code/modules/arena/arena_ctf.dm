@@ -18,7 +18,7 @@
 	var/list/class_ids = list()
 	for(var/class_id in SSarena.class_names)
 		var/class_name = SSarena.class_names[class_id]
-		var/datum/outfit/ctf/class = arena_class_outfit(class_id, player.team)
+		var/datum/outfit/arena/class = arena_class_outfit(class_id, player.team)
 		var/datum/radial_menu_choice/option = new
 		option.image = image(icon = initial(class.icon), icon_state = initial(class.icon_state))
 		option.info = span_boldnotice("[initial(class.class_description)]")

@@ -16,9 +16,11 @@ SUBSYSTEM_DEF(arena)
 	/// class key -> name
 	var/list/class_names = list(
 		"ak" = "AK-545",
-		"combat" = "Combat Shotgun",
+		"combat" = "Bulldog",
 		"svd" = "SVD",
 		"ppsh" = "PPSh",
+		"g36" = "G36",
+		"solitario" = "Solitario",
 	)
 	/// The round that is played now
 	var/datum/arena_match/match
@@ -290,7 +292,7 @@ SUBSYSTEM_DEF(arena)
 /datum/controller/subsystem/arena/proc/get_class_data()
 	. = list()
 	for(var/id in class_names)
-		var/datum/outfit/ctf/class = arena_class_outfit(id, ARENA_TEAM_RED)
+		var/datum/outfit/arena/class = arena_class_outfit(id, ARENA_TEAM_RED)
 		. += list(list("id" = id, "name" = class_names[id], "desc" = initial(class.class_description)))
 
 /datum/controller/subsystem/arena/proc/open_menu(mob/user)

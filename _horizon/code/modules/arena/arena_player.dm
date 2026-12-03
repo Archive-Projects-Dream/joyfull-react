@@ -28,9 +28,9 @@
 /datum/arena_player/proc/is_alive()
 	return !QDELETED(body) && body.stat != DEAD && body.client
 
-/// The outfit of a class for a team, the presets are the ones of the CTF
+/// Arena-specific outfit for a class and team. Public Ghost CTF presets remain separate.
 /proc/arena_class_outfit(class_id, team)
-	return text2path("/datum/outfit/ctf/[team]/hd/[class_id]")
+	return text2path("/datum/outfit/arena/[team]/[class_id]")
 
 /// The CTF names its teams "Red" and "Blue"
 /proc/arena_ctf_team(team)

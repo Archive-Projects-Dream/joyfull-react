@@ -17,14 +17,18 @@
 	/// team -> spawn landmarks that were not used yet
 	var/list/spawn_pool = list()
 	var/datum/ctf_controller/ctf
+	/// Temporary TeamFight loadout beacons, one at each team's spawn room.
+	var/list/loadout_beacons = list()
 	var/winner
 
 /datum/arena_match/New(datum/lazy_template/arena/template, number)
 	src.template = template
 	src.number = number
 	team_kills = list(ARENA_TEAM_RED = 0, ARENA_TEAM_BLUE = 0)
+	loadout_beacons = list()
 
 /datum/arena_match/Destroy()
+	clear_loadout_beacons()
 	for(var/mob/body as anything in owners)
 		UnregisterSignal(body, list(COMSIG_MOB_AFTER_APPLY_DAMAGE, COMSIG_LIVING_DEATH, COMSIG_LIVING_STATUS_KNOCKDOWN, COMSIG_QDELETING))
 	owners = null
@@ -51,15 +55,19 @@
 	if(template.mode == ARENA_MODE_CTF)
 		if(!setup_ctf())
 			return
-	else if(!length(SSarena.spawn_points[ARENA_TEAM_RED]) || !length(SSarena.spawn_points[ARENA_TEAM_BLUE]))
-		abort("the map has no spawns for both teams.")
-		return
+	else
+		if(!length(SSarena.spawn_points[ARENA_TEAM_RED]) || !length(SSarena.spawn_points[ARENA_TEAM_BLUE]))
+			abort("the map has no spawns for both teams.")
+			return
+		if(!create_teamfight_beacons())
+			abort("could not create the equipment beacons at both team spawns.")
+			return
 	for(var/datum/arena_player/player as anything in SSarena.players_list())
 		player.round_kills = 0
 		player.round_number = 0
 	stage = ARENA_STAGE_PREP
 	stage_end = world.time + ARENA_PREP_TIME
-	announce("round [number]/[ARENA_SERIES_ROUNDS] on [template.name]. Choose your class!")
+	announce("round [number]/[ARENA_SERIES_ROUNDS] on [template.name]. Choose your equipment at your team's beacon!")
 	for(var/datum/arena_player/player as anything in SSarena.get_participants())
 		spawn_player(player)
 
@@ -69,6 +77,39 @@
 	announce("the round was cancelled, [reason]")
 	stage = ARENA_STAGE_ENDING
 	stage_end = world.time
+
+/datum/arena_match/proc/create_teamfight_beacons()
+	for(var/team in SSarena.teams)
+		var/list/team_spawns = SSarena.spawn_points[team]
+		if(!length(team_spawns))
+			return FALSE
+		var/obj/effect/landmark/arena_spawn/spawn_point = pick(team_spawns)
+		var/turf/spawn_turf = get_turf(spawn_point)
+		if(!spawn_turf)
+			return FALSE
+		var/turf/beacon_turf
+		for(var/turf/candidate as anything in get_adjacent_open_turfs(spawn_turf))
+			if(istype(candidate, /turf/open/floor))
+				beacon_turf = candidate
+				break
+		if(!beacon_turf)
+			var/list/adjacent_turfs = get_adjacent_open_turfs(spawn_turf)
+			beacon_turf = length(adjacent_turfs) ? pick(adjacent_turfs) : spawn_turf
+		var/obj/machinery/arena/loadout_beacon/beacon
+		if(team == ARENA_TEAM_RED)
+			beacon = new /obj/machinery/arena/loadout_beacon/red(beacon_turf)
+		else
+			beacon = new /obj/machinery/arena/loadout_beacon/blue(beacon_turf)
+		if(QDELETED(beacon))
+			return FALSE
+		loadout_beacons += beacon
+	return TRUE
+
+/datum/arena_match/proc/clear_loadout_beacons()
+	for(var/obj/machinery/arena/loadout_beacon/beacon as anything in loadout_beacons)
+		if(!QDELETED(beacon))
+			qdel(beacon)
+	loadout_beacons.Cut()
 
 /datum/arena_match/proc/setup_ctf()
 	ctf = GLOB.ctf_games[CTF_GHOST_CTF_GAME_ID]
@@ -109,7 +150,7 @@
 	else
 		if(stage == ARENA_STAGE_PREP)
 			GLOB.arena_menu.ui_interact(body)
-		to_chat(body, span_userdanger("You fight for the [player.team] team!"))
+		to_chat(body, span_userdanger("You fight for the [player.team] team! Choose your equipment at your team's beacon."))
 
 /datum/arena_match/proc/spawn_fighter(datum/arena_player/player, client/player_client)
 	var/turf/spawn_turf = get_spawn_turf(player.team)
@@ -246,6 +287,7 @@
 
 /// Removes the bodies and the map. Takes time because freeing a reservation yields
 /datum/arena_match/proc/cleanup()
+	clear_loadout_beacons()
 	if(ctf)
 		UnregisterSignal(ctf, COMSIG_CTF_VICTORY)
 		ctf.stop_ctf()
