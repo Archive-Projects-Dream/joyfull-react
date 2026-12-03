@@ -257,6 +257,11 @@
 	/// Is this client currently playing admin internet music?
 	var/web_music_playing = FALSE
 
+	/// Last Arena soundtrack revision received by this client.
+	var/arena_music_revision = 0
+	/// Track title last announced to this client (cleared while muted).
+	var/arena_music_notified_track
+
 	/// The DPI scale of the client. 1 is equivalent to 100% window scaling, 2 will be 200% window scaling
 	var/window_scaling
 
