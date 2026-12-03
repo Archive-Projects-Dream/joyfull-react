@@ -67,8 +67,6 @@
 	return pick(choices)
 
 /datum/controller/subsystem/arena/proc/get_music_duration(file_path)
-	if(!RUST_G)
-		return 3 MINUTES
 	var/duration = SSsounds.get_sound_length(file_path)
 	return duration > 0 ? duration : 3 MINUTES
 
