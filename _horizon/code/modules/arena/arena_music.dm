@@ -75,7 +75,9 @@
 /datum/controller/subsystem/arena/proc/get_music_volume(client/listener, base_volume)
 	. = calculate_mixed_volume(listener, base_volume, CHANNEL_ARENA_MUSIC)
 	var/list/channel_settings = listener?.prefs?.channel_volume
-	var/lobby_music_volume = channel_settings?["[CHANNEL_LOBBYMUSIC]"]
+	var/lobby_music_volume
+	if(channel_settings)
+		lobby_music_volume = channel_settings["[CHANNEL_LOBBYMUSIC]"]
 	if(!isnull(lobby_music_volume))
 		. *= lobby_music_volume * 0.01
 
