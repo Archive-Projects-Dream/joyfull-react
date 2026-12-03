@@ -93,7 +93,7 @@
 /datum/controller/subsystem/arena/proc/update_music_channel_volume(client/listener, channel, base_volume)
 	if(!listener || !channel)
 		return
-	var/final_volume = calculate_mixed_volume(listener, base_volume, CHANNEL_ARENA_MUSIC)
+	var/final_volume = get_music_volume(listener, base_volume)
 	var/sound/volume_update = sound(null, repeat = 0, wait = 0, volume = final_volume, channel = channel)
 	volume_update.status = SOUND_UPDATE
 	SEND_SOUND(listener, volume_update)
