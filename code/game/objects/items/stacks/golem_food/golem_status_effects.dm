@@ -153,9 +153,7 @@
 /datum/bodypart_overlay/simple/golem_overlay
 	icon = 'icons/mob/human/species/golems.dmi'
 	layers = list(
-		EXTERNAL_FRONT = BODY_FRONT_LAYER,
-		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
-		EXTERNAL_ADJACENT = BODY_ADJ_LAYER,
+		"" = BODY_FRONT_LAYER
 	)
 	offset_location = ENTIRE_BODY
 	///The bodypart that the overlay is currently applied to
@@ -185,12 +183,14 @@
 	if (!.)
 		return FALSE
 	ADD_TRAIT(owner, TRAIT_NOHUNGER, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_NOTHIRST, TRAIT_STATUS_EFFECT(id)) // [HORIZON-ADD] NEED_WATER
 	owner.remove_movespeed_modifier(/datum/movespeed_modifier/golem_hunger)
 	owner.remove_status_effect(/datum/status_effect/golem_statued) // Instant fix!
 	return TRUE
 
 /datum/status_effect/golem/uranium/on_remove()
 	REMOVE_TRAIT(owner, TRAIT_NOHUNGER, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_NOTHIRST, TRAIT_STATUS_EFFECT(id)) // [HORIZON-ADD] NEED_WATER
 	return ..()
 
 /// Magic immunity

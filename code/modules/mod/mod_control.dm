@@ -235,7 +235,7 @@
 	return ..()
 
 /obj/item/mod/control/wrench_act(mob/living/user, obj/item/wrench)
-	if(seconds_electrified && get_charge() && shock(user, 100))
+	if(seconds_electrified && get_charge() && shock(user, 125))
 		return ITEM_INTERACT_BLOCKING
 	if(open)
 		if(!core)
@@ -526,7 +526,7 @@
 	SEND_SIGNAL(src, COMSIG_MOD_WEARER_UNSET, wearer)
 	var/atom/movable/screen/spacesuit/spacesuit_hud = wearer.hud_used?.screen_objects[HUD_MOB_SPACESUIT]
 	if (spacesuit_hud)
-		spacesuit_hud.update_spacesuit_hud_icon()
+		spacesuit_hud.update_spacesuit_hud_icon(SPACESUIT_NO_ICON) // [HORIZON-EDIT] WIDE_HUD
 	wearer = null
 
 /obj/item/mod/control/proc/get_sealed_slots(list/parts)
@@ -609,7 +609,7 @@
 		return
 	picked_module.on_select(user)
 
-/obj/item/mod/control/shock(mob/living/shocking, chance, shock_source, siemens_coeff)
+/obj/item/mod/control/shock(mob/living/shocking, chance, shock_source, siemens_coeff, allow_modifiers)
 	if(get_charge() < 1)
 		return FALSE
 	if(isnull(siemens_coeff))

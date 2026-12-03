@@ -41,7 +41,7 @@
 	///affects how far it travels when sprayed
 	var/reagent_weight = 1
 	///is it currently metabolizing
-	var/metabolizing = FALSE
+	VAR_FINAL/metabolizing = FALSE
 	/// Are we from a material? We might wanna know that for special stuff. Like metalgen. Is replaced with a ref of the material on New()
 	var/datum/material/material
 	///The set of exposure methods this penetrates skin with.
@@ -96,6 +96,10 @@
 	var/restaurant_order = /datum/custom_order/reagent/drink
 	/// How we interact with random generators
 	var/randomized_spawns = REAGENT_SPAWN_NO_RANDOM
+// [HORIZON-ADD] NEED_WATER
+	///thirst factor to restore thirst
+	var/thirst_factor = 0
+// [/HORIZON-ADD]
 
 /datum/reagent/New()
 	SHOULD_CALL_PARENT(TRUE)
@@ -139,6 +143,11 @@
 		if(amount >= 0.5)
 			exposed_mob.reagents.add_reagent(type, amount, data, holder.chem_temp, purity)
 
+// [HORIZON-ADD] NEED_WATER
+	if((methods & INGEST) && thirst_factor)
+		exposed_mob.adjust_thirst(reac_volume * thirst_factor)
+// [/HORIZON-ADD]
+
 /// Applies this reagent to an [/obj]
 /datum/reagent/proc/expose_obj(obj/exposed_obj, reac_volume, methods=TOUCH, show_message=TRUE)
 	SHOULD_CALL_PARENT(TRUE)
@@ -158,16 +167,13 @@
 
 ///Called to begin metabolization and return the volume of reagent to metabolize
 /datum/reagent/proc/compute_metabolization(mob/living/carbon/affected_mob, seconds_per_tick)
+	SHOULD_BE_PURE(TRUE)
 	var/metabolizing_out = metabolization_rate * seconds_per_tick
 	if(!(chemical_flags & REAGENT_UNAFFECTED_BY_METABOLISM))
 		if(chemical_flags & REAGENT_REVERSE_METABOLISM)
 			metabolizing_out /= affected_mob.metabolism_efficiency
 		else
 			metabolizing_out *= affected_mob.metabolism_efficiency
-
-	if(!metabolizing)
-		metabolizing = TRUE
-		on_mob_metabolize(affected_mob)
 
 	return min(metabolizing_out, volume)
 

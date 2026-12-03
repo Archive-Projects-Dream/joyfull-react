@@ -163,12 +163,15 @@
 #define BODYSHAPE_SNOUTED (1<<3)
 /// Golem's wacky rocky limbs
 #define BODYSHAPE_GOLEM (1<<4)
+///The limb has a Cerulean (large fish) tail
+#define BODYSHAPE_CERULEAN (1<<5)
 
 /// Check to see if a bodypart limb can be bioscrambled
 #define BODYPART_CAN_BE_BIOSCRAMBLED(bodypart) ( \
 	!(bodypart.bodytype & (BODYTYPE_ROBOTIC | BODYTYPE_LARVA_PLACEHOLDER | BODYTYPE_GOLEM | BODYTYPE_PEG)) \
 	&& !(bodypart.flags_1 & HOLOGRAM_1) \
 	&& !(bodypart.bodypart_flags & BODYPART_STUMP) \
+	&& !(bodypart.bodypart_flags & BODYPART_ABSTRACT) \
 )
 
 // Defines for Species IDs. Used to refer to the name of a species, for things like bodypart names or species preferences.
@@ -191,6 +194,7 @@
 #define SPECIES_LIZARD_ASH "ashwalker"
 #define SPECIES_LIZARD_SILVER "silverscale"
 #define SPECIES_NIGHTMARE "nightmare"
+#define SPECIES_CERULEAN "cerulean"
 #define SPECIES_MONKEY "monkey"
 #define SPECIES_MOTH "moth"
 #define SPECIES_MUSHROOM "mush"
@@ -219,8 +223,6 @@
 #define DIGITIGRADE_NEVER 0
 ///The species can have digitigrade legs in generation
 #define DIGITIGRADE_OPTIONAL 1
-///The species is forced to have digitigrade legs in generation.
-#define DIGITIGRADE_FORCED 2
 
 // Preferences for leg types
 /// Legs that are normal
@@ -264,6 +266,8 @@
 #define COLD_GAS_DAMAGE_LEVEL_1 0.5 //Amount of damage applied when the current breath's temperature just passes the 260.15k safety point
 #define COLD_GAS_DAMAGE_LEVEL_2 1.5 //Amount of damage applied when the current breath's temperature passes the 200K point
 #define COLD_GAS_DAMAGE_LEVEL_3 3 //Amount of damage applied when the current breath's temperature passes the 120K point
+
+#define TEMPERATURE_LUNG_DAMAGE 3 //Amount of damage applied when lungs are breathing air (LEVEL_3) that is too hot or cold
 
 /// These are for the default lungs
 #define COLD_LEVEL_1_THRESHOLD 260
@@ -322,6 +326,28 @@
 // After this amount of time overeating carbons become fat
 #define OVEREAT_TIME_LIMIT 200 SECONDS
 
+// [HORIZON-ADD] NEED_WATER
+//Humans get thirsty
+#define THIRST_LEVEL_OVERHYDRATED 300
+#define THIRST_LEVEL_NORMAL 150
+#define THIRST_LEVEL_THIRSTY 100
+#define THIRST_LEVEL_DEHYDRATED 50
+#define THIRST_LEVEL_MAX 350
+
+#define THIRST_LOSS_PER_LIFE 0.04
+#define THIRST_LOSS_PER_MOVE 0.005
+
+#define DRINK_THIRST_FACTOR_HIGH 2.5
+#define DRINK_THIRST_FACTOR_MEDIUM 1.5
+#define DRINK_THIRST_FACTOR_LOW 0.75
+#define DRINK_THIRST_FACTOR_SALTY -1
+
+#define THIRST_STUTTER_RATE 15
+
+#define THIRST_LEVEL_START_MIN 200
+#define THIRST_LEVEL_START_MAX 250
+// [/HORIZON-ADD]
+
 //Disgust levels for humans
 #define DISGUST_LEVEL_MAXEDOUT 150
 #define DISGUST_LEVEL_VERYDISGUSTED 100
@@ -356,6 +382,10 @@
 
 ///Max growth for a xeno larva to evolve into a regular xeno. This is used as % based.
 #define XENOMORPH_MAX_GROWTH 100
+
+// Strings used by modsuit mob sprite generation for Ceruleans/mobs with a big fish tail
+#define FLIPPERS "flippers"
+#define NO_FLIPPERS "no_flippers"
 
 //Slime evolution threshold. Controls how fast slimes can split/grow
 #define SLIME_EVOLUTION_THRESHOLD 10

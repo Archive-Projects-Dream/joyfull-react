@@ -7,11 +7,14 @@
  * tgui_panel datum
  * Hosts tgchat and other nice features.
  */
+#define TGPANEL_POPUP_WINDOW "tgui_panel_popup"
+
 /datum/tgui_panel
 	var/client/client
 	var/datum/tgui_window/window
 	var/broken = FALSE
 	var/initialized_at
+	var/current_layout
 	/// Each client notifies on protected playback, so this prevents spamming admins.
 	var/static/admins_warned = FALSE
 
@@ -94,6 +97,14 @@
 		client.admin_music_volume = payload["volume"]
 		return TRUE
 
+	if(type == "audio/playing")
+		client.web_music_playing = payload["playing"]
+		if(client.web_music_playing && client.prefs.read_preference(/datum/preference/toggle/sound_ambience_mute_during_music))
+			client.mob?.stop_sound_channel(CHANNEL_AMBIENCE)
+			if(client in SSambience.ambience_listening_clients)
+				SSambience.ambience_listening_clients[client] = world.time
+		return TRUE
+
 	if(type == "audio/protected")
 		if(!admins_warned)
 			message_admins(span_notice("Audio returned a protected playback error, likely due to being copyrighted."))
@@ -112,6 +123,26 @@
 
 		window.send_asset(get_asset_datum(/datum/asset/json/spawn_menu))
 		return TRUE
+
+	// [HORIZON-ADD] UI
+	if(type == "panel/toggle_layout")
+		winset(client, "map", "focus=true")
+		var/current = client.prefs.read_preference(/datum/preference/choiced/tgpanel_layout)
+		var/next
+		switch(current)
+			if(TGPANEL_ONMAP)
+				next = TGPANEL_WINDOW
+			if(TGPANEL_WINDOW)
+				next = TGPANEL_ONMAP
+			else
+				next = TGPANEL_ONMAP
+		log_tgui(client, "panel/toggle_layout: [current] -> [next]", context = "tgui_panel")
+		client.prefs.write_preference(GLOB.preference_entries[/datum/preference/choiced/tgpanel_layout], next)
+		client.prefs.save_preferences()
+		create_browser(next, TRUE)
+		window.send_message("panel/layout", list("layout" = next))
+		return TRUE
+	// [/HORIZON-ADD]
 
 	if(type == "verbs/request_targets")
 		var/verb_path = text2path(payload["verb_type"])
@@ -250,3 +281,55 @@
 
 /datum/tgui_panel/proc/send_hotkey_mode()
 	window.send_message("verbs/hotkey_mode", list("hotkeys" = client.hotkeys))
+
+// [HORIZON-ADD] UI
+/datum/tgui_panel/proc/create_browser(layout = TGPANEL_ONMAP, force = FALSE)
+	if(force)
+		winset(client, "browseroutput", list("parent" = ""))
+
+	if(current_layout == TGPANEL_WINDOW && layout != TGPANEL_WINDOW)
+		client << browse(null, "window=[TGPANEL_POPUP_WINDOW]")
+
+	current_layout = layout
+
+	switch(layout)
+		if(TGPANEL_ONMAP)
+			winset(client, "browseroutput", list(
+				"parent" = "mapwindow",
+				"type" = "BROWSER",
+				"background-color" = "none",
+				"inner-background-color" = "transparent",
+			))
+			winset(client, "split", list("right" = ""))
+
+		if(TGPANEL_PANEL)
+			winset(client, "browseroutput", list(
+				"parent" = "output_browser",
+				"type" = "BROWSER",
+				"pos" = "0,0",
+				"size" = "640x456",
+				"anchor1" = "0,0",
+				"anchor2" = "100,100",
+			))
+			winset(client, "split", list("right" = "info_and_buttons"))
+
+		if(TGPANEL_WINDOW)
+			client << browse("<html><head><title>Chat</title></head><body style='margin:0;background:#202020'></body></html>", "window=[TGPANEL_POPUP_WINDOW];size=640x456;can_close=0;can_resize=0;titlebar=0")
+			winset(client, TGPANEL_POPUP_WINDOW, list("background-color" = "#202020"))
+			winset(client, "browseroutput", list(
+				"parent" = TGPANEL_POPUP_WINDOW,
+				"type" = "BROWSER",
+				"pos" = "0,0",
+				"size" = "640x456",
+				"anchor1" = "0,0",
+				"anchor2" = "100,100",
+			))
+			winset(client, "split", list("right" = ""))
+
+	client.view_size?.setDefault(VIEWPORT_USE_PREF)
+
+	if(force)
+		initialize(force = TRUE)
+
+#undef TGPANEL_POPUP_WINDOW
+// [/HORIZON-ADD]

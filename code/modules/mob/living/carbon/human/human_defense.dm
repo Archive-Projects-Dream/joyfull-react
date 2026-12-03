@@ -49,7 +49,7 @@
 		span_userdanger("\The [hitting_projectile] gets reflected by [src]!"),
 	)
 	// Finds and plays the block_sound of item which reflected
-	for(var/obj/item/held_item in held_items)
+	for(var/obj/item/held_item as anything in get_held_items())
 		if(held_item.IsReflect(def_zone))
 			playsound(src, held_item.block_sound, BLOCK_SOUND_VOLUME, TRUE)
 	// Find a turf near or on the original location to bounce to
@@ -71,8 +71,8 @@
 	if(head)
 		if(head.IsReflect(def_zone))
 			return TRUE
-	for(var/obj/item/I in held_items)
-		if(I.IsReflect(def_zone))
+	for(var/obj/item/item as anything in get_held_items())
+		if(item.IsReflect(def_zone))
 			return TRUE
 	return FALSE
 
@@ -82,13 +82,13 @@
 		return SUCCESSFUL_BLOCK
 
 	var/block_chance_modifier = round(damage / -3)
-	for(var/obj/item/worn_thing in get_equipped_items(INCLUDE_HELD|INCLUDE_PROSTHETICS|INCLUDE_ABSTRACT))
+	for(var/obj/item/worn_thing as anything in get_equipped_items(INCLUDE_PROSTHETICS|INCLUDE_ABSTRACT) | get_active_handset_items())
 		// Things that are supposed to be worn, being held = cannot block
 		if(isclothing(worn_thing))
-			if(worn_thing in held_items)
+			if(is_holding(worn_thing))
 				continue
 		// Things that are supposed to be held, being worn = cannot block
-		else if(!(worn_thing in held_items))
+		else if(!is_holding(worn_thing))
 			continue
 
 		var/final_block_chance = worn_thing.block_chance - (clamp((armour_penetration - worn_thing.armour_penetration) / 2, 0, 100)) + block_chance_modifier
@@ -140,6 +140,9 @@
 		span_userdanger("You're shoved into [name] by [shover]!"), span_hear("You hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, list(shover))
 	to_chat(shover, span_danger("You shove [target.name] into [name]!"))
 	log_combat(shover, target, "shoved", addition = "into [name][weapon ? " with [weapon]" : ""]")
+	if(on_fire && fire_stacks >= MOB_BIG_FIRE_STACK_THRESHOLD)
+		target.adjust_fire_stacks(fire_stacks / 2)
+		target.ignite_mob()
 	return COMSIG_LIVING_SHOVE_HANDLED
 
 /mob/living/carbon/human/attack_paw(mob/living/carbon/human/user, list/modifiers)
@@ -526,9 +529,9 @@
 		if(belt)
 			inventory_items_to_kill += belt
 
-		inventory_items_to_kill += held_items
+		inventory_items_to_kill += get_held_items()
 
-	for(var/obj/item/inventory_item in inventory_items_to_kill)
+	for(var/obj/item/inventory_item as anything in inventory_items_to_kill)
 		inventory_item.acid_act(acidpwr, acid_volume)
 	return TRUE
 
@@ -560,20 +563,24 @@
 
 	visible_message(span_notice("[src] examines [p_them()]self."))
 
-	combined_msg += span_notice("<b>You check yourself for injuries.</b>")
 
-
+	// [HORIZON-EDIT] STATUS_TWEAKS
+	combined_msg += span_notice("<b>I'm roughly in this condition:</b>")
+	var/table_html = "<hr><table>"
 	for(var/part_zone, body_part_untyped in get_bodyparts_by_zones())
 		var/obj/item/bodypart/body_part = body_part_untyped
 		if(isnull(body_part) || IS_STUMP(body_part))
-			combined_msg += span_boldannounce("&rdsh; Your [parse_zone(body_part?.body_zone || part_zone)] is missing!")
+			table_html += "<tr><td><b>[uppertext(parse_zone(body_part?.body_zone || part_zone))]:</b></td><td>\[<font color='[SELF_CHECK_MISSING_COLOR]'>MISSING</font>\]</td></tr>"
 			continue
 		if(body_part.bodypart_flags & BODYPART_PSEUDOPART) //don't show injury text for fake bodyparts; ie chainsaw arms or synthetic armblades
 			continue
 
 		var/bodypart_report = body_part.check_for_injuries(src)
 		if(bodypart_report)
-			combined_msg += "[span_notice("&rdsh;")] [bodypart_report]"
+			table_html += bodypart_report
+	table_html += "</table>"
+	combined_msg += table_html
+	// [/HORIZON-EDIT]
 
 	var/tox = get_tox_loss() + (disgust / 5) + (HAS_TRAIT(src, TRAIT_SELF_AWARE) ? 0 : (rand(-3, 0) * 5))
 	switch(tox)
@@ -715,10 +722,10 @@
 		burning_items |= leg_clothes
 
 	if (!gloves || (!(gloves.resistance_flags & FIRE_PROOF) && (gloves.resistance_flags & FLAMMABLE)))
-		for(var/obj/item/burnable_item in held_items)
+		for(var/obj/item/burnable_item as anything in get_held_items())
 			burning_items |= burnable_item
 
-	for(var/obj/item/burning in burning_items)
+	for(var/obj/item/burning as anything in burning_items)
 		burning.fire_act((stacks * 25 * seconds_per_tick)) //damage taken is reduced to 2% of this value by fire_act()
 
 /mob/living/carbon/human/on_fire_stack(seconds_per_tick, datum/status_effect/fire_handler/fire_stacks/fire_handler)

@@ -12,6 +12,8 @@
 #define STOP_OVERLAY_UPDATE_BODY_PARTS (1<<2)
 /// Nutrition changed last life tick, so we should bulk update this tick
 #define QUEUE_NUTRITION_UPDATE (1<<3)
+/// Thirst changed last life tick, so we should bulk update this tick
+#define QUEUE_THIRST_UPDATE (1<<6) // [HORIZON-ADD] NEED_WATER
 /// Blood volume or status has changed since the last [proc/update_blood_effects] call.
 /// Nowhere near guaranteed to happen only once per life tick, or at all.
 #define BLOOD_UPDATE_QUEUED (1<<4)
@@ -37,7 +39,7 @@
 #define DEFAULT_PHYSIOLOGY_VAL 1
 
 ///get the physiology coefficient for a specific key
-#define GET_PHYSIOLOGY(living, key) (LAZYACCESS(living.physiology, key) || DEFAULT_PHYSIOLOGY_VAL)
+#define GET_PHYSIOLOGY(living, key) (isnull(LAZYACCESS(living.physiology, key)) ? DEFAULT_PHYSIOLOGY_VAL : LAZYACCESS(living.physiology, key))
 
 #define _INIT_PHYSIOLOGY_VAL(living, key) \
 	LAZYINITLIST(living.physiology); \
