@@ -107,7 +107,7 @@
 	var/audible_volume = calculate_mixed_volume(listener, ARENA_MUSIC_BASE_VOLUME, CHANNEL_ARENA_MUSIC)
 	if(audible_volume <= 0)
 		stop_music_channels(listener)
-		listener.arena_music_revision = 0
+		listener.arena_music_revision = music_revision
 		listener.arena_music_notified_track = null
 		return
 	if(!force && listener.arena_music_revision == music_revision)
