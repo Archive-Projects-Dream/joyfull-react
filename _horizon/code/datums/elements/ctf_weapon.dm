@@ -8,6 +8,8 @@
 		return ELEMENT_INCOMPATIBLE
 	var/obj/item/gun/ballistic/gun = target
 	gun.safety_flags &= ~GUN_SAFETY_ENABLED
+	for(var/datum/action/item_action/toggle_safety/safety_action in gun.actions)
+		safety_action.update_icon()
 	gun.AddElement(/datum/element/delete_on_drop)
 	// spent casings must not pile up on the floor
 	for(var/obj/item/ammo_casing/casing as anything in gun.magazine?.ammo_list())
