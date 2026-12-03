@@ -58,6 +58,11 @@ export const ArenaMenu = () => {
             {!!team && !can_pick_class && !!can_enter && <EnterStep />}
             {!!team && !can_pick_class && !can_enter && <QueueStep />}
           </Stack.Item>
+          {!!team && (
+            <Stack.Item>
+              <TeamSwitchStep />
+            </Stack.Item>
+          )}
         </Stack>
       </Window.Content>
     </Window>
@@ -160,27 +165,35 @@ const EnterStep = () => {
 };
 
 const QueueStep = () => {
-  const { act, data } = useBackend<Data>();
+  const { data } = useBackend<Data>();
   return (
-    <Stack vertical>
-      <NoticeBox info>
-        {data.ctf
-          ? `You are in the ${data.team} team. You respawn automatically; choose your equipment at your team's beacon.`
-          : `You are in the ${data.team} team. Choose a loadout at the beacon near your spawn during preparation. Changes made during a fight apply next round.`}
-      </NoticeBox>
-      <Section title="Team">
-        <Button
-          fluid
-          color={TEAM_COLORS[data.switch_team || 'red']}
-          disabled={!data.can_switch_team || !data.switch_team}
-          onClick={() => act('switch_team', { team: data.switch_team })}
-        >
-          Switch to {data.switch_team} ({data.switch_team_count} players)
-        </Button>
-        <Box color="label">
-          Teams are kept within one player of each other. Switching is locked while the fight is active.
-        </Box>
-      </Section>
-    </Stack>
+    <NoticeBox info>
+      {data.ctf
+        ? `You are in the ${data.team} team. You respawn automatically; choose your equipment at your team's beacon.`
+        : `You are in the ${data.team} team. Choose a loadout at the beacon near your spawn during preparation. Changes made during a fight apply next round.`}
+    </NoticeBox>
+  );
+};
+
+const TeamSwitchStep = () => {
+  const { act, data } = useBackend<Data>();
+  if (!data.switch_team) {
+    return null;
+  }
+
+  return (
+    <Section title="Team">
+      <Button
+        fluid
+        color={TEAM_COLORS[data.switch_team]}
+        disabled={!data.can_switch_team}
+        onClick={() => act('switch_team', { team: data.switch_team })}
+      >
+        Switch to {data.switch_team} ({data.switch_team_count} players)
+      </Button>
+      <Box color="label">
+        Teams are kept within one player of each other. Switching is available between rounds and during preparation.
+      </Box>
+    </Section>
   );
 };
