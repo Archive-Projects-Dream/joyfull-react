@@ -273,12 +273,16 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		SEND_SIGNAL(listener, COMSIG_MOB_TTS_VOLUME_PREFERENCE_APPLIED)
 	if(mixer_channel_affected(CHANNEL_AMBIENCE, changed_channel))
 		parent.update_ambience_pref()
+	if(mixer_channel_affected(CHANNEL_ARENA_MUSIC, changed_channel))
+		SSarena?.sync_music_client(parent, TRUE)
 
 /datum/preferences/proc/update_channel_volume(channel)
 	//we gotta take into account existing sounds repeating/waiting, otherwise we completely wipe looping sounds (such as whitenoise).
 	for(var/sound/S in parent.SoundQuery())
 		var/sound_channel = S.channel
 		var/mixer_channel = sound_channel
+		if(sound_channel == CHANNEL_ARENA_MUSIC_ALT)
+			mixer_channel = CHANNEL_ARENA_MUSIC
 		var/base_volume = S.volume
 
 		var/list/test_info = test_sound_channels["[sound_channel]"]
