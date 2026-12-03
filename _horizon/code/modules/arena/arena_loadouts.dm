@@ -34,6 +34,38 @@
 	SIGNAL_HANDLER
 	projectile.AddElement(/datum/element/ctf_projectile)
 
+/// Arena-only armor variants allow the standard pistol to occupy the suit storage slot.
+/// Keeping this whitelist local avoids changing what regular security armor can carry.
+/obj/item/clothing/suit/armor/vest/marine/arena
+/obj/item/clothing/suit/armor/vest/marine/arena/Initialize(mapload)
+	. = ..()
+	allowed += /obj/item/gun/ballistic/automatic/pistol
+
+/obj/item/clothing/suit/armor/riot/arena
+/obj/item/clothing/suit/armor/riot/arena/Initialize(mapload)
+	. = ..()
+	allowed += /obj/item/gun/ballistic/automatic/pistol
+
+/obj/item/clothing/suit/armor/bulletproof/arena
+/obj/item/clothing/suit/armor/bulletproof/arena/Initialize(mapload)
+	. = ..()
+	allowed += /obj/item/gun/ballistic/automatic/pistol
+
+/obj/item/clothing/suit/armor/vest/alt/arena
+/obj/item/clothing/suit/armor/vest/alt/arena/Initialize(mapload)
+	. = ..()
+	allowed += /obj/item/gun/ballistic/automatic/pistol
+
+/obj/item/clothing/suit/armor/vest/marine/pmc/arena
+/obj/item/clothing/suit/armor/vest/marine/pmc/arena/Initialize(mapload)
+	. = ..()
+	allowed += /obj/item/gun/ballistic/automatic/pistol
+
+/obj/item/clothing/suit/armor/vest/old/arena
+/obj/item/clothing/suit/armor/vest/old/arena/Initialize(mapload)
+	. = ..()
+	allowed += /obj/item/gun/ballistic/automatic/pistol
+
 /// Shared Arena outfit base. Every loadout gets a real ballistic weapon and a belt of spare magazines.
 /datum/outfit/arena
 	name = "Arena fighter"
@@ -62,7 +94,7 @@
 /datum/outfit/arena/loadout/ak
 	name = "AK-545"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/assault_545/ak
-	suit = /obj/item/clothing/suit/armor/vest/marine
+	suit = /obj/item/clothing/suit/armor/vest/marine/arena
 	head = /obj/item/clothing/head/helmet/marine
 	belt_contents = list(/obj/item/ammo_box/magazine/a545 = 2, /obj/item/grenade/smokebomb = 1)
 	icon_state = "ctf_rifleman"
@@ -71,7 +103,7 @@
 /datum/outfit/arena/loadout/combat
 	name = "Bulldog"
 	primary_weapon = /obj/item/gun/ballistic/shotgun/hd_gun/bulldog/arena
-	suit = /obj/item/clothing/suit/armor/riot
+	suit = /obj/item/clothing/suit/armor/riot/arena
 	head = /obj/item/clothing/head/helmet/marine
 	belt_contents = list(/obj/item/ammo_box/magazine/m12g = 2)
 	icon_state = "ctf_assaulter"
@@ -80,7 +112,7 @@
 /datum/outfit/arena/loadout/svd
 	name = "SVD"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/svd
-	suit = /obj/item/clothing/suit/armor/bulletproof
+	suit = /obj/item/clothing/suit/armor/bulletproof/arena
 	head = /obj/item/clothing/head/helmet/marine
 	belt_contents = list(/obj/item/ammo_box/magazine/a762svd = 2, /obj/item/grenade/smokebomb = 1)
 	icon_state = "ctf_marksman"
@@ -89,7 +121,7 @@
 /datum/outfit/arena/loadout/ppsh
 	name = "PPSh"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/smg/ppsh
-	suit = /obj/item/clothing/suit/armor/vest/alt
+	suit = /obj/item/clothing/suit/armor/vest/alt/arena
 	head = null
 	belt_contents = list(/obj/item/ammo_box/magazine/ppsh9mm = 3, /obj/item/grenade/flashbang = 1)
 	icon_state = "ctf_rifleman"
@@ -98,7 +130,7 @@
 /datum/outfit/arena/loadout/g36
 	name = "G36"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/g36
-	suit = /obj/item/clothing/suit/armor/vest/marine/pmc
+	suit = /obj/item/clothing/suit/armor/vest/marine/pmc/arena
 	head = /obj/item/clothing/head/helmet/marine
 	belt_contents = list(/obj/item/ammo_box/magazine/a556g36 = 2, /obj/item/grenade/frag = 1)
 	icon_state = "ctf_rifleman"
@@ -107,7 +139,7 @@
 /datum/outfit/arena/loadout/solitario
 	name = "Solitario"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/smg/solitario
-	suit = /obj/item/clothing/suit/armor/vest/old
+	suit = /obj/item/clothing/suit/armor/vest/old/arena
 	head = null
 	belt_contents = list(/obj/item/ammo_box/magazine/hksmg22lr = 4, /obj/item/grenade/smokebomb = 1)
 	icon_state = "ctf_rifleman"
