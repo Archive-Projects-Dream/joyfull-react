@@ -136,6 +136,8 @@
 	var/mob/living/carbon/human/body = (template.mode == ARENA_MODE_CTF) ? spawn_ctf_body(player, player_client) : spawn_fighter(player, player_client)
 	if(!body)
 		return
+	// Arena fighters keep normal gravity even on maps with zero-gravity or space areas.
+	body.AddElement(/datum/element/forced_gravity, STANDARD_GRAVITY, TRUE, TRUE)
 	player.name = body.real_name
 	player.round_number = number
 	player.body = body
