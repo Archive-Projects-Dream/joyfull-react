@@ -107,6 +107,9 @@ SUBSYSTEM_DEF(arena)
 	killfeed_screen = new
 	round_timer_screen = new
 	SSevents.can_fire = FALSE
+	// Replace the normal lobby theme with the Arena playlist rather than playing both at once.
+	for(var/client/player_client as anything in GLOB.clients)
+		player_client.mob?.stop_sound_channel(CHANNEL_LOBBYMUSIC)
 	for(var/mob/dead/observer/ghost as anything in GLOB.current_observers_list)
 		ghost.hud_used?.add_screen_object(/atom/movable/screen/ghost/arena_join, HUD_GHOST_ARENA, update_screen = TRUE)
 
