@@ -152,6 +152,7 @@
 		return
 	// Arena fighters keep normal gravity even on maps with zero-gravity or space areas.
 	body.AddElement(/datum/element/forced_gravity, STANDARD_GRAVITY, TRUE, TRUE)
+	body.refresh_gravity()
 	player.name = body.real_name
 	player.round_number = number
 	player.body = body
