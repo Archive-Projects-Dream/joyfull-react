@@ -26,32 +26,29 @@
 /datum/controller/subsystem/arena/proc/get_music_playlist(phase)
 	if(phase == ARENA_MUSIC_PHASE_LOBBY)
 		return list(
-			list("file" = "sound/music/lobby_music/title0.ogg", "title" = "Endless Space"),
-			list("file" = "sound/music/lobby_music/title2.ogg", "title" = "Robocop Theme"),
-			list("file" = "sound/music/lobby_music/title3.ogg", "title" = "Tintin on the Moon"),
+			list("file" = "_horizon/sound/music/Main Menu - Lobby/INCIDENT-F3L1X-OST-Infiltr.ogg", "title" = "INCIDENT-F3L1X: Infiltr"),
+			list("file" = "_horizon/sound/music/Main Menu - Lobby/rp0.ogg", "title" = "RP-0"),
+			list("file" = "_horizon/sound/music/Main Menu - Lobby/stingen1.ogg", "title" = "Stingen 1"),
 		)
 	if(phase == ARENA_MUSIC_PHASE_HUB)
-		if(last_map?.mode == ARENA_MODE_CTF)
-			return list(
-				list("file" = "sound/music/elevator/robocop-short.ogg", "title" = "Robocop Elevator"),
-				list("file" = "sound/music/boombox/bubblegum-pop.ogg", "title" = "Bubblegum Pop"),
-				list("file" = "sound/music/lobby_music/title2.ogg", "title" = "Robocop Theme"),
-			)
 		return list(
-			list("file" = "sound/music/sisyphus/sisyphus.ogg", "title" = "Sisyphus"),
-			list("file" = "sound/music/elevator/robocop-short.ogg", "title" = "Robocop Elevator"),
-			list("file" = "sound/music/boombox/frankyboomer-jazz.ogg", "title" = "Franky Boomer Jazz"),
-		)
-	if(match?.template.mode == ARENA_MODE_CTF)
-		return list(
-			list("file" = "sound/music/antag/revolutionary_tide.ogg", "title" = "Revolutionary Tide"),
-			list("file" = "sound/music/boombox/bainmack-rock.ogg", "title" = "Bainmack Rock"),
-			list("file" = "sound/music/antag/spy.ogg", "title" = "Spy"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/Depth of the Void (Deep Sky Derelicts).ogg", "title" = "Depth of the Void"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/Heynong Man.ogg", "title" = "Heynong Man"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/Thrill of the Ascent (Dungeon of the Endless).ogg", "title" = "Thrill of the Ascent"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/converter.ogg", "title" = "Converter"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/knocknock.ogg", "title" = "Knocknock"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/sevenfortyfour - FTL Remix Project - 13 Oxygen Critical (Lanius).ogg", "title" = "13 Oxygen Critical"),
 		)
 	return list(
-		list("file" = "sound/music/boombox/industrial-crush.ogg", "title" = "Industrial Crush"),
-		list("file" = "sound/music/antag/ops.ogg", "title" = "Operations"),
-		list("file" = "sound/music/boss/bdm_boss.ogg", "title" = "Boss Fight"),
+		list("file" = "_horizon/sound/music/Combat - Round/Castle_Crashers_All_for_One_and_One_for_All_OC_ReMix.ogg", "title" = "All for One and One for All"),
+		list("file" = "_horizon/sound/music/Combat - Round/EndRound - New Beggining - WBA.ogg", "title" = "New Beggining"),
+		list("file" = "_horizon/sound/music/Combat - Round/Pulse of the Atheneum (Inkbound).ogg", "title" = "Pulse of the Atheneum"),
+		list("file" = "_horizon/sound/music/Combat - Round/Rise.ogg", "title" = "Rise"),
+		list("file" = "_horizon/sound/music/Combat - Round/ThunderZone-v2.ogg", "title" = "ThunderZone"),
+		list("file" = "_horizon/sound/music/Combat - Round/killingpool.ogg", "title" = "Killing Pool"),
+		list("file" = "_horizon/sound/music/Combat - Round/netflixandkill.ogg", "title" = "Netflix and Kill"),
+		list("file" = "_horizon/sound/music/Combat - Round/sanabi.ogg", "title" = "Sanabi"),
+		list("file" = "_horizon/sound/music/Combat - Round/selectedfaces.ogg", "title" = "Selected Faces"),
 	)
 
 /datum/controller/subsystem/arena/proc/pick_music_track(phase)
