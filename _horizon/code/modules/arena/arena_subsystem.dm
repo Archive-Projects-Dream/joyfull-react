@@ -118,6 +118,7 @@ SUBSYSTEM_DEF(arena)
 	update_killfeed()
 	update_round_timer()
 	update_ctf_respawn_timers()
+	process_music()
 	if(series_over)
 		return
 	if(match)
