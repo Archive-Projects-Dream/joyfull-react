@@ -44,6 +44,10 @@ SUBSYSTEM_DEF(arena)
 	var/killfeed_dirty = FALSE
 	var/next_screen_sync = 0
 	var/atom/movable/screen/arena_killfeed/killfeed_screen
+	/// "height" -> list of the free z stacks of this height, every stack is a list of z values (the lowest first)
+	var/list/free_stacks = list()
+	/// "height" -> how many stacks of this height are being cleared
+	var/list/clearing_stacks = list()
 	var/atom/movable/screen/arena_round_timer/round_timer_screen
 	var/next_timer_sync = 0
 	/// ckey -> world.time when the dead CTF player respawns

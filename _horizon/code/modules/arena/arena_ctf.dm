@@ -11,7 +11,7 @@
 	if(!SSarena.mode_active || !user?.client)
 		return FALSE
 	var/datum/arena_player/player = SSarena.get_player(user.ckey)
-	if(!player || player.team != team)
+	if(!player || arena_ctf_team(player.team) != team)
 		to_chat(user, span_warning("Pick your equipment at the beacon of your own team."))
 		return FALSE
 	var/list/choices = list()
@@ -45,16 +45,15 @@
 /// Shown to a dead CTF player until they respawn.
 /atom/movable/screen/arena_respawn_timer
 	name = "Respawn"
-	screen_loc = "NORTH,CENTER"
-	maptext_x = -128
-	maptext_y = -64
-	maptext_width = 256
+	screen_loc = "CENTER:-140,TOP:-96"
+	maptext_width = 340
 	maptext_height = 32
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	layer = SCREENTIP_LAYER
 
 /atom/movable/screen/arena_respawn_timer/proc/set_remaining(seconds_left)
-	var/text = seconds_left > 0 ? "RESPAWNING IN [seconds_left]s" : "RESPAWNING..."
-	maptext = MAPTEXT("<div align='center'><span style='color: #ffffff; background-color: #101820; padding: 3px 8px'>[text]</span></div>")
+	var/text = seconds_left > 0 ? "Возрождение через [seconds_left] с" : "Возрождение..."
+	maptext = MAPTEXT_PIXELLARI("<center>[text]</center>")
 
 /datum/controller/subsystem/arena/proc/start_ctf_respawn_timer(ckey, respawn_at)
 	if(!ckey)

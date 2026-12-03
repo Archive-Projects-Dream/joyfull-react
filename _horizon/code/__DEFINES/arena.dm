@@ -30,6 +30,8 @@
 /// Parameter of the server start that runs the arena: DreamDaemon -params "arena=1"
 /// map_name of _maps/map_jsons/arena_hub.json
 #define ARENA_HUB_MAP_NAME "Arena Hub"
+/// Free turfs around the map on the levels of a multi-Z stack, the cordon is placed on the first of them
+#define ARENA_STACK_BORDER 2
 #define ARENA_LAUNCH_PARAMETER "arena"
 #define ARENA_DEFAULT_CLASS "ak"
 

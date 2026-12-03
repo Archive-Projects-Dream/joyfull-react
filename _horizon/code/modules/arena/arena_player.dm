@@ -31,3 +31,7 @@
 /// The outfit of a class for a team, the presets are the ones of the CTF
 /proc/arena_class_outfit(class_id, team)
 	return text2path("/datum/outfit/ctf/[team]/hd/[class_id]")
+
+/// The CTF names its teams "Red" and "Blue"
+/proc/arena_ctf_team(team)
+	return team == ARENA_TEAM_RED ? RED_TEAM : BLUE_TEAM

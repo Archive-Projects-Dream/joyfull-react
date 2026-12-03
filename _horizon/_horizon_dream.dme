@@ -68,6 +68,7 @@
 #include "code\modules\arena\arena_map.dm"
 #include "code\modules\arena\arena_match.dm"
 #include "code\modules\arena\arena_player.dm"
+#include "code\modules\arena\arena_stack.dm"
 #include "code\modules\arena\arena_subsystem.dm"
 #include "code\modules\arena\arena_ui.dm"
 #include "code\modules\capture_the_flag\ctf_hd_classes.dm"

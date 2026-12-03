@@ -147,15 +147,14 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
 // MARK: Round timer
-/// Time of the current stage in the top center of the screen.
+/// Time of the current stage in the top center of the screen, the same place and font as the reboot timer of the round end.
 /atom/movable/screen/arena_round_timer
 	name = "Round timer"
-	screen_loc = "NORTH,CENTER"
-	maptext_x = -128
-	maptext_y = -32
-	maptext_width = 256
-	maptext_height = 32
+	screen_loc = "CENTER:-140,TOP:-42"
+	maptext_width = 340
+	maptext_height = 64
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	layer = SCREENTIP_LAYER
 	/// What is shown now, the maptext is set only when it changes
 	var/shown
 
@@ -163,7 +162,7 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 	if(text == shown)
 		return
 	shown = text
-	maptext = MAPTEXT("<div align='center' style='font-size: 14pt'><span style='color: #ffffff; background-color: #101820; padding: 3px 10px'>[text]</span></div>")
+	maptext = MAPTEXT_PIXELLARI("<center>[text]</center>")
 
 /datum/controller/subsystem/arena/proc/update_round_timer()
 	if(!round_timer_screen)
@@ -173,17 +172,17 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 	var/text
 	switch(get_stage())
 		if(ARENA_STAGE_WAITING)
-			text = "WAITING FOR PLAYERS"
+			text = "Ожидание игроков"
 		if(ARENA_STAGE_LOADING)
-			text = "LOADING THE MAP"
+			text = "Загрузка карты"
 		if(ARENA_STAGE_PREP)
-			text = "ROUND [round_number]/[ARENA_SERIES_ROUNDS] - PREPARATION [clock]"
+			text = "Раунд [round_number]/[ARENA_SERIES_ROUNDS]\n\ Подготовка: [clock]"
 		if(ARENA_STAGE_ACTIVE)
-			text = "ROUND [round_number]/[ARENA_SERIES_ROUNDS] - [clock]"
+			text = "Раунд [round_number]/[ARENA_SERIES_ROUNDS]\n\ [clock]"
 		if(ARENA_STAGE_ENDING, ARENA_STAGE_DONE)
-			text = "ROUND [round_number]/[ARENA_SERIES_ROUNDS] IS OVER"
+			text = "Раунд [round_number]/[ARENA_SERIES_ROUNDS] окончен"
 		else
-			text = "THE SERIES IS OVER"
+			text = "Серия окончена"
 	round_timer_screen.show_text(text)
 	if(world.time >= next_timer_sync)
 		next_timer_sync = world.time + 10 SECONDS

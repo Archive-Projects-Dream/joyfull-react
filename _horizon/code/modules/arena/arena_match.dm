@@ -72,7 +72,7 @@
 
 /datum/arena_match/proc/setup_ctf()
 	ctf = GLOB.ctf_games[CTF_GHOST_CTF_GAME_ID]
-	if(!ctf || !ctf.teams[ARENA_TEAM_RED] || !ctf.teams[ARENA_TEAM_BLUE])
+	if(!ctf || !ctf.teams[RED_TEAM] || !ctf.teams[BLUE_TEAM])
 		abort("the map has no red and blue CTF teams.")
 		return FALSE
 	var/datum/lazy_template/arena/ctf/ctf_template = template
@@ -128,10 +128,10 @@
 	return body
 
 /datum/arena_match/proc/spawn_ctf_body(datum/arena_player/player, client/player_client)
-	var/datum/ctf_team/ctf_team = ctf?.teams[player.team]
+	var/datum/ctf_team/ctf_team = ctf?.teams[arena_ctf_team(player.team)]
 	if(!ctf_team?.spawner)
 		return null
-	var/datum/component/ctf_player/ctf_player = ctf.get_player_component(player.team, player.ckey)
+	var/datum/component/ctf_player/ctf_player = ctf.get_player_component(arena_ctf_team(player.team), player.ckey)
 	return ctf_team.spawner.spawn_team_member(player_client, ctf_player, arena_class_outfit(player.class, player.team))
 
 /datum/arena_match/proc/get_spawn_turf(team)
@@ -190,7 +190,7 @@
 	for(var/datum/arena_player/player as anything in SSarena.get_participants())
 		if(player.round_number != number || !QDELETED(player.body))
 			continue
-		var/datum/component/ctf_player/ctf_player = ctf.get_player_component(player.team, player.ckey)
+		var/datum/component/ctf_player/ctf_player = ctf.get_player_component(arena_ctf_team(player.team), player.ckey)
 		if(ctf_player && !ctf_player.can_respawn)
 			continue
 		spawn_player(player)
@@ -221,8 +221,8 @@
 /// The team with more kills, CTF counts the captures first. Null is a draw
 /datum/arena_match/proc/winner_by_score()
 	if(ctf)
-		var/red_points = ctf.get_points(ARENA_TEAM_RED)
-		var/blue_points = ctf.get_points(ARENA_TEAM_BLUE)
+		var/red_points = ctf.get_points(RED_TEAM)
+		var/blue_points = ctf.get_points(BLUE_TEAM)
 		if(red_points != blue_points)
 			return (red_points > blue_points) ? ARENA_TEAM_RED : ARENA_TEAM_BLUE
 	if(team_kills[ARENA_TEAM_RED] == team_kills[ARENA_TEAM_BLUE])
@@ -231,7 +231,7 @@
 
 /datum/arena_match/proc/on_ctf_victory(datum/source, winning_team)
 	SIGNAL_HANDLER
-	finish(winning_team)
+	finish(winning_team == RED_TEAM ? ARENA_TEAM_RED : ARENA_TEAM_BLUE)
 
 /datum/arena_match/proc/finish(winning_team)
 	if(stage != ARENA_STAGE_ACTIVE)
