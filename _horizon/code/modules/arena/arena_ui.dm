@@ -206,3 +206,85 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 		to_chat(src, span_warning("The arena mode is not running."))
 		return
 	SSarena.open_menu(src)
+
+// MARK: Admin map settings
+GLOBAL_DATUM_INIT(arena_admin_menu, /datum/arena_admin_menu, new)
+
+/datum/arena_admin_menu
+
+/datum/arena_admin_menu/ui_state(mob/user)
+	return ADMIN_STATE(R_ADMIN)
+
+/datum/arena_admin_menu/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "ArenaAdminMenu")
+		ui.open()
+
+/datum/arena_admin_menu/ui_data(mob/user)
+	var/current_map = "None"
+	if(SSarena.match)
+		current_map = SSarena.match.template.name
+	else if(SSarena.series_map)
+		current_map = SSarena.series_map.name
+
+	var/next_map = "Selected when the first round starts"
+	if(SSarena.forced_map)
+		next_map = SSarena.forced_map.name
+	else if(SSarena.map_rotation_enabled)
+		next_map = "Automatic rotation"
+	else if(SSarena.series_map)
+		next_map = SSarena.series_map.name
+	else if(SSarena.last_map)
+		next_map = SSarena.last_map.name
+
+	var/list/maps = list()
+	for(var/map_key, template in GLOB.lazy_templates)
+		if(!istype(template, /datum/lazy_template/arena))
+			continue
+		var/datum/lazy_template/arena/arena_template = template
+		maps += list(list(
+			"id" = map_key,
+			"name" = arena_template.name,
+			"mode" = arena_template.mode,
+			"description" = arena_template.description,
+			"broken" = (arena_template in SSarena.broken_maps),
+			"min_players" = arena_template.min_players,
+			"max_players" = arena_template.max_players,
+			"selected" = (arena_template == SSarena.forced_map),
+		))
+	return list(
+		"rotation_enabled" = SSarena.map_rotation_enabled,
+		"current_map" = current_map,
+		"next_map" = next_map,
+		"has_forced_map" = !!SSarena.forced_map,
+		"maps" = maps,
+	)
+
+/datum/arena_admin_menu/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	if(..())
+		return
+	if(!check_rights(R_ADMIN))
+		return
+	switch(action)
+		if("set_rotation")
+			var/enabled = !!params["enabled"]
+			SSarena.set_map_rotation(enabled)
+			var/setting_text = enabled ? "enabled map rotation" : "disabled map rotation"
+			log_admin("[key_name(ui.user)] [setting_text].")
+			message_admins("[key_name_admin(ui.user)] [setting_text].")
+			return TRUE
+		if("set_next_map")
+			var/datum/lazy_template/arena/selected = SSarena.get_map_by_key(params["map"])
+			if(!selected)
+				return
+			SSarena.forced_map = selected
+			log_admin("[key_name(ui.user)] set [selected.name] as the next Arena map.")
+			message_admins("[key_name_admin(ui.user)] set [selected.name] as the next Arena map.")
+			return TRUE
+		if("clear_next_map")
+			SSarena.forced_map = null
+			log_admin("[key_name(ui.user)] cleared the forced next Arena map.")
+			message_admins("[key_name_admin(ui.user)] cleared the forced next Arena map.")
+			return TRUE
+

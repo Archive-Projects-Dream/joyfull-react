@@ -13,6 +13,18 @@
 		{
 			"type": "auxtools",
 			"request": "launch",
+			"name": "Launch Arena (DreamDaemon)",
+			"preLaunchTask": "Build All",
+			"dmb": "${workspaceFolder}/${command:dreammaker.getFilenameDmb}",
+			"server": "dreamdaemon",
+			"defines": [
+				"CBT",
+				"ARENA_MODE_AUTOSTART"
+			]
+		},
+		{
+			"type": "auxtools",
+			"request": "launch",
 			"name": "Launch DreamDaemon (low memory mode)",
 			"preLaunchTask": "Build All (low memory mode)",
 			"dmb": "${workspaceFolder}/${command:dreammaker.getFilenameDmb}",

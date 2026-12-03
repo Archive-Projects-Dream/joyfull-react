@@ -32,8 +32,14 @@ SUBSYSTEM_DEF(arena)
 	/// Number of the current (or the last started) round
 	var/round_number = 0
 	var/series_over = FALSE
-	/// The map of the whole series, picked once for the first round. Only an admin or a broken map changes it.
+	/// The map of the series while rotation is disabled.
 	var/datum/lazy_template/arena/series_map
+	/// Admin override for the next round only.
+	var/datum/lazy_template/arena/forced_map
+	/// Last map actually started. Used to avoid immediate repeats during rotation.
+	var/datum/lazy_template/arena/last_map
+	/// Defaults to the old behaviour: one map is used for the whole series.
+	var/map_rotation_enabled = FALSE
 	/// Templates that failed to load, they are not picked again
 	var/list/broken_maps = list()
 	/// world.time after which the next round may start
@@ -57,7 +63,11 @@ SUBSYSTEM_DEF(arena)
 
 /// Launch flags: the config flag ARENA_MODE or the parameter of the server start (DreamDaemon -params "arena=1") choose the arena before the lobby opens
 /datum/controller/subsystem/arena/proc/launched_by_flags()
+#ifdef ARENA_MODE_AUTOSTART
+	return TRUE
+#else
 	return CONFIG_GET(flag/arena_mode) || text2num(world.params[ARENA_LAUNCH_PARAMETER])
+#endif
 
 /datum/controller/subsystem/arena/Initialize()
 	if(launched_by_flags())
@@ -76,6 +86,15 @@ SUBSYSTEM_DEF(arena)
 	SSdynamic.rulesets_to_spawn[LATEJOIN] = 0
 	SSdynamic.queue_ruleset(/datum/dynamic_ruleset/roundstart/arena)
 	mode_selected = TRUE
+
+/// True while Arena is selected for roundstart or is currently running.
+/datum/controller/subsystem/arena/proc/is_round_queued()
+	if(mode_selected || mode_active)
+		return TRUE
+	for(var/datum/dynamic_ruleset/queued_rule as anything in SSdynamic.queued_rulesets)
+		if(istype(queued_rule, /datum/dynamic_ruleset/roundstart/arena))
+			return TRUE
+	return FALSE
 
 /datum/controller/subsystem/arena/proc/enable()
 	mode_selected = TRUE
@@ -128,12 +147,18 @@ SUBSYSTEM_DEF(arena)
 				last_waiting_notice = world.time
 				to_chat(GLOB.current_observers_list, span_notice("Arena: both teams need a player to start. Use the Arena button below to join a team."))
 			return
-	var/datum/lazy_template/arena/chosen = series_map || pick_map(length(participants))
+	var/datum/lazy_template/arena/chosen = pick_map(length(participants))
 	if(!chosen)
 		next_round_at = world.time + 30 SECONDS
 		message_admins("Arena: there is no map to play on.")
 		return
-	series_map = chosen
+	if(forced_map == chosen)
+		forced_map = null
+	last_map = chosen
+	if(map_rotation_enabled)
+		series_map = null
+	else
+		series_map = chosen
 	round_number++
 	match = new(chosen, round_number)
 	INVOKE_ASYNC(match, TYPE_PROC_REF(/datum/arena_match, start))
@@ -175,6 +200,11 @@ SUBSYSTEM_DEF(arena)
 	SSticker.force_ending = FORCE_END_ROUND
 
 /datum/controller/subsystem/arena/proc/pick_map(player_count)
+	if(forced_map && !(forced_map in broken_maps) && forced_map.fits(player_count))
+		return forced_map
+	if(!map_rotation_enabled && series_map && !(series_map in broken_maps) && series_map.fits(player_count))
+		return series_map
+
 	var/list/weighted = list()
 	for(var/key, template in GLOB.lazy_templates)
 		if(!istype(template, /datum/lazy_template/arena))
@@ -184,8 +214,38 @@ SUBSYSTEM_DEF(arena)
 			continue
 		if(!candidate.fits(player_count))
 			continue
+		if(map_rotation_enabled && candidate == last_map)
+			continue
 		weighted[candidate] = candidate.weight
+
+	// If only one map fits the roster, repeating it is preferable to stalling the series.
+	if(!length(weighted) && last_map && !(last_map in broken_maps) && last_map.fits(player_count))
+		return last_map
 	return pick_weight(weighted)
+
+/datum/controller/subsystem/arena/proc/get_map_by_key(map_key)
+	var/datum/lazy_template/arena/selected = GLOB.lazy_templates[map_key]
+	if(!istype(selected) || selected in broken_maps)
+		return null
+	return selected
+
+/// Switch between a fixed map for the series and a new map for each round.
+/datum/controller/subsystem/arena/proc/set_map_rotation(enabled)
+	if(map_rotation_enabled == enabled)
+		return TRUE
+	map_rotation_enabled = enabled
+	if(enabled)
+		if(match)
+			last_map = match.template
+		else if(series_map)
+			last_map = series_map
+		series_map = null
+	else
+		if(match)
+			series_map = match.template
+		else if(!series_map && last_map)
+			series_map = last_map
+	return TRUE
 
 // MARK: Players and teams
 /datum/controller/subsystem/arena/proc/get_player(ckey)
@@ -358,15 +418,5 @@ ADMIN_VERB(force_arena_round, R_ADMIN, "Force Arena Round", "Run the arena mode 
 	log_admin("[key_name(user)] forced the arena mode for the next round.")
 	message_admins("[key_name_admin(user)] forced the arena mode for the next round.")
 
-ADMIN_VERB(arena_set_map, R_ADMIN, "Arena Map", "Pick the map of the arena series, it is used from the next round.", "Admin.Arena")
-	var/list/choices = list()
-	for(var/key, template in GLOB.lazy_templates)
-		if(istype(template, /datum/lazy_template/arena))
-			var/datum/lazy_template/arena/arena_template = template
-			choices["[arena_template.name] ([arena_template.mode])"] = arena_template
-	var/choice = tgui_input_list(user, "Map of the series", "Arena", choices)
-	if(!choice)
-		return
-	SSarena.series_map = choices[choice]
-	log_admin("[key_name(user)] set the arena map to [choice] from the next round.")
-	message_admins("[key_name_admin(user)] set the arena map to [choice] from the next round.")
+ADMIN_VERB(arena_admin_settings, R_ADMIN, "Arena Settings", "Configure Arena map rotation and the next map.", "Admin.Arena")
+	GLOB.arena_admin_menu.ui_interact(user.mob)

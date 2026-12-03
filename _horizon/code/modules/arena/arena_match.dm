@@ -26,7 +26,7 @@
 
 /datum/arena_match/Destroy()
 	for(var/mob/body as anything in owners)
-		UnregisterSignal(body, list(COMSIG_MOB_AFTER_APPLY_DAMAGE, COMSIG_LIVING_DEATH, COMSIG_QDELETING))
+		UnregisterSignal(body, list(COMSIG_MOB_AFTER_APPLY_DAMAGE, COMSIG_LIVING_DEATH, COMSIG_LIVING_STATUS_KNOCKDOWN, COMSIG_QDELETING))
 	owners = null
 	last_hits = null
 	spawn_pool = null
@@ -101,6 +101,7 @@
 	owners[body] = player
 	RegisterSignal(body, COMSIG_MOB_AFTER_APPLY_DAMAGE, PROC_REF(on_body_damaged))
 	RegisterSignal(body, COMSIG_LIVING_DEATH, PROC_REF(on_body_death))
+	RegisterSignal(body, COMSIG_LIVING_STATUS_KNOCKDOWN, PROC_REF(on_body_knockdown))
 	RegisterSignal(body, COMSIG_QDELETING, PROC_REF(on_body_deleted))
 	SSarena.clear_ctf_respawn_timer(player.ckey)
 	if(template.mode == ARENA_MODE_CTF)
@@ -277,6 +278,13 @@
 	return FALSE
 
 // MARK: Kills
+/// A knockdown is an elimination in Team Fight; CTF owns its own knockdown/respawn rules.
+/datum/arena_match/proc/on_body_knockdown(mob/living/source, amount)
+	SIGNAL_HANDLER
+	if(stage != ARENA_STAGE_ACTIVE || template.mode == ARENA_MODE_CTF || amount <= 0 || source.stat == DEAD)
+		return
+	source.death()
+
 /datum/arena_match/proc/on_body_damaged(mob/living/source, damage_dealt, damagetype, def_zone, blocked, wound_bonus, exposed_wound_bonus, sharpness, attack_direction, atom/attacking_item)
 	SIGNAL_HANDLER
 	if(stage != ARENA_STAGE_ACTIVE || damage_dealt <= 0)
@@ -287,12 +295,13 @@
 		var/obj/projectile/bullet = attacking_item
 		attacker = ismob(bullet.firer) ? bullet.firer : null
 		var/atom/shooting_gun = bullet.fired_from
-		weapon = istype(shooting_gun) ? shooting_gun.name : bullet.name
+		weapon = replacetext(istype(shooting_gun) ? shooting_gun.name : bullet.name, " (Wielded)", "")
 	else if(attacking_item)
 		attacker = ismob(attacking_item.loc) ? attacking_item.loc : null
-		weapon = attacking_item.name
-	var/attacker_ckey = attacker?.ckey || source.lastattackerckey
-	// Environment, self-inflicted and unknown damage is nobody's kill
+		weapon = replacetext(attacking_item.name, " (Wielded)", "")
+	// Only credit a direct, identifiable attacker. Environmental damage after an old hit
+	// must not turn into a delayed kill through source.lastattackerckey.
+	var/attacker_ckey = attacker?.ckey
 	if(!attacker_ckey || attacker_ckey == source.ckey)
 		last_hits -= source
 		return
@@ -303,7 +312,7 @@
 	var/datum/arena_player/victim = owners[source]
 	if(!victim)
 		return
-	UnregisterSignal(source, COMSIG_LIVING_DEATH)
+	UnregisterSignal(source, list(COMSIG_LIVING_DEATH, COMSIG_LIVING_STATUS_KNOCKDOWN))
 	if(stage != ARENA_STAGE_ACTIVE)
 		return
 	victim.deaths++
@@ -333,4 +342,4 @@
 		player.body = null
 	owners -= source
 	last_hits -= source
-	UnregisterSignal(source, list(COMSIG_MOB_AFTER_APPLY_DAMAGE, COMSIG_LIVING_DEATH, COMSIG_QDELETING))
+	UnregisterSignal(source, list(COMSIG_MOB_AFTER_APPLY_DAMAGE, COMSIG_LIVING_DEATH, COMSIG_LIVING_STATUS_KNOCKDOWN, COMSIG_QDELETING))

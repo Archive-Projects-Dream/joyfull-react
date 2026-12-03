@@ -224,12 +224,14 @@ SUBSYSTEM_DEF(ticker)
 	log_game("Players and Readiness: [json_encode(players_and_readiness)]", players_and_readiness)
 
 	CHECK_TICK
-	//Configure mode and assign player to antagonists
-	var/can_continue = FALSE
-	can_continue = SSdynamic.select_roundstart_antagonists() //Choose antagonists
-	CHECK_TICK
-	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_PRE_JOBS_ASSIGNED, src)
-	can_continue = can_continue && SSjob.divide_occupations() //Distribute jobs
+	// Arena is a standalone round: skip antagonists, jobs and station assignment.
+	var/arena_round = SSarena.is_round_queued()
+	var/can_continue = arena_round
+	if(!arena_round)
+		can_continue = SSdynamic.select_roundstart_antagonists() // Choose antagonists.
+		CHECK_TICK
+		SEND_GLOBAL_SIGNAL(COMSIG_GLOB_PRE_JOBS_ASSIGNED, src)
+		can_continue = can_continue && SSjob.divide_occupations() // Distribute jobs.
 	CHECK_TICK
 
 	if(!GLOB.debugging_enabled)
@@ -254,14 +256,13 @@ SUBSYSTEM_DEF(ticker)
 		toggle_ooc(FALSE) // Turn it off
 
 	CHECK_TICK
-	GLOB.start_landmarks_list = shuffle(GLOB.start_landmarks_list) //Shuffle the order of spawn points so they dont always predictably spawn bottom-up and right-to-left
-	create_characters() //Create player characters
-	collect_minds()
-	equip_characters()
-
-	GLOB.manifest.build()
-
-	transfer_characters() //transfer keys to the new mobs
+	if(!arena_round)
+		GLOB.start_landmarks_list = shuffle(GLOB.start_landmarks_list) // Shuffle job spawn points.
+		create_characters() // Create player characters.
+		collect_minds()
+		equip_characters()
+		GLOB.manifest.build()
+		transfer_characters() // Transfer keys to the new mobs.
 
 	for(var/I in round_start_events)
 		var/datum/callback/cb = I

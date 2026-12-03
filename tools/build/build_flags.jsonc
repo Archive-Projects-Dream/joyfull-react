@@ -154,6 +154,13 @@
 			"description": "Profiles atom initialization during map load.",
 		},
 		{
+			"id": "ARENA_MODE_AUTOSTART",
+			"define": "ARENA_MODE_AUTOSTART",
+			"label": "Arena Mode (auto-start)",
+			"category": "Misc",
+			"description": "Selects Arena as the roundstart mode on every launch of this build.",
+		},
+		{
 			"id": "DISABLE_DREAMLUAU",
 			"define": "DISABLE_DREAMLUAU",
 			"label": "Disable Dreamluau",
@@ -206,6 +213,11 @@
 		},
 	],
 	"presets": [
+		{
+			"id": "ARENA",
+			"label": "Arena mode (auto-start)",
+			"flags": ["ARENA_MODE_AUTOSTART"],
+		},
 		{
 			"id": "LOW_MEMORY",
 			"label": "Low memory mode",
