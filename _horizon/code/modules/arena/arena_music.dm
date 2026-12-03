@@ -72,10 +72,17 @@
 	var/duration = SSsounds.get_sound_length(file_path)
 	return duration > 0 ? duration : 3 MINUTES
 
+/datum/controller/subsystem/arena/proc/get_music_volume(client/listener, base_volume)
+	. = calculate_mixed_volume(listener, base_volume, CHANNEL_ARENA_MUSIC)
+	var/list/channel_settings = listener?.prefs?.channel_volume
+	var/lobby_music_volume = channel_settings?["[CHANNEL_LOBBYMUSIC]"]
+	if(!isnull(lobby_music_volume))
+		. *= lobby_music_volume * 0.01
+
 /datum/controller/subsystem/arena/proc/play_music_sound(client/listener, file_path, channel, base_volume, offset = 0)
 	if(!listener || !file_path)
 		return
-	var/final_volume = calculate_mixed_volume(listener, base_volume, CHANNEL_ARENA_MUSIC)
+	var/final_volume = get_music_volume(listener, base_volume)
 	if(final_volume <= 0)
 		return
 	var/sound/track = sound(file_path, repeat = 0, wait = 0, volume = final_volume, channel = channel)
