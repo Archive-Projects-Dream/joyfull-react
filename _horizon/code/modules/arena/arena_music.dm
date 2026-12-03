@@ -113,7 +113,7 @@
 /datum/controller/subsystem/arena/proc/sync_music_client(client/listener, force = FALSE)
 	if(!listener || !music_track_file)
 		return
-	var/audible_volume = calculate_mixed_volume(listener, ARENA_MUSIC_BASE_VOLUME, CHANNEL_ARENA_MUSIC)
+	var/audible_volume = get_music_volume(listener, ARENA_MUSIC_BASE_VOLUME)
 	if(audible_volume <= 0)
 		stop_music_channels(listener)
 		listener.arena_music_revision = music_revision
