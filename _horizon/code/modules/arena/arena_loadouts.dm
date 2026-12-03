@@ -43,10 +43,16 @@
 	var/icon_state = "ctf_rifleman"
 	belt = /obj/item/storage/belt/security/webbing
 	shoes = /obj/item/clothing/shoes/combat
+	suit_store = /obj/item/gun/ballistic/automatic/pistol
 
 /datum/outfit/arena/post_equip(mob/living/carbon/human/user, visuals_only = FALSE)
 	. = ..()
-	if(visuals_only || !primary_weapon)
+	if(visuals_only)
+		return
+	var/obj/item/gun/ballistic/sidearm = user.get_item_by_slot(slot_s_store)
+	if(istype(sidearm))
+		sidearm.AddElement(/datum/element/arena_weapon)
+	if(!primary_weapon)
 		return
 	var/obj/item/gun/ballistic/primary = new primary_weapon(user)
 	primary.AddElement(/datum/element/arena_weapon)
