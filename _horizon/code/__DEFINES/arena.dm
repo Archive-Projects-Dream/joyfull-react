@@ -38,6 +38,12 @@
 #define ARENA_LAUNCH_PARAMETER "arena"
 #define ARENA_DEFAULT_CLASS "ak"
 
+#define ARENA_MUSIC_PHASE_LOBBY "lobby"
+#define ARENA_MUSIC_PHASE_HUB "hub"
+#define ARENA_MUSIC_PHASE_COMBAT "combat"
+#define ARENA_MUSIC_BASE_VOLUME 35
+#define ARENA_MUSIC_CROSSFADE_TIME (3 SECONDS)
+
 #define ARENA_TRAIT "arena"
 
 /// from /datum/ctf_controller/victory(): (winning_team)
