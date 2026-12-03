@@ -39,16 +39,19 @@
 			list("file" = "_horizon/sound/music/Hub - Rellax/knocknock.ogg", "title" = "Knocknock"),
 			list("file" = "_horizon/sound/music/Hub - Rellax/sevenfortyfour - FTL Remix Project - 13 Oxygen Critical (Lanius).ogg", "title" = "13 Oxygen Critical"),
 		)
+	if(match?.template.mode == ARENA_MODE_CTF)
+		return list(
+			list("file" = "_horizon/sound/music/Combat - Round/Castle_Crashers_All_for_One_and_One_for_All_OC_ReMix.ogg", "title" = "All for One and One for All"),
+			list("file" = "_horizon/sound/music/Combat - Round/ThunderZone-v2.ogg", "title" = "ThunderZone"),
+			list("file" = "_horizon/sound/music/Combat - Round/killingpool.ogg", "title" = "Killing Pool"),
+			list("file" = "_horizon/sound/music/Combat - Round/sanabi.ogg", "title" = "Sanabi"),
+			list("file" = "_horizon/sound/music/Combat - Round/selectedfaces.ogg", "title" = "Selected Faces"),
+		)
 	return list(
-		list("file" = "_horizon/sound/music/Combat - Round/Castle_Crashers_All_for_One_and_One_for_All_OC_ReMix.ogg", "title" = "All for One and One for All"),
-		list("file" = "_horizon/sound/music/Combat - Round/EndRound - New Beggining - WBA.ogg", "title" = "New Beggining"),
+		list("file" = "_horizon/sound/music/Combat - Round/EndRound - New Beggining - WBA.ogg", "title" = "New Beginning"),
 		list("file" = "_horizon/sound/music/Combat - Round/Pulse of the Atheneum (Inkbound).ogg", "title" = "Pulse of the Atheneum"),
 		list("file" = "_horizon/sound/music/Combat - Round/Rise.ogg", "title" = "Rise"),
-		list("file" = "_horizon/sound/music/Combat - Round/ThunderZone-v2.ogg", "title" = "ThunderZone"),
-		list("file" = "_horizon/sound/music/Combat - Round/killingpool.ogg", "title" = "Killing Pool"),
 		list("file" = "_horizon/sound/music/Combat - Round/netflixandkill.ogg", "title" = "Netflix and Kill"),
-		list("file" = "_horizon/sound/music/Combat - Round/sanabi.ogg", "title" = "Sanabi"),
-		list("file" = "_horizon/sound/music/Combat - Round/selectedfaces.ogg", "title" = "Selected Faces"),
 	)
 
 /datum/controller/subsystem/arena/proc/pick_music_track(phase)
