@@ -9,7 +9,11 @@
 
 /// The place of the hub where the players appear
 /datum/controller/subsystem/arena/proc/get_hub_turf()
-	var/obj/effect/landmark/observer_start/hub_point = locate(/obj/effect/landmark/observer_start) in GLOB.landmarks_list
+	var/obj/effect/landmark/observer_start/hub_point
+	for(var/obj/effect/landmark/observer_start/candidate as anything in GLOB.landmarks_list)
+		if(istype(get_area(candidate), /area/arena/hub))
+			hub_point = candidate
+			break
 	if(!hub_point && length(GLOB.newplayer_start))
 		return get_turf(pick(GLOB.newplayer_start))
 	if(!hub_point)
