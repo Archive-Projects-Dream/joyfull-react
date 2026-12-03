@@ -2,6 +2,9 @@
 
 #define ARENA_TEAM_RED "red"
 #define ARENA_TEAM_BLUE "blue"
+/// Names of the teams of the CTF controllers, the defines of ctf_game.dm are undefined at the end of that file
+#define ARENA_CTF_RED "Red"
+#define ARENA_CTF_BLUE "Blue"
 
 #define ARENA_MODE_TEAMFIGHT "teamfight"
 #define ARENA_MODE_CTF "ctf"

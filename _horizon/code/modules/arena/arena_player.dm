@@ -34,4 +34,4 @@
 
 /// The CTF names its teams "Red" and "Blue"
 /proc/arena_ctf_team(team)
-	return team == ARENA_TEAM_RED ? RED_TEAM : BLUE_TEAM
+	return team == ARENA_TEAM_RED ? ARENA_CTF_RED : ARENA_CTF_BLUE

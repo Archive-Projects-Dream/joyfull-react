@@ -113,7 +113,7 @@
 
 /datum/arena_match/proc/setup_ctf()
 	ctf = GLOB.ctf_games[CTF_GHOST_CTF_GAME_ID]
-	if(!ctf || !ctf.teams[RED_TEAM] || !ctf.teams[BLUE_TEAM])
+	if(!ctf || !ctf.teams[ARENA_CTF_RED] || !ctf.teams[ARENA_CTF_BLUE])
 		abort("the map has no red and blue CTF teams.")
 		return FALSE
 	var/datum/lazy_template/arena/ctf/ctf_template = template
@@ -263,8 +263,8 @@
 /// The team with more kills, CTF counts the captures first. Null is a draw
 /datum/arena_match/proc/winner_by_score()
 	if(ctf)
-		var/red_points = ctf.get_points(RED_TEAM)
-		var/blue_points = ctf.get_points(BLUE_TEAM)
+		var/red_points = ctf.get_points(ARENA_CTF_RED)
+		var/blue_points = ctf.get_points(ARENA_CTF_BLUE)
 		if(red_points != blue_points)
 			return (red_points > blue_points) ? ARENA_TEAM_RED : ARENA_TEAM_BLUE
 	if(team_kills[ARENA_TEAM_RED] == team_kills[ARENA_TEAM_BLUE])
@@ -273,7 +273,7 @@
 
 /datum/arena_match/proc/on_ctf_victory(datum/source, winning_team)
 	SIGNAL_HANDLER
-	finish(winning_team == RED_TEAM ? ARENA_TEAM_RED : ARENA_TEAM_BLUE)
+	finish(winning_team == ARENA_CTF_RED ? ARENA_TEAM_RED : ARENA_TEAM_BLUE)
 
 /datum/arena_match/proc/finish(winning_team)
 	if(stage != ARENA_STAGE_ACTIVE)
