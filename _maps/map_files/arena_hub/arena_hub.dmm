@@ -2,15 +2,15 @@
 "aa" = (
 /turf/open/space/basic,
 /area/space)
+"ab" = (
+/turf/closed/wall/mineral/sandstone,
+/area/space)
+"ac" = (
+/turf/closed/wall/mineral/sandstone,
+/area/arena/hub)
 "ae" = (
 /turf/template_noop,
 /area/space)
-"af" = (
-/turf/closed/indestructible/riveted/plastinum,
-/area/space)
-"ag" = (
-/turf/closed/indestructible/riveted/plastinum,
-/area/arena/hub)
 "ah" = (
 /turf/open/floor/cult,
 /area/arena/hub)
@@ -448,15 +448,15 @@ aa
 aa
 ae
 ae
-af
-af
-af
-af
-af
-af
-af
-af
-af
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ae
 ae
 aa
@@ -480,8 +480,8 @@ aa
 aa
 aa
 ae
-af
-ag
+ab
+ac
 ah
 av
 ar
@@ -489,8 +489,8 @@ ak
 ar
 ai
 ah
-ag
-af
+ac
+ab
 ae
 aa
 aa
@@ -513,7 +513,7 @@ aa
 aa
 aa
 ae
-af
+ab
 ah
 av
 aw
@@ -523,7 +523,7 @@ an
 am
 ai
 ah
-af
+ab
 ae
 aa
 aa
@@ -546,7 +546,7 @@ aa
 aa
 aa
 ae
-af
+ab
 av
 aw
 ap
@@ -556,7 +556,7 @@ ap
 ap
 am
 ai
-af
+ab
 ae
 aa
 aa
@@ -579,7 +579,7 @@ aa
 aa
 aa
 ae
-af
+ab
 az
 an
 ap
@@ -589,7 +589,7 @@ ap
 ap
 an
 aj
-af
+ab
 ae
 aa
 aa
@@ -612,7 +612,7 @@ aa
 aa
 aa
 ae
-af
+ab
 ak
 an
 aq
@@ -622,7 +622,7 @@ ap
 aq
 an
 ak
-af
+ab
 ae
 aa
 aa
@@ -645,7 +645,7 @@ aa
 aa
 aa
 ae
-af
+ab
 az
 an
 ap
@@ -655,7 +655,7 @@ ap
 ap
 an
 aj
-af
+ab
 ae
 aa
 aa
@@ -678,7 +678,7 @@ aa
 aa
 aa
 ae
-af
+ab
 ay
 ax
 ap
@@ -688,7 +688,7 @@ ap
 ap
 ao
 al
-af
+ab
 ae
 aa
 aa
@@ -711,7 +711,7 @@ aa
 aa
 aa
 ae
-af
+ab
 ah
 ay
 ax
@@ -721,7 +721,7 @@ an
 ao
 al
 ah
-af
+ab
 ae
 aa
 aa
@@ -744,8 +744,8 @@ aa
 aa
 aa
 ae
-af
-ag
+ab
+ac
 ah
 ay
 as
@@ -753,8 +753,8 @@ ak
 as
 al
 ah
-ag
-af
+ac
+ab
 ae
 aa
 aa
@@ -778,15 +778,15 @@ aa
 aa
 ae
 ae
-af
-af
-af
-af
-af
-af
-af
-af
-af
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ae
 ae
 aa

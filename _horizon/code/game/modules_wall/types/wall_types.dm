@@ -41,7 +41,7 @@
 	icon = '_horizon/icons/turf/walls/plastitanium_pod.dmi'
 
 /turf/closed/indestructible/riveted
-	icon = '_horizon/icons/turf/walls/plastitanium_pod.dmi'
+	icon = '_horizon/icons/turf/walls/plastitanium_black.dmi'
 
 /*
 /turf/closed/wall/mineral/bananium

@@ -1,4 +1,9 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/glass,
+/turf/open/floor/concrete,
+/area/arena)
 "ae" = (
 /obj/structure/railing{
 	dir = 8
@@ -3363,15 +3368,6 @@
 /obj/structure/table/glass,
 /turf/open/floor/concrete,
 /area/arena)
-"RN" = (
-/obj/effect/decal/cleanable/dirt/dust,
-/obj/effect/decal/cleanable/glass,
-/obj/item/food/cornchips/purple{
-	pixel_x = 9;
-	pixel_y = -7
-	},
-/turf/open/floor/concrete,
-/area/arena)
 "RP" = (
 /obj/structure/chair/plastic{
 	dir = 4;
@@ -6093,7 +6089,7 @@ su
 lo
 ot
 km
-RN
+aa
 qL
 ot
 ot

@@ -1,10 +1,44 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/indestructible/plating,
+/area/arena)
+"ab" = (
+/obj/machinery/door/airlock/maintenance{
+	dir = 8
+	},
+/turf/open/indestructible/plating,
+/area/arena)
 "ac" = (
 /obj/structure/window/spawner/directional/east,
 /obj/effect/mob_spawn/corpse/human/assistant,
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/concrete,
+/area/arena)
+"ad" = (
+/obj/machinery/door/airlock/public{
+	dir = 8
+	},
+/turf/open/floor/carpet/black,
+/area/arena)
+"ae" = (
+/obj/machinery/door/airlock/maintenance{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/concrete,
+/area/arena)
+"af" = (
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/textured_half{
+	dir = 1
+	},
 /area/arena)
 "ag" = (
 /obj/item/grenade/frag,
@@ -19,10 +53,6 @@
 /obj/effect/mob_spawn/corpse/human/assistant,
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/concrete,
-/area/arena)
-"av" = (
-/obj/machinery/door/airlock/public,
-/turf/open/floor/carpet/black,
 /area/arena)
 "ax" = (
 /obj/structure/table,
@@ -1015,12 +1045,6 @@
 	},
 /turf/open/floor/iron/dark/textured_half,
 /area/arena)
-"vs" = (
-/obj/machinery/door/airlock/maintenance,
-/obj/effect/decal/cleanable/dirt/dust,
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/concrete,
-/area/arena)
 "vT" = (
 /obj/structure/chair/comfy/black,
 /turf/open/floor/carpet/neon/simple/red,
@@ -1058,12 +1082,6 @@
 "wo" = (
 /turf/open/indestructible/tram,
 /area/arena)
-"wp" = (
-/obj/machinery/door/poddoor/shutters/indestructible,
-/turf/open/floor/iron/dark/textured_half{
-	dir = 1
-	},
-/area/arena)
 "wy" = (
 /obj/structure/rack,
 /obj/item/gun/ballistic/automatic/hd_gun/smg/bolsa,
@@ -1076,10 +1094,6 @@
 	pixel_y = 5
 	},
 /turf/open/floor/concrete,
-/area/arena)
-"wM" = (
-/obj/machinery/door/poddoor/shutters/indestructible,
-/turf/closed/wall,
 /area/arena)
 "wR" = (
 /obj/structure/chair/comfy/black{
@@ -2023,10 +2037,6 @@
 	pixel_y = 12
 	},
 /area/arena)
-"UA" = (
-/obj/machinery/door/airlock/maintenance,
-/turf/closed/wall,
-/area/arena)
 "UD" = (
 /obj/structure/closet/secure_closet/engineering_welding,
 /turf/open/floor/concrete,
@@ -2488,7 +2498,7 @@ Te
 Te
 Te
 Te
-av
+ad
 Te
 Im
 sW
@@ -2802,9 +2812,9 @@ nF
 Te
 xY
 Jj
-Hj
-Hj
-Hj
+aa
+aa
+aa
 Jj
 "}
 (18,1,1) = {"
@@ -2958,7 +2968,7 @@ Te
 xY
 Jj
 Jj
-UA
+ab
 Jj
 Jj
 "}
@@ -2987,7 +2997,7 @@ gf
 Te
 Te
 oI
-wM
+Hj
 aJ
 aJ
 aJ
@@ -3527,7 +3537,7 @@ Tc
 dW
 Te
 Te
-vs
+ae
 Te
 Te
 nF
@@ -5859,8 +5869,8 @@ nF
 oH
 AF
 ru
-wp
-wp
+af
+af
 ru
 eV
 MQ
@@ -5952,8 +5962,8 @@ nF
 oH
 fD
 ru
-wp
-wp
+af
+af
 ru
 nb
 up
