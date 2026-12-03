@@ -1,14 +1,10 @@
-# Arena Hub placeholder
+# Arena Hub map
 
-This is a deliberately plain blockout so the Arena has a visible, valid waiting area between rounds.
+This map is based on the updated Arena Hub layout from the `arena-v4.1` branch.
 
-## Replacing the map
+When replacing or editing it, preserve both landmarks on walkable floor tiles:
 
-Replace `arena_hub.dmm` with your own layout. Keep these landmarks on walkable floor tiles:
-
-- `/obj/effect/landmark/observer_start` is required. Arena uses it as the anchor for returning players and players waiting between rounds.
+- `/obj/effect/landmark/observer_start` is the anchor used by Arena to place players who are waiting between rounds and returning from a match.
 - `/obj/effect/landmark/start/new_player` is retained as the normal new-player spawn fallback.
 
-Keep the map name `Arena Hub` in `_maps/map_jsons/arena_hub.json`, unless you also update `ARENA_HUB_MAP_NAME`.
-
-The current placeholder is a small plated room with a wall perimeter and space outside. It is not intended as final art or gameplay space.
+The map remains registered as `Arena Hub` in `_maps/map_jsons/arena_hub.json`.
