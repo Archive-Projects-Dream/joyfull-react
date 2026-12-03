@@ -20,7 +20,7 @@
 /// Rounds in a series, after the last one the server round ends
 #define ARENA_SERIES_ROUNDS 10
 /// A team is closed for new players if it would get more players than the other one by this amount
-#define ARENA_MAX_TEAM_DIFF 2
+#define ARENA_MAX_TEAM_DIFF 1
 /// Pause between the rounds: players can join, spawn and pick the class
 #define ARENA_PREP_TIME (10 SECONDS)
 #define ARENA_ROUND_TIME (3 MINUTES)
