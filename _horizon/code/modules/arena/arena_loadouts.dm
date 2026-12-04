@@ -10,7 +10,8 @@
 /// Keeps Arena gun handling familiar while restricting its projectiles to current Arena fighters.
 /// Unlike /datum/element/ctf_weapon, this element never replenishes fired ammunition.
 /datum/element/arena_weapon
-	var/drop_cleanup_timer
+	/// The element is shared by all guns, so keep one timer per attached weapon.
+	var/list/drop_cleanup_timers = list()
 
 /datum/element/arena_weapon/Attach(datum/target)
 	. = ..()
@@ -30,28 +31,33 @@
 
 /datum/element/arena_weapon/Detach(datum/source)
 	UnregisterSignal(source, list(COMSIG_PROJECTILE_BEFORE_FIRE, COMSIG_ITEM_DROPPED, COMSIG_MOVABLE_MOVED))
-	if(drop_cleanup_timer)
-		deltimer(drop_cleanup_timer)
-		drop_cleanup_timer = null
+	var/drop_timer = drop_cleanup_timers[source]
+	if(drop_timer)
+		deltimer(drop_timer)
+	drop_cleanup_timers -= source
 	return ..()
 
 /datum/element/arena_weapon/proc/on_weapon_dropped(obj/item/gun/source)
 	SIGNAL_HANDLER
-	if(drop_cleanup_timer)
-		deltimer(drop_cleanup_timer)
-	drop_cleanup_timer = addtimer(CALLBACK(src, PROC_REF(delete_if_still_dropped), WEAKREF(source)), ARENA_WEAPON_DROP_TIMEOUT, TIMER_STOPPABLE)
+	var/old_timer = drop_cleanup_timers[source]
+	if(old_timer)
+		deltimer(old_timer)
+	drop_cleanup_timers[source] = addtimer(CALLBACK(src, PROC_REF(delete_if_still_dropped), WEAKREF(source)), ARENA_WEAPON_DROP_TIMEOUT, TIMER_STOPPABLE)
 
 /datum/element/arena_weapon/proc/on_weapon_moved(obj/item/gun/source)
 	SIGNAL_HANDLER
 	// Picking the gun up or putting it into storage cancels the floor timer.
-	if(!isturf(source.loc) && drop_cleanup_timer)
-		deltimer(drop_cleanup_timer)
-		drop_cleanup_timer = null
+	var/drop_timer = drop_cleanup_timers[source]
+	if(!isturf(source.loc) && drop_timer)
+		deltimer(drop_timer)
+		drop_cleanup_timers -= source
 
 /datum/element/arena_weapon/proc/delete_if_still_dropped(datum/weakref/weapon_ref)
-	drop_cleanup_timer = null
 	var/obj/item/gun/dropped_weapon = weapon_ref.resolve()
-	if(!QDELETED(dropped_weapon) && isturf(dropped_weapon.loc))
+	if(!dropped_weapon)
+		return
+	drop_cleanup_timers -= dropped_weapon
+	if(isturf(dropped_weapon.loc))
 		qdel(dropped_weapon)
 
 /datum/element/arena_weapon/proc/on_before_fire(obj/item/gun/source, obj/projectile/projectile, atom/original)

@@ -122,3 +122,11 @@ This file is the shared handoff ledger for AI-assisted work in this repository. 
 - **Files:** `_horizon/code/__DEFINES/arena.dm`, `_horizon/code/modules/arena/arena_loadouts.dm`, `_horizon/code/modules/arena/arena_match.dm`, `_horizon/code/modules/arena/arena_player.dm`, `_horizon/code/modules/arena/arena_subsystem.dm`, `AGENT_CHANGELOG.md`.
 - **Verification:** GitHub source anchors and referenced type paths were checked. DreamMaker compilation and live in-game tests were not run.
 - **Follow-up:** Verify that human fighters spawn at 100 health; test slip knockdowns on slick floors, Z-level falls, dropped-gun pickup/re-drop timers, gun cleanup on death, and Revolver equipment on both teams.
+
+
+### ArenaRedux follow-up: isolate dropped-gun timers per weapon
+
+- **Branch:** `ArenaRedux`
+- **Changes:** `/datum/element/arena_weapon` is a shared singleton. Changed dropped-gun timer storage to a source-keyed list so several players' guns have independent timers and cannot cancel or overwrite one another's cleanup.
+- **Files:** `_horizon/code/modules/arena/arena_loadouts.dm`, `AGENT_CHANGELOG.md`.
+- **Verification:** Confirmed the singleton-element behavior in `code/datums/elements/_element.dm`; checked drop, pickup/move, detach, and expiry paths against the timer belonging to the same weapon. DreamMaker compilation and live in-game tests were not run.
