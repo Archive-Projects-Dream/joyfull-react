@@ -13,11 +13,14 @@
 	progbar.bar.appearance_flags = APPEARANCE_UI
 
 /atom/movable/screen/progbar_container/Destroy()
+	iteration++
 	QDEL_NULL(progbar)
 	return ..()
 
 /atom/movable/screen/progbar_container/proc/on_changenext(datum/source, next_move)
 	SIGNAL_HANDLER
+	if(!progbar || QDELETED(progbar))
+		return
 
 	iteration++
 	progbar.goal = next_move - world.time
@@ -28,11 +31,14 @@
 /atom/movable/screen/progbar_container/proc/progbar_process(next_move)
 	set waitfor = FALSE
 
+	var/datum/world_progressbar/current_bar = progbar
+	if(!current_bar || QDELETED(current_bar))
+		return
 	var/start_time = world.time
 	var/iteration = src.iteration
-	while(iteration == src.iteration && (world.time < next_move))
-		progbar.update(world.time - start_time)
+	while(iteration == src.iteration && world.time < next_move && progbar == current_bar && !QDELETED(current_bar))
+		current_bar.update(world.time - start_time)
 		sleep(1)
 
-	if(iteration == src.iteration)
-		progbar.end_progress()
+	if(iteration == src.iteration && progbar == current_bar && !QDELETED(current_bar))
+		current_bar.end_progress()

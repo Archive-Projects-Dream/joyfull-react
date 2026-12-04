@@ -67,3 +67,20 @@ This file is the shared handoff ledger for AI-assisted work in this repository. 
   - `code/controllers/subsystem/air.dm`
   - `AGENT_CHANGELOG.md`
 - **Verification:** Confirmed the source-level cause: plane-offset growth previously left existing area overlay arrays and cached multiz lighting sheets at their old depth. Source-level queue guards were added. DreamMaker compilation and live server tests were not run.
+### Deleted turf, thrown item, storage HUD, and progress-bar guards
+
+- **Branch:** `ArenaRedux`
+- **Changes:**
+  - Open turfs remove themselves from atmosphere queues and active caches before their replacement; surviving adjacent turfs are reactivated.
+  - LINDA skips deleted adjacent/deferred turfs and checks excited-group references before resetting group cooldowns.
+  - A stale deleted item passed to `safe_throw_at` or `throw_at` now fails safely instead of raising a runtime.
+  - Storage cleanup tolerates a body whose HUD or screen-group list is already gone.
+  - Progress-bar destruction invalidates asynchronous updates, and the worker checks the bar datum before updating or ending it.
+- **Files:**
+  - `code/modules/atmospherics/environmental/LINDA_turf_tile.dm`
+  - `code/controllers/subsystem/air.dm`
+  - `code/game/atoms_movable.dm`
+  - `code/datums/storage/storage.dm`
+  - `_horizon/code/progress_bar/screen_objects.dm`
+  - `AGENT_CHANGELOG.md`
+- **Verification:** Source-level anchors and async lifetime guards were checked before writing. DreamMaker compilation and live server tests were not run.

@@ -69,8 +69,14 @@
 /turf/open/Destroy()
 	if(active_hotspot)
 		QDEL_NULL(active_hotspot)
-	// Adds the adjacent turfs to the current atmos processing
-	for(var/near_turf in atmos_adjacent_turfs)
+	// Remove this turf from all atmosphere queues before ChangeTurf replaces it.
+	SSair.adjacent_rebuild -= src
+	SSair.active_super_conductivity -= src
+	SSair.remove_from_active(src)
+	// Adds surviving adjacent turfs to the current atmos processing.
+	for(var/turf/near_turf as anything in atmos_adjacent_turfs)
+		if(!near_turf || QDELETED(near_turf))
+			continue
 		SSair.add_to_active(near_turf)
 	return ..()
 
@@ -203,25 +209,25 @@
 	var/last_share = our_air.last_share;\
 	max_share = max(last_share, max_share);\
 	if(last_share > MINIMUM_AIR_TO_SUSPEND){\
-		our_excited_group.reset_cooldowns();\
+		if(our_excited_group && !QDELETED(our_excited_group)) our_excited_group.reset_cooldowns();\
 		cached_ticker = 0;\
-		enemy_tile.significant_share_ticker = 0;\
+		if(enemy_tile && !QDELETED(enemy_tile)) enemy_tile.significant_share_ticker = 0;\
 	} else if(last_share > MINIMUM_MOLES_DELTA_TO_MOVE) {\
-		our_excited_group.dismantle_cooldown = 0;\
+		if(our_excited_group && !QDELETED(our_excited_group)) our_excited_group.dismantle_cooldown = 0;\
 		cached_ticker = 0;\
-		enemy_tile.significant_share_ticker = 0;\
+		if(enemy_tile && !QDELETED(enemy_tile)) enemy_tile.significant_share_ticker = 0;\
 	}
 #else
 #define LAST_SHARE_CHECK \
 	var/last_share = our_air.last_share;\
 	if(last_share > MINIMUM_AIR_TO_SUSPEND){\
-		our_excited_group.reset_cooldowns();\
+		if(our_excited_group && !QDELETED(our_excited_group)) our_excited_group.reset_cooldowns();\
 		cached_ticker = 0;\
-		enemy_tile.significant_share_ticker = 0;\
+		if(enemy_tile && !QDELETED(enemy_tile)) enemy_tile.significant_share_ticker = 0;\
 	} else if(last_share > MINIMUM_MOLES_DELTA_TO_MOVE) {\
-		our_excited_group.dismantle_cooldown = 0;\
+		if(our_excited_group && !QDELETED(our_excited_group)) our_excited_group.dismantle_cooldown = 0;\
 		cached_ticker = 0;\
-		enemy_tile.significant_share_ticker = 0;\
+		if(enemy_tile && !QDELETED(enemy_tile)) enemy_tile.significant_share_ticker = 0;\
 	}
 #endif
 #ifdef TRACK_MAX_SHARE
@@ -229,20 +235,20 @@
 	var/last_share = our_air.last_share;\
 	max_share = max(last_share, max_share);\
 	if(last_share > MINIMUM_AIR_TO_SUSPEND){\
-		our_excited_group.reset_cooldowns();\
+		if(our_excited_group && !QDELETED(our_excited_group)) our_excited_group.reset_cooldowns();\
 		cached_ticker = 0;\
 	} else if(last_share > MINIMUM_MOLES_DELTA_TO_MOVE) {\
-		our_excited_group.dismantle_cooldown = 0;\
+		if(our_excited_group && !QDELETED(our_excited_group)) our_excited_group.dismantle_cooldown = 0;\
 		cached_ticker = 0;\
 	}
 #else
 #define PLANET_SHARE_CHECK \
 	var/last_share = our_air.last_share;\
 	if(last_share > MINIMUM_AIR_TO_SUSPEND){\
-		our_excited_group.reset_cooldowns();\
+		if(our_excited_group && !QDELETED(our_excited_group)) our_excited_group.reset_cooldowns();\
 		cached_ticker = 0;\
 	} else if(last_share > MINIMUM_MOLES_DELTA_TO_MOVE) {\
-		our_excited_group.dismantle_cooldown = 0;\
+		if(our_excited_group && !QDELETED(our_excited_group)) our_excited_group.dismantle_cooldown = 0;\
 		cached_ticker = 0;\
 	}
 #endif
@@ -251,6 +257,8 @@
 	SSair.remove_from_active(src)
 
 /turf/open/process_cell(fire_count)
+	if(QDELETED(src) || !air)
+		return
 	if(archived_cycle < fire_count) //archive self if not already done
 		LINDA_CYCLE_ARCHIVE(src)
 
@@ -272,6 +280,8 @@
 	#endif
 
 	for(var/turf/open/enemy_tile as anything in adjacent_turfs)
+		if(!enemy_tile || QDELETED(enemy_tile) || !enemy_tile.air)
+			continue
 		#ifdef UNIT_TESTS
 		if(!istype(enemy_tile))
 			stack_trace("closed turf inside of adjacent turfs")
@@ -298,7 +308,7 @@
 		//If we are both in an excited group, and you're active, share
 		//If we pass compare, and if we're not already both in a group, lets join up
 		//If we both pass compare, add to active and share
-		if(our_excited_group && enemy_excited_group)
+		if(our_excited_group && !QDELETED(our_excited_group) && enemy_excited_group && !QDELETED(enemy_excited_group))
 			if(our_excited_group != enemy_excited_group)
 				//combine groups (this also handles updating the excited_group var of all involved turfs)
 				our_excited_group.merge_groups(enemy_excited_group)
@@ -346,6 +356,8 @@
 			PLANET_SHARE_CHECK
 
 	for(var/turf/open/enemy_tile as anything in share_end)
+		if(!enemy_tile || QDELETED(enemy_tile) || !enemy_tile.air)
+			continue
 		var/datum/gas_mixture/enemy_mix = enemy_tile.air
 		archive()
 		// We share 100% of our mix in this step. Let's jive
@@ -359,7 +371,7 @@
 			enemy_tile.consider_pressure_difference(src, difference)
 
 	var/reacting = our_air.react(src)
-	if(our_excited_group)
+	if(our_excited_group && !QDELETED(our_excited_group))
 		our_excited_group.turf_reactions |= reacting //Adds the flag to turf_reactions so excited groups can check for them before dismantling.
 
 	update_visuals()

@@ -481,6 +481,8 @@ SUBSYSTEM_DEF(air)
 
 ///Removes a turf from processing, and causes its excited group to clean up so things properly adapt to the change
 /datum/controller/subsystem/air/proc/remove_from_active(turf/open/T)
+	if(!T)
+		return
 	active_turfs -= T
 	if(currentpart == SSAIR_ACTIVETURFS)
 		currentrun -= T
@@ -489,7 +491,7 @@ SUBSYSTEM_DEF(air)
 	#endif
 	if(istype(T))
 		T.excited = FALSE
-		if(T.excited_group)
+		if(T.excited_group && !QDELETED(T.excited_group))
 			//If this fires during active turfs it'll cause a slight removal of active turfs, as they breakdown if they have no excited group
 			//The group also expands by a tile per rebuild on each edge, suffering
 			T.excited_group.garbage_collect() //Kill the excited group, it'll reform on its own later
