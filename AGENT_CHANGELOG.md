@@ -107,3 +107,18 @@ This file is the shared handoff ledger for AI-assisted work in this repository. 
   - `code/modules/atmospherics/environmental/LINDA_turf_tile.dm`
   - `AGENT_CHANGELOG.md`
 - **Verification:** Confirmed the remaining Arena chat call sites and LINDA group-reference flow at source level. DreamMaker compilation and live server tests were not run.
+
+
+### ArenaRedux: 100-HP fighters, slip protection, timed dropped guns, blood-loss kits, and revolver class
+
+- **Branch:** `ArenaRedux`
+- **Changes:**
+  - Enforced a 100-point maximum/current health pool on every spawned Arena body, including CTF respawns.
+  - Kept the existing TeamFight Z-impact exception and added a separate synchronous slip context, so routine sliding knockdowns do not trigger elimination. Combat knockdowns remain lethal.
+  - Added a 60-second cleanup timer to Arena-issued guns when dropped. Picking a gun up or putting it into storage cancels the timer; dropping it again starts a fresh interval.
+  - Delete issued loadout guns immediately when their owner dies. The existing full-kit cleanup on class change remains unchanged.
+  - Added one `/obj/item/reagent_containers/hypospray/medipen/blood_loss` to every existing kit and the new Revolver kit.
+  - Added a .38 Nova Revolver class, two reserve stacks of .38 ammunition, red/blue outfit variants, and the class-picker entry.
+- **Files:** `_horizon/code/__DEFINES/arena.dm`, `_horizon/code/modules/arena/arena_loadouts.dm`, `_horizon/code/modules/arena/arena_match.dm`, `_horizon/code/modules/arena/arena_player.dm`, `_horizon/code/modules/arena/arena_subsystem.dm`, `AGENT_CHANGELOG.md`.
+- **Verification:** GitHub source anchors and referenced type paths were checked. DreamMaker compilation and live in-game tests were not run.
+- **Follow-up:** Verify that human fighters spawn at 100 health; test slip knockdowns on slick floors, Z-level falls, dropped-gun pickup/re-drop timers, gun cleanup on death, and Revolver equipment on both teams.

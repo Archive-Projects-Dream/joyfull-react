@@ -10,6 +10,7 @@
 /// Keeps Arena gun handling familiar while restricting its projectiles to current Arena fighters.
 /// Unlike /datum/element/ctf_weapon, this element never replenishes fired ammunition.
 /datum/element/arena_weapon
+	var/drop_cleanup_timer
 
 /datum/element/arena_weapon/Attach(datum/target)
 	. = ..()
@@ -23,11 +24,35 @@
 		casing.AddElement(/datum/element/arena_casing)
 	gun.chambered?.AddElement(/datum/element/arena_casing)
 	RegisterSignal(gun, COMSIG_PROJECTILE_BEFORE_FIRE, PROC_REF(on_before_fire))
+	RegisterSignal(gun, COMSIG_ITEM_DROPPED, PROC_REF(on_weapon_dropped))
+	RegisterSignal(gun, COMSIG_MOVABLE_MOVED, PROC_REF(on_weapon_moved))
 	gun.update_appearance()
 
 /datum/element/arena_weapon/Detach(datum/source)
-	UnregisterSignal(source, COMSIG_PROJECTILE_BEFORE_FIRE)
+	UnregisterSignal(source, list(COMSIG_PROJECTILE_BEFORE_FIRE, COMSIG_ITEM_DROPPED, COMSIG_MOVABLE_MOVED))
+	if(drop_cleanup_timer)
+		deltimer(drop_cleanup_timer)
+		drop_cleanup_timer = null
 	return ..()
+
+/datum/element/arena_weapon/proc/on_weapon_dropped(obj/item/gun/source)
+	SIGNAL_HANDLER
+	if(drop_cleanup_timer)
+		deltimer(drop_cleanup_timer)
+	drop_cleanup_timer = addtimer(CALLBACK(src, PROC_REF(delete_if_still_dropped), WEAKREF(source)), ARENA_WEAPON_DROP_TIMEOUT, TIMER_STOPPABLE)
+
+/datum/element/arena_weapon/proc/on_weapon_moved(obj/item/gun/source)
+	SIGNAL_HANDLER
+	// Picking the gun up or putting it into storage cancels the floor timer.
+	if(!isturf(source.loc) && drop_cleanup_timer)
+		deltimer(drop_cleanup_timer)
+		drop_cleanup_timer = null
+
+/datum/element/arena_weapon/proc/delete_if_still_dropped(datum/weakref/weapon_ref)
+	drop_cleanup_timer = null
+	var/obj/item/gun/dropped_weapon = weapon_ref.resolve()
+	if(!QDELETED(dropped_weapon) && isturf(dropped_weapon.loc))
+		qdel(dropped_weapon)
 
 /datum/element/arena_weapon/proc/on_before_fire(obj/item/gun/source, obj/projectile/projectile, atom/original)
 	SIGNAL_HANDLER
@@ -147,7 +172,7 @@
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/assault_545/ak
 	suit = /obj/item/clothing/suit/armor/vest/marine/arena
 	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/a545 = 2, /obj/item/grenade/smokebomb = 1)
+	belt_contents = list(/obj/item/ammo_box/magazine/a545 = 2, /obj/item/grenade/smokebomb = 1, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
 	icon_state = "ctf_rifleman"
 	class_description = "Assault: medium armor and helmet, two spare 5.45 magazines, and one smoke grenade. A balanced all-rounder."
 
@@ -156,7 +181,7 @@
 	primary_weapon = /obj/item/gun/ballistic/shotgun/hd_gun/bulldog/arena
 	suit = /obj/item/clothing/suit/armor/riot/arena
 	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/m12g = 2)
+	belt_contents = list(/obj/item/ammo_box/magazine/m12g = 2, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
 	icon_state = "ctf_assaulter"
 	class_description = "Breacher: heavy anti-melee armor and helmet with two spare 12-gauge drums. Extremely strong up close, limited at range and on ammunition."
 
@@ -165,7 +190,7 @@
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/svd
 	suit = /obj/item/clothing/suit/armor/bulletproof/arena
 	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/a762svd = 2, /obj/item/grenade/smokebomb = 1)
+	belt_contents = list(/obj/item/ammo_box/magazine/a762svd = 2, /obj/item/grenade/smokebomb = 1, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
 	icon_state = "ctf_marksman"
 	class_description = "Marksman: strong bullet protection and helmet, two spare 7.62 magazines, and smoke for repositioning. Less forgiving at close range."
 
@@ -174,7 +199,7 @@
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/smg/ppsh
 	suit = /obj/item/clothing/suit/armor/vest/alt/arena
 	head = null
-	belt_contents = list(/obj/item/ammo_box/magazine/ppsh9mm = 3, /obj/item/grenade/flashbang = 1)
+	belt_contents = list(/obj/item/ammo_box/magazine/ppsh9mm = 3, /obj/item/grenade/flashbang = 1, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
 	icon_state = "ctf_rifleman"
 	class_description = "Assault SMG: light armor, no helmet, three spare 9mm magazines, and one flashbang. Mobile, but vulnerable."
 
@@ -183,7 +208,7 @@
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/g36
 	suit = /obj/item/clothing/suit/armor/vest/marine/pmc/arena
 	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/a556g36 = 2, /obj/item/grenade/frag = 1)
+	belt_contents = list(/obj/item/ammo_box/magazine/a556g36 = 2, /obj/item/grenade/frag = 1, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
 	icon_state = "ctf_rifleman"
 	class_description = "Rifleman: PMC armor and helmet, two spare 5.56 magazines, and one fragmentation grenade. Versatile, but has less sustained ammunition."
 
@@ -192,9 +217,19 @@
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/smg/solitario
 	suit = /obj/item/clothing/suit/armor/vest/old/arena
 	head = null
-	belt_contents = list(/obj/item/ammo_box/magazine/hksmg22lr = 4, /obj/item/grenade/smokebomb = 1)
+	belt_contents = list(/obj/item/ammo_box/magazine/hksmg22lr = 4, /obj/item/grenade/smokebomb = 1, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
 	icon_state = "ctf_rifleman"
 	class_description = "Scout: minimal armor, no helmet, four spare .22 LR magazines, and smoke. High mobility and ammunition, low protection and stopping power."
+
+/datum/outfit/arena/loadout/revolver
+	name = "Revolver"
+	primary_weapon = /obj/item/gun/ballistic/revolver/hd_gun/nova
+	suit = /obj/item/clothing/suit/armor/vest/alt/arena
+	head = /obj/item/clothing/head/helmet/marine
+	suit_store = null
+	belt_contents = list(/obj/item/ammo_box/magazine/ammo_stack/c38/loaded = 2, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
+	icon_state = "ctf_marksman"
+	class_description = "Revolver: a .38-caliber primary with two reserve ammunition stacks, light armor, and a blood-loss autoinjector."
 
 // Red team outfit paths.
 /datum/outfit/arena/red/ak
@@ -221,6 +256,10 @@
 	parent_type = /datum/outfit/arena/loadout/solitario
 	uniform = /obj/item/clothing/under/color/red
 
+/datum/outfit/arena/red/revolver
+	parent_type = /datum/outfit/arena/loadout/revolver
+	uniform = /obj/item/clothing/under/color/red
+
 // Blue team outfit paths.
 /datum/outfit/arena/blue/ak
 	parent_type = /datum/outfit/arena/loadout/ak
@@ -244,6 +283,10 @@
 
 /datum/outfit/arena/blue/solitario
 	parent_type = /datum/outfit/arena/loadout/solitario
+	uniform = /obj/item/clothing/under/color/blue
+
+/datum/outfit/arena/blue/revolver
+	parent_type = /datum/outfit/arena/loadout/revolver
 	uniform = /obj/item/clothing/under/color/blue
 
 // MARK: TeamFight loadout beacons. CTF maps keep their existing CTF controllers.

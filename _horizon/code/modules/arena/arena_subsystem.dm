@@ -21,6 +21,7 @@ SUBSYSTEM_DEF(arena)
 		"ppsh" = "PPSh",
 		"g36" = "G36",
 		"solitario" = "Solitario",
+		"revolver" = "Revolver",
 	)
 	/// The round that is played now
 	var/datum/arena_match/match

@@ -150,6 +150,11 @@
 	var/mob/living/carbon/human/body = (template.mode == ARENA_MODE_CTF) ? spawn_ctf_body(player, player_client) : spawn_fighter(player, player_client)
 	if(!body)
 		return
+	// Arena fighters use a 100-point health pool; this applies to TeamFight and every CTF respawn.
+	body.maxHealth = ARENA_FIGHTER_MAX_HEALTH
+	body.health = ARENA_FIGHTER_MAX_HEALTH
+	// Snapshot every issued item, including nested belt contents and guns that may later be dropped.
+	player.loadout_items = body.get_all_gear(INCLUDE_ACCESSORIES, recursive = TRUE)
 	// Arena fighters keep normal gravity even on maps with zero-gravity or space areas.
 	body.AddElement(/datum/element/forced_gravity, STANDARD_GRAVITY, TRUE, TRUE)
 	body.refresh_gravity()
@@ -343,6 +348,8 @@
 // distinguish a landing from a combat knockdown without changing normal stun rules.
 /mob/living
 	var/arena_fall_impact = FALSE
+	/// True only while a TeamFight player is resolving an ordinary slip-induced knockdown.
+	var/arena_slipping = FALSE
 
 /mob/living/onZImpact(turf/impacted_turf, levels, impact_flags = NONE)
 	var/datum/arena_match/current_match = SSarena.match
@@ -354,11 +361,23 @@
 	arena_fall_impact = was_arena_fall_impact
 	return .
 
+/mob/living/carbon/slip(knockdown_amount, obj/slipped_on, lube_flags, paralyze, daze, force_drop = FALSE)
+	var/datum/arena_player/arena_player
+	if(SSarena && SSarena.mode_active && SSarena.match?.template.mode == ARENA_MODE_TEAMFIGHT)
+		arena_player = SSarena.get_player(ckey)
+	if(!arena_player || arena_player.body != src)
+		return ..()
+	var/was_arena_slipping = arena_slipping
+	arena_slipping = TRUE
+	. = ..()
+	arena_slipping = was_arena_slipping
+	return .
+
 // MARK: Kills
 /// A knockdown is an elimination in Team Fight; CTF owns its own knockdown/respawn rules.
 /datum/arena_match/proc/on_body_knockdown(mob/living/source, amount)
 	SIGNAL_HANDLER
-	if(source.arena_fall_impact)
+	if(source.arena_fall_impact || source.arena_slipping)
 		return
 	if(stage != ARENA_STAGE_ACTIVE || template.mode == ARENA_MODE_CTF || amount <= 0 || source.stat == DEAD)
 		return
@@ -395,6 +414,7 @@
 	var/datum/arena_player/victim = owners[source]
 	if(!victim)
 		return
+	victim.clear_loadout_weapons()
 	UnregisterSignal(source, list(COMSIG_LIVING_DEATH, COMSIG_LIVING_STATUS_KNOCKDOWN))
 	if(stage != ARENA_STAGE_ACTIVE)
 		return

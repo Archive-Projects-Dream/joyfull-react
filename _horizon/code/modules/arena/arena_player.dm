@@ -31,6 +31,12 @@
 			qdel(loadout_item)
 	loadout_items = list()
 
+/datum/arena_player/proc/clear_loadout_weapons()
+	for(var/obj/item/gun/weapon as anything in loadout_items.Copy())
+		loadout_items -= weapon
+		if(!QDELETED(weapon))
+			qdel(weapon)
+
 /datum/arena_player/proc/get_client()
 	return GLOB.directory[ckey]
 
