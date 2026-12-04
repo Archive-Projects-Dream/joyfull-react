@@ -720,6 +720,9 @@ function StatsPanel({
           value={`${ss.adminReadyCount} / ${ss.adminCount}`}
         />
       </div>
+      <div className="lobby__stats-build-label">
+        Development Build: 26-КГ-0-825
+      </div>
 
       <StartNowButton
         visible={!!ss.canStartNow && pregame}
