@@ -12,6 +12,8 @@
 	var/round_number = 0
 	/// The body in the current round, null when the player waits as a ghost
 	var/mob/living/carbon/human/body
+	/// References to gear issued by the current class, including weapons dropped on the floor.
+	var/list/loadout_items = list()
 
 /datum/arena_player/New(client/owner, team)
 	ckey = owner?.ckey
@@ -21,6 +23,13 @@
 /datum/arena_player/Destroy()
 	body = null
 	return ..()
+
+/// Deletes every item issued by the previous class, even if the player already dropped it.
+/datum/arena_player/proc/clear_loadout_items()
+	for(var/obj/item/loadout_item as anything in loadout_items)
+		if(!QDELETED(loadout_item))
+			qdel(loadout_item)
+	loadout_items = list()
 
 /datum/arena_player/proc/get_client()
 	return GLOB.directory[ckey]

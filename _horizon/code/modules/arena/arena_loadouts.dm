@@ -19,7 +19,6 @@
 	gun.safety_flags &= ~GUN_SAFETY_ENABLED
 	for(var/datum/action/item_action/toggle_safety/safety_action in gun.actions)
 		safety_action.update_icon()
-	gun.AddElement(/datum/element/delete_on_drop)
 	for(var/obj/item/ammo_casing/casing as anything in gun.magazine?.ammo_list())
 		casing.AddElement(/datum/element/arena_casing)
 	gun.chambered?.AddElement(/datum/element/arena_casing)

@@ -205,8 +205,11 @@
 	return get_turf(spawn_point)
 
 /datum/arena_match/proc/equip_class(datum/arena_player/player, mob/living/carbon/human/body)
+	// Remove the last kit from the body and from the map, including any guns that were dropped.
+	player.clear_loadout_items()
 	body.delete_equipment()
 	body.equipOutfit(arena_class_outfit(player.class, player.team))
+	player.loadout_items = body.get_all_gear(INCLUDE_ACCESSORIES, recursive = TRUE)
 
 /// The player picked another class: in the preparation, or at the beacon in CTF
 /datum/arena_match/proc/change_class(datum/arena_player/player)
@@ -336,10 +339,27 @@
 			return TRUE
 	return FALSE
 
+// Arena-only context flag: Knockdown() is synchronous, so the TeamFight kill handler can
+// distinguish a landing from a combat knockdown without changing normal stun rules.
+/mob/living
+	var/arena_fall_impact = FALSE
+
+/mob/living/onZImpact(turf/impacted_turf, levels, impact_flags = NONE)
+	var/datum/arena_match/current_match = SSarena.match
+	if(!current_match || current_match.template.mode != ARENA_MODE_TEAMFIGHT || !current_match.owners[src])
+		return ..()
+	var/was_arena_fall_impact = arena_fall_impact
+	arena_fall_impact = TRUE
+	. = ..()
+	arena_fall_impact = was_arena_fall_impact
+	return .
+
 // MARK: Kills
 /// A knockdown is an elimination in Team Fight; CTF owns its own knockdown/respawn rules.
 /datum/arena_match/proc/on_body_knockdown(mob/living/source, amount)
 	SIGNAL_HANDLER
+	if(source.arena_fall_impact)
+		return
 	if(stage != ARENA_STAGE_ACTIVE || template.mode == ARENA_MODE_CTF || amount <= 0 || source.stat == DEAD)
 		return
 	source.death()
