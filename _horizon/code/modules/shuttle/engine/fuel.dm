@@ -60,7 +60,11 @@
 /obj/machinery/power/shuttle_engine/ship/fueled/burn_engine(percentage = 100)
 	. = ..()
 	var/to_use = fuel_use * (percentage / 100)
-	return consume_fuel(to_use) / to_use * engine_power //This proc returns how much was actually burned, so let's use that and multiply it by the thrust (engine_power) to get all the thrust we CAN give.
+	if(to_use <= 0)
+		return 0
+	// consume_fuel() returns how much fuel was actually burned, so the thrust is scaled by the share of the burn we could fuel.
+	// Scaled by the burn percentage too, like the electric engine, so both return the thrust of the burn that really happened.
+	return consume_fuel(to_use) / to_use * (percentage / 100) * engine_power
 
 ///Returns how much fuel we have left
 /obj/machinery/power/shuttle_engine/ship/fueled/return_fuel()

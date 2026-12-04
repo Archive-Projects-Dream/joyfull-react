@@ -25,10 +25,10 @@
 	///The icon when the machine is closed, but NOT active.
 	var/icon_state_off = "burst_plasma_off"
 
-/obj/machinery/power/shuttle_engine/ship/Initialize()
+/obj/machinery/power/shuttle_engine/ship/Initialize(mapload)
 	. = ..()
-
 	update_engine()
+	update_appearance(UPDATE_ICON)
 
 /**
   * Uses up a specified percentage of the fuel cost, and returns the amount of thrust if successful.
@@ -70,19 +70,6 @@
 		icon_state = icon_state_closed
 	else
 		icon_state = icon_state_off
-
-/obj/machinery/power/shuttle_engine/ship/Initialize(mapload)
-	. = ..()
-	update_appearance(UPDATE_ICON)
-
-/obj/machinery/power/shuttle_engine/connect_to_shuttle(mapload, obj/docking_port/mobile/port, obj/docking_port/stationary/dock)
-	port.engine_list |= src
-
-/obj/machinery/power/shuttle_engine/Destroy()
-	var/obj/docking_port/mobile/M = SSshuttle.get_containing_shuttle(src)
-	if(M)
-		M.engine_list -= src
-	return ..()
 
 /obj/machinery/power/shuttle_engine/ship/attack_hand(mob/living/user, list/modifiers)
 	. = ..()
