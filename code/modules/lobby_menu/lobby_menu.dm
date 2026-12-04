@@ -317,6 +317,7 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 		"adminReadyCount" = SSticker.total_admins_ready,
 		"adminCount" = length(GLOB.admins),
 		"mapName" = SSmapping.current_map?.map_name || "Loading...",
+		"buildVersion" = CONFIG_GET(string/horizon_build_version),
 		"shiftTime" = (SSticker.round_start_time == 0) ? "Pre-Game" : round_timestamp(),
 		"isAdmin" = !isnull(client?.holder),
 		"canStartNow" = check_rights_for(client, R_SERVER),

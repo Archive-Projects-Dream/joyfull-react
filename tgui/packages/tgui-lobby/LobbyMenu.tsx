@@ -32,6 +32,7 @@ export type ServerState = {
   adminReadyCount: number;
   adminCount: number;
   mapName: string;
+  buildVersion: string;
   shiftTime: string;
   isAdmin: boolean;
   canStartNow: boolean;
@@ -721,7 +722,7 @@ function StatsPanel({
         />
       </div>
       <div className="lobby__stats-build-label">
-        Development Build: 26-КГ-0-825
+        Development Build: {ss.buildVersion}
       </div>
 
       <StartNowButton

@@ -39,6 +39,10 @@
 /// station name (the name of the station in-game)
 /datum/config_entry/string/stationname
 
+/// Horizon-Dream development build displayed in the lobby.
+/datum/config_entry/string/horizon_build_version
+	default = "Unknow"
+
 /// Countdown between lobby and the round starting.
 /datum/config_entry/number/lobby_countdown
 	default = 120

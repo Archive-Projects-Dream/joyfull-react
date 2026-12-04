@@ -27,6 +27,9 @@ $include map_vote.txt
 ## Station name: The name of the station as it is referred to in-game. If commented out, the game will generate a random name instead.
 STATIONNAME Space Station 13
 
+## Horizon-Dream development build displayed in the lobby. Update this value for each build.
+HORIZON_BUILD_VERSION 26-КГ-1-956
+
 ## Put on byond hub: Uncomment this to put your server on the byond hub.
 #HUB
 

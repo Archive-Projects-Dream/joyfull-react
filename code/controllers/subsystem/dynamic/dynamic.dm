@@ -306,8 +306,6 @@ SUBSYSTEM_DEF(dynamic)
 	return picked_rulesets
 
 /datum/controller/subsystem/dynamic/proc/get_advisory_report()
-	if(!current_tier)
-		return null
 	var/shown_tier = current_tier.tier
 	if(prob(10))
 		shown_tier = pick(list(DYNAMIC_TIER_LOW, DYNAMIC_TIER_LOWMEDIUM, DYNAMIC_TIER_MEDIUMHIGH, DYNAMIC_TIER_HIGH) - current_tier.tier)
