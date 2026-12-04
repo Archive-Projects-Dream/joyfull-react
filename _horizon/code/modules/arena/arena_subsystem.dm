@@ -122,6 +122,7 @@ SUBSYSTEM_DEF(arena)
 	update_round_timer()
 	update_ctf_respawn_timers()
 	process_music()
+	process_casings()
 	if(series_over)
 		return
 	if(match)

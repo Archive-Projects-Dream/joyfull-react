@@ -21,8 +21,8 @@
 		safety_action.update_icon()
 	gun.AddElement(/datum/element/delete_on_drop)
 	for(var/obj/item/ammo_casing/casing as anything in gun.magazine?.ammo_list())
-		casing.AddElement(/datum/element/delete_on_drop)
-	gun.chambered?.AddElement(/datum/element/delete_on_drop)
+		casing.AddElement(/datum/element/arena_casing)
+	gun.chambered?.AddElement(/datum/element/arena_casing)
 	RegisterSignal(gun, COMSIG_PROJECTILE_BEFORE_FIRE, PROC_REF(on_before_fire))
 	gun.update_appearance()
 
@@ -66,6 +66,53 @@
 	. = ..()
 	allowed += /obj/item/gun/ballistic/automatic/pistol
 
+/// A spent casing stays on the floor for a while and then goes. The casings are not timed one by one: SSarena keeps them in a queue, see track_casing()
+/datum/element/arena_casing
+
+/datum/element/arena_casing/Attach(datum/target)
+	. = ..()
+	if(!istype(target, /obj/item/ammo_casing))
+		return ELEMENT_INCOMPATIBLE
+	RegisterSignal(target, COMSIG_CASING_EJECTED, PROC_REF(on_ejected))
+
+/datum/element/arena_casing/Detach(datum/source)
+	UnregisterSignal(source, COMSIG_CASING_EJECTED)
+	return ..()
+
+/datum/element/arena_casing/proc/on_ejected(obj/item/ammo_casing/source)
+	SIGNAL_HANDLER
+	SSarena.track_casing(source)
+
+/datum/controller/subsystem/arena
+	/// Casings on the floor -> world.time when they go. The lifetime is the same for all of them, so the oldest is always the first
+	var/list/casing_queue = list()
+
+/// The casing waits in the queue. If there are too many of them, the oldest goes at once
+/datum/controller/subsystem/arena/proc/track_casing(obj/item/ammo_casing/casing)
+	if(casing_queue[casing])
+		return
+	RegisterSignal(casing, COMSIG_QDELETING, PROC_REF(forget_casing))
+	casing_queue[casing] = world.time + ARENA_CASING_LIFETIME
+	while(length(casing_queue) > ARENA_CASING_LIMIT)
+		var/obj/item/ammo_casing/oldest = casing_queue[1]
+		forget_casing(oldest)
+		qdel(oldest)
+
+/datum/controller/subsystem/arena/proc/forget_casing(obj/item/ammo_casing/casing)
+	SIGNAL_HANDLER
+	casing_queue -= casing
+	UnregisterSignal(casing, COMSIG_QDELETING)
+
+/datum/controller/subsystem/arena/proc/process_casings()
+	while(length(casing_queue))
+		var/obj/item/ammo_casing/oldest = casing_queue[1]
+		if(casing_queue[oldest] > world.time)
+			return
+		forget_casing(oldest)
+		// Somebody who took the casing with them is not litter
+		if(isturf(oldest.loc))
+			qdel(oldest)
+
 /// Shared Arena outfit base. Every loadout gets a real ballistic weapon and a belt of spare magazines.
 /datum/outfit/arena
 	name = "Arena fighter"
@@ -89,11 +136,11 @@
 	var/obj/item/gun/ballistic/primary = new primary_weapon(user)
 	primary.AddElement(/datum/element/arena_weapon)
 	user.put_in_hands(primary)
-	// The spare magazines are cleaned up like the loaded one: spent casings and dropped magazines must not pile up on the floor
+	// The spare magazines are cleaned up like the loaded one: dropped magazines go at once, spent casings stay for a while
 	for(var/obj/item/ammo_box/magazine/spare in user.belt?.contents)
 		spare.AddElement(/datum/element/delete_on_drop)
 		for(var/obj/item/ammo_casing/casing as anything in spare.ammo_list())
-			casing.AddElement(/datum/element/delete_on_drop)
+			casing.AddElement(/datum/element/arena_casing)
 
 // Loadout definitions shared between the Red and Blue variants.
 /datum/outfit/arena/loadout/ak

@@ -44,6 +44,10 @@
 #define ARENA_MUSIC_BASE_VOLUME 35
 #define ARENA_MUSIC_CROSSFADE_TIME (3 SECONDS)
 
+/// Spent casings stay on the floor this long, and no more than the limit of them at the same time
+#define ARENA_CASING_LIFETIME (20 SECONDS)
+#define ARENA_CASING_LIMIT 150
+
 #define ARENA_TRAIT "arena"
 
 /// from /datum/ctf_controller/victory(): (winning_team)
