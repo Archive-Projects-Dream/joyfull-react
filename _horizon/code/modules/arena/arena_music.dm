@@ -138,7 +138,7 @@
 	listener.arena_music_revision = music_revision
 	if(listener.arena_music_notified_track != music_track_title)
 		if(listener.mob)
-			to_chat(listener.mob, span_info("♪ Now playing: [music_track_title]"))
+			to_chat(listener.mob, span_info("♪ Now playing: [music_track_title]"), type = MESSAGE_TYPE_INFO)
 		listener.arena_music_notified_track = music_track_title
 
 /datum/controller/subsystem/arena/proc/finish_music_transition()

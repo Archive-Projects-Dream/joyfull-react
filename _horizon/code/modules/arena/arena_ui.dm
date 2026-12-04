@@ -146,7 +146,7 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 	set category = "OOC"
 	set desc = "Show the score and the K/D of the arena."
 	if(!SSarena.mode_active)
-		to_chat(src, span_warning("The arena mode is not running."))
+		to_chat(src, span_warning("The arena mode is not running."), type = MESSAGE_TYPE_INFO)
 		return
 	GLOB.arena_scoreboard.ui_interact(mob)
 
@@ -216,7 +216,7 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 	set category = "Ghost"
 	set desc = "Choose a team and a class in the arena."
 	if(!SSarena.mode_active)
-		to_chat(src, span_warning("The arena mode is not running."))
+		to_chat(src, span_warning("The arena mode is not running."), type = MESSAGE_TYPE_INFO)
 		return
 	SSarena.open_menu(src)
 

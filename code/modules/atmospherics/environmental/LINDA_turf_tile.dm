@@ -317,7 +317,13 @@
 			should_share_air = TRUE
 		else if(our_air.compare(enemy_air, /*cmp_archive = */ TRUE)) //Lets see if you're up for it
 			SSair.add_to_active(enemy_tile) //Add yourself young man
-			var/datum/excited_group/existing_group = (our_excited_group && !QDELETED(our_excited_group)) ? our_excited_group : ((enemy_excited_group && !QDELETED(enemy_excited_group)) ? enemy_excited_group : new)
+			var/datum/excited_group/existing_group
+			if(our_excited_group && !QDELETED(our_excited_group))
+				existing_group = our_excited_group
+			else if(enemy_excited_group && !QDELETED(enemy_excited_group))
+				existing_group = enemy_excited_group
+			else
+				existing_group = new
 			if(!our_excited_group || QDELETED(our_excited_group))
 				existing_group.add_turf(src)
 			if(!enemy_excited_group || QDELETED(enemy_excited_group))
@@ -376,7 +382,7 @@
 
 	update_visuals()
 	if(!consider_superconductivity(starting = TRUE) && !active_hotspot && !(reacting & (REACTING | STOP_REACTIONS)))
-		if(!our_excited_group) //If nothing of interest is happening, kill the active turf
+		if(!our_excited_group || QDELETED(our_excited_group)) //If nothing of interest is happening, kill the active turf
 			SSair.remove_from_active(src) //This will kill any connected excited group, be careful (This broke atmos for 4 years)
 		if(cached_ticker > EXCITED_GROUP_DISMANTLE_CYCLES) //If you're stalling out, take a rest
 			SSair.sleep_active_turf(src)

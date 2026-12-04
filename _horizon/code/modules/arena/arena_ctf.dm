@@ -12,7 +12,7 @@
 		return FALSE
 	var/datum/arena_player/player = SSarena.get_player(user.ckey)
 	if(!player || arena_ctf_team(player.team) != team)
-		to_chat(user, span_warning("Pick your equipment at the beacon of your own team."))
+		to_chat(user, span_warning("Pick your equipment at the beacon of your own team."), type = MESSAGE_TYPE_INFO)
 		return FALSE
 	var/list/choices = list()
 	var/list/class_ids = list()
@@ -29,16 +29,16 @@
 		return FALSE
 	if(isobserver(user))
 		player.class = class_ids[choice]
-		to_chat(user, span_notice("You will respawn with [choice]."))
+		to_chat(user, span_notice("You will respawn with [choice]."), type = MESSAGE_TYPE_INFO)
 		return TRUE
 	if(player.body != user || user.stat == DEAD)
 		return FALSE
 	if(locate(/obj/item/ctf_flag) in user.get_all_contents())
-		to_chat(user, span_warning("Drop the flag first."))
+		to_chat(user, span_warning("Drop the flag first."), type = MESSAGE_TYPE_INFO)
 		return FALSE
 	player.class = class_ids[choice]
 	SSarena.match?.change_class(player)
-	to_chat(user, span_notice("You take the [choice] equipment."))
+	to_chat(user, span_notice("You take the [choice] equipment."), type = MESSAGE_TYPE_INFO)
 	return TRUE
 
 // MARK: Respawn countdown

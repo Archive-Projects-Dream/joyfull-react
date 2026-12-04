@@ -92,3 +92,18 @@ This file is the shared handoff ledger for AI-assisted work in this repository. 
   - This prevents a qdeleted group datum from being reused when adjacent turfs are replaced during Arena map rotation.
 - **Files:** `code/modules/atmospherics/environmental/LINDA_turf_tile.dm`, `AGENT_CHANGELOG.md`.
 - **Verification:** Re-read the modified macro and adjacent/deferred sharing paths on GitHub. DreamMaker compilation and live server tests were not run.
+### Complete Arena Info routing and LINDA group selection guard
+
+- **Branch:** `ArenaRedux`
+- **Changes:**
+  - Routed the remaining Arena CTF beacon, TeamFight loadout, UI warning, and music-track chat messages to the Info tab.
+  - Replaced the compact excited-group ternary with explicit live-datum checks before reusing a group reference.
+  - Guarded the final LINDA idle-turf check against a deleted excited group.
+- **Files:**
+  - `_horizon/code/modules/arena/arena_ctf.dm`
+  - `_horizon/code/modules/arena/arena_loadouts.dm`
+  - `_horizon/code/modules/arena/arena_music.dm`
+  - `_horizon/code/modules/arena/arena_ui.dm`
+  - `code/modules/atmospherics/environmental/LINDA_turf_tile.dm`
+  - `AGENT_CHANGELOG.md`
+- **Verification:** Confirmed the remaining Arena chat call sites and LINDA group-reference flow at source level. DreamMaker compilation and live server tests were not run.

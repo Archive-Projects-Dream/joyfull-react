@@ -285,7 +285,7 @@
 		return FALSE
 	var/datum/arena_player/player = get_player(user.ckey)
 	if(!player || player.team != expected_team)
-		to_chat(user, span_warning("Pick your equipment at the beacon of your own team."))
+		to_chat(user, span_warning("Pick your equipment at the beacon of your own team."), type = MESSAGE_TYPE_INFO)
 		return FALSE
 
 	var/list/choices = list()
@@ -310,13 +310,13 @@
 		return FALSE
 	player.class = selected_class
 	if(isobserver(user))
-		to_chat(user, span_notice("You will enter the next round with [choice]."))
+		to_chat(user, span_notice("You will enter the next round with [choice]."), type = MESSAGE_TYPE_INFO)
 		return TRUE
 	if(player.body != user || user.stat == DEAD)
 		return FALSE
 	if(match.stage == ARENA_STAGE_PREP)
 		match.change_class(player)
-		to_chat(user, span_notice("You take the [choice] equipment."))
+		to_chat(user, span_notice("You take the [choice] equipment."), type = MESSAGE_TYPE_INFO)
 	else
-		to_chat(user, span_notice("Your [choice] loadout is saved for the next round."))
+		to_chat(user, span_notice("Your [choice] loadout is saved for the next round."), type = MESSAGE_TYPE_INFO)
 	return TRUE
