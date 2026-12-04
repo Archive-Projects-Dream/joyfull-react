@@ -90,3 +90,5 @@
 	old_area.turfs_to_uncontain_by_zlevel[target.z] += target
 	new_area.turfs_by_zlevel[target.z] += target
 	new_area.contents += target
+	// The lighting of the area for the turfs of the lower levels is an overlay of the turf
+	target.on_change_area(old_area, new_area)

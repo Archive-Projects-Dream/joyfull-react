@@ -76,6 +76,16 @@
 	flags_1 = NONE
 	area_flags = NOTELEPORT | NO_DEATH_MESSAGE | BLOCK_SUICIDE
 
+/area/arena/Initialize(mapload)
+	. = ..()
+	RegisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE, PROC_REF(on_plane_offset_increase))
+
+/// The base lighting (the fullbright of this area) has one appearance for every plane offset and is built once, when the area is created.
+/// The z stacks of the arena are made later, a taller stack brings new offsets: without them its lower levels are not lit.
+/area/arena/proc/on_plane_offset_increase(datum/source, old_offset, new_offset)
+	SIGNAL_HANDLER
+	update_base_lighting()
+
 /// The only place of the hub map, ghosts wait here between the rounds
 /area/arena/hub
 	name = "Arena Hub"
