@@ -364,7 +364,8 @@ GLOBAL_LIST_INIT(achievements_unlocked, list())
 			else
 				parts += "[FOURSPACES]<i>Nobody died this shift!</i>"
 
-	parts += "[FOURSPACES]Round: [SSdynamic.current_tier.name]"
+	var/round_tier_name = SSdynamic.current_tier ? SSdynamic.current_tier.name : (SSarena.mode_active ? "Arena" : "Unknown")
+	parts += "[FOURSPACES]Round: [round_tier_name]"
 	for(var/datum/dynamic_ruleset/rule as anything in SSdynamic.executed_rulesets - SSdynamic.unreported_rulesets)
 		parts += "[FOURSPACES][FOURSPACES]- <b>[rule.name]</b> ([rule.config_tag])"
 

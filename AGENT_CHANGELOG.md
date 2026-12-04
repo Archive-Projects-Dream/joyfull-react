@@ -32,3 +32,21 @@ This file is the shared handoff ledger for AI-assisted work in this repository. 
   - `AGENT_CHANGELOG.md`
 - **Verification:** Source-level anchors checked before editing. The behavior of `Knockdown()` was confirmed to emit its signal synchronously, so the fall context is active when the TeamFight signal handler runs. DreamMaker compile and in-game tests were not run here.
 - **Follow-up:** Test one-level and multi-level falls in TeamFight; verify primary and sidearm drops; switch classes repeatedly after dropping a gun and confirm the prior kit disappears with no duplicates.
+### Arena Info chat, dynamic-tier guards, and 12g magazine materials
+
+- **Branch:** `ArenaRedux`
+- **Changes:**
+  - Routed Arena announcements and player-facing Arena messages through the built-in `MESSAGE_TYPE_INFO` chat type.
+  - Guarded the dynamic advisory report when Arena has no active dynamic tier.
+  - Made round-start communications treat a missing dynamic tier as a greenshift/no-threat tier.
+  - Made the round-end report display `Arena` when there is no dynamic tier.
+  - Increased the base iron material on the 8-shell `m12g` drum to 17 sheets. Eight two-sheet shells consume 16 sheets, leaving positive iron for the magazine.
+- **Files:**
+  - `_horizon/code/modules/arena/arena_match.dm`
+  - `_horizon/code/modules/arena/arena_subsystem.dm`
+  - `code/controllers/subsystem/dynamic/dynamic.dm`
+  - `code/datums/communications.dm`
+  - `code/__HELPERS/roundend.dm`
+  - `code/modules/projectiles/boxes_magazines/external/shotgun.dm`
+  - `AGENT_CHANGELOG.md`
+- **Verification:** Confirmed the source-level `current_tier` dereferences and the 8 × `SHEET_MATERIAL_AMOUNT * 2` casing material calculation. GitHub source checks only; DreamMaker compilation and live server tests were not run.

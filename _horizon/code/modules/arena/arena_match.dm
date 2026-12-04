@@ -40,7 +40,7 @@
 	return ..()
 
 /datum/arena_match/proc/announce(message)
-	to_chat(world, span_boldannounce("Arena: [message]"))
+	to_chat(world, span_boldannounce("Arena: [message]"), type = MESSAGE_TYPE_INFO)
 
 // MARK: Start
 /// Loads the map, then the preparation begins and everybody enters
@@ -163,11 +163,11 @@
 	RegisterSignal(body, COMSIG_QDELETING, PROC_REF(on_body_deleted))
 	SSarena.clear_ctf_respawn_timer(player.ckey)
 	if(template.mode == ARENA_MODE_CTF)
-		to_chat(body, span_userdanger("You fight for the [player.team] team! Change your equipment at the beacon of your team."))
+		to_chat(body, span_userdanger("You fight for the [player.team] team! Change your equipment at the beacon of your team."), type = MESSAGE_TYPE_INFO)
 	else
 		if(stage == ARENA_STAGE_PREP)
 			GLOB.arena_menu.ui_interact(body)
-		to_chat(body, span_userdanger("You fight for the [player.team] team! Choose your equipment at your team's beacon."))
+		to_chat(body, span_userdanger("You fight for the [player.team] team! Choose your equipment at your team's beacon."), type = MESSAGE_TYPE_INFO)
 
 /datum/arena_match/proc/spawn_fighter(datum/arena_player/player, client/player_client)
 	var/turf/spawn_turf = get_spawn_turf(player.team)

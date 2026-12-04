@@ -1,5 +1,6 @@
 /obj/item/ammo_box/magazine/m12g
 	name = "shotgun magazine (12g buckshot shells)"
+	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 17)
 	desc = "A drum magazine of shotgun shells, suitable for the Bulldog combat shotgun."
 	icon_state = "m12gb"
 	base_icon_state = "m12gb"

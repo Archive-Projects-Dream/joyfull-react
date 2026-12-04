@@ -85,11 +85,11 @@ GLOBAL_DATUM_INIT(communications_controller, /datum/communciations_controller, n
 	. += command_report_main_content || get_main_report_content()
 	if(CONFIG_GET(flag/no_dynamic_report))
 		if(isnull(greenshift))
-			greenshift = SSdynamic.current_tier.tier == 0
+			greenshift = !SSdynamic.current_tier || SSdynamic.current_tier.tier == 0
 	else
 		var/dynamic_report = SSdynamic.get_advisory_report()
 		if(isnull(greenshift)) // if we're not forced to be greenshift or not - check if we are an actual greenshift
-			greenshift = SSdynamic.current_tier.tier == 0 && dynamic_report == /datum/dynamic_tier/greenshift::advisory_report
+			greenshift = !SSdynamic.current_tier || (SSdynamic.current_tier.tier == 0 && dynamic_report == /datum/dynamic_tier/greenshift::advisory_report)
 
 		. += "<hr><h3>Nanotrasen Department of Intelligence Threat Advisory, Spinward Sector:</h3>"
 		. += dynamic_report

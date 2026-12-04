@@ -152,7 +152,7 @@ SUBSYSTEM_DEF(arena)
 		if(!length(get_team_players(team)))
 			if(world.time >= last_waiting_notice + 1 MINUTES)
 				last_waiting_notice = world.time
-				to_chat(GLOB.current_observers_list, span_notice("Arena: both teams need a player to start. Use the Arena button below to join a team."))
+				to_chat(GLOB.current_observers_list, span_notice("Arena: both teams need a player to start. Use the Arena button below to join a team."), type = MESSAGE_TYPE_INFO)
 			return
 	var/datum/lazy_template/arena/chosen = pick_map(length(participants))
 	if(!chosen)
@@ -200,7 +200,7 @@ SUBSYSTEM_DEF(arena)
 		result = "The blue team wins the series"
 	else
 		result = "The series ended in a draw"
-	to_chat(world, span_boldannounce("Arena: [result], [wins[ARENA_TEAM_RED]] : [wins[ARENA_TEAM_BLUE]] ([draws] draws). The round ends soon."))
+	to_chat(world, span_boldannounce("Arena: [result], [wins[ARENA_TEAM_RED]] : [wins[ARENA_TEAM_BLUE]] ([draws] draws). The round ends soon."), type = MESSAGE_TYPE_INFO)
 	addtimer(CALLBACK(src, PROC_REF(end_server_round)), 20 SECONDS)
 
 /datum/controller/subsystem/arena/proc/end_server_round()
@@ -302,7 +302,7 @@ SUBSYSTEM_DEF(arena)
 
 /datum/controller/subsystem/arena/proc/open_menu(mob/user)
 	if(!mode_active)
-		to_chat(user, span_warning("The arena mode is not running."))
+		to_chat(user, span_warning("The arena mode is not running."), type = MESSAGE_TYPE_INFO)
 		return
 	GLOB.arena_menu.ui_interact(user)
 
@@ -311,24 +311,24 @@ SUBSYSTEM_DEF(arena)
 	if(!(team in teams) || !joiner?.mob)
 		return FALSE
 	if(series_over)
-		to_chat(joiner, span_warning("The series is over."))
+		to_chat(joiner, span_warning("The series is over."), type = MESSAGE_TYPE_INFO)
 		return FALSE
 	var/datum/arena_player/player = get_player(joiner.ckey)
 	if(player)
-		to_chat(joiner, span_warning("You are already in the [player.team] team."))
+		to_chat(joiner, span_warning("You are already in the [player.team] team."), type = MESSAGE_TYPE_INFO)
 		return FALSE
 	if(team_closed(team))
-		to_chat(joiner, span_warning("The [team] team is full, choose the other one."))
+		to_chat(joiner, span_warning("The [team] team is full, choose the other one."), type = MESSAGE_TYPE_INFO)
 		return FALSE
 	if(!spawn_hub_body(joiner))
-		to_chat(joiner, span_warning("You cannot join the arena from this body."))
+		to_chat(joiner, span_warning("You cannot join the arena from this body."), type = MESSAGE_TYPE_INFO)
 		return FALSE
 	player = new(joiner, team)
 	players[joiner.ckey] = player
 	if(match?.stage == ARENA_STAGE_PREP)
 		match.spawn_player(player)
 	else
-		to_chat(joiner, span_notice("You joined the [team] team. You will enter the arena in the next preparation stage."))
+		to_chat(joiner, span_notice("You joined the [team] team. You will enter the arena in the next preparation stage."), type = MESSAGE_TYPE_INFO)
 	if(!player.body)
 		open_menu(joiner.mob)
 	return TRUE
@@ -348,7 +348,7 @@ SUBSYSTEM_DEF(arena)
 	var/datum/arena_player/player = get_player(switcher?.ckey)
 	if(!switcher?.mob || !team_switch_allowed(player, target_team))
 		if(switcher)
-			to_chat(switcher, span_warning("You cannot switch to that team now. Teams may differ by at most one player, and switching is locked during combat."))
+			to_chat(switcher, span_warning("You cannot switch to that team now. Teams may differ by at most one player, and switching is locked during combat."), type = MESSAGE_TYPE_INFO)
 		return FALSE
 
 	var/old_team = player.team
@@ -392,7 +392,7 @@ SUBSYSTEM_DEF(arena)
 	else if(match?.stage == ARENA_STAGE_PREP)
 		match.spawn_player(player)
 
-	to_chat(switcher, span_notice("You switched to the [target_team] team."))
+	to_chat(switcher, span_notice("You switched to the [target_team] team."), type = MESSAGE_TYPE_INFO)
 	GLOB.arena_menu.ui_interact(switcher.mob)
 	return TRUE
 
