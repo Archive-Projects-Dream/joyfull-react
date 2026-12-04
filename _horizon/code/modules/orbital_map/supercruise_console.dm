@@ -160,7 +160,6 @@
 		data["linkedToShuttle"] = FALSE
 
 	var/list/engine_info_list = list()
-	var/est_thrust = 0
 
 	if(controlled_shuttle?.shuttle_port)
 		for(var/obj/machinery/power/shuttle_engine/ship/ship_engine in controlled_shuttle.shuttle_port.engine_list)
@@ -168,9 +167,6 @@
 				continue
 
 			ship_engine.update_engine()
-
-			if(ship_engine.enabled && ship_engine.thruster_active)
-				est_thrust += ship_engine.engine_power
 
 			var/has_smes = FALSE
 			if(istype(ship_engine, /obj/machinery/power/shuttle_engine/ship/electric))
@@ -189,7 +185,7 @@
 			engine_info_list += list(engine_data)
 
 	data["engineInfo"] = engine_info_list
-	data["estThrust"] = est_thrust
+	data["estThrust"] = controlled_shuttle ? controlled_shuttle.get_engine_thrust()[1] : 0
 
 	data["lastActionError"] = last_action_error
 	last_action_error = ""

@@ -25,8 +25,12 @@
 	var/max_speed = 50
 	var/heading = 0
 	var/heading_pitch = 0
+	/// The most the engines can accelerate the ship, reached when their thrust is large for the ship size. See get_thrust_acceleration().
 	var/acceleration = 10
 	var/space_drag = 0
+	/// Turf count of the ship, used when the shuttle port does not count its turfs. Cached, see get_ship_turf_count().
+	var/turf_count_cache = 0
+	var/turf_count_cache_expires = 0
 
 	var/datum/orbital_vector/thrust = new()
 	var/thrust_power = 0
@@ -116,7 +120,7 @@
 		var/dir_mag = thrust.Length()
 		if(dir_mag > 0.001)
 			var/datum/orbital_vector/norm_thrust = thrust.GetNormalized()
-			var/effective_accel = (thrust_power / 100) * acceleration
+			var/effective_accel = get_thrust_acceleration(thrust_power, seconds_per_tick)
 			velocity.AddSelf(norm_thrust.ScaleSelf(effective_accel * seconds_per_tick))
 
 	// 6. Гравитация и коллизии
@@ -128,6 +132,64 @@
 		velocity.ScaleSelf(max_speed / current_speed)
 
 	check_collisions()
+
+/**
+ * Returns the turf count of the ship, which is its mass for the engines.
+ * Falls back to counting the shuttle areas when the shuttle port has no count.
+ */
+/datum/orbital_object/shuttle/proc/get_ship_turf_count()
+	if(!shuttle_port)
+		return 0
+	if(shuttle_port.turf_count)
+		return shuttle_port.turf_count
+	if(world.time < turf_count_cache_expires)
+		return turf_count_cache
+	turf_count_cache = 0
+	for(var/area/shuttle_area as anything in shuttle_port.shuttle_areas)
+		turf_count_cache += length(shuttle_area.get_turfs_from_all_zlevels())
+	turf_count_cache_expires = world.time + 30 SECONDS
+	return turf_count_cache
+
+/**
+ * Returns the thrust of the shuttle engines as list(full thrust, thrust at power_percent).
+ * Ship engines burn their fuel or power for burn_seconds at power_percent, pass 0 to only read the values.
+ * Only welded engines count. Ship engines also need to be enabled and to have power or a heater.
+ * Other engines have no fuel, so they give their whole thrust.
+ */
+/datum/orbital_object/shuttle/proc/get_engine_thrust(power_percent = 100, burn_seconds = 0)
+	var/full_thrust = 0
+	var/produced_thrust = 0
+	for(var/obj/machinery/power/shuttle_engine/engine as anything in shuttle_port?.engine_list)
+		if(QDELETED(engine) || engine.engine_state != ENGINE_WELDED)
+			continue
+		if(!istype(engine, /obj/machinery/power/shuttle_engine/ship))
+			full_thrust += engine.engine_power
+			produced_thrust += engine.engine_power * power_percent / 100
+			continue
+		var/obj/machinery/power/shuttle_engine/ship/ship_engine = engine
+		ship_engine.update_engine()
+		if(!ship_engine.enabled || !ship_engine.thruster_active)
+			continue
+		full_thrust += ship_engine.engine_power
+		if(burn_seconds > 0)
+			// burn_engine() takes the percentage of a one second full burn and returns the thrust of the burn that happened.
+			produced_thrust += ship_engine.burn_engine(power_percent * burn_seconds) / burn_seconds
+		else
+			produced_thrust += ship_engine.engine_power * power_percent / 100
+	return list(full_thrust, produced_thrust)
+
+/**
+ * Returns the acceleration the engines give the ship at power_percent, 0 without working engines.
+ * Uses the same thrust to turf count ratio as custom shuttles, so a bigger ship needs more engines.
+ * Burns the engine fuel for burn_seconds, pass 0 to only read the value.
+ */
+/datum/orbital_object/shuttle/proc/get_thrust_acceleration(power_percent = 100, burn_seconds = 0)
+	var/list/engine_thrust = get_engine_thrust(power_percent, burn_seconds)
+	var/full_thrust = engine_thrust[1]
+	if(full_thrust <= 0)
+		return 0
+	var/thrust_ratio = full_thrust * CUSTOM_ENGINE_POWER_MULTIPLIER / (get_ship_turf_count() + CUSTOM_ENGINE_POWER_TURF_COUNT_OFFSET)
+	return acceleration * (1 - NUM_E ** -thrust_ratio) * (engine_thrust[2] / full_thrust)
 
 /datum/orbital_object/shuttle/proc/handle_manual_rotation(seconds_per_tick)
 	var/is_rotating = FALSE
@@ -250,6 +312,13 @@
  * Полностью векторный автопилот. Без арктангенсов и спагетти.
  */
 /datum/orbital_object/shuttle/proc/handle_autopilot(seconds_per_tick)
+	// Without working engines the autopilot cannot steer
+	var/available_acceleration = get_thrust_acceleration()
+	if(available_acceleration <= 0)
+		autopilot_mode = AUTOPILOT_OFF
+		kill_thrust()
+		return
+
 	var/datum/orbital_object/target = null
 	if(target_object_id)
 		target = SSsupercruise.find_object(target_object_id, star_system)
@@ -272,7 +341,7 @@
 
 			var/current_speed = velocity.Length()
 			// Тормозной путь с запасом
-			var/brake_dist = (current_speed * current_speed) / (2 * acceleration * 0.5)
+			var/brake_dist = (current_speed * current_speed) / (2 * available_acceleration * 0.5)
 			var/desired_speed = max_speed
 			if(distance < brake_dist + arrival_threshold * 3)
 				desired_speed = max(2, (distance / max(brake_dist, 1)) * max_speed * 0.2)
@@ -295,7 +364,7 @@
 
 			if(steer_mag > 0.2)
 				var/datum/orbital_vector/ns = steer.GetNormalized()
-				var/power = clamp((steer_mag / acceleration) * 70 + 30, 20, 100)
+				var/power = clamp((steer_mag / available_acceleration) * 70 + 30, 20, 100)
 				set_thrust_3d(ns.x, ns.y, ns.z, power)
 				// Автопилот сам управляет ориентацией
 				heading = thrust_angle
@@ -334,7 +403,7 @@
 
 			if(steer_mag > 0.3)
 				var/datum/orbital_vector/ns = steer.GetNormalized()
-				var/power = clamp((steer_mag / acceleration) * 60 + 20, 15, 100)
+				var/power = clamp((steer_mag / available_acceleration) * 60 + 20, 15, 100)
 				set_thrust_3d(ns.x, ns.y, ns.z, power)
 				heading = thrust_angle
 				heading_pitch = thrust_pitch
