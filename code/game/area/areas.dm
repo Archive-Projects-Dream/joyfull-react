@@ -225,6 +225,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 		blend_mode = BLEND_MULTIPLY
 
 	reg_in_areas_in_z()
+	RegisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE, PROC_REF(on_plane_offset_increase))
 
 	update_base_lighting()
 
@@ -407,6 +408,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
  * who am I to argue with old coders
  */
 /area/Destroy()
+	UnregisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE)
 	if(GLOB.areas_by_type[type] == src)
 		GLOB.areas_by_type[type] = null
 	//this is not initialized until get_sorted_areas() is called so we have to do a null check

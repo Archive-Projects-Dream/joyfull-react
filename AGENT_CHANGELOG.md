@@ -50,3 +50,20 @@ This file is the shared handoff ledger for AI-assisted work in this repository. 
   - `code/modules/projectiles/boxes_magazines/external/shotgun.dm`
   - `AGENT_CHANGELOG.md`
 - **Verification:** Confirmed the source-level `current_tier` dereferences and the 8 × `SHEET_MATERIAL_AMOUNT * 2` casing material calculation. GitHub source checks only; DreamMaker compilation and live server tests were not run.
+### Dynamic Z-level lighting and atmosphere queue cleanup
+
+- **Branch:** `ArenaRedux`
+- **Changes:**
+  - Areas now extend their base-lighting overlay arrays when mapping creates new plane offsets, and unregister the mapping signal when deleted.
+  - Multiz light-sheet cache keys now include the current maximum plane offset, preventing reuse of a too-shallow cached sheet after an Arena stack increases Z depth.
+  - Added bounds checks when transferring area-light overlays during area/turf changes.
+  - Atmosphere queues and cached processing lists now skip null or deleted turfs/groups instead of invoking work on stale references.
+- **Files:**
+  - `code/modules/lighting/lighting_area.dm`
+  - `code/game/area/areas.dm`
+  - `code/modules/lighting/lighting_source.dm`
+  - `code/modules/lighting/lighting_turf.dm`
+  - `code/game/turfs/change_turf.dm`
+  - `code/controllers/subsystem/air.dm`
+  - `AGENT_CHANGELOG.md`
+- **Verification:** Confirmed the source-level cause: plane-offset growth previously left existing area overlay arrays and cached multiz lighting sheets at their old depth. Source-level queue guards were added. DreamMaker compilation and live server tests were not run.

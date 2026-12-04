@@ -256,6 +256,8 @@ SUBSYSTEM_DEF(air)
 		var/turf/currT = queue[1]
 		var/goal = queue[currT]
 		queue.Cut(1,2)
+		if(!currT || QDELETED(currT))
+			continue
 
 		currT.immediate_calculate_adjacent_turfs()
 		if(goal == MAKE_ACTIVE)
@@ -339,6 +341,8 @@ SUBSYSTEM_DEF(air)
 	while(currentrun.len)
 		var/turf/T = currentrun[currentrun.len]
 		currentrun.len--
+		if(!T || QDELETED(T))
+			continue
 		T.super_conduct()
 		if(MC_TICK_CHECK)
 			return
@@ -362,6 +366,8 @@ SUBSYSTEM_DEF(air)
 	while (high_pressure_delta.len)
 		var/turf/open/T = high_pressure_delta[high_pressure_delta.len]
 		high_pressure_delta.len--
+		if(!T || QDELETED(T))
+			continue
 		T.high_pressure_movements()
 		T.pressure_difference = 0
 		if(MC_TICK_CHECK)
@@ -377,7 +383,7 @@ SUBSYSTEM_DEF(air)
 	while(currentrun.len)
 		var/turf/open/T = currentrun[currentrun.len]
 		currentrun.len--
-		if (T)
+		if(T && !QDELETED(T))
 			T.process_cell(fire_count)
 		if (MC_TICK_CHECK)
 			return
@@ -390,6 +396,8 @@ SUBSYSTEM_DEF(air)
 	while(currentrun.len)
 		var/datum/excited_group/EG = currentrun[currentrun.len]
 		currentrun.len--
+		if(!EG || QDELETED(EG))
+			continue
 		var/volatile_reaction = EG.turf_reactions & VOLATILE_REACTION
 		EG.breakdown_cooldown++
 		if(!volatile_reaction)
@@ -499,6 +507,8 @@ SUBSYSTEM_DEF(air)
 
 ///Adds a turf to active processing, handles duplicates. Call this with blockchanges == TRUE if you want to nuke the assoc excited group
 /datum/controller/subsystem/air/proc/add_to_active(turf/open/activate, blockchanges = FALSE)
+	if(!activate || QDELETED(activate))
+		return
 	if(istype(activate) && activate.air)
 		activate.significant_share_ticker = 0
 		if(blockchanges && activate.excited_group) //This is used almost exclusivly for shuttles, so the excited group doesn't stay behind

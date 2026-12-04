@@ -59,6 +59,27 @@
 	lighting_effects = null
 	area_has_base_lighting = FALSE
 
+/// Keep this area's lighting overlay array large enough for dynamically-added multiz plane offsets.
+/area/proc/on_plane_offset_increase(datum/source, old_max, new_max)
+	SIGNAL_HANDLER
+	if(!area_has_base_lighting || !length(lighting_effects))
+		return
+	var/first_missing_offset = length(lighting_effects)
+	if(first_missing_offset > new_max)
+		return
+	for(var/offset in first_missing_offset to new_max)
+		var/mutable_appearance/light
+		if(base_lighting_color == COLOR_STARLIGHT)
+			light = new(GLOB.starlight_overlays[offset + 1])
+		else
+			light = mutable_appearance('icons/effects/alphacolors.dmi', "white")
+			light.color = base_lighting_color
+		light.layer = LIGHTING_PRIMARY_LAYER
+		light.blend_mode = BLEND_ADD
+		light.appearance_flags = RESET_TRANSFORM | RESET_ALPHA | RESET_COLOR
+		light.alpha = base_lighting_alpha
+		SET_PLANE_W_SCALAR(light, LIGHTING_PLANE, offset)
+		lighting_effects += light
 /area/proc/add_base_lighting()
 	lighting_effects = list()
 	for(var/offset in 0 to SSmapping.max_plane_offset)
