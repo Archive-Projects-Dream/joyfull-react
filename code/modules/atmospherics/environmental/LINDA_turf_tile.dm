@@ -313,14 +313,14 @@
 				//combine groups (this also handles updating the excited_group var of all involved turfs)
 				our_excited_group.merge_groups(enemy_excited_group)
 				our_excited_group = excited_group //update our cache
-		if(our_excited_group && enemy_excited_group && enemy_tile.excited) //If you're both excited, no need to compare right?
+		if(our_excited_group && !QDELETED(our_excited_group) && enemy_excited_group && !QDELETED(enemy_excited_group) && enemy_tile.excited) //If you're both excited, no need to compare right?
 			should_share_air = TRUE
 		else if(our_air.compare(enemy_air, /*cmp_archive = */ TRUE)) //Lets see if you're up for it
 			SSair.add_to_active(enemy_tile) //Add yourself young man
-			var/datum/excited_group/existing_group = our_excited_group || enemy_excited_group || new
-			if(!our_excited_group)
+			var/datum/excited_group/existing_group = (our_excited_group && !QDELETED(our_excited_group)) ? our_excited_group : ((enemy_excited_group && !QDELETED(enemy_excited_group)) ? enemy_excited_group : new)
+			if(!our_excited_group || QDELETED(our_excited_group))
 				existing_group.add_turf(src)
-			if(!enemy_excited_group)
+			if(!enemy_excited_group || QDELETED(enemy_excited_group))
 				existing_group.add_turf(enemy_tile)
 			our_excited_group = excited_group
 			should_share_air = TRUE
@@ -344,7 +344,7 @@
 		// archive ourself again so we don't accidentally share more gas than we currently have
 		LINDA_CYCLE_ARCHIVE(src)
 		if(our_air.compare(planetary_mix, /*cmp_archive = */ TRUE))
-			if(!our_excited_group)
+			if(!our_excited_group || QDELETED(our_excited_group))
 				var/datum/excited_group/new_group = new
 				new_group.add_turf(src)
 				our_excited_group = excited_group

@@ -84,3 +84,11 @@ This file is the shared handoff ledger for AI-assisted work in this repository. 
   - `_horizon/code/progress_bar/screen_objects.dm`
   - `AGENT_CHANGELOG.md`
 - **Verification:** Source-level anchors and async lifetime guards were checked before writing. DreamMaker compilation and live server tests were not run.
+### Follow-up: stale LINDA excited-group references
+
+- **Branch:** `ArenaRedux`
+- **Changes:**
+  - Completed the null/deleted checks around the remaining excited-group fast path and group selection in LINDA turf sharing.
+  - This prevents a qdeleted group datum from being reused when adjacent turfs are replaced during Arena map rotation.
+- **Files:** `code/modules/atmospherics/environmental/LINDA_turf_tile.dm`, `AGENT_CHANGELOG.md`.
+- **Verification:** Re-read the modified macro and adjacent/deferred sharing paths on GitHub. DreamMaker compilation and live server tests were not run.
