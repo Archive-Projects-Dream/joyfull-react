@@ -12,7 +12,7 @@
 
 /obj/machinery/computer/shuttle_flight/Initialize(mapload)
 	. = ..()
-	connect_to_shuttle(SSshuttle.get_containing_shuttle(src))
+	connect_to_shuttle(mapload, SSshuttle.get_containing_shuttle(src))
 
 /obj/machinery/computer/shuttle_flight/connect_to_shuttle(mapload, obj/docking_port/mobile/port, obj/docking_port/stationary/dock)
 	if(!port)

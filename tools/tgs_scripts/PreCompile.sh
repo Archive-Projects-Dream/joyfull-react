@@ -65,7 +65,7 @@ cd ..
 # update rust-utils
 if [ ! -d "rust-utils" ]; then
 	echo "Cloning rust-utils..."
-	git clone https://github.com/horizon-dev-team/rust-g-horizon
+	git clone https://github.com/horizon-dev-team/rust-g-horizon rust-utils
 	cd rust-utils
 	~/.cargo/bin/rustup target add i686-unknown-linux-gnu
 else
