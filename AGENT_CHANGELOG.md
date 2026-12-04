@@ -130,3 +130,11 @@ This file is the shared handoff ledger for AI-assisted work in this repository. 
 - **Changes:** `/datum/element/arena_weapon` is a shared singleton. Changed dropped-gun timer storage to a source-keyed list so several players' guns have independent timers and cannot cancel or overwrite one another's cleanup.
 - **Files:** `_horizon/code/modules/arena/arena_loadouts.dm`, `AGENT_CHANGELOG.md`.
 - **Verification:** Confirmed the singleton-element behavior in `code/datums/elements/_element.dm`; checked drop, pickup/move, detach, and expiry paths against the timer belonging to the same weapon. DreamMaker compilation and live in-game tests were not run.
+
+
+### ArenaRedux follow-up: allow blood-loss medipens in Arena webbing
+
+- **Branch:** `ArenaRedux`
+- **Changes:** Standard security webbing does not allow hyposprays. Added an Arena-only security webbing/storage subtype with the same six-slot security item whitelist plus medipens, then assigned it to the shared Arena outfit. Regular security webbing remains unchanged.
+- **Files:** `_horizon/code/modules/arena/arena_loadouts.dm`, `AGENT_CHANGELOG.md`.
+- **Verification:** Confirmed the standard security-belt whitelist excludes hyposprays and the Arena subtype includes `/obj/item/reagent_containers/hypospray/medipen`. DreamMaker compilation and live in-game loadout checks were not run.

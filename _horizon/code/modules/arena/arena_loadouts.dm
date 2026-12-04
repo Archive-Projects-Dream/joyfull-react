@@ -143,6 +143,33 @@
 		if(isturf(oldest.loc))
 			qdel(oldest)
 
+/datum/storage/security_belt/webbing/arena
+/datum/storage/security_belt/webbing/arena/New(atom/parent, max_slots, max_specific_storage, max_total_storage, rustle_sound, remove_rustle_sound)
+	. = ..()
+	set_holdable(list(
+		/obj/item/ammo_box,
+		/obj/item/ammo_casing/shotgun,
+		/obj/item/assembly/flash/handheld,
+		/obj/item/assembly/flash/hypnotic,
+		/obj/item/clothing/glasses,
+		/obj/item/clothing/gloves,
+		/obj/item/flashlight/seclite,
+		/obj/item/food/donut,
+		/obj/item/grenade,
+		/obj/item/holosign_creator/security,
+		/obj/item/knife/combat,
+		/obj/item/melee/baton,
+		/obj/item/radio,
+		/obj/item/reagent_containers/spray/pepper,
+		/obj/item/restraints/handcuffs,
+		/obj/item/restraints/legcuffs/bola,
+		/obj/item/reagent_containers/hypospray/medipen,
+	))
+
+/obj/item/storage/belt/security/webbing/arena
+	name = "Arena combat webbing"
+	storage_type = /datum/storage/security_belt/webbing/arena
+
 /// Shared Arena outfit base. Every loadout gets a real ballistic weapon and a belt of spare magazines.
 /datum/outfit/arena
 	name = "Arena fighter"
@@ -150,7 +177,7 @@
 	var/class_description = ""
 	var/icon = 'icons/hud/radial_ctf.dmi'
 	var/icon_state = "ctf_rifleman"
-	belt = /obj/item/storage/belt/security/webbing
+	belt = /obj/item/storage/belt/security/webbing/arena
 	shoes = /obj/item/clothing/shoes/combat
 	suit_store = /obj/item/gun/ballistic/automatic/pistol
 
