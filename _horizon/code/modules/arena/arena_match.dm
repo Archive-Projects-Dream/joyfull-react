@@ -17,18 +17,14 @@
 	/// team -> spawn landmarks that were not used yet
 	var/list/spawn_pool = list()
 	var/datum/ctf_controller/ctf
-	/// Temporary TeamFight loadout beacons, one at each team's spawn room.
-	var/list/loadout_beacons = list()
 	var/winner
 
 /datum/arena_match/New(datum/lazy_template/arena/template, number)
 	src.template = template
 	src.number = number
 	team_kills = list(ARENA_TEAM_RED = 0, ARENA_TEAM_BLUE = 0)
-	loadout_beacons = list()
 
 /datum/arena_match/Destroy()
-	clear_loadout_beacons()
 	for(var/mob/body as anything in owners)
 		UnregisterSignal(body, list(COMSIG_MOB_AFTER_APPLY_DAMAGE, COMSIG_LIVING_DEATH, COMSIG_LIVING_STATUS_KNOCKDOWN, COMSIG_QDELETING))
 	owners = null
@@ -60,8 +56,8 @@
 		if(!length(SSarena.spawn_points[ARENA_TEAM_RED]) || !length(SSarena.spawn_points[ARENA_TEAM_BLUE]))
 			abort("the map has no spawns for both teams.")
 			return
-		if(!create_teamfight_beacons())
-			abort("could not create the equipment beacons at both team spawns.")
+		if(!find_teamfight_beacons())
+			abort("the map must contain at least one equipment beacon for each team.")
 			return
 	for(var/datum/arena_player/player as anything in SSarena.players_list())
 		player.round_kills = 0
@@ -92,38 +88,42 @@
 	stage = ARENA_STAGE_ENDING
 	stage_end = world.time
 
-/datum/arena_match/proc/create_teamfight_beacons()
-	for(var/team in SSarena.teams)
-		var/list/team_spawns = SSarena.spawn_points[team]
-		if(!length(team_spawns))
-			return FALSE
-		var/obj/effect/landmark/arena_spawn/spawn_point = pick(team_spawns)
-		var/turf/spawn_turf = get_turf(spawn_point)
-		if(!spawn_turf)
-			return FALSE
-		var/turf/beacon_turf
-		for(var/turf/candidate as anything in get_adjacent_open_turfs(spawn_turf))
-			if(istype(candidate, /turf/open/floor))
-				beacon_turf = candidate
-				break
-		if(!beacon_turf)
-			var/list/adjacent_turfs = get_adjacent_open_turfs(spawn_turf)
-			beacon_turf = length(adjacent_turfs) ? pick(adjacent_turfs) : spawn_turf
-		var/obj/machinery/arena/loadout_beacon/beacon
-		if(team == ARENA_TEAM_RED)
-			beacon = new /obj/machinery/arena/loadout_beacon/red(beacon_turf)
-		else
-			beacon = new /obj/machinery/arena/loadout_beacon/blue(beacon_turf)
-		if(QDELETED(beacon))
-			return FALSE
-		loadout_beacons += beacon
-	return TRUE
+/// Validates the beacons placed in the loaded map. Generic beacons are assigned to the nearest team spawn on the same Z-level.
+/datum/arena_match/proc/find_teamfight_beacons()
+	var/list/team_has_beacon = list(ARENA_TEAM_RED = FALSE, ARENA_TEAM_BLUE = FALSE)
+	for(var/obj/machinery/arena/loadout_beacon/beacon as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/arena/loadout_beacon))
+		if(!in_reservation(beacon))
+			continue
+		if(isnull(beacon.team))
+			beacon.team = get_nearest_beacon_team(beacon)
+		if(beacon.team in SSarena.teams)
+			team_has_beacon[beacon.team] = TRUE
+	return team_has_beacon[ARENA_TEAM_RED] && team_has_beacon[ARENA_TEAM_BLUE]
 
-/datum/arena_match/proc/clear_loadout_beacons()
-	for(var/obj/machinery/arena/loadout_beacon/beacon as anything in loadout_beacons)
-		if(!QDELETED(beacon))
-			qdel(beacon)
-	loadout_beacons.Cut()
+/// Generic map-placed beacons inherit the team of the nearest spawn landmark on their Z-level.
+/// A tie between different teams is left unassigned so the map must resolve it with a red/blue subtype.
+/datum/arena_match/proc/get_nearest_beacon_team(obj/machinery/arena/loadout_beacon/beacon)
+	var/turf/beacon_turf = get_turf(beacon)
+	if(!beacon_turf)
+		return null
+	var/nearest_team
+	var/nearest_distance = INFINITY
+	var/ambiguous = FALSE
+	for(var/team in SSarena.teams)
+		for(var/obj/effect/landmark/arena_spawn/spawn_point as anything in SSarena.spawn_points[team])
+			var/turf/spawn_turf = get_turf(spawn_point)
+			if(!spawn_turf || spawn_turf.z != beacon_turf.z)
+				continue
+			var/distance = get_dist(beacon_turf, spawn_turf)
+			if(distance < nearest_distance)
+				nearest_team = team
+				nearest_distance = distance
+				ambiguous = FALSE
+			else if(distance == nearest_distance && nearest_team != team)
+				ambiguous = TRUE
+	if(ambiguous)
+		return null
+	return nearest_team
 
 /datum/arena_match/proc/setup_ctf()
 	ctf = GLOB.ctf_games[CTF_GHOST_CTF_GAME_ID]
