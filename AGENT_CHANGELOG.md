@@ -138,3 +138,26 @@ This file is the shared handoff ledger for AI-assisted work in this repository. 
 - **Changes:** Standard security webbing does not allow hyposprays. Added an Arena-only security webbing/storage subtype with the same six-slot security item whitelist plus medipens, then assigned it to the shared Arena outfit. Regular security webbing remains unchanged.
 - **Files:** `_horizon/code/modules/arena/arena_loadouts.dm`, `AGENT_CHANGELOG.md`.
 - **Verification:** Confirmed the standard security-belt whitelist excludes hyposprays and the Arena subtype includes `/obj/item/reagent_containers/hypospray/medipen`. DreamMaker compilation and live in-game loadout checks were not run.
+
+
+## 2026-12-05
+
+### ArenaRedux: dropped gear dust cleanup, Dual-Rev, map-placed beacons, and categorized random maps
+
+- **Branch:** `ArenaRedux`
+- **Changes:**
+  - Added a 60-second floor lifetime to wearable equipment issued by Arena kits. If the item is picked up or moved into storage, its timer is cancelled; if it remains on the floor, it uses the standard `dust()` animation before deletion. Each item has an independent timer. Guns, ammunition, medipens, and grenades keep their existing cleanup behavior.
+  - Extended Arena outfits to support a second primary weapon and changed the seventh preset to **Dual-Rev**, with two .38 Nova revolvers and the existing reserve ammunition.
+  - Removed automatic TeamFight beacon placement and deletion. The match now validates beacons already placed inside the loaded map reservation. Generic beacons infer their team from the nearest spawn landmark, with same-Z spawns preferred; `/red` and `/blue` subtypes resolve ambiguous placements. Generic beacons update their name and icon after assignment.
+  - Added automatic map-category filtering in the Arena admin menu: all maps, CTF only, or Deathmatch only. Random selection respects the selected category; a manually queued map overrides the filter. Existing per-series / per-round rotation behavior is unchanged.
+- **Files:**
+  - `_horizon/code/__DEFINES/arena.dm`
+  - `_horizon/code/modules/arena/arena_loadouts.dm`
+  - `_horizon/code/modules/arena/arena_match.dm`
+  - `_horizon/code/modules/arena/arena_player.dm`
+  - `_horizon/code/modules/arena/arena_subsystem.dm`
+  - `_horizon/code/modules/arena/arena_ui.dm`
+  - `tgui/packages/tgui/_horizonUI/interfaces/ArenaAdminMenu.tsx`
+  - `AGENT_CHANGELOG.md`
+- **Verification:** Checked the updated source paths, map-template mode values, beacon validation flow, timer cancellation paths, preset definitions, and admin UI actions on GitHub. DreamMaker compilation and live server tests were not run.
+- **Follow-up:** Test generic red/blue beacons on every Deathmatch map, including multi-Z maps; use explicit red/blue subtypes if a beacon is equidistant from both teams. Test each automatic map category with rotation enabled and disabled, plus manual map override. Verify two revolvers equip on both teams and dropped armor fades after 60 seconds unless recovered.
