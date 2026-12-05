@@ -43,6 +43,8 @@ SUBSYSTEM_DEF(arena)
 	var/datum/lazy_template/arena/last_map
 	/// Defaults to the old behaviour: one map is used for the whole series.
 	var/map_rotation_enabled = FALSE
+	/// Category used when choosing a random map. Explicitly queued maps override this filter.
+	var/map_category = ARENA_MAP_CATEGORY_ALL
 	/// Templates that failed to load, they are not picked again
 	var/list/broken_maps = list()
 	/// world.time after which the next round may start
@@ -208,9 +210,10 @@ SUBSYSTEM_DEF(arena)
 	SSticker.force_ending = FORCE_END_ROUND
 
 /datum/controller/subsystem/arena/proc/pick_map(player_count)
+	// A manually queued map takes priority over the automatic category filter.
 	if(forced_map && !(forced_map in broken_maps) && forced_map.fits(player_count))
 		return forced_map
-	if(!map_rotation_enabled && series_map && !(series_map in broken_maps) && series_map.fits(player_count))
+	if(!map_rotation_enabled && series_map && !(series_map in broken_maps) && series_map.fits(player_count) && map_matches_category(series_map))
 		return series_map
 
 	var/list/weighted = list()
@@ -218,7 +221,7 @@ SUBSYSTEM_DEF(arena)
 		if(!istype(template, /datum/lazy_template/arena))
 			continue
 		var/datum/lazy_template/arena/candidate = template
-		if(candidate in broken_maps)
+		if(candidate in broken_maps || !map_matches_category(candidate))
 			continue
 		if(!candidate.fits(player_count))
 			continue
@@ -227,9 +230,28 @@ SUBSYSTEM_DEF(arena)
 		weighted[candidate] = candidate.weight
 
 	// If only one map fits the roster, repeating it is preferable to stalling the series.
-	if(!length(weighted) && last_map && !(last_map in broken_maps) && last_map.fits(player_count))
+	if(!length(weighted) && last_map && !(last_map in broken_maps) && last_map.fits(player_count) && map_matches_category(last_map))
 		return last_map
 	return pick_weight(weighted)
+
+/datum/controller/subsystem/arena/proc/map_matches_category(datum/lazy_template/arena/candidate)
+	switch(map_category)
+		if(ARENA_MAP_CATEGORY_CTF)
+			return candidate.mode == ARENA_MODE_CTF
+		if(ARENA_MAP_CATEGORY_DEATHMATCH)
+			return candidate.mode == ARENA_MODE_TEAMFIGHT
+	return TRUE
+
+/datum/controller/subsystem/arena/proc/set_map_category(category)
+	if(!(category in list(ARENA_MAP_CATEGORY_ALL, ARENA_MAP_CATEGORY_CTF, ARENA_MAP_CATEGORY_DEATHMATCH)))
+		return FALSE
+	if(map_category == category)
+		return TRUE
+	map_category = category
+	// A fixed map from the previous category must not silently bypass the new filter.
+	if(!map_rotation_enabled && series_map && !map_matches_category(series_map))
+		series_map = null
+	return TRUE
 
 /datum/controller/subsystem/arena/proc/get_map_by_key(map_key)
 	var/datum/lazy_template/arena/selected = GLOB.lazy_templates[map_key]
