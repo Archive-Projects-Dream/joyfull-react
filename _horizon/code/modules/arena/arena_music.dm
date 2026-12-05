@@ -24,34 +24,38 @@
 
 /// Playlists are grouped by both the round phase and the selected map mode.
 /datum/controller/subsystem/arena/proc/get_music_playlist(phase)
-	if(phase == ARENA_MUSIC_PHASE_LOBBY)
+	if(phase == ARENA_MUSIC_PHASE_LOBBY) // Лобби
 		return list(
-			list("file" = "_horizon/sound/music/Main Menu - Lobby/INCIDENT-F3L1X-OST-Infiltr.ogg", "title" = "INCIDENT-F3L1X: Infiltr"),
 			list("file" = "_horizon/sound/music/Main Menu - Lobby/rp0.ogg", "title" = "RP-0"),
 			list("file" = "_horizon/sound/music/Main Menu - Lobby/stingen1.ogg", "title" = "Stingen 1"),
 		)
-	if(phase == ARENA_MUSIC_PHASE_HUB)
+	if(phase == ARENA_MUSIC_PHASE_HUB) // Хаб
 		return list(
-			list("file" = "_horizon/sound/music/Hub - Rellax/Depth of the Void (Deep Sky Derelicts).ogg", "title" = "Depth of the Void"),
-			list("file" = "_horizon/sound/music/Hub - Rellax/Heynong Man.ogg", "title" = "Heynong Man"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/Depth of the Void (Deep Sky Derelicts).ogg", "title" = "Depth of the Void (Deep Sky Derelicts)"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/Heynong Man.ogg", "title" = "Heynong Man (DEADBOLT)"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/knocknock.ogg", "title" = "Knocknock (DEADBOLT)"),
 			list("file" = "_horizon/sound/music/Hub - Rellax/Thrill of the Ascent (Dungeon of the Endless).ogg", "title" = "Thrill of the Ascent (Dungeon of the Endless)"),
-			list("file" = "_horizon/sound/music/Hub - Rellax/converter.ogg", "title" = "Converter"),
-			list("file" = "_horizon/sound/music/Hub - Rellax/knocknock.ogg", "title" = "Knocknock"),
-			list("file" = "_horizon/sound/music/Hub - Rellax/sevenfortyfour - FTL Remix Project - 13 Oxygen Critical (Lanius).ogg", "title" = "FTL (Remix Project) - Oxygen Critical"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/converter.ogg", "title" = "Converter (Mega Drive)"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/sevenfortyfour - FTL Remix Project - 13 Oxygen Critical (Lanius).ogg", "title" = "Oxygen Critical (FTL Remix Project)"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/Training Ground.ogg", "title" = "Training Ground (Sanabi)"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/Unethical Experiments.ogg", "title" = "Unethical Experiments (Casualties Unknown)")
 		)
-	if(match?.template.mode == ARENA_MODE_CTF)
+	if(match?.template.mode == ARENA_MODE_CTF) // CTF
 		return list(
-			list("file" = "_horizon/sound/music/Combat - Round/Castle_Crashers_All_for_One_and_One_for_All_OC_ReMix.ogg", "title" = "Castle Crashers (OC ReMix) - All for One and One for All"),
-			list("file" = "_horizon/sound/music/Combat - Round/ThunderZone-v2.ogg", "title" = "ThunderZone"),
-			list("file" = "_horizon/sound/music/Combat - Round/killingpool.ogg", "title" = "Killing Pool"),
-			list("file" = "_horizon/sound/music/Combat - Round/sanabi.ogg", "title" = "Sanabi"),
-			list("file" = "_horizon/sound/music/Combat - Round/selectedfaces.ogg", "title" = "Selected Faces"),
-		)
+			list("file" = "_horizon/sound/music/Combat - Round/Castle_Crashers_All_for_One_and_One_for_All_OC_ReMix.ogg", "title" = "All for One and One for All - (Castle Crashers - OC ReMix)"),
+			list("file" = "_horizon/sound/music/Combat - Round/ThunderZone-v2.ogg", "title" = "Thunderzone 2 (Waterflame)"),
+			list("file" = "_horizon/sound/music/Combat - Round/killingpool.ogg", "title" = "Killing Pool (Fixions)"),
+			list("file" = "_horizon/sound/music/Combat - Round/sanabi.ogg", "title" = "The Long Voyage (Sanabi)"), // Санаби боевой бот
+			list("file" = "_horizon/sound/music/Combat - Round/selectedfaces.ogg", "title" = "Selected Faces (Gesaffelstein)"),
+			list("file" = "_horizon/sound/music/Combat - Round/Madness-Combat-7-OST-Full.ogg", "title" = "Full Force (Madness Combat 7)"),
+		) // После DM
 	return list(
-		list("file" = "_horizon/sound/music/Combat - Round/EndRound - New Beggining - WBA.ogg", "title" = "WBA - New Beginning"),
-		list("file" = "_horizon/sound/music/Combat - Round/Pulse of the Atheneum (Inkbound).ogg", "title" = "Pulse of the Atheneum"),
-		list("file" = "_horizon/sound/music/Combat - Round/Rise.ogg", "title" = "Rise"),
-		list("file" = "_horizon/sound/music/Combat - Round/netflixandkill.ogg", "title" = "Netflix and Kill"),
+		list("file" = "_horizon/sound/music/Combat - Round/EndRound - New Beggining - WBA.ogg", "title" = "New Beginning (WBA)"),
+		list("file" = "_horizon/sound/music/Combat - Round/Rise.ogg", "title" = "Rise of the Centaur (Fixions)"),
+		list("file" = "_horizon/sound/music/Combat - Round/Look Behind The Watery Shadows.ogg", "title" = "Look Behind The Watery Shadows (DEADBOLT)"),
+		list("file" = "_horizon/sound/music/Combat - Round/netflixandkill.ogg", "title" = "Netflix and Kill (Locknar)"),
+		list("file" = "_horizon/sound/music/Combat - Round/Through the Clouds Part.ogg", "title" = "Through the Clouds Part (Sanabi)"),
+		list("file" = "_horizon/sound/music/Combat - Round/Through the Clouds Part 2.ogg", "title" = "Through the Clouds Part 2 (Sanabi)"),
 	)
 
 /datum/controller/subsystem/arena/proc/pick_music_track(phase)
