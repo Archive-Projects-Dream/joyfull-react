@@ -1,3 +1,21 @@
+/// Arena maps keep their terrain intact when explosions hit; occupants still receive the contents explosion pass.
+/datum/element/arena_blast_shield
+	element_flags = ELEMENT_DETACH_ON_HOST_DESTROY
+
+/datum/element/arena_blast_shield/Attach(datum/target)
+	. = ..()
+	if(!isturf(target))
+		return ELEMENT_INCOMPATIBLE
+	RegisterSignal(target, COMSIG_ATOM_PRE_EX_ACT, PROC_REF(block_terrain_explosion))
+
+/datum/element/arena_blast_shield/Detach(datum/source)
+	UnregisterSignal(source, COMSIG_ATOM_PRE_EX_ACT)
+	return ..()
+
+/datum/element/arena_blast_shield/proc/block_terrain_explosion(turf/source, severity, target)
+	SIGNAL_HANDLER
+	return COMPONENT_CANCEL_EX_ACT
+
 /// One round on one map. Loads the map into a reservation, spawns the players, scores the kills and frees everything at the end.
 /datum/arena_match
 	var/datum/lazy_template/arena/template
@@ -76,7 +94,12 @@
 	for(var/index in 1 to length(reservation.bottom_left_turfs))
 		var/turf/bottom_left = reservation.bottom_left_turfs[index]
 		var/turf/top_right = reservation.top_right_turfs[index]
-		for(var/turf/open/floor/floor in block(bottom_left, top_right))
+		for(var/turf/arena_turf as anything in block(bottom_left, top_right))
+			// Protect the turf itself, not its contents: explosions can still damage fighters and loose equipment.
+			arena_turf.AddElement(/datum/element/arena_blast_shield)
+			if(!istype(arena_turf, /turf/open/floor))
+				continue
+			var/turf/open/floor/floor = arena_turf
 			if(!floor.air || floor.air.return_pressure() >= 5)
 				continue
 			floor.atmos_spawn_air("o2=22;n2=82;TEMP=293.15")
