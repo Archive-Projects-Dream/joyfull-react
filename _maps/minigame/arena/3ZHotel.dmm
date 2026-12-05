@@ -177,6 +177,10 @@
 	pixel_y = 5;
 	pixel_x = 0
 	},
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
 /turf/open/floor/carpet,
 /area/arena)
 "ax" = (
@@ -189,6 +193,10 @@
 	},
 /obj/item/reagent_containers/spray/pepper{
 	pixel_x = -7;
+	pixel_y = 0
+	},
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
 	pixel_y = 0
 	},
 /turf/open/floor/carpet,
@@ -211,6 +219,10 @@
 /obj/item/reagent_containers/spray/spraytan,
 /obj/item/reagent_containers/spray/spraytan,
 /obj/item/reagent_containers/spray/spraytan,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
 /turf/open/floor/carpet/blue,
 /area/arena)
 "aB" = (
@@ -293,6 +305,10 @@
 /area/arena)
 "bo" = (
 /obj/vehicle/ridden/bicycle,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
 /turf/open/floor/carpet/blue,
 /area/arena)
 "br" = (
@@ -302,6 +318,10 @@
 "bG" = (
 /obj/effect/spawner/structure/flipped_table{
 	dir = 1
+	},
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
 	},
 /turf/open/floor/carpet,
 /area/arena)
@@ -325,6 +345,14 @@
 /obj/item/bedsheet/black/double,
 /turf/open/floor/wood/tile,
 /area/arena)
+"cM" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/turf/open/floor/carpet/blue,
+/area/arena)
 "cN" = (
 /obj/structure/table/wood,
 /turf/open/floor/iron/smooth_large,
@@ -333,6 +361,13 @@
 /obj/structure/chair/wood/wings,
 /obj/structure/window/reinforced/spawner/directional/east,
 /turf/open/floor/iron/smooth_large,
+/area/arena)
+"cU" = (
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
 "cY" = (
 /obj/effect/turf_decal/siding/wideplating/terracotta{
@@ -361,6 +396,10 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
 /turf/open/floor/carpet,
 /area/arena)
 "ds" = (
@@ -429,6 +468,14 @@
 "ek" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/iron/diagonal,
+/area/arena)
+"eA" = (
+/obj/structure/window/reinforced/spawner/directional/west,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/turf/open/floor/iron/smooth_large,
 /area/arena)
 "eE" = (
 /obj/effect/decal/cleanable/dirt/dust,
@@ -523,6 +570,12 @@
 "hx" = (
 /obj/structure/chair/pew,
 /turf/open/floor/iron/smooth_large,
+/area/arena)
+"hD" = (
+/obj/effect/turf_decal/arrows/white{
+	dir = 1
+	},
+/turf/open/floor/concrete/pavement,
 /area/arena)
 "hQ" = (
 /obj/effect/turf_decal/siding/wideplating/terracotta{
@@ -662,10 +715,29 @@
 	},
 /turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
+"mi" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/turf/open/floor/carpet,
+/area/arena)
 "mk" = (
 /obj/structure/ladder,
 /obj/effect/turf_decal/siding/wideplating/terracotta{
 	dir = 8
+	},
+/turf/open/floor/iron/terracotta/herringbone,
+/area/arena)
+"mp" = (
+/obj/effect/turf_decal/siding/wideplating/terracotta{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
 	},
 /turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
@@ -690,11 +762,26 @@
 /area/arena)
 "nx" = (
 /obj/vehicle/ridden/wheelchair/motorized/improved,
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
+/turf/open/floor/carpet/blue,
+/area/arena)
+"nz" = (
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
 /turf/open/floor/carpet/blue,
 /area/arena)
 "nO" = (
 /obj/effect/spawner/structure/flipped_table{
 	dir = 1
+	},
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
 	},
 /turf/open/floor/carpet/blue,
 /area/arena)
@@ -740,6 +827,10 @@
 /obj/structure/chair/sofa/corp/right{
 	dir = 4
 	},
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
 /turf/open/floor/carpet/blue,
 /area/arena)
 "po" = (
@@ -768,6 +859,11 @@
 	},
 /obj/structure/closet/crate/trashcart,
 /obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/spawner/random/maintenance,
+/obj/effect/spawner/random/maintenance,
+/obj/effect/spawner/random/maintenance,
+/obj/effect/spawner/random/maintenance,
+/obj/effect/spawner/random/maintenance,
 /turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
 "qk" = (
@@ -795,6 +891,10 @@
 /obj/effect/turf_decal/siding/wideplating/terracotta{
 	dir = 1
 	},
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
 /turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
 "qZ" = (
@@ -821,6 +921,13 @@
 /obj/structure/window/reinforced/spawner/directional/west,
 /turf/open/floor/wood,
 /area/arena)
+"rQ" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/smooth_large,
+/area/arena)
 "rU" = (
 /obj/structure/chair/wood/wings{
 	dir = 8
@@ -842,8 +949,25 @@
 "ss" = (
 /turf/open/floor/iron/diagonal,
 /area/arena)
+"sv" = (
+/obj/effect/turf_decal/siding/wideplating/terracotta{
+	dir = 4
+	},
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/terracotta/herringbone,
+/area/arena)
 "sI" = (
 /obj/effect/decal/cleanable/concrete_dust,
+/turf/open/floor/concrete,
+/area/arena)
+"sM" = (
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
 /turf/open/floor/concrete,
 /area/arena)
 "tb" = (
@@ -897,11 +1021,29 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/carpet,
 /area/arena)
+"tR" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/turf/open/floor/wood,
+/area/arena)
 "ui" = (
 /turf/open/floor/concrete,
 /area/arena)
 "uj" = (
 /obj/effect/spawner/random/maintenance,
+/turf/open/floor/carpet,
+/area/arena)
+"uk" = (
+/obj/structure/chair/comfy/black{
+	dir = 4
+	},
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
 /turf/open/floor/carpet,
 /area/arena)
 "ut" = (
@@ -984,6 +1126,13 @@
 	},
 /turf/open/floor/wood,
 /area/arena)
+"vQ" = (
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/wood,
+/area/arena)
 "vS" = (
 /obj/effect/spawner/random/structure/crate_abandoned,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -1025,6 +1174,10 @@
 "wq" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/space_heater,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
 /turf/open/floor/concrete,
 /area/arena)
 "wv" = (
@@ -1044,6 +1197,26 @@
 /area/arena)
 "wD" = (
 /turf/open/floor/concrete/pavement,
+/area/arena)
+"wG" = (
+/obj/effect/turf_decal/siding/wideplating/terracotta,
+/obj/effect/turf_decal/arrows/white{
+	dir = 1
+	},
+/obj/effect/turf_decal/arrows/white{
+	dir = 1;
+	pixel_x = 7;
+	pixel_y = 0
+	},
+/obj/effect/turf_decal/arrows/white{
+	dir = 1;
+	pixel_x = -7;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/terracotta/herringbone{
+	pixel_x = 0;
+	pixel_y = 0
+	},
 /area/arena)
 "wX" = (
 /obj/structure/table,
@@ -1247,6 +1420,14 @@
 /obj/effect/spawner/random/armory/barrier_grenades,
 /turf/open/floor/iron/smooth_large,
 /area/arena)
+"Bi" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/wood,
+/area/arena)
 "Bu" = (
 /obj/machinery/door/poddoor/shutters{
 	id = "Hotel_kitchen"
@@ -1256,6 +1437,10 @@
 /area/arena)
 "BG" = (
 /obj/machinery/ltsrbt,
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
 /turf/open/floor/carpet,
 /area/arena)
 "BI" = (
@@ -1381,6 +1566,13 @@
 	},
 /turf/open/floor/iron/smooth_large,
 /area/arena)
+"EH" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/carpet,
+/area/arena)
 "EJ" = (
 /obj/effect/spawner/random/entertainment/deck,
 /turf/open/floor/iron/smooth_large,
@@ -1457,6 +1649,13 @@
 /obj/structure/reagent_dispensers/fueltank/large,
 /turf/open/floor/wood,
 /area/arena)
+"Go" = (
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
+/turf/open/floor/wood,
+/area/arena)
 "Gr" = (
 /obj/effect/spawner/structure/flipped_table{
 	dir = 8
@@ -1473,6 +1672,14 @@
 	dir = 1
 	},
 /turf/open/floor/carpet/blue,
+/area/arena)
+"Hj" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
 "Hm" = (
 /obj/item/reagent_containers/cup/jerrycan/concrete_mix,
@@ -1575,6 +1782,13 @@
 "IL" = (
 /turf/open/floor/catwalk_floor,
 /area/arena)
+"IS" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/concrete/slab_1,
+/area/arena)
 "IV" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/iron/cafeteria,
@@ -1606,6 +1820,13 @@
 /obj/structure/flora/bush/snow/style_random,
 /obj/structure/flora/bush/lavendergrass/style_random,
 /turf/open/misc/asteroid/snow/snow_cabin,
+/area/arena)
+"Jv" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/wood,
 /area/arena)
 "Jw" = (
 /obj/effect/turf_decal/siding/thinplating_new{
@@ -1662,12 +1883,33 @@
 	},
 /turf/open/floor/carpet/blue,
 /area/arena)
+"KG" = (
+/obj/effect/turf_decal/arrows/white{
+	dir = 8
+	},
+/turf/open/floor/wood,
+/area/arena)
 "Lf" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/concrete/slab_1,
 /area/arena)
 "Ls" = (
 /obj/structure/bookcase/random/adult,
+/turf/open/floor/carpet/blue,
+/area/arena)
+"Lw" = (
+/obj/structure/bed{
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/obj/structure/bed{
+	pixel_x = 0;
+	pixel_y = 17
+	},
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
 /turf/open/floor/carpet/blue,
 /area/arena)
 "LL" = (
@@ -1692,6 +1934,10 @@
 /obj/effect/turf_decal/siding/thinplating_new{
 	dir = 8
 	},
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
 /turf/open/floor/concrete,
 /area/arena)
 "Mg" = (
@@ -1705,9 +1951,25 @@
 "MA" = (
 /turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
+"MD" = (
+/obj/effect/landmark/arena_spawn/blue,
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/carpet/blue,
+/area/arena)
 "MF" = (
 /obj/structure/fireplace,
 /turf/open/floor/wood,
+/area/arena)
+"MJ" = (
+/obj/structure/window/reinforced/spawner/directional/east,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/turf/open/floor/iron/smooth_large,
 /area/arena)
 "MY" = (
 /obj/effect/decal/cleanable/dirt/dust,
@@ -1725,7 +1987,9 @@
 /turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
 "Nh" = (
-/obj/structure/curtain/bounty/start_closed,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
 /turf/open/floor/concrete/pavement,
 /area/arena)
 "Ni" = (
@@ -1760,6 +2024,16 @@
 /obj/structure/flora/bush/lavendergrass/style_random,
 /turf/open/misc/asteroid/snow/snow_cabin,
 /area/arena)
+"Nu" = (
+/obj/structure/chair/comfy/black{
+	dir = 4
+	},
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/carpet/blue,
+/area/arena)
 "Nw" = (
 /obj/structure/reagent_dispensers/fueltank,
 /turf/open/floor/concrete,
@@ -1770,6 +2044,13 @@
 	},
 /obj/effect/spawner/random/armory/barrier_grenades,
 /turf/open/floor/iron/smooth_large,
+/area/arena)
+"Oh" = (
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/turf/open/floor/wood,
 /area/arena)
 "Oi" = (
 /turf/open/floor/concrete/slab_1,
@@ -1887,6 +2168,14 @@
 	},
 /turf/open/floor/carpet/blue,
 /area/arena)
+"QI" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/carpet,
+/area/arena)
 "QW" = (
 /obj/structure/window/reinforced/spawner/directional/east,
 /turf/open/floor/wood,
@@ -1940,6 +2229,21 @@
 /obj/effect/spawner/random/entertainment/deck,
 /turf/open/floor/carpet,
 /area/arena)
+"RP" = (
+/obj/effect/landmark/arena_spawn/blue,
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/carpet/blue,
+/area/arena)
+"RT" = (
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/carpet/blue,
+/area/arena)
 "RU" = (
 /obj/effect/turf_decal/siding/thinplating_new{
 	dir = 1
@@ -1961,6 +2265,10 @@
 /obj/effect/spawner/random/armory/barrier_grenades,
 /obj/effect/spawner/random/armory/barrier_grenades,
 /obj/structure/rack,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
 /turf/open/floor/carpet/blue,
 /area/arena)
 "Sl" = (
@@ -1985,6 +2293,14 @@
 	pixel_y = 10
 	},
 /turf/open/floor/iron/cafeteria,
+/area/arena)
+"SO" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
+/turf/open/floor/carpet,
 /area/arena)
 "Td" = (
 /obj/structure/chair/wood/wings{
@@ -2060,6 +2376,10 @@
 /obj/structure/chair/sofa/corp/left{
 	dir = 8
 	},
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
 /turf/open/floor/carpet,
 /area/arena)
 "UV" = (
@@ -2111,6 +2431,14 @@
 	},
 /turf/open/floor/carpet,
 /area/arena)
+"VA" = (
+/obj/effect/spawner/random/maintenance,
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/carpet,
+/area/arena)
 "VO" = (
 /obj/structure/railing{
 	dir = 10
@@ -2129,6 +2457,13 @@
 /obj/structure/closet/wardrobe/black,
 /turf/open/floor/wood,
 /area/arena)
+"VZ" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/carpet/blue,
+/area/arena)
 "Wc" = (
 /obj/structure/closet/secure_closet/personal/cabinet{
 	anchored = 1
@@ -2144,8 +2479,19 @@
 /obj/structure/flora/tree/dead/style_random,
 /turf/open/misc/asteroid/snow/snow_cabin,
 /area/arena)
+"Wq" = (
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/carpet,
+/area/arena)
 "Ww" = (
 /obj/effect/spawner/random/maintenance,
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
 /turf/open/floor/iron/smooth_large,
 /area/arena)
 "WC" = (
@@ -2183,6 +2529,10 @@
 "Xw" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
 /turf/open/floor/concrete/slab_1,
 /area/arena)
 "XI" = (
@@ -2318,7 +2668,7 @@ Pj
 ja
 au
 wD
-wD
+hD
 wD
 wD
 ve
@@ -2386,14 +2736,14 @@ Pj
 eT
 bo
 oY
-oY
+KG
 oY
 oY
 nx
 eT
 dN
 Uo
-jq
+RP
 Rn
 eT
 lL
@@ -2420,7 +2770,7 @@ ja
 eT
 EV
 oY
-oY
+KG
 oY
 oY
 qV
@@ -2530,7 +2880,7 @@ eT
 aA
 YR
 YR
-Rn
+Lw
 eT
 uK
 BP
@@ -2559,7 +2909,7 @@ oY
 oY
 jK
 oY
-qV
+nz
 eT
 aB
 qV
@@ -2568,7 +2918,7 @@ ar
 eT
 Ef
 aE
-aE
+sv
 aE
 aE
 YU
@@ -2590,7 +2940,7 @@ br
 eT
 qV
 qV
-qV
+RT
 qV
 qV
 qV
@@ -2631,7 +2981,7 @@ ac
 eT
 Oy
 oY
-oY
+Jv
 oY
 eT
 Jn
@@ -2663,14 +3013,14 @@ oY
 qV
 qV
 eT
-oY
+Oh
 oQ
 oQ
 oY
 eT
 Ls
 qV
-Ls
+qV
 Ls
 eT
 uK
@@ -2695,7 +3045,7 @@ Ik
 AF
 wX
 vH
-oY
+Go
 eT
 oY
 sf
@@ -2724,7 +3074,7 @@ Pj
 uK
 br
 eT
-oY
+Oh
 Ik
 Ss
 HP
@@ -2734,10 +3084,10 @@ hS
 oY
 QC
 re
-oY
+Go
 eT
 Ls
-dQ
+qV
 qV
 dQ
 eT
@@ -2797,7 +3147,7 @@ eg
 jO
 oY
 qV
-qV
+nz
 eT
 eT
 ac
@@ -2863,7 +3213,7 @@ eT
 qZ
 qV
 Ev
-oY
+vQ
 oY
 qV
 Ud
@@ -2891,7 +3241,7 @@ Pj
 Pj
 uK
 MA
-MA
+cU
 br
 eT
 eT
@@ -2902,9 +3252,9 @@ ad
 eT
 eT
 eT
+cM
 Kz
-Kz
-qV
+nz
 eT
 BZ
 Vi
@@ -2967,9 +3317,9 @@ oY
 QW
 QW
 QW
+Jv
 oY
-oY
-oY
+Jv
 oY
 oY
 qV
@@ -2994,16 +3344,16 @@ eT
 oY
 Gi
 xT
-br
+wG
 aa
 we
 oY
 rL
 rL
 rL
+vQ
 oY
-oY
-oY
+vQ
 oY
 oY
 we
@@ -3032,7 +3382,7 @@ lv
 eT
 rr
 we
-we
+Wq
 we
 we
 eT
@@ -3100,7 +3450,7 @@ br
 eT
 lb
 dT
-oY
+Jv
 oY
 hS
 UK
@@ -3231,7 +3581,7 @@ Pj
 uK
 MA
 MA
-eR
+Hj
 br
 aa
 rx
@@ -3239,12 +3589,12 @@ vS
 fn
 wo
 eT
+mi
 UK
-UK
 rx
 rx
 rx
-oY
+Go
 eT
 SM
 vx
@@ -3270,7 +3620,7 @@ br
 aa
 oY
 dT
-rx
+Bi
 lb
 eT
 UK
@@ -3421,7 +3771,7 @@ tt
 Jw
 ED
 eT
-aq
+mp
 Jb
 Lf
 Oi
@@ -3443,9 +3793,9 @@ wv
 fh
 wv
 Op
-ui
+sM
 eT
-rx
+tR
 rx
 UK
 aw
@@ -3582,7 +3932,7 @@ wD
 Tg
 eT
 dg
-we
+Wq
 dg
 UK
 dg
@@ -3647,7 +3997,7 @@ wv
 wD
 wv
 wD
-Oi
+IS
 lL
 cY
 cY
@@ -3848,12 +4198,12 @@ oX
 oX
 eT
 qV
+RT
 qV
 qV
 qV
 qV
-qV
-qV
+RT
 qV
 qV
 qV
@@ -3986,12 +4336,12 @@ eT
 qV
 eT
 aI
-qV
+RT
 VU
 ai
 eT
 Tu
-qV
+RT
 Ve
 cH
 eT
@@ -4054,12 +4404,12 @@ eT
 qV
 eT
 aI
-qV
+VZ
 wi
 xk
 eT
 qV
-HY
+Nu
 wi
 OQ
 eT
@@ -4188,12 +4538,12 @@ oX
 oX
 aa
 qV
+VZ
 qV
 qV
 qV
 qV
-qV
-qV
+VZ
 eX
 qV
 qV
@@ -4223,7 +4573,7 @@ oX
 eT
 DK
 qV
-qV
+RT
 qV
 eN
 qV
@@ -4325,7 +4675,7 @@ oX
 eT
 YA
 qV
-qV
+VZ
 qV
 qV
 eT
@@ -4362,7 +4712,7 @@ qV
 qV
 qV
 qV
-qV
+VZ
 VU
 aa
 Mp
@@ -4532,7 +4882,7 @@ we
 UK
 UK
 we
-we
+Wq
 VU
 aa
 bf
@@ -4563,7 +4913,7 @@ oX
 eT
 qf
 we
-we
+Wq
 UK
 UK
 eT
@@ -4665,7 +5015,7 @@ oX
 eT
 rr
 we
-we
+EH
 we
 Gr
 we
@@ -4698,12 +5048,12 @@ oX
 oX
 aa
 we
-we
+Wq
 we
 we
 UK
 UK
-we
+Wq
 Fh
 we
 UK
@@ -4836,12 +5186,12 @@ eT
 UK
 eT
 av
-we
+Wq
 VU
 ai
 eT
 ij
-uj
+VA
 Iv
 cH
 eT
@@ -4904,7 +5254,7 @@ eT
 we
 eT
 av
-we
+EH
 wi
 xk
 eT
@@ -5038,12 +5388,12 @@ oX
 oX
 eT
 we
-UK
+QI
 UK
 UK
 we
 we
-we
+EH
 we
 we
 UK
@@ -5313,12 +5663,12 @@ eT
 DK
 qV
 qV
+RT
 qV
 qV
 qV
 qV
-qV
-qV
+RT
 qV
 qV
 aa
@@ -5449,12 +5799,12 @@ eT
 qV
 eT
 aI
-jq
+MD
 VU
 ai
 eT
 Tu
-qV
+RT
 Ve
 cH
 eT
@@ -5517,12 +5867,12 @@ eT
 qV
 eT
 aI
-qV
+VZ
 wi
 xk
 eT
 qV
-HY
+Nu
 wi
 OQ
 eT
@@ -5653,12 +6003,12 @@ aa
 qV
 qV
 qV
+VZ
 qV
 qV
 qV
 qV
-qV
-qV
+VZ
 qV
 Rg
 aa
@@ -5726,7 +6076,7 @@ Cm
 eT
 oX
 eT
-CT
+rQ
 CT
 CT
 PV
@@ -5860,9 +6210,9 @@ qV
 eg
 xz
 pl
-qV
+nz
 eT
-SC
+MJ
 CT
 EG
 PV
@@ -5962,9 +6312,9 @@ UK
 tQ
 ds
 UU
-UK
+SO
 eT
-Ad
+eA
 CT
 rU
 wA
@@ -6161,14 +6511,14 @@ oX
 oX
 aa
 UK
-UK
+QI
 Jl
 UK
 we
-we
+EH
 we
 Yb
-we
+Wq
 we
 HI
 aa
@@ -6299,12 +6649,12 @@ eT
 we
 eT
 aK
-we
+Wq
 VU
 ai
 eT
 ij
-we
+Wq
 Rt
 cH
 eT
@@ -6367,12 +6717,12 @@ eT
 we
 eT
 aK
-UK
+QI
 wi
 xk
 eT
 aJ
-Vz
+uk
 wi
 OQ
 eT
@@ -6501,12 +6851,12 @@ oX
 oX
 eT
 FP
+EH
 we
 we
 we
 we
-we
-we
+EH
 we
 UK
 UK

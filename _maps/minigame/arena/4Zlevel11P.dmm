@@ -18,8 +18,12 @@
 /turf/open/floor/concrete,
 /area/arena)
 "ad" = (
-/atom/movable,
-/turf/closed/wall/concrete,
+/obj/structure/ladder,
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/catwalk_floor,
 /area/arena)
 "ae" = (
 /obj/item/gun/ballistic/shotgun/doublebarrel/hd_gun/bobox,
@@ -43,7 +47,7 @@
 /obj/effect/decal/cleanable/blood/trail_holder{
 	dir = 6
 	},
-/turf/open/misc/beach/sand,
+/turf/open/misc/sandy_dirt,
 /area/arena)
 "aM" = (
 /obj/machinery/door/poddoor/shutters/indestructible,
@@ -63,6 +67,10 @@
 /area/arena)
 "bI" = (
 /obj/effect/decal/cleanable/blood/oil,
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
 /turf/open/floor/concrete,
 /area/arena)
 "cf" = (
@@ -89,13 +97,7 @@
 /obj/effect/decal/cleanable/blood/gibs/torso,
 /obj/item/gun/ballistic/automatic/hd_gun/rifle/assault_545/ak,
 /mob/living/basic/cockroach,
-/obj/effect/turf_decal/siding/wideplating{
-	dir = 4;
-	pixel_x = -9
-	},
-/turf/open/misc/beach/coast{
-	dir = 8
-	},
+/turf/open/misc/sandy_dirt,
 /area/arena)
 "gB" = (
 /obj/item/soap/homemade,
@@ -114,19 +116,21 @@
 /area/arena)
 "hS" = (
 /obj/effect/decal/cleanable/blood/innards,
-/obj/effect/turf_decal/siding/wideplating{
-	dir = 4;
-	pixel_x = -9
-	},
-/turf/open/misc/beach/coast{
-	dir = 8
-	},
+/turf/open/misc/beach/sand,
 /area/arena)
 "ix" = (
 /obj/structure/reagent_dispensers/plumbed/fuel,
 /obj/structure/curtain/bounty/start_closed,
 /obj/effect/decal/cleanable/insectguts,
 /turf/open/floor/concrete,
+/area/arena)
+"iT" = (
+/obj/item/ammo_box/magazine/ammo_stack/a545/loaded,
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/catwalk_floor,
 /area/arena)
 "jf" = (
 /obj/effect/mob_spawn/corpse/human/factory,
@@ -166,24 +170,26 @@
 /turf/open/floor/catwalk_floor,
 /area/arena)
 "mJ" = (
-/obj/machinery/light{
-	dir = 8;
-	active_power_usage = 0;
-	power_consumption_rate = 0;
-	idle_power_usage = 0;
-	use_power = 0
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
 	},
 /turf/open/misc/beach/sand,
 /area/arena)
 "nd" = (
-/obj/machinery/light{
-	dir = 4;
-	active_power_usage = 0;
-	power_consumption_rate = 0;
-	idle_power_usage = 0;
-	use_power = 0
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
 	},
 /turf/open/openspace,
+/area/arena)
+"ne" = (
+/mob/living/basic/cockroach,
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/misc/beach/sand,
 /area/arena)
 "np" = (
 /obj/structure/railing{
@@ -202,13 +208,7 @@
 "oP" = (
 /obj/effect/mob_spawn/corpse/human/russian,
 /obj/effect/decal/cleanable/blood/gibs/up,
-/obj/effect/turf_decal/siding/wideplating{
-	dir = 4;
-	pixel_x = -9
-	},
-/turf/open/misc/beach/coast{
-	dir = 8
-	},
+/turf/open/misc/beach/sand,
 /area/arena)
 "oT" = (
 /obj/effect/decal/cleanable/blood/splatter,
@@ -219,12 +219,9 @@
 /turf/open/floor/catwalk_floor,
 /area/arena)
 "pV" = (
-/obj/machinery/light{
-	dir = 8;
-	active_power_usage = 0;
-	power_consumption_rate = 0;
-	idle_power_usage = 0;
-	use_power = 0
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
 	},
 /turf/open/floor/concrete,
 /area/arena)
@@ -232,15 +229,26 @@
 /obj/structure/table/wood,
 /turf/open/floor/concrete,
 /area/arena)
-"rd" = (
-/obj/machinery/light{
-	dir = 4;
-	active_power_usage = 0;
-	power_consumption_rate = 0;
-	idle_power_usage = 0;
-	use_power = 0
+"qj" = (
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
 	},
-/turf/open/floor/catwalk_floor,
+/turf/open/misc/beach/sand,
+/area/arena)
+"qo" = (
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
+/turf/open/openspace,
+/area/arena)
+"rd" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/openspace,
 /area/arena)
 "rM" = (
 /mob/living/basic/cockroach,
@@ -275,6 +283,13 @@
 /obj/item/gun/ballistic/automatic/hd_gun/rifle/assault_545/ak,
 /turf/open/floor/catwalk_floor,
 /area/arena)
+"tS" = (
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/turf/open/openspace,
+/area/arena)
 "um" = (
 /obj/item/gun/ballistic/revolver/hd_gun/gado,
 /turf/open/floor/catwalk_floor,
@@ -298,6 +313,14 @@
 /mob/living/basic/cockroach,
 /turf/open/misc/beach/sand,
 /area/arena)
+"wR" = (
+/obj/item/grenade/frag,
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/turf/open/floor/catwalk_floor,
+/area/arena)
 "wS" = (
 /obj/item/shard,
 /turf/open/misc/beach/sand,
@@ -315,14 +338,11 @@
 /turf/open/floor/concrete,
 /area/arena)
 "yz" = (
-/obj/machinery/light{
-	dir = 8;
-	active_power_usage = 0;
-	power_consumption_rate = 0;
-	idle_power_usage = 0;
-	use_power = 0
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
 	},
-/turf/open/floor/catwalk_floor,
+/turf/open/floor/concrete,
 /area/arena)
 "yF" = (
 /obj/item/stack/rods,
@@ -337,6 +357,13 @@
 /area/arena)
 "AT" = (
 /obj/structure/ladder,
+/turf/open/floor/catwalk_floor,
+/area/arena)
+"BW" = (
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
 /turf/open/floor/catwalk_floor,
 /area/arena)
 "Cl" = (
@@ -362,6 +389,10 @@
 /area/arena)
 "Fk" = (
 /mob/living/basic/cockroach,
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
 /turf/open/floor/catwalk_floor,
 /area/arena)
 "Go" = (
@@ -432,13 +463,7 @@
 /obj/effect/decal/cleanable/blood,
 /obj/item/shard,
 /mob/living/basic/cockroach,
-/obj/effect/turf_decal/siding/wideplating{
-	dir = 4;
-	pixel_x = -9
-	},
-/turf/open/misc/beach/coast{
-	dir = 8
-	},
+/turf/open/misc/sandy_dirt,
 /area/arena)
 "KR" = (
 /turf/open/floor/catwalk_floor,
@@ -475,6 +500,15 @@
 /obj/item/gun/ballistic/shotgun/hd_gun/denominator,
 /turf/open/floor/catwalk_floor,
 /area/arena)
+"PT" = (
+/obj/effect/landmark/arena_spawn/red,
+/obj/machinery/light/directional/west{
+	pixel_x = 0;
+	pixel_y = 6;
+	dir = 1
+	},
+/turf/open/misc/sandy_dirt,
+/area/arena)
 "Qg" = (
 /obj/item/gun/ballistic/shotgun/hd_gun/hunting,
 /turf/open/floor/concrete/reinforced,
@@ -484,6 +518,13 @@
 /obj/item/grenade/frag,
 /obj/item/grenade/frag,
 /turf/open/floor/concrete,
+/area/arena)
+"QA" = (
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/misc/sandy_dirt,
 /area/arena)
 "QF" = (
 /obj/item/grenade/frag,
@@ -502,31 +543,20 @@
 "RY" = (
 /obj/effect/mob_spawn/corpse/human/russian/ranged/trooper,
 /obj/item/shard,
-/obj/effect/turf_decal/siding/wideplating{
-	dir = 4;
-	pixel_x = -9
-	},
-/turf/open/misc/beach/coast{
-	dir = 8
-	},
+/turf/open/misc/sandy_dirt,
 /area/arena)
 "Sb" = (
-/obj/machinery/light{
-	dir = 1;
-	active_power_usage = 0;
-	power_consumption_rate = 0;
-	idle_power_usage = 0;
-	use_power = 0
+/obj/machinery/light/directional/west{
+	pixel_x = 0;
+	pixel_y = 6;
+	dir = 1
 	},
 /turf/open/misc/beach/sand,
 /area/arena)
 "SE" = (
-/obj/machinery/light{
-	dir = 1;
-	active_power_usage = 0;
-	power_consumption_rate = 0;
-	idle_power_usage = 0;
-	use_power = 0
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
 	},
 /turf/open/floor/catwalk_floor,
 /area/arena)
@@ -547,6 +577,10 @@
 /area/arena)
 "TU" = (
 /mob/living/basic/cockroach,
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
 /turf/open/floor/concrete,
 /area/arena)
 "TV" = (
@@ -588,17 +622,21 @@
 /turf/open/misc/beach/sand,
 /area/arena)
 "Vt" = (
-/obj/machinery/light{
-	dir = 4;
-	active_power_usage = 0;
-	power_consumption_rate = 0;
-	idle_power_usage = 0;
-	use_power = 0
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
 	},
 /turf/open/floor/concrete,
 /area/arena)
 "Wi" = (
 /obj/structure/ladder,
+/turf/open/floor/concrete/slab_4,
+/area/arena)
+"WR" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -5;
+	pixel_y = 0
+	},
 /turf/open/floor/concrete/slab_4,
 /area/arena)
 "WW" = (
@@ -612,6 +650,14 @@
 "ZF" = (
 /obj/item/gun/ballistic/revolver/grenadelauncher/hd_gun,
 /turf/open/floor/concrete,
+/area/arena)
+"ZT" = (
+/obj/effect/landmark/arena_spawn/red,
+/obj/machinery/light/directional/east{
+	pixel_x = 5;
+	pixel_y = 0
+	},
+/turf/open/floor/concrete/pavement,
 /area/arena)
 
 (1,1,1) = {"
@@ -749,12 +795,12 @@ ox
 wb
 hm
 QR
-Vf
+ne
 DM
 ox
 vs
 vs
-vs
+QA
 wb
 tz
 tz
@@ -828,7 +874,7 @@ Ip
 Ip
 Ip
 Ip
-Ip
+yz
 tz
 wb
 mJ
@@ -842,7 +888,7 @@ kz
 (10,1,1) = {"
 kz
 Gu
-zy
+PT
 Gv
 tz
 ef
@@ -856,7 +902,7 @@ Ip
 Ip
 tz
 wb
-wb
+qj
 wb
 wb
 jA
@@ -906,7 +952,7 @@ tz
 cv
 tz
 vs
-Fe
+WR
 Fe
 SG
 tz
@@ -918,18 +964,18 @@ kz
 kz
 Gu
 ah
-Gv
+ZT
 aM
 wb
 wb
+qj
 wb
 wb
 wb
 wb
 wb
 wb
-wb
-vs
+QA
 vs
 ox
 Fe
@@ -1049,14 +1095,14 @@ he
 Ip
 bI
 Ip
+Ip
+Ip
 pV
-Ip
-Ip
 Cl
 he
 he
 he
-KR
+SE
 KR
 KR
 he
@@ -1130,7 +1176,7 @@ he
 gB
 he
 he
-he
+nd
 KR
 tz
 tz
@@ -1175,7 +1221,7 @@ tz
 he
 tz
 he
-he
+rd
 he
 he
 he
@@ -1194,7 +1240,7 @@ kz
 kz
 tz
 he
-AT
+ad
 ox
 he
 TC
@@ -1205,7 +1251,7 @@ KR
 KR
 KR
 KR
-ad
+tz
 he
 he
 sh
@@ -1232,7 +1278,7 @@ he
 KR
 tz
 he
-he
+nd
 KR
 he
 KR
@@ -1250,7 +1296,7 @@ he
 TC
 af
 KR
-he
+nd
 he
 sT
 he
@@ -1282,7 +1328,7 @@ tz
 Hv
 tz
 he
-KR
+SE
 KR
 WW
 tz
@@ -1551,7 +1597,7 @@ tz
 he
 tz
 KR
-yz
+SE
 KR
 KR
 Ht
@@ -1570,7 +1616,7 @@ kz
 kz
 tz
 he
-AT
+ad
 tz
 he
 TC
@@ -1608,7 +1654,7 @@ he
 MK
 tz
 he
-he
+nd
 he
 he
 he
@@ -1626,10 +1672,10 @@ KR
 TC
 wr
 KR
-Ht
+iT
 KR
 MK
-rd
+SE
 tG
 tz
 he
@@ -1660,7 +1706,7 @@ tz
 he
 ae
 KR
-KR
+SE
 tz
 he
 tz
@@ -1684,7 +1730,7 @@ he
 he
 he
 ox
-nd
+he
 AT
 tz
 he
@@ -1803,7 +1849,7 @@ Fk
 KR
 KR
 KR
-KR
+SE
 lE
 he
 he
@@ -1833,9 +1879,9 @@ Ud
 he
 he
 he
-he
+qo
 tz
-he
+tS
 he
 tz
 KR
@@ -1863,7 +1909,7 @@ ox
 he
 he
 he
-KR
+BW
 tz
 kz
 "}
@@ -1946,7 +1992,7 @@ kz
 kz
 tz
 he
-AT
+ad
 Tn
 he
 he
@@ -1984,7 +2030,7 @@ Ip
 Ip
 Ip
 he
-he
+nd
 he
 he
 he
@@ -2006,7 +2052,7 @@ Ip
 Qu
 Ji
 Ip
-Ip
+Vt
 Ip
 he
 tz
@@ -2034,11 +2080,11 @@ ox
 tz
 tz
 he
-QF
+wR
 KR
 KR
 ox
-KR
+BW
 tz
 kz
 "}
