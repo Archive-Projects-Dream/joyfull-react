@@ -155,7 +155,8 @@
 	body.health = ARENA_FIGHTER_MAX_HEALTH
 	// Snapshot every issued item, including nested belt contents and guns that may later be dropped.
 	player.loadout_items = body.get_all_gear(INCLUDE_ACCESSORIES, recursive = TRUE)
-	player.track_dropped_equipment()
+	if(template.mode == ARENA_MODE_CTF)
+		player.track_dropped_equipment()
 	// Arena fighters keep normal gravity even on maps with zero-gravity or space areas.
 	body.AddElement(/datum/element/forced_gravity, STANDARD_GRAVITY, TRUE, TRUE)
 	body.refresh_gravity()
@@ -216,13 +217,13 @@
 	body.delete_equipment()
 	body.equipOutfit(arena_class_outfit(player.class, player.team))
 	player.loadout_items = body.get_all_gear(INCLUDE_ACCESSORIES, recursive = TRUE)
+	player.track_dropped_equipment()
 
 /// The player picked another class: in the preparation, or at the beacon in CTF
 /datum/arena_match/proc/change_class(datum/arena_player/player)
 	if(QDELETED(player.body) || (stage != ARENA_STAGE_PREP && template.mode != ARENA_MODE_CTF))
 		return
 	equip_class(player, player.body)
-	player.track_dropped_equipment()
 
 // MARK: Stages
 /datum/arena_match/proc/run_stage()
@@ -314,7 +315,6 @@
 
 /// Removes the bodies and the map. Takes time because freeing a reservation yields
 /datum/arena_match/proc/cleanup()
-	clear_loadout_beacons()
 	if(ctf)
 		UnregisterSignal(ctf, COMSIG_CTF_VICTORY)
 		ctf.stop_ctf()
