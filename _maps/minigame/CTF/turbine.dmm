@@ -1,4 +1,44 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/structure/trap/ctf/red,
+/obj/machinery/door/airlock/public/glass{
+	resistance_flags = 115
+	},
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 2
+	},
+/turf/open/floor/iron/white,
+/area/centcom/ctf)
+"ab" = (
+/obj/structure/trap/ctf/red,
+/obj/machinery/door/airlock/public/glass{
+	resistance_flags = 115
+	},
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/floor/iron/white,
+/area/centcom/ctf)
+"ac" = (
+/obj/structure/trap/ctf/blue,
+/obj/machinery/door/airlock/public/glass{
+	resistance_flags = 115
+	},
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/floor/iron/white,
+/area/centcom/ctf)
+"ad" = (
+/obj/structure/trap/ctf/blue,
+/obj/machinery/door/airlock/public/glass{
+	resistance_flags = 115
+	},
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 2
+	},
+/turf/open/floor/iron/white,
+/area/centcom/ctf)
 "aK" = (
 /obj/machinery/atmospherics/components/unary/hypertorus/fuel_input{
 	dir = 8
@@ -103,13 +143,6 @@
 /turf/open/floor/iron/stairs/right{
 	dir = 4
 	},
-/area/centcom/ctf)
-"lK" = (
-/obj/structure/trap/ctf/red,
-/obj/machinery/door/airlock/public/glass{
-	resistance_flags = 115
-	},
-/turf/open/floor/iron/white,
 /area/centcom/ctf)
 "mE" = (
 /turf/open/floor/iron/stairs/medium{
@@ -343,13 +376,6 @@
 	resistance_flags = 115
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/centcom/ctf)
-"Ga" = (
-/obj/structure/trap/ctf/blue,
-/obj/machinery/door/airlock/public/glass{
-	resistance_flags = 115
-	},
-/turf/open/floor/iron/white,
 /area/centcom/ctf)
 "Go" = (
 /obj/structure/closet/secure_closet/medical3{
@@ -966,8 +992,8 @@ ME
 ME
 yA
 Rh
-lK
-lK
+ab
+ab
 Rh
 yA
 fA
@@ -1103,7 +1129,7 @@ ME
 ME
 ME
 ME
-lK
+aa
 Qr
 Qr
 Qr
@@ -1170,7 +1196,7 @@ ME
 ME
 ME
 ME
-lK
+aa
 Qr
 Qr
 Qr
@@ -2324,7 +2350,7 @@ yA
 Qr
 Qr
 Qr
-Ga
+ad
 MP
 MP
 MP
@@ -2391,7 +2417,7 @@ yA
 Qr
 Qr
 Qr
-Ga
+ad
 MP
 MP
 MP
@@ -2527,8 +2553,8 @@ Qr
 YZ
 yA
 Rh
-Ga
-Ga
+ac
+ac
 Rh
 yA
 MP

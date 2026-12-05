@@ -1,4 +1,44 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/structure/trap/ctf/blue,
+/obj/effect/turf_decal/tile/blue/fourcorners,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/centcom/ctf)
+"ab" = (
+/obj/structure/trap/ctf/red,
+/obj/effect/turf_decal/tile/red/fourcorners,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 2
+	},
+/turf/open/floor/iron/dark,
+/area/centcom/ctf)
+"ac" = (
+/obj/structure/trap/ctf/red,
+/obj/effect/turf_decal/tile/red/fourcorners,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 1
+	},
+/turf/open/floor/iron/dark,
+/area/centcom/ctf)
+"ad" = (
+/obj/structure/trap/ctf/blue,
+/obj/effect/turf_decal/tile/blue/fourcorners,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 4
+	},
+/turf/open/floor/iron,
+/area/centcom/ctf)
+"ae" = (
+/obj/structure/trap/ctf/red,
+/obj/effect/turf_decal/tile/red/fourcorners,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/floor/iron,
+/area/centcom/ctf)
 "av" = (
 /turf/closed/indestructible/riveted,
 /area/centcom/ctf)
@@ -27,11 +67,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/turf/open/floor/iron/dark,
-/area/centcom/ctf)
-"cJ" = (
-/obj/structure/trap/ctf/red,
-/obj/effect/turf_decal/tile/red/fourcorners,
 /turf/open/floor/iron/dark,
 /area/centcom/ctf)
 "cL" = (
@@ -68,11 +103,6 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/centcom/ctf)
-"gz" = (
-/obj/structure/trap/ctf/blue,
-/obj/effect/turf_decal/tile/blue/fourcorners,
-/turf/open/floor/iron,
 /area/centcom/ctf)
 "hf" = (
 /obj/effect/turf_decal/stripes/line{
@@ -367,11 +397,6 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/centcom/ctf)
-"HA" = (
-/obj/structure/trap/ctf/red,
-/obj/effect/turf_decal/tile/red/fourcorners,
-/turf/open/floor/iron,
 /area/centcom/ctf)
 "HI" = (
 /obj/effect/turf_decal/tile/blue/anticorner/contrasted{
@@ -730,7 +755,7 @@ Jh
 Jh
 Jh
 Ps
-gz
+aa
 vU
 vU
 vU
@@ -748,7 +773,7 @@ vU
 vU
 vU
 vU
-gz
+aa
 sc
 Jh
 Jh
@@ -1000,7 +1025,7 @@ WW
 WW
 WW
 BV
-gz
+aa
 vU
 vU
 vU
@@ -1018,7 +1043,7 @@ vU
 vU
 vU
 vU
-gz
+aa
 HI
 WW
 WW
@@ -1047,9 +1072,9 @@ MR
 av
 av
 av
-gz
-gz
-gz
+ad
+ad
+ad
 av
 av
 av
@@ -1059,9 +1084,9 @@ av
 av
 av
 av
-gz
-gz
-gz
+ad
+ad
+ad
 av
 av
 av
@@ -5097,9 +5122,9 @@ uB
 av
 av
 av
-HA
-HA
-HA
+ae
+ae
+ae
 av
 av
 av
@@ -5109,9 +5134,9 @@ av
 av
 av
 av
-HA
-HA
-HA
+ae
+ae
+ae
 av
 av
 av
@@ -5140,7 +5165,7 @@ bP
 bP
 bP
 oW
-cJ
+ac
 cL
 cL
 cL
@@ -5158,7 +5183,7 @@ cL
 cL
 cL
 cL
-cJ
+ab
 qy
 bP
 bP
@@ -5410,7 +5435,7 @@ uq
 uq
 uq
 na
-cJ
+ac
 cL
 cL
 cL
@@ -5428,7 +5453,7 @@ cL
 cL
 cL
 cL
-cJ
+ac
 CJ
 uq
 uq

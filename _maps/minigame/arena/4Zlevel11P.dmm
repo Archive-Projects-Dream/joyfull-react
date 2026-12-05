@@ -11,9 +11,31 @@
 	},
 /turf/open/openspace,
 /area/arena)
+"ac" = (
+/atom/movable,
+/obj/effect/spawner/structure/window,
+/obj/structure/curtain/bounty/start_closed,
+/turf/open/floor/concrete,
+/area/arena)
+"ad" = (
+/atom/movable,
+/turf/closed/wall/concrete,
+/area/arena)
 "ae" = (
 /obj/item/gun/ballistic/shotgun/doublebarrel/hd_gun/bobox,
 /turf/closed/indestructible/grille,
+/area/arena)
+"af" = (
+/obj/structure/curtain/bounty/start_closed,
+/turf/open/floor/concrete,
+/area/arena)
+"ag" = (
+/obj/machinery/arena/loadout_beacon/blue,
+/turf/open/misc/sandy_dirt,
+/area/arena)
+"ah" = (
+/obj/machinery/arena/loadout_beacon/red,
+/turf/open/floor/concrete/pavement,
 /area/arena)
 "ak" = (
 /obj/effect/mob_spawn/corpse/human,
@@ -220,11 +242,6 @@
 	},
 /turf/open/floor/catwalk_floor,
 /area/arena)
-"rE" = (
-/obj/effect/spawner/structure/window,
-/obj/structure/curtain/bounty/start_closed,
-/turf/closed/wall/concrete,
-/area/arena)
 "rM" = (
 /mob/living/basic/cockroach,
 /turf/open/floor/concrete/tiles,
@@ -289,10 +306,6 @@
 /obj/structure/ladder,
 /obj/effect/landmark/arena_spawn/red,
 /turf/open/floor/concrete/pavement,
-/area/arena)
-"xL" = (
-/obj/structure/curtain/bounty/start_closed,
-/turf/open/openspace,
 /area/arena)
 "xW" = (
 /obj/structure/railing{
@@ -672,7 +685,7 @@ wb
 wb
 wb
 tz
-UW
+ag
 Gu
 kz
 "}
@@ -904,7 +917,7 @@ kz
 (13,1,1) = {"
 kz
 Gu
-Gv
+ah
 Gv
 aM
 wb
@@ -1167,7 +1180,7 @@ he
 he
 he
 aP
-rE
+ac
 AT
 tz
 ox
@@ -1185,14 +1198,14 @@ AT
 ox
 he
 TC
-xL
+af
 AT
 KR
 KR
 KR
 KR
 KR
-tz
+ad
 he
 he
 sh
@@ -1235,7 +1248,7 @@ AT
 ox
 he
 TC
-xL
+af
 KR
 he
 he

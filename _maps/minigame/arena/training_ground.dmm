@@ -17,10 +17,21 @@
 /obj/effect/landmark/arena_spawn/blue,
 /turf/open/floor/iron,
 /area/arena)
-"af" = (
-/obj/machinery/door/poddoor/shutters/indestructible,
+"ag" = (
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
 /turf/open/floor/iron,
 /area/arena)
+"ah" = (
+/obj/machinery/arena/loadout_beacon/red,
+/turf/open/floor/iron,
+/area/arena)
+"ai" = (
+/obj/machinery/arena/loadout_beacon/blue,
+/turf/open/floor/iron,
+/area/arena)
+
 (1,1,1) = {"
 aa
 aa
@@ -59,7 +70,7 @@ ab
 ab
 ab
 ab
-ab
+ah
 ab
 ab
 ab
@@ -205,28 +216,28 @@ aa
 "}
 (8,1,1) = {"
 aa
-ab
-ab
-ab
 aa
 aa
 aa
 aa
 aa
-af
-af
-af
-af
-af
-af
+aa
+aa
+aa
+ag
+ag
+ag
+ag
+ag
+ag
 aa
 aa
 aa
 aa
 aa
-ab
-ab
-ab
+aa
+aa
+aa
 aa
 "}
 (9,1,1) = {"
@@ -855,28 +866,28 @@ aa
 "}
 (33,1,1) = {"
 aa
-ab
-ab
-ab
 aa
 aa
 aa
 aa
 aa
-af
-af
-af
-af
-af
-af
+aa
+aa
+aa
+ag
+ag
+ag
+ag
+ag
+ag
 aa
 aa
 aa
 aa
 aa
-ab
-ab
-ab
+aa
+aa
+aa
 aa
 "}
 (34,1,1) = {"
@@ -1021,7 +1032,7 @@ ab
 ab
 ab
 ab
-ab
+ai
 ab
 ab
 ab

@@ -44,6 +44,23 @@
 /obj/item/grenade/frag,
 /turf/open/floor/concrete,
 /area/arena)
+"ah" = (
+/obj/machinery/door/airlock/maintenance{
+	dir = 8
+	},
+/turf/open/floor/concrete,
+/area/arena)
+"ai" = (
+/obj/machinery/arena/loadout_beacon/blue,
+/turf/open/indestructible/plating,
+/area/arena)
+"aj" = (
+/obj/effect/turf_decal/tile/red/anticorner{
+	dir = 1
+	},
+/obj/machinery/arena/loadout_beacon/red,
+/turf/open/floor/iron/dark/smooth_large,
+/area/arena)
 "am" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -371,14 +388,6 @@
 	dir = 4
 	},
 /turf/open/floor/concrete,
-/area/arena)
-"hU" = (
-/obj/structure/chair/comfy/shuttle,
-/obj/effect/landmark/arena_spawn/red,
-/obj/effect/turf_decal/tile/red/anticorner{
-	dir = 1
-	},
-/turf/open/floor/iron/dark/smooth_large,
 /area/arena)
 "ib" = (
 /obj/structure/window/spawner/directional/east,
@@ -2184,10 +2193,6 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/concrete/slab_1,
 /area/arena)
-"Yi" = (
-/obj/effect/landmark/arena_spawn/blue,
-/turf/open/indestructible/plating,
-/area/arena)
 "YI" = (
 /obj/effect/decal/cleanable/blood/gibs/up,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -3020,7 +3025,7 @@ xY
 xY
 Jj
 YK
-Yi
+ai
 YK
 Jj
 "}
@@ -4462,7 +4467,7 @@ Te
 Te
 Te
 Te
-Ja
+ah
 Te
 Te
 xx
@@ -5889,7 +5894,7 @@ nF
 nF
 fD
 UZ
-hU
+aj
 rv
 IL
 tT

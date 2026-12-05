@@ -4,6 +4,31 @@
 /obj/effect/decal/cleanable/glass,
 /turf/open/floor/concrete,
 /area/arena)
+"ab" = (
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/blue{
+	dir = 4
+	},
+/turf/open/floor/concrete/pavement,
+/area/arena)
+"ac" = (
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/blue/half{
+	dir = 4
+	},
+/turf/open/floor/concrete/pavement,
+/area/arena)
+"ad" = (
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/blue,
+/turf/open/floor/concrete/pavement,
+/area/arena)
 "ae" = (
 /obj/structure/railing{
 	dir = 8
@@ -12,11 +37,27 @@
 /obj/structure/ladder,
 /turf/open/floor/catwalk_floor,
 /area/arena)
+"af" = (
+/obj/machinery/door/airlock/engineering{
+	dir = 8
+	},
+/turf/open/floor/concrete,
+/area/arena)
 "ag" = (
 /obj/effect/decal/cleanable/blood/trail{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/smooth_large,
+/area/arena)
+"ah" = (
+/obj/machinery/door/airlock{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/all/service/bar,
+/obj/structure/barricade/wooden/crude,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
 /area/arena)
 "ai" = (
 /obj/item/ammo_box/magazine/a545,
@@ -29,9 +70,50 @@
 /obj/effect/decal/cleanable/blood/splatter/over_window,
 /turf/open/floor/iron/dark/small,
 /area/arena)
+"ak" = (
+/obj/machinery/door/airlock{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/all/service/bar,
+/turf/open/floor/concrete/pavement,
+/area/arena)
+"al" = (
+/obj/effect/turf_decal/tile/blue/anticorner{
+	dir = 4
+	},
+/obj/machinery/arena/loadout_beacon/blue,
+/turf/open/floor/concrete/pavement,
+/area/arena)
+"am" = (
+/obj/effect/turf_decal/tile/bar/half{
+	dir = 8
+	},
+/obj/machinery/arena/loadout_beacon/red,
+/turf/open/floor/concrete,
+/area/arena)
 "an" = (
 /obj/machinery/light/dim/directional/north,
 /turf/open/floor/concrete/pavement,
+/area/arena)
+"ao" = (
+/obj/structure/curtain/bounty/start_closed,
+/obj/structure/window/reinforced/plasma/fulltile,
+/turf/open/floor/concrete/slab_4,
+/area/arena)
+"ap" = (
+/obj/effect/mapping_helpers/airlock/access/all/security/armory,
+/obj/machinery/door/airlock/security/glass,
+/obj/effect/decal/cleanable/blood/tracks{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/textured_large,
+/area/arena)
+"aq" = (
+/obj/effect/mapping_helpers/airlock/access/all/security/armory,
+/obj/machinery/door/airlock/security/glass,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
 /area/arena)
 "av" = (
 /obj/effect/decal/cleanable/blood/drip,
@@ -350,14 +432,6 @@
 "dG" = (
 /obj/effect/spawner/random/exotic,
 /turf/open/floor/concrete,
-/area/arena)
-"dU" = (
-/obj/effect/mapping_helpers/airlock/access/all/security,
-/obj/machinery/door/airlock/security/glass,
-/obj/effect/decal/cleanable/blood/tracks{
-	dir = 1
-	},
-/turf/open/floor/iron/dark/textured_large,
 /area/arena)
 "eg" = (
 /obj/item/grenade/c4,
@@ -2036,11 +2110,6 @@
 /obj/effect/decal/cleanable/plastic,
 /turf/open/floor/concrete,
 /area/arena)
-"zQ" = (
-/obj/structure/curtain/bounty/start_closed,
-/obj/structure/window/reinforced/plasma/spawner/directional/north,
-/turf/open/floor/concrete/slab_4,
-/area/arena)
 "zV" = (
 /obj/machinery/light/small/directional/west,
 /turf/open/floor/concrete/slab_1,
@@ -2308,13 +2377,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/concrete/pavement,
 /area/arena)
-"CP" = (
-/obj/effect/turf_decal/tile/blue/anticorner{
-	dir = 4
-	},
-/obj/effect/landmark/arena_spawn/blue,
-/turf/open/floor/concrete/pavement,
-/area/arena)
 "CR" = (
 /obj/effect/turf_decal/box,
 /turf/open/floor/concrete,
@@ -2530,10 +2592,6 @@
 	},
 /turf/open/floor/iron/dark/textured_large,
 /area/arena)
-"FO" = (
-/obj/machinery/door/airlock/engineering,
-/turf/open/floor/concrete,
-/area/arena)
 "FT" = (
 /obj/effect/mine/shrapnel,
 /obj/effect/decal/cleanable/dirt,
@@ -2652,11 +2710,6 @@
 "Hh" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/concrete/slab_4,
-/area/arena)
-"Hq" = (
-/obj/machinery/door/airlock,
-/obj/effect/mapping_helpers/airlock/access/all/service/bar,
-/turf/open/floor/concrete/pavement,
 /area/arena)
 "Ht" = (
 /obj/structure/railing{
@@ -3026,11 +3079,6 @@
 	},
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
-"No" = (
-/obj/machinery/door/poddoor/shutters/indestructible,
-/obj/effect/turf_decal/tile/blue,
-/turf/open/floor/concrete/pavement,
-/area/arena)
 "Nr" = (
 /obj/structure/window/reinforced/spawner/directional/east,
 /obj/structure/window/reinforced/spawner/directional/north,
@@ -3103,13 +3151,6 @@
 "Oy" = (
 /obj/structure/decoration/bush/large/first,
 /turf/open/floor/grass,
-/area/arena)
-"OC" = (
-/obj/effect/mapping_helpers/airlock/access/all/security,
-/obj/machinery/door/airlock/security/glass,
-/turf/open/floor/iron/dark/smooth_half{
-	dir = 1
-	},
 /area/arena)
 "OF" = (
 /obj/structure/chair/sofa/corp,
@@ -3257,13 +3298,6 @@
 /obj/effect/spawner/random/trash/garbage,
 /turf/open/floor/concrete,
 /area/arena)
-"Qi" = (
-/obj/machinery/door/poddoor/shutters/indestructible,
-/obj/effect/turf_decal/tile/blue/half{
-	dir = 4
-	},
-/turf/open/floor/concrete/pavement,
-/area/arena)
 "Qk" = (
 /obj/structure/table/wood,
 /obj/item/coffee_cartridge/fancy{
@@ -3377,10 +3411,6 @@
 /obj/structure/table/reinforced/plasmarglass,
 /turf/open/floor/iron/dark/small,
 /area/arena)
-"RA" = (
-/obj/machinery/door/airlock,
-/turf/closed/wall/concrete,
-/area/arena)
 "RK" = (
 /obj/effect/decal/cleanable/blood/splatter,
 /obj/effect/mob_spawn/corpse/human/cook{
@@ -3477,13 +3507,6 @@
 "SD" = (
 /obj/machinery/vending/boozeomat,
 /turf/open/floor/iron/kitchen/small,
-/area/arena)
-"SF" = (
-/obj/machinery/door/poddoor/shutters/indestructible,
-/obj/effect/turf_decal/tile/blue{
-	dir = 4
-	},
-/turf/open/floor/concrete/pavement,
 /area/arena)
 "SG" = (
 /obj/item/food/energybar{
@@ -4208,7 +4231,7 @@ wW
 Qm
 Mo
 AS
-AR
+am
 AR
 AR
 zq
@@ -4657,7 +4680,7 @@ cs
 mt
 lo
 mw
-RA
+ah
 mw
 mw
 mw
@@ -5008,7 +5031,7 @@ mt
 lo
 xj
 wr
-zQ
+ao
 xK
 LF
 wH
@@ -5078,7 +5101,7 @@ mt
 lo
 BF
 pT
-zQ
+ao
 tW
 Ef
 mw
@@ -5251,7 +5274,7 @@ mt
 (35,1,1) = {"
 mt
 lo
-Hq
+ak
 mw
 mw
 mw
@@ -5732,7 +5755,7 @@ UX
 BF
 mw
 mw
-FO
+af
 mw
 mw
 ZL
@@ -5970,10 +5993,10 @@ ot
 un
 ii
 lo
-No
-Qi
-Qi
-SF
+ad
+ac
+ac
+ab
 lo
 mw
 mw
@@ -6023,7 +6046,7 @@ mt
 mw
 oD
 tG
-dU
+ap
 Zn
 eP
 DL
@@ -6128,7 +6151,7 @@ mt
 mw
 LB
 iM
-OC
+aq
 iO
 sT
 DC
@@ -6180,7 +6203,7 @@ lo
 lo
 lo
 lo
-CP
+al
 iS
 Vy
 hc

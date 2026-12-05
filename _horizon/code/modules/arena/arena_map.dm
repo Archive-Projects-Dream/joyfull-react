@@ -28,7 +28,7 @@
 	map_name = "training_ground"
 	name = "Training Ground"
 	description = "Two spawns behind shutters, a yard and some wooden cover."
-	max_players = 24
+	max_players = 6
 
 /datum/lazy_template/arena/teamfight/multiz_2z15p
 	turf_reservation_type = /datum/turf_reservation/arena_stack
@@ -64,14 +64,16 @@
 	map_name = "5Z15P"
 	name = "5Z15P"
 	description = "A five level map with shutters on the spawns."
+	min_players = 99
 
 /// Fullbright, no power, nobody can teleport out
 /area/arena
 	name = "Arena"
+	icon = 'icons/area/areas_centcom.dmi'
 	icon_state = "ctf"
 	requires_power = FALSE
 	static_lighting = FALSE
-	base_lighting_alpha = 255
+	base_lighting_alpha = 100
 	default_gravity = STANDARD_GRAVITY
 	flags_1 = NONE
 	area_flags = NOTELEPORT | NO_DEATH_MESSAGE | BLOCK_SUICIDE
@@ -132,9 +134,8 @@
 /obj/effect/landmark/arena_spawn/red
 	name = "Arena spawn (red)"
 	team = ARENA_TEAM_RED
-	color = "#ff0000"
+	icon_state = "x"
 
 /obj/effect/landmark/arena_spawn/blue
 	name = "Arena spawn (blue)"
 	team = ARENA_TEAM_BLUE
-	color = "#0000ff"

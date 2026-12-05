@@ -141,3 +141,8 @@
 
 /turf/closed/mineral/gibtonite/volcanic/shale
 	icon = '_horizon/icons/turf/walls/rock/blackstone_rock.dmi'
+
+/turf/closed/indestructible/ice
+	icon = '_horizon/icons/turf/walls/rock/mountain_rock.dmi'
+	icon_state = "wall"
+	transform = TRANSLATE_MATRIX(-4, -4)
