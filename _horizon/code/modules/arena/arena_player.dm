@@ -37,6 +37,13 @@
 		if(!QDELETED(weapon))
 			qdel(weapon)
 
+/// Worn kit pieces use the Arena floor cleanup. Weapons and ammunition keep their own cleanup rules.
+/datum/arena_player/proc/track_dropped_equipment()
+	for(var/obj/item/loadout_item as anything in loadout_items)
+		if(!loadout_item.slot_flags || istype(loadout_item, /obj/item/gun))
+			continue
+		loadout_item.AddElement(/datum/element/arena_dropped_equipment)
+
 /datum/arena_player/proc/get_client()
 	return GLOB.directory[ckey]
 
