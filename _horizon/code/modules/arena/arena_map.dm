@@ -73,7 +73,7 @@
 	icon_state = "ctf"
 	requires_power = FALSE
 	static_lighting = FALSE
-	base_lighting_alpha = 100
+	base_lighting_alpha = 145
 	default_gravity = STANDARD_GRAVITY
 	flags_1 = NONE
 	area_flags = NOTELEPORT | NO_DEATH_MESSAGE | BLOCK_SUICIDE

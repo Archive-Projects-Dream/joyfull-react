@@ -62,20 +62,17 @@
 /turf/open/floor/wood/tile,
 /area/arena)
 "aj" = (
-/obj/machinery/door/poddoor/shutters{
-	id = "garage_dm";
-	name = "Garage Door";
-	dir = 8
+/obj/effect/turf_decal/arrows/white{
+	pixel_x = 14;
+	pixel_y = -2
 	},
-/turf/open/floor/concrete/pavement,
+/turf/open/floor/wood/tile,
 /area/arena)
 "ak" = (
-/obj/machinery/door/poddoor/shutters{
-	id = "garage_dm";
-	name = "Garage Door";
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/door/poddoor/shutters/indestructible{
 	dir = 8
 	},
-/obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/concrete/pavement,
 /area/arena)
 "al" = (
@@ -457,7 +454,7 @@
 /area/arena)
 "ef" = (
 /obj/effect/mine/explosive,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "eg" = (
 /obj/structure/chair/sofa/corp/left{
@@ -616,7 +613,7 @@
 /area/arena)
 "ja" = (
 /obj/structure/flora/bush/snow/style_random,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "jf" = (
 /obj/structure/railing{
@@ -653,7 +650,7 @@
 /area/arena)
 "jL" = (
 /obj/structure/flora/tree/pine,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "jO" = (
 /obj/structure/chair/sofa/corp/corner{
@@ -1002,7 +999,14 @@
 "tA" = (
 /obj/structure/table/wood/fancy,
 /obj/item/holochip/thousand,
-/obj/item/market_uplink,
+/obj/item/card/id/red{
+	pixel_x = 4;
+	pixel_y = 10
+	},
+/obj/item/market_uplink{
+	pixel_x = -2;
+	pixel_y = 3
+	},
 /turf/open/floor/carpet,
 /area/arena)
 "tG" = (
@@ -1254,14 +1258,15 @@
 /turf/open/floor/carpet/blue,
 /area/arena)
 "xE" = (
-/obj/effect/turf_decal/siding/wideplating/terracotta{
-	dir = 1
-	},
-/obj/machinery/button/door/directional/north{
-	id = "Hotel_kitchen"
-	},
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/iron/terracotta/herringbone,
+/obj/item/key/golfcart,
+/obj/item/key/golfcart,
+/obj/item/key/golfcart,
+/obj/item/key/golfcart,
+/obj/item/key/golfcart,
+/obj/item/key/golfcart,
+/obj/item/key/golfcart,
+/obj/structure/rack,
+/turf/open/floor/wood,
 /area/arena)
 "xO" = (
 /obj/effect/decal/cleanable/dirt/dust,
@@ -1300,7 +1305,7 @@
 "yx" = (
 /obj/structure/flora/bush/snow/style_random,
 /obj/effect/mine/explosive,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "yy" = (
 /obj/structure/table/reinforced,
@@ -1317,11 +1322,12 @@
 /turf/open/floor/iron/kitchen/herringbone,
 /area/arena)
 "zk" = (
-/obj/machinery/button/door/directional/south{
-	id = "Hotel_kitchen"
+/obj/effect/landmark/arena_spawn/blue,
+/obj/effect/turf_decal/arrows/white{
+	pixel_x = -13;
+	pixel_y = -2
 	},
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/iron/cafeteria,
+/turf/open/floor/wood/tile,
 /area/arena)
 "zt" = (
 /obj/machinery/door/airlock/wood/glass{
@@ -1354,11 +1360,8 @@
 /turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
 "Ab" = (
-/obj/machinery/button/door/directional/north{
-	id = "garage_dm"
-	},
-/obj/structure/reagent_dispensers/fueltank,
-/turf/open/floor/concrete,
+/obj/vehicle/ridden/golfcart/hotrod,
+/turf/open/floor/wood,
 /area/arena)
 "Ad" = (
 /obj/structure/window/reinforced/spawner/directional/west,
@@ -1429,10 +1432,8 @@
 /turf/open/floor/wood,
 /area/arena)
 "Bu" = (
-/obj/machinery/door/poddoor/shutters{
-	id = "Hotel_kitchen"
-	},
 /obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/door/poddoor/shutters,
 /turf/open/floor/iron/textured_large,
 /area/arena)
 "BG" = (
@@ -1449,9 +1450,13 @@
 /turf/open/floor/iron/smooth_large,
 /area/arena)
 "BL" = (
-/obj/machinery/door/poddoor/shutters,
 /obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/iron/textured_large,
+/obj/effect/landmark/arena_spawn/red,
+/obj/effect/turf_decal/arrows/white{
+	pixel_x = -13;
+	pixel_y = -2
+	},
+/turf/open/floor/wood/tile,
 /area/arena)
 "BP" = (
 /obj/effect/turf_decal/siding/wideplating/terracotta/corner{
@@ -1522,7 +1527,7 @@
 /area/arena)
 "Dn" = (
 /obj/structure/flora/tree/pine/style_random,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "Do" = (
 /obj/structure/chair/wood/wings,
@@ -1819,7 +1824,7 @@
 "Js" = (
 /obj/structure/flora/bush/snow/style_random,
 /obj/structure/flora/bush/lavendergrass/style_random,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "Jv" = (
 /obj/machinery/light/directional/west{
@@ -1914,7 +1919,7 @@
 /area/arena)
 "LL" = (
 /obj/structure/flora/tree/dead,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "LQ" = (
 /obj/structure/chair/stool/directional/east,
@@ -2022,7 +2027,7 @@
 /area/arena)
 "Nr" = (
 /obj/structure/flora/bush/lavendergrass/style_random,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "Nu" = (
 /obj/structure/chair/comfy/black{
@@ -2106,15 +2111,15 @@
 /turf/open/floor/iron/terracotta/herringbone,
 /area/arena)
 "Pj" = (
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "Px" = (
 /obj/structure/ladder,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "PG" = (
 /obj/structure/flora/tree/stump,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "PN" = (
 /obj/structure/table/wood,
@@ -2336,7 +2341,7 @@
 "TS" = (
 /obj/structure/flora/tree/pine/style_random,
 /obj/structure/flora/bush/lavendergrass/style_random,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "Ud" = (
 /obj/machinery/washing_machine,
@@ -2439,6 +2444,14 @@
 	},
 /turf/open/floor/carpet,
 /area/arena)
+"VD" = (
+/obj/effect/landmark/arena_spawn/red,
+/obj/effect/turf_decal/arrows/white{
+	pixel_x = 14;
+	pixel_y = -2
+	},
+/turf/open/floor/wood/tile,
+/area/arena)
 "VO" = (
 /obj/structure/railing{
 	dir = 10
@@ -2477,7 +2490,7 @@
 /area/arena)
 "Wo" = (
 /obj/structure/flora/tree/dead/style_random,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "Wq" = (
 /obj/machinery/light/directional/east{
@@ -2523,7 +2536,14 @@
 /obj/structure/table/wood/fancy,
 /obj/item/holochip/thousand,
 /obj/effect/decal/cleanable/dirt/dust,
-/obj/item/market_uplink,
+/obj/item/card/id/red{
+	pixel_x = 4;
+	pixel_y = 11
+	},
+/obj/item/market_uplink{
+	pixel_x = -1;
+	pixel_y = 4
+	},
 /turf/open/floor/carpet,
 /area/arena)
 "Xw" = (
@@ -2537,7 +2557,7 @@
 /area/arena)
 "XI" = (
 /obj/structure/flora/bush/snow,
-/turf/open/misc/asteroid/snow/snow_cabin,
+/turf/open/misc/asteroid/snow/standard_air,
 /area/arena)
 "XQ" = (
 /obj/structure/chair/sofa/corp{
@@ -2771,7 +2791,7 @@ eT
 EV
 oY
 KG
-oY
+Ab
 oY
 qV
 JY
@@ -2804,7 +2824,7 @@ Pj
 aa
 EV
 oY
-oY
+xE
 oY
 oY
 qV
@@ -3633,9 +3653,9 @@ zt
 FM
 FM
 Nm
-zk
+IV
 eT
-xE
+aq
 Jb
 Lf
 Lf
@@ -3702,7 +3722,7 @@ ZH
 tt
 RU
 vx
-BL
+Bu
 uK
 br
 fh
@@ -3736,7 +3756,7 @@ qL
 FE
 PT
 IV
-BL
+Bu
 uK
 br
 wv
@@ -3890,7 +3910,7 @@ MA
 Yu
 zZ
 aa
-Ab
+Nw
 wD
 wv
 fh
@@ -3959,10 +3979,10 @@ MA
 zZ
 eT
 eT
-aj
-aj
+Nh
+Nh
 ak
-aj
+Nh
 eT
 eT
 eT
@@ -4309,7 +4329,7 @@ eT
 az
 Kl
 VU
-VU
+aj
 aa
 oX
 oX
@@ -4445,7 +4465,7 @@ eT
 az
 qV
 VU
-kD
+zk
 aa
 CT
 CT
@@ -5159,7 +5179,7 @@ eT
 aC
 WC
 VU
-Gu
+VD
 aa
 CT
 CT
@@ -5295,7 +5315,7 @@ eT
 aC
 UK
 tb
-qF
+BL
 aa
 ON
 oX

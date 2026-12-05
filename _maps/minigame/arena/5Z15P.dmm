@@ -78,7 +78,10 @@
 /turf/open/floor/concrete,
 /area/arena)
 "aD" = (
-/turf/open/floor/iron/stairs,
+/obj/structure/stairs{
+	dir = 1
+	},
+/turf/open/floor/concrete,
 /area/arena)
 "aI" = (
 /obj/structure/sign/poster/contraband/syndicate_recruitment/directional/north,
@@ -223,7 +226,7 @@
 /turf/open/floor/concrete,
 /area/arena)
 "dW" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /turf/open/floor/catwalk_floor,
 /area/arena)
 "eb" = (
@@ -468,7 +471,7 @@
 /obj/effect/decal/cleanable/shreds,
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/decal/cleanable/dirt/dust,
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /turf/open/floor/concrete,
 /area/arena)
 "ko" = (
@@ -1108,7 +1111,7 @@
 /turf/open/floor/concrete,
 /area/arena)
 "xg" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /turf/open/floor/concrete/slab_1,
 /area/arena)
 "xm" = (
@@ -1367,9 +1370,8 @@
 /area/arena)
 "Dr" = (
 /obj/effect/decal/cleanable/blood/drip,
-/turf/open/floor/iron/stairs{
-	dir = 1
-	},
+/obj/structure/stairs,
+/turf/open/floor/concrete,
 /area/arena)
 "Dx" = (
 /obj/structure/window/spawner/directional/west,
@@ -1545,7 +1547,7 @@
 /obj/effect/decal/cleanable/blood/gibs/limb,
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/decal/cleanable/dirt/dust,
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /turf/open/floor/concrete/slab_1,
 /area/arena)
 "Iu" = (
@@ -1581,9 +1583,6 @@
 /obj/machinery/door/airlock/maintenance,
 /turf/open/floor/concrete,
 /area/arena)
-"Jj" = (
-/turf/closed/indestructible/reinforced,
-/area/arena)
 "Jo" = (
 /obj/effect/decal/cleanable/blood/drip,
 /turf/open/floor/concrete,
@@ -1600,7 +1599,7 @@
 /area/arena)
 "JH" = (
 /obj/effect/decal/cleanable/dirt/dust,
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /turf/open/floor/concrete,
 /area/arena)
 "JI" = (
@@ -1815,9 +1814,8 @@
 /turf/open/floor/carpet/black,
 /area/arena)
 "Pp" = (
-/turf/open/floor/iron/stairs{
-	dir = 1
-	},
+/obj/structure/stairs,
+/turf/open/floor/concrete,
 /area/arena)
 "Pz" = (
 /obj/effect/decal/cleanable/dirt/dust,
@@ -2806,11 +2804,11 @@ nF
 nF
 Te
 xY
-Jj
+ru
 aa
 aa
 aa
-Jj
+ru
 "}
 (18,1,1) = {"
 JL
@@ -2837,11 +2835,11 @@ nF
 nF
 Te
 xY
-Jj
+ru
 Ii
 zl
 JI
-Jj
+ru
 "}
 (19,1,1) = {"
 JL
@@ -2868,11 +2866,11 @@ nF
 Iy
 Te
 xY
-Jj
+ru
 Ii
 gO
 JI
-Jj
+ru
 "}
 (20,1,1) = {"
 JL
@@ -2899,11 +2897,11 @@ mu
 Dz
 Te
 xY
-Jj
+ru
 Ii
 OK
 iF
-Jj
+ru
 "}
 (21,1,1) = {"
 JL
@@ -2930,11 +2928,11 @@ mu
 TR
 Te
 oI
-Jj
+ru
 ca
 gO
 JI
-Jj
+ru
 "}
 (22,1,1) = {"
 JL
@@ -2961,11 +2959,11 @@ NP
 kw
 Te
 xY
-Jj
-Jj
+ru
+ru
 ab
-Jj
-Jj
+ru
+ru
 "}
 (23,1,1) = {"
 JL
@@ -3022,12 +3020,12 @@ xY
 xY
 xY
 xY
-xY
-Jj
+oI
+ru
 YK
 ai
 YK
-Jj
+ru
 "}
 (25,1,1) = {"
 JL

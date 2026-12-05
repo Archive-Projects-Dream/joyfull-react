@@ -26,8 +26,8 @@
 /turf/open/floor/catwalk_floor,
 /area/arena)
 "ae" = (
-/obj/item/gun/ballistic/shotgun/doublebarrel/hd_gun/bobox,
-/turf/closed/indestructible/grille,
+/obj/structure/grille,
+/turf/open/floor/concrete,
 /area/arena)
 "af" = (
 /obj/structure/curtain/bounty/start_closed,
@@ -766,13 +766,13 @@ Gu
 Sb
 wb
 vs
-ox
+ae
 wb
 QR
 Yo
 ky
 wS
-ox
+ae
 vs
 wb
 wb
@@ -791,13 +791,13 @@ Gu
 wb
 vs
 vs
-ox
+ae
 wb
 hm
 QR
 ne
 DM
-ox
+ae
 vs
 vs
 QA
@@ -827,8 +827,8 @@ tz
 ww
 tz
 wb
-ox
-ox
+Ip
+Ip
 rM
 tz
 bv
@@ -853,7 +853,7 @@ Ip
 tz
 wb
 tz
-ox
+Ip
 wb
 jA
 bv
@@ -897,7 +897,7 @@ tz
 jf
 Ip
 Ip
-ox
+Ip
 Ip
 Ip
 tz
@@ -922,13 +922,13 @@ tz
 ix
 TU
 of
-ox
+Ip
 jW
 Ip
 tz
 wb
 tz
-ox
+Ip
 tz
 tz
 tC
@@ -977,7 +977,7 @@ wb
 wb
 QA
 vs
-ox
+Ip
 Fe
 Wi
 tz
@@ -1127,7 +1127,7 @@ Mt
 he
 he
 he
-Ip
+ae
 tz
 tz
 he
@@ -1153,7 +1153,7 @@ he
 he
 he
 KR
-Ip
+ae
 he
 he
 pa
@@ -1203,8 +1203,8 @@ tz
 tz
 tz
 KR
-ox
-ox
+ae
+ae
 he
 tz
 Ip
@@ -1229,7 +1229,7 @@ aP
 ac
 AT
 tz
-ox
+ae
 he
 KR
 Ip
@@ -1241,7 +1241,7 @@ kz
 tz
 he
 ad
-ox
+ae
 he
 TC
 af
@@ -1291,7 +1291,7 @@ kz
 tz
 he
 AT
-ox
+ae
 he
 TC
 af
@@ -1353,7 +1353,7 @@ he
 he
 he
 he
-ox
+ae
 he
 AT
 tz
@@ -1579,8 +1579,8 @@ tz
 tz
 tz
 KR
-ox
-ox
+ae
+ae
 he
 tz
 he
@@ -1605,7 +1605,7 @@ KR
 tz
 AT
 tz
-ox
+ae
 he
 he
 he
@@ -1729,7 +1729,7 @@ he
 he
 he
 he
-ox
+ae
 he
 AT
 tz
@@ -1905,7 +1905,7 @@ he
 he
 he
 he
-ox
+ae
 he
 he
 he
@@ -1931,7 +1931,7 @@ he
 he
 he
 tz
-ox
+ae
 tz
 he
 KR
@@ -1946,9 +1946,9 @@ tz
 um
 tz
 he
-Ip
-Ip
-Ip
+ae
+ae
+ae
 Ip
 Ip
 qg
@@ -1971,7 +1971,7 @@ tz
 tz
 tz
 he
-Ip
+ae
 Ip
 Ip
 Ip
@@ -2076,14 +2076,14 @@ tz
 KK
 tz
 tz
-ox
+ae
 tz
 tz
 he
 wR
 KR
 KR
-ox
+ae
 BW
 tz
 kz
@@ -2105,10 +2105,10 @@ he
 he
 he
 he
-ox
+ae
 he
 AT
-ox
+ae
 KR
 tz
 kz

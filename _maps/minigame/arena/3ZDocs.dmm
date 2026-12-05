@@ -56,6 +56,10 @@
 	pixel_x = -5;
 	pixel_y = 0
 	},
+/obj/item/reagent_containers/cup/beaker/plastic,
+/obj/item/reagent_containers/cup/beaker/plastic,
+/obj/item/reagent_containers/cup/beaker/plastic,
+/obj/item/reagent_containers/cup/beaker/plastic,
 /turf/open/floor/iron/white/smooth_half{
 	dir = 1
 	},
@@ -269,7 +273,7 @@
 	},
 /area/arena)
 "cd" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /obj/effect/landmark/arena_spawn/red,
 /turf/open/floor/catwalk_floor,
 /area/arena)
@@ -380,7 +384,7 @@
 /area/arena)
 "dv" = (
 /obj/structure/lattice/catwalk,
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /obj/machinery/light/directional/west{
 	pixel_x = -5;
 	pixel_y = 0
@@ -432,7 +436,7 @@
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
 "ee" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /obj/machinery/light/directional/west{
 	pixel_x = -5;
 	pixel_y = 0
@@ -542,7 +546,8 @@
 /area/arena)
 "fi" = (
 /obj/machinery/door/airlock/external{
-	name = "Transport Airlock"
+	name = "Transport Airlock";
+	dir = 8
 	},
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
@@ -673,8 +678,10 @@
 /turf/open/floor/iron/dark/smooth_half,
 /area/arena)
 "go" = (
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/iron/stairs,
+/obj/structure/stairs{
+	dir = 1
+	},
+/turf/open/floor/plating,
 /area/arena)
 "gp" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer4,
@@ -792,10 +799,12 @@
 /turf/open/openspace,
 /area/arena)
 "hI" = (
-/obj/structure/stairs/north,
 /obj/machinery/light/directional/east{
 	pixel_x = 5;
 	pixel_y = 0
+	},
+/obj/structure/stairs{
+	dir = 1
 	},
 /turf/open/floor/iron/white/smooth_edge{
 	dir = 4
@@ -1480,7 +1489,7 @@
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
 "mA" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /turf/open/floor/iron/dark/smooth_corner,
 /area/arena)
 "mB" = (
@@ -1526,8 +1535,9 @@
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
 "mI" = (
-/turf/open/floor/iron/stairs{
-	dir = 1
+/obj/structure/stairs,
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 8
 	},
 /area/arena)
 "mJ" = (
@@ -2415,10 +2425,12 @@
 /turf/open/floor/plating,
 /area/arena)
 "tR" = (
-/obj/structure/stairs/north,
 /obj/machinery/light/directional/west{
 	pixel_x = -5;
 	pixel_y = 0
+	},
+/obj/structure/stairs{
+	dir = 1
 	},
 /turf/open/floor/iron/white/smooth_edge{
 	dir = 8
@@ -2635,7 +2647,7 @@
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
 "vV" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /turf/open/floor/iron/white/smooth_large,
 /area/arena)
 "wc" = (
@@ -2969,7 +2981,12 @@
 	},
 /area/arena)
 "zh" = (
-/turf/open/floor/iron/stairs,
+/obj/structure/stairs{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 8
+	},
 /area/arena)
 "zj" = (
 /obj/effect/spawner/random/maintenance,
@@ -3286,7 +3303,7 @@
 	},
 /area/arena)
 "Cq" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /turf/open/floor/catwalk_floor/iron_white,
 /area/arena)
 "Cr" = (
@@ -3777,7 +3794,7 @@
 /turf/open/floor/plating,
 /area/arena)
 "GM" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /obj/effect/decal/cleanable/blood/splatter,
 /obj/effect/decal/cleanable/blood/splatter{
 	pixel_x = 1;
@@ -4196,8 +4213,8 @@
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
 "Kh" = (
-/obj/structure/ladder/unbreakable,
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
+/obj/structure/ladder,
 /obj/structure/lattice/catwalk,
 /obj/machinery/light/directional/west{
 	pixel_x = -5;
@@ -4229,9 +4246,10 @@
 /area/arena)
 "Kp" = (
 /obj/machinery/door/airlock/external{
-	name = "Transport Airlock"
+	name = "Transport Airlock";
+	dir = 8
 	},
-/turf/open/openspace,
+/turf/open/floor/plating,
 /area/arena)
 "Ks" = (
 /obj/effect/turf_decal/stripes/red/end,
@@ -4426,7 +4444,7 @@
 	},
 /area/arena)
 "LS" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /obj/effect/landmark/arena_spawn/red,
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
@@ -4472,7 +4490,7 @@
 /turf/open/floor/plating,
 /area/arena)
 "Mt" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
 "Mw" = (
@@ -4941,8 +4959,9 @@
 /turf/open/floor/iron/dark/smooth_large,
 /area/arena)
 "QO" = (
-/obj/machinery/door/poddoor/shutters/indestructible,
-/obj/machinery/door/poddoor/shutters/indestructible,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/arena)
 "QR" = (
@@ -4998,7 +5017,7 @@
 	},
 /area/arena)
 "Rt" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /obj/effect/mine/explosive,
 /turf/open/floor/iron/white/textured_large,
 /area/arena)
@@ -5232,12 +5251,8 @@
 /turf/open/floor/iron/white/textured_large,
 /area/arena)
 "Tv" = (
-/obj/machinery/button/door/directional/east{
-	id = "DM_Shutters"
-	},
-/turf/open/floor/iron/dark/smooth_half{
-	dir = 8
-	},
+/obj/machinery/porta_turret/syndicate/energy/heavy,
+/turf/open/floor/iron/white/textured_large,
 /area/arena)
 "Tx" = (
 /obj/effect/turf_decal/delivery/red,
@@ -5358,7 +5373,7 @@
 /area/arena)
 "UN" = (
 /obj/structure/lattice/catwalk,
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /turf/open/openspace,
 /area/arena)
 "UU" = (
@@ -5375,8 +5390,8 @@
 /turf/open/floor/iron/white/smooth_edge,
 /area/arena)
 "UZ" = (
-/obj/structure/ladder/unbreakable,
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
+/obj/structure/ladder,
 /obj/structure/lattice/catwalk,
 /turf/open/openspace,
 /area/arena)
@@ -5491,7 +5506,7 @@
 /turf/open/floor/iron/white/smooth_half,
 /area/arena)
 "Wd" = (
-/obj/structure/ladder/unbreakable,
+/obj/structure/ladder,
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/indestructible/plating,
@@ -7884,7 +7899,7 @@ Qq
 Qq
 Qq
 Ji
-Tv
+Qq
 Qq
 Qq
 nt
@@ -8697,7 +8712,7 @@ CL
 zc
 rT
 QE
-Kp
+wB
 QE
 rT
 rT
@@ -9148,7 +9163,7 @@ Cg
 pr
 zc
 zc
-yl
+iC
 Ht
 LY
 Ht
@@ -9689,7 +9704,7 @@ rT
 rT
 rT
 sL
-nk
+QO
 sL
 rT
 rT
@@ -9857,7 +9872,7 @@ rT
 rT
 rT
 sL
-nk
+QO
 sL
 rT
 rT
@@ -11146,7 +11161,7 @@ jv
 ap
 xJ
 Cq
-Vf
+Tv
 Cq
 xJ
 AD
@@ -11747,9 +11762,9 @@ rT
 rT
 rT
 sL
-nk
 QO
-nk
+QO
+QO
 sL
 rT
 rT
@@ -11999,9 +12014,9 @@ rT
 rT
 rT
 sL
-nk
-nk
-nk
+QO
+QO
+QO
 sL
 rT
 rT
