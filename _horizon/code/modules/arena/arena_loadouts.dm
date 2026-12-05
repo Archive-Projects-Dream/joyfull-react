@@ -62,7 +62,30 @@
 
 /datum/element/arena_weapon/proc/on_before_fire(obj/item/gun/source, obj/projectile/projectile, atom/original)
 	SIGNAL_HANDLER
-	projectile.AddElement(/datum/element/ctf_projectile)
+	projectile.AddElement(/datum/element/arena_projectile)
+
+/// Arena shots retain normal damage against structures while remaining harmless to non-participants.
+/// The shared CTF projectile element also suppresses damage to structures, so Arena needs its own filter.
+/datum/element/arena_projectile
+
+/datum/element/arena_projectile/Attach(datum/target)
+	. = ..()
+	if(!istype(target, /obj/projectile))
+		return ELEMENT_INCOMPATIBLE
+	RegisterSignal(target, COMSIG_PROJECTILE_SELF_PREHIT, PROC_REF(on_prehit))
+
+/datum/element/arena_projectile/Detach(datum/source)
+	UnregisterSignal(source, COMSIG_PROJECTILE_SELF_PREHIT)
+	return ..()
+
+/datum/element/arena_projectile/proc/on_prehit(obj/projectile/source, atom/target)
+	SIGNAL_HANDLER
+	if(is_ctf_target(target) || SSarena.is_fighter(target) || istype(target, /obj/structure))
+		return NONE
+	if(isliving(target))
+		return PROJECTILE_INTERRUPT_HIT_PHASE
+	source.damage = 0
+	return NONE
 
 /// Worn Arena kit pieces are removed from the floor after a minute using the standard dust effect.
 /// The element is shared, so each piece keeps its own stoppable timer.
