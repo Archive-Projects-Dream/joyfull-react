@@ -85,6 +85,7 @@
 /// The only place of the hub map, ghosts wait here between the rounds
 /area/arena/hub
 	name = "Arena Hub"
+	base_lighting_alpha = 255
 
 // MARK: CTF, the maps are the ones of the ghost CTF
 /datum/lazy_template/arena/ctf
