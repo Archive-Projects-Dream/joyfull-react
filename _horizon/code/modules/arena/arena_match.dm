@@ -102,7 +102,7 @@
 			team_has_beacon[beacon.team] = TRUE
 	return team_has_beacon[ARENA_TEAM_RED] && team_has_beacon[ARENA_TEAM_BLUE]
 
-/// Generic map-placed beacons inherit the team of the nearest spawn landmark on their Z-level.
+/// Generic map-placed beacons inherit the team of the nearest spawn landmark. Same-Z spawns are preferred.
 /// A tie between different teams is left unassigned so the map must resolve it with a red/blue subtype.
 /datum/arena_match/proc/get_nearest_beacon_team(obj/machinery/arena/loadout_beacon/beacon)
 	var/turf/beacon_turf = get_turf(beacon)
