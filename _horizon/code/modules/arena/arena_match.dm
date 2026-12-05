@@ -6,7 +6,8 @@
 	. = ..()
 	if(!isturf(target))
 		return ELEMENT_INCOMPATIBLE
-	RegisterSignal(target, list(COMSIG_ATOM_PRE_EX_ACT, COMSIG_TURF_CHANGE), src)
+	RegisterSignal(target, COMSIG_ATOM_PRE_EX_ACT, PROC_REF(block_terrain_explosion))
+	RegisterSignal(target, COMSIG_TURF_CHANGE, PROC_REF(on_turf_change))
 
 /datum/element/arena_blast_shield/Detach(datum/source)
 	UnregisterSignal(source, list(COMSIG_ATOM_PRE_EX_ACT, COMSIG_TURF_CHANGE))
