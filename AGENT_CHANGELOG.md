@@ -161,3 +161,11 @@ This file is the shared handoff ledger for AI-assisted work in this repository. 
   - `AGENT_CHANGELOG.md`
 - **Verification:** Checked the updated source paths, map-template mode values, beacon validation flow, timer cancellation paths, preset definitions, and admin UI actions on GitHub. DreamMaker compilation and live server tests were not run.
 - **Follow-up:** Test generic red/blue beacons on every Deathmatch map, including multi-Z maps; use explicit red/blue subtypes if a beacon is equidistant from both teams. Test each automatic map category with rotation enabled and disabled, plus manual map override. Verify two revolvers equip on both teams and dropped armor fades after 60 seconds unless recovered.
+
+
+### ArenaRedux: allow bullets to damage map structures
+
+- **Branch:** `ArenaRedux`
+- **Changes:** Replaced the Arena guns' use of the shared CTF projectile filter with an Arena-specific filter. Arena shots still damage active Arena fighters normally, pass through non-participating living mobs, and do not damage arbitrary non-structure map atoms; `/obj/structure` targets now retain the projectile's normal damage instead of having it zeroed.
+- **Files:** `_horizon/code/modules/arena/arena_loadouts.dm`, `AGENT_CHANGELOG.md`.
+- **Verification:** Confirmed the old CTF projectile element set projectile damage to zero for all targets other than CTF/Arena players, including structures. Checked the new Arena pre-hit allowlist and signal attach/detach path at source level. DreamMaker compilation and live firearm/structure tests were not run.
