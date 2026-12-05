@@ -9,6 +9,11 @@
 #define ARENA_MODE_TEAMFIGHT "teamfight"
 #define ARENA_MODE_CTF "ctf"
 
+/// Automatic map selection categories. Deathmatch currently uses the TeamFight ruleset.
+#define ARENA_MAP_CATEGORY_ALL "all"
+#define ARENA_MAP_CATEGORY_CTF "ctf"
+#define ARENA_MAP_CATEGORY_DEATHMATCH "deathmatch"
+
 #define ARENA_STAGE_WAITING "waiting"
 #define ARENA_STAGE_LOADING "loading"
 #define ARENA_STAGE_PREP "prep"
