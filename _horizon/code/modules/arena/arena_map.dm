@@ -106,12 +106,6 @@
 	name = "Downtown"
 	description = "A CTF map that takes place in a terrestrial city."
 
-/datum/lazy_template/arena/ctf/cruiser
-	key = "arena_ctf_cruiser"
-	map_name = "cruiser"
-	name = "Cruiser"
-	description = "A CTF map that takes place across multiple space ships."
-
 /datum/lazy_template/arena/ctf/turbine
 	key = "arena_ctf_turbine"
 	map_name = "turbine"

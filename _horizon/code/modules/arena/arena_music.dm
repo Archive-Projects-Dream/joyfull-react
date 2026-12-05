@@ -34,21 +34,21 @@
 		return list(
 			list("file" = "_horizon/sound/music/Hub - Rellax/Depth of the Void (Deep Sky Derelicts).ogg", "title" = "Depth of the Void"),
 			list("file" = "_horizon/sound/music/Hub - Rellax/Heynong Man.ogg", "title" = "Heynong Man"),
-			list("file" = "_horizon/sound/music/Hub - Rellax/Thrill of the Ascent (Dungeon of the Endless).ogg", "title" = "Thrill of the Ascent"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/Thrill of the Ascent (Dungeon of the Endless).ogg", "title" = "Thrill of the Ascent (Dungeon of the Endless)"),
 			list("file" = "_horizon/sound/music/Hub - Rellax/converter.ogg", "title" = "Converter"),
 			list("file" = "_horizon/sound/music/Hub - Rellax/knocknock.ogg", "title" = "Knocknock"),
-			list("file" = "_horizon/sound/music/Hub - Rellax/sevenfortyfour - FTL Remix Project - 13 Oxygen Critical (Lanius).ogg", "title" = "13 Oxygen Critical"),
+			list("file" = "_horizon/sound/music/Hub - Rellax/sevenfortyfour - FTL Remix Project - 13 Oxygen Critical (Lanius).ogg", "title" = "FTL (Remix Project) - Oxygen Critical"),
 		)
 	if(match?.template.mode == ARENA_MODE_CTF)
 		return list(
-			list("file" = "_horizon/sound/music/Combat - Round/Castle_Crashers_All_for_One_and_One_for_All_OC_ReMix.ogg", "title" = "All for One and One for All"),
+			list("file" = "_horizon/sound/music/Combat - Round/Castle_Crashers_All_for_One_and_One_for_All_OC_ReMix.ogg", "title" = "Castle Crashers (OC ReMix) - All for One and One for All"),
 			list("file" = "_horizon/sound/music/Combat - Round/ThunderZone-v2.ogg", "title" = "ThunderZone"),
 			list("file" = "_horizon/sound/music/Combat - Round/killingpool.ogg", "title" = "Killing Pool"),
 			list("file" = "_horizon/sound/music/Combat - Round/sanabi.ogg", "title" = "Sanabi"),
 			list("file" = "_horizon/sound/music/Combat - Round/selectedfaces.ogg", "title" = "Selected Faces"),
 		)
 	return list(
-		list("file" = "_horizon/sound/music/Combat - Round/EndRound - New Beggining - WBA.ogg", "title" = "New Beginning"),
+		list("file" = "_horizon/sound/music/Combat - Round/EndRound - New Beggining - WBA.ogg", "title" = "WBA - New Beginning"),
 		list("file" = "_horizon/sound/music/Combat - Round/Pulse of the Atheneum (Inkbound).ogg", "title" = "Pulse of the Atheneum"),
 		list("file" = "_horizon/sound/music/Combat - Round/Rise.ogg", "title" = "Rise"),
 		list("file" = "_horizon/sound/music/Combat - Round/netflixandkill.ogg", "title" = "Netflix and Kill"),
