@@ -386,6 +386,16 @@
 	/// Null on generic map-placed beacons: the match assigns the nearest team spawn.
 	var/team
 
+/obj/machinery/arena/loadout_beacon/proc/set_team(new_team)
+	team = new_team
+	switch(team)
+		if(ARENA_TEAM_RED)
+			name = "Red team equipment beacon"
+			icon_state = "syndbeacon"
+		if(ARENA_TEAM_BLUE)
+			name = "Blue team equipment beacon"
+			icon_state = "bluebeacon"
+
 /obj/machinery/arena/loadout_beacon/red
 	name = "Red team equipment beacon"
 	icon_state = "syndbeacon"
