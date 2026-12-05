@@ -95,10 +95,9 @@
 		if(!in_reservation(beacon))
 			continue
 		if(isnull(beacon.team))
-			var/assigned_team = get_nearest_beacon_team(beacon)
-			if(assigned_team)
-				beacon.set_team(assigned_team)
+			beacon.team = get_nearest_beacon_team(beacon)
 		if(beacon.team in SSarena.teams)
+			beacon.set_team(beacon.team)
 			team_has_beacon[beacon.team] = TRUE
 	return team_has_beacon[ARENA_TEAM_RED] && team_has_beacon[ARENA_TEAM_BLUE]
 
