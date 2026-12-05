@@ -64,6 +64,52 @@
 	SIGNAL_HANDLER
 	projectile.AddElement(/datum/element/ctf_projectile)
 
+/// Worn Arena kit pieces are removed from the floor after a minute using the standard dust effect.
+/// The element is shared, so each piece keeps its own stoppable timer.
+/datum/element/arena_dropped_equipment
+	element_flags = ELEMENT_DETACH_ON_HOST_DESTROY
+	var/list/drop_cleanup_timers = list()
+
+/datum/element/arena_dropped_equipment/Attach(datum/target)
+	. = ..()
+	if(!istype(target, /obj/item))
+		return ELEMENT_INCOMPATIBLE
+	RegisterSignal(target, COMSIG_ITEM_DROPPED, PROC_REF(on_equipment_dropped))
+	RegisterSignal(target, COMSIG_MOVABLE_MOVED, PROC_REF(on_equipment_moved))
+
+/datum/element/arena_dropped_equipment/Detach(datum/source)
+	UnregisterSignal(source, list(COMSIG_ITEM_DROPPED, COMSIG_MOVABLE_MOVED))
+	var/drop_timer = drop_cleanup_timers[source]
+	if(drop_timer)
+		deltimer(drop_timer)
+	drop_cleanup_timers -= source
+	return ..()
+
+/datum/element/arena_dropped_equipment/proc/on_equipment_dropped(obj/item/source)
+	SIGNAL_HANDLER
+	if(!isturf(source.loc))
+		return
+	var/old_timer = drop_cleanup_timers[source]
+	if(old_timer)
+		deltimer(old_timer)
+	drop_cleanup_timers[source] = addtimer(CALLBACK(src, PROC_REF(dust_if_still_dropped), WEAKREF(source)), ARENA_WEAPON_DROP_TIMEOUT, TIMER_STOPPABLE)
+
+/datum/element/arena_dropped_equipment/proc/on_equipment_moved(obj/item/source)
+	SIGNAL_HANDLER
+	// Picking the item up or putting it into storage cancels the floor timer.
+	var/drop_timer = drop_cleanup_timers[source]
+	if(!isturf(source.loc) && drop_timer)
+		deltimer(drop_timer)
+		drop_cleanup_timers -= source
+
+/datum/element/arena_dropped_equipment/proc/dust_if_still_dropped(datum/weakref/item_ref)
+	var/obj/item/dropped_equipment = item_ref.resolve()
+	if(!dropped_equipment)
+		return
+	drop_cleanup_timers -= dropped_equipment
+	if(isturf(dropped_equipment.loc))
+		dropped_equipment.dust()
+
 /// Arena-only armor variants allow the standard pistol to occupy the suit storage slot.
 /// Keeping this whitelist local avoids changing what regular security armor can carry.
 /obj/item/clothing/suit/armor/vest/marine/arena
@@ -174,6 +220,7 @@
 /datum/outfit/arena
 	name = "Arena fighter"
 	var/obj/item/gun/ballistic/primary_weapon
+	var/obj/item/gun/ballistic/secondary_weapon
 	var/class_description = ""
 	var/icon = 'icons/hud/radial_ctf.dmi'
 	var/icon_state = "ctf_rifleman"
@@ -188,11 +235,14 @@
 	var/obj/item/gun/ballistic/sidearm = user.get_item_by_slot(ITEM_SLOT_SUITSTORE)
 	if(istype(sidearm))
 		sidearm.AddElement(/datum/element/arena_weapon)
-	if(!primary_weapon)
-		return
-	var/obj/item/gun/ballistic/primary = new primary_weapon(user)
-	primary.AddElement(/datum/element/arena_weapon)
-	user.put_in_hands(primary)
+	if(primary_weapon)
+		var/obj/item/gun/ballistic/primary = new primary_weapon(user)
+		primary.AddElement(/datum/element/arena_weapon)
+		user.put_in_hands(primary)
+	if(secondary_weapon)
+		var/obj/item/gun/ballistic/secondary = new secondary_weapon(user)
+		secondary.AddElement(/datum/element/arena_weapon)
+		user.put_in_hands(secondary)
 	// The spare magazines are cleaned up like the loaded one: dropped magazines go at once, spent casings stay for a while
 	for(var/obj/item/ammo_box/magazine/spare in user.belt?.contents)
 		spare.AddElement(/datum/element/delete_on_drop)
@@ -255,14 +305,15 @@
 	class_description = "Scout: minimal armor, no helmet, four spare .22 LR magazines, and smoke. High mobility and ammunition, low protection and stopping power."
 
 /datum/outfit/arena/loadout/revolver
-	name = "Revolver"
+	name = "Dual-Rev"
 	primary_weapon = /obj/item/gun/ballistic/revolver/hd_gun/nova
+	secondary_weapon = /obj/item/gun/ballistic/revolver/hd_gun/nova
 	suit = /obj/item/clothing/suit/armor/vest/alt/arena
 	head = /obj/item/clothing/head/helmet/marine
 	suit_store = null
 	belt_contents = list(/obj/item/ammo_box/magazine/ammo_stack/c38/loaded = 2, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
 	icon_state = "ctf_marksman"
-	class_description = "Revolver: a .38-caliber primary with two reserve ammunition stacks, light armor, and a blood-loss autoinjector."
+	class_description = "Dual-Rev: two .38-caliber revolvers, light armor, two reserve ammunition stacks, and a blood-loss autoinjector."
 
 // Red team outfit paths.
 /datum/outfit/arena/red/ak
