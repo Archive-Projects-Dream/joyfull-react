@@ -58,7 +58,7 @@
 		return
 	drop_cleanup_timers -= dropped_weapon
 	if(isturf(dropped_weapon.loc))
-		qdel(dropped_weapon)
+		dropped_weapon.dust()
 
 /datum/element/arena_weapon/proc/on_before_fire(obj/item/gun/source, obj/projectile/projectile, atom/original)
 	SIGNAL_HANDLER
