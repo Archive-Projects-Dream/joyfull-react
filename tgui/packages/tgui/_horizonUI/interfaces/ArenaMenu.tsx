@@ -1,4 +1,4 @@
-import { Box, Button, NoticeBox, ProgressBar, Section, Stack } from 'tgui-core/components';
+import { Box, Button, DmIcon, NoticeBox, ProgressBar, Section, Stack } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../../backend';
@@ -11,10 +11,17 @@ type Team = {
   closed: BooleanLike;
 };
 
+type ArenaWeaponIcon = {
+  name: string;
+  icon: string;
+  icon_state: string;
+};
+
 type ArenaClass = {
   id: string;
   name: string;
   desc: string;
+  weapons: ArenaWeaponIcon[];
 };
 
 type Data = {
@@ -143,8 +150,35 @@ const ClassStep = () => {
               selected={data.class === arenaClass.id}
               onClick={() => act('pick_class', { class: arenaClass.id })}
             >
-              <Box bold>{arenaClass.name}</Box>
-              <Box color="label">{arenaClass.desc}</Box>
+              <Stack align="center" g={1}>
+                <Stack.Item>
+                  <Stack align="center" g={0.5}>
+                    {arenaClass.weapons.map((weapon, index) => (
+                      <Stack.Item key={`${weapon.name}-${index}`}>
+                        <div
+                          style={{
+                            width: '40px',
+                            height: '40px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <DmIcon
+                            icon={weapon.icon}
+                            icon_state={weapon.icon_state}
+                            style={{ transform: 'scale(1.5)' }}
+                          />
+                        </div>
+                      </Stack.Item>
+                    ))}
+                  </Stack>
+                </Stack.Item>
+                <Stack.Item grow>
+                  <Box bold>{arenaClass.name}</Box>
+                  <Box color="label">{arenaClass.desc}</Box>
+                </Stack.Item>
+              </Stack>
             </Button>
           </Stack.Item>
         ))}
