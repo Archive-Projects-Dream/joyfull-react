@@ -41,10 +41,10 @@
 /datum/arena_player/proc/track_dropped_equipment()
 	for(var/obj/item/loadout_item as anything in loadout_items)
 		if(
-			!loadout_item.slot_flags
-			|| istype(loadout_item, /obj/item/gun)
-			|| istype(loadout_item, /obj/item/ammo_box)
-			|| istype(loadout_item, /obj/item/reagent_containers)
+			!loadout_item.slot_flags \
+			|| istype(loadout_item, /obj/item/gun) \
+			|| istype(loadout_item, /obj/item/ammo_box) \
+			|| istype(loadout_item, /obj/item/reagent_containers) \
 			|| istype(loadout_item, /obj/item/grenade)
 		)
 			continue

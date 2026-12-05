@@ -59,14 +59,7 @@ export const ArenaAdminMenu = () => {
                   </Button>
                 </Stack.Item>
               </Stack>
-            </Section>
-          </Stack.Item>
-          <Stack.Item>
-            <Section title="Random map category">
-              <NoticeBox info>
-                Automatic selection uses only the chosen category. A manually queued map takes priority.
-              </NoticeBox>
-              <Stack>
+              <Stack mt={1}>
                 <Stack.Item grow>
                   <Button
                     fluid
