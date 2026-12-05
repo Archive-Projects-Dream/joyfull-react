@@ -1,4 +1,29 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"ac" = (
+/obj/structure/trap/ctf/blue,
+/obj/effect/turf_decal/tile/blue,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/centcom/ctf)
+"ad" = (
+/obj/structure/trap/ctf/red,
+/obj/effect/turf_decal/tile/red{
+	dir = 8
+	},
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/centcom/ctf)
+"ae" = (
+/obj/structure/trap/ctf/blue,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/centcom/ctf)
 "af" = (
 /obj/structure/fluff/bus/dense{
 	icon_state = "hoodbottom";
@@ -10,6 +35,61 @@
 /obj/structure/table/wood{
 	resistance_flags = 64
 	},
+/turf/open/floor/carpet/red,
+/area/centcom/ctf)
+"ah" = (
+/obj/structure/trap/ctf/red,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/centcom/ctf)
+"ai" = (
+/obj/structure/trap/ctf/blue,
+/obj/effect/turf_decal/tile/blue{
+	dir = 1
+	},
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/centcom/ctf)
+"aj" = (
+/obj/structure/trap/ctf/red,
+/obj/effect/turf_decal/tile/red{
+	dir = 4
+	},
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/centcom/ctf)
+"ak" = (
+/obj/structure/trap/ctf/blue,
+/obj/effect/turf_decal/tile/blue/fourcorners,
+/obj/machinery/door/poddoor/shutters/indestructible,
+/turf/open/floor/iron,
+/area/centcom/ctf)
+"al" = (
+/obj/structure/trap/ctf/red,
+/obj/effect/turf_decal/tile/red/fourcorners,
+/obj/machinery/door/poddoor/shutters/indestructible{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/centcom/ctf)
+"am" = (
+/obj/structure/rack{
+	resistance_flags = 64
+	},
+/obj/item/clothing/head/helmet/taghelm/blue,
+/turf/open/floor/carpet/blue,
+/area/centcom/ctf)
+"an" = (
+/obj/structure/rack{
+	resistance_flags = 64
+	},
+/obj/item/clothing/head/helmet/taghelm/red,
 /turf/open/floor/carpet/red,
 /area/centcom/ctf)
 "aq" = (
@@ -137,13 +217,6 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/centcom/ctf)
-"dm" = (
-/obj/structure/rack{
-	resistance_flags = 64
-	},
-/obj/item/clothing/head/helmet/redtaghelm,
-/turf/open/floor/carpet/red,
 /area/centcom/ctf)
 "du" = (
 /obj/effect/turf_decal/siding/wood/corner{
@@ -831,10 +904,6 @@
 /obj/effect/turf_decal/tile/blue/opposingcorners,
 /turf/open/floor/iron,
 /area/centcom/ctf)
-"sf" = (
-/obj/structure/trap/ctf/red,
-/turf/open/floor/iron/dark,
-/area/centcom/ctf)
 "sq" = (
 /obj/effect/turf_decal/tile/red/opposingcorners{
 	dir = 1
@@ -872,22 +941,10 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
 /area/centcom/ctf)
-"us" = (
-/obj/structure/rack{
-	resistance_flags = 64
-	},
-/obj/item/clothing/head/helmet/bluetaghelm,
-/turf/open/floor/carpet/blue,
-/area/centcom/ctf)
 "uA" = (
 /obj/effect/turf_decal/trimline/red/line,
 /obj/effect/turf_decal/tile/red,
 /turf/open/floor/iron,
-/area/centcom/ctf)
-"uK" = (
-/obj/structure/trap/ctf/blue,
-/obj/effect/turf_decal/tile/blue,
-/turf/open/floor/iron/dark,
 /area/centcom/ctf)
 "vb" = (
 /obj/effect/turf_decal/siding/white,
@@ -952,11 +1009,6 @@
 	name = "red fedora"
 	},
 /turf/open/floor/carpet/red,
-/area/centcom/ctf)
-"xb" = (
-/obj/structure/trap/ctf/red,
-/obj/effect/turf_decal/tile/red/fourcorners,
-/turf/open/floor/iron,
 /area/centcom/ctf)
 "xc" = (
 /obj/effect/turf_decal/siding/yellow{
@@ -1339,13 +1391,6 @@
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /turf/open/floor/iron,
 /area/centcom/ctf)
-"DP" = (
-/obj/structure/trap/ctf/red,
-/obj/effect/turf_decal/tile/red{
-	dir = 4
-	},
-/turf/open/floor/iron/dark,
-/area/centcom/ctf)
 "Ek" = (
 /obj/item/reagent_containers/cup/glass/bottle/beer,
 /obj/structure/table/reinforced/ctf,
@@ -1467,13 +1512,6 @@
 /obj/effect/turf_decal/stripes/corner{
 	dir = 1
 	},
-/obj/effect/turf_decal/tile/red{
-	dir = 8
-	},
-/turf/open/floor/iron/dark,
-/area/centcom/ctf)
-"GH" = (
-/obj/structure/trap/ctf/red,
 /obj/effect/turf_decal/tile/red{
 	dir = 8
 	},
@@ -1961,11 +1999,6 @@
 /obj/effect/turf_decal/siding/white/corner,
 /turf/open/floor/iron/dark,
 /area/centcom/ctf)
-"RK" = (
-/obj/structure/trap/ctf/blue,
-/obj/effect/turf_decal/tile/blue/fourcorners,
-/turf/open/floor/iron,
-/area/centcom/ctf)
 "RN" = (
 /obj/effect/turf_decal/trimline/red/line{
 	dir = 6
@@ -2002,13 +2035,6 @@
 "Sg" = (
 /obj/effect/turf_decal/siding/wood,
 /turf/open/floor/carpet/blue,
-/area/centcom/ctf)
-"Sp" = (
-/obj/structure/trap/ctf/blue,
-/obj/effect/turf_decal/tile/blue{
-	dir = 1
-	},
-/turf/open/floor/iron/dark,
 /area/centcom/ctf)
 "SQ" = (
 /turf/open/floor/carpet/red,
@@ -2273,10 +2299,6 @@
 	},
 /turf/open/floor/iron/dark,
 /area/centcom/ctf)
-"ZN" = (
-/obj/structure/trap/ctf/blue,
-/turf/open/floor/iron/dark,
-/area/centcom/ctf)
 "ZO" = (
 /obj/effect/turf_decal/trimline/red/line{
 	dir = 1
@@ -2347,7 +2369,7 @@ ce
 Yj
 Yj
 WZ
-RK
+ak
 SW
 SW
 SW
@@ -2385,7 +2407,7 @@ jS
 jS
 jS
 QW
-RK
+ak
 SW
 SW
 SW
@@ -2423,7 +2445,7 @@ oQ
 gJ
 jS
 QW
-RK
+ak
 SW
 SW
 SW
@@ -2656,9 +2678,9 @@ td
 hK
 td
 td
-Sp
-ZN
-uK
+ai
+ae
+ac
 td
 td
 td
@@ -2864,7 +2886,7 @@ td
 El
 BH
 td
-us
+am
 Da
 Xm
 ql
@@ -4270,7 +4292,7 @@ td
 El
 BH
 td
-dm
+an
 SQ
 lC
 ql
@@ -4518,9 +4540,9 @@ td
 hK
 td
 td
-DP
-sf
-GH
+aj
+ah
+ad
 td
 td
 td
@@ -4741,7 +4763,7 @@ rl
 Om
 jS
 oH
-xb
+al
 rQ
 rQ
 rQ
@@ -4779,7 +4801,7 @@ jS
 jS
 UY
 oH
-xb
+al
 rQ
 rQ
 rQ
@@ -4817,7 +4839,7 @@ iy
 iy
 iy
 iu
-xb
+al
 rQ
 rQ
 rQ
