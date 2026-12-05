@@ -5,7 +5,7 @@
 
 /turf/closed/indestructible/binary
 	name = "tear in the fabric of reality"
-	icon = 'icons/turf/floors.dmi'
+	icon = '_horizon/icons/turf/walls/binary.dmi'
 	icon_state = "binary"
 
 /obj/effect/baseturf_helper/virtual_domain
