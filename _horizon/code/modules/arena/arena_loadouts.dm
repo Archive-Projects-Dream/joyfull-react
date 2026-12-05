@@ -475,7 +475,11 @@
 		if(!ispath(class))
 			continue
 		var/datum/radial_menu_choice/option = new
-		option.image = image(icon = initial(class.icon), icon_state = initial(class.icon_state))
+		var/obj/item/gun/ballistic/primary_weapon = initial(class.primary_weapon)
+		if(primary_weapon)
+			option.image = image(icon = initial(primary_weapon.icon), icon_state = initial(primary_weapon.icon_state))
+		else
+			option.image = image(icon = initial(class.icon), icon_state = initial(class.icon_state))
 		option.info = span_boldnotice("[initial(class.class_description)]")
 		choices[class_name] = option
 		class_ids[class_name] = class_id
