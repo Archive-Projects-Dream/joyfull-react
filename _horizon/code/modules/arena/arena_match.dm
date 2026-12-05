@@ -6,15 +6,28 @@
 	. = ..()
 	if(!isturf(target))
 		return ELEMENT_INCOMPATIBLE
-	RegisterSignal(target, COMSIG_ATOM_PRE_EX_ACT, PROC_REF(block_terrain_explosion))
+	RegisterSignal(target, list(COMSIG_ATOM_PRE_EX_ACT, COMSIG_TURF_CHANGE), src)
 
 /datum/element/arena_blast_shield/Detach(datum/source)
-	UnregisterSignal(source, COMSIG_ATOM_PRE_EX_ACT)
+	UnregisterSignal(source, list(COMSIG_ATOM_PRE_EX_ACT, COMSIG_TURF_CHANGE))
 	return ..()
 
+/// Walls remain destructible. Floors and the terrain exposed beneath destroyed walls stay intact.
 /datum/element/arena_blast_shield/proc/block_terrain_explosion(turf/source, severity, target)
 	SIGNAL_HANDLER
+	if(istype(source, /turf/closed/wall))
+		return
 	return COMPONENT_CANCEL_EX_ACT
+
+/// When a wall is replaced by its baseturf after an explosion, protect that newly exposed floor too.
+/datum/element/arena_blast_shield/proc/protect_replacement_floor(turf/new_turf)
+	if(istype(new_turf, /turf/open/floor))
+		new_turf.AddElement(/datum/element/arena_blast_shield)
+
+/datum/element/arena_blast_shield/proc/on_turf_change(turf/source, path, list/new_baseturfs, flags, list/post_change_callbacks)
+	SIGNAL_HANDLER
+	if(ispath(path, /turf/open/floor))
+		post_change_callbacks += CALLBACK(src, PROC_REF(protect_replacement_floor))
 
 /// One round on one map. Loads the map into a reservation, spawns the players, scores the kills and frees everything at the end.
 /datum/arena_match
@@ -95,7 +108,8 @@
 		var/turf/bottom_left = reservation.bottom_left_turfs[index]
 		var/turf/top_right = reservation.top_right_turfs[index]
 		for(var/turf/arena_turf as anything in block(bottom_left, top_right))
-			// Protect the turf itself, not its contents: explosions can still damage fighters and loose equipment.
+			// Keep Arena floors from being blown into space. Walls are explicitly allowed to react to explosions;
+			// their replacement plating inherits the same protection through COMSIG_TURF_CHANGE.
 			arena_turf.AddElement(/datum/element/arena_blast_shield)
 			if(!istype(arena_turf, /turf/open/floor))
 				continue
