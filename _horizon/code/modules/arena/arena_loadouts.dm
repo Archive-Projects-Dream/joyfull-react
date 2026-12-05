@@ -276,18 +276,20 @@
 /datum/outfit/arena/loadout/ak
 	name = "AK-545"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/assault_545/ak
-	suit = /obj/item/clothing/suit/armor/vest/marine/arena
-	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/a545 = 2, /obj/item/grenade/smokebomb = 1, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
+	suit = /obj/item/clothing/suit/armor/vest/alt/arena
+	head = null
+	belt_contents = list(/obj/item/ammo_box/magazine/a545 = 2)
+	r_pocket = /obj/item/reagent_containers/hypospray/medipen/blood_loss
 	icon_state = "ctf_rifleman"
 	class_description = "Assault: medium armor and helmet, two spare 5.45 magazines, and one smoke grenade. A balanced all-rounder."
 
 /datum/outfit/arena/loadout/combat
-	name = "Bulldog"
+	name = "Shotgun - Riot"
 	primary_weapon = /obj/item/gun/ballistic/shotgun/hd_gun/bulldog/arena
-	suit = /obj/item/clothing/suit/armor/riot/arena
-	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/m12g = 2, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
+	suit = /obj/item/clothing/suit/armor/vest/marine/security
+	head = /obj/item/clothing/head/helmet/marine/security
+	belt_contents = list(/obj/item/ammo_box/magazine/m12g = 2)
+	r_pocket = /obj/item/reagent_containers/hypospray/medipen/blood_loss
 	icon_state = "ctf_assaulter"
 	class_description = "Breacher: heavy anti-melee armor and helmet with two spare 12-gauge drums. Extremely strong up close, limited at range and on ammunition."
 
@@ -296,7 +298,8 @@
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/svd
 	suit = /obj/item/clothing/suit/armor/bulletproof/arena
 	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/a762svd = 2, /obj/item/grenade/smokebomb = 1, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
+	belt_contents = list(/obj/item/ammo_box/magazine/a762svd = 2, /obj/item/grenade/smokebomb = 1)
+	r_pocket = /obj/item/reagent_containers/hypospray/medipen/blood_loss
 	icon_state = "ctf_marksman"
 	class_description = "Marksman: strong bullet protection and helmet, two spare 7.62 magazines, and smoke for repositioning. Less forgiving at close range."
 
@@ -305,38 +308,53 @@
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/smg/ppsh
 	suit = /obj/item/clothing/suit/armor/vest/alt/arena
 	head = null
-	belt_contents = list(/obj/item/ammo_box/magazine/ppsh9mm = 3, /obj/item/grenade/flashbang = 1, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
+	belt_contents = list(/obj/item/ammo_box/magazine/ppsh9mm = 3, /obj/item/grenade/flashbang = 1)
+	r_pocket = /obj/item/reagent_containers/hypospray/medipen/blood_loss
 	icon_state = "ctf_rifleman"
 	class_description = "Assault SMG: light armor, no helmet, three spare 9mm magazines, and one flashbang. Mobile, but vulnerable."
 
 /datum/outfit/arena/loadout/g36
 	name = "G36"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/rifle/g36
-	suit = /obj/item/clothing/suit/armor/vest/marine/pmc/arena
+	suit = /obj/item/clothing/suit/armor/vest/alt/arena
 	head = /obj/item/clothing/head/helmet/marine
-	belt_contents = list(/obj/item/ammo_box/magazine/a556g36 = 2, /obj/item/grenade/frag = 1, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
+	belt_contents = list(/obj/item/ammo_box/magazine/a556g36 = 2)
+	r_pocket = /obj/item/reagent_containers/hypospray/medipen/blood_loss
 	icon_state = "ctf_rifleman"
 	class_description = "Rifleman: PMC armor and helmet, two spare 5.56 magazines, and one fragmentation grenade. Versatile, but has less sustained ammunition."
 
 /datum/outfit/arena/loadout/solitario
 	name = "Solitario"
 	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/smg/solitario
-	suit = /obj/item/clothing/suit/armor/vest/old/arena
+	suit = /obj/item/clothing/suit/armor/vest/durathread/arena
+	shoes = /obj/item/clothing/shoes/wheelys/rollerskates
 	head = null
-	belt_contents = list(/obj/item/ammo_box/magazine/hksmg22lr = 4, /obj/item/grenade/smokebomb = 1, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
+	mask = /obj/item/clothing/mask/madness_mask
+	belt_contents = list(/obj/item/ammo_box/magazine/hksmg22lr = 2, /obj/item/grenade/frag = 1)
+	r_pocket = /obj/item/reagent_containers/hypospray/medipen/blood_loss
 	icon_state = "ctf_rifleman"
 	class_description = "Scout: minimal armor, no helmet, four spare .22 LR magazines, and smoke. High mobility and ammunition, low protection and stopping power."
 
+/obj/item/clothing/suit/armor/vest/durathread/arena/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+/obj/item/clothing/mask/madness_mask/arena/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+/obj/item/clothing/shoes/wheelys/rollerskates/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+
 /datum/outfit/arena/loadout/revolver
-	name = "Dual-Rev"
-	primary_weapon = /obj/item/gun/ballistic/revolver/hd_gun/nova
-	secondary_weapon = /obj/item/gun/ballistic/revolver/hd_gun/nova
+	name = "Revolver Man"
+	primary_weapon = /obj/item/gun/ballistic/revolver/hd_gun/gado/ctf
 	suit = /obj/item/clothing/suit/armor/vest/alt/arena
 	head = /obj/item/clothing/head/helmet/marine
 	suit_store = null
-	belt_contents = list(/obj/item/ammo_box/magazine/ammo_stack/c38/loaded = 2, /obj/item/reagent_containers/hypospray/medipen/blood_loss = 1)
+	belt_contents = list(/obj/item/ammo_box/magazine/ammo_stack/c357/loaded = 2)
+	r_pocket = /obj/item/reagent_containers/hypospray/medipen/blood_loss
 	icon_state = "ctf_marksman"
-	class_description = "Dual-Rev: two .38-caliber revolvers, light armor, two reserve ammunition stacks, and a blood-loss autoinjector."
+	class_description = "Rev: .357-caliber revolvers light armor, two reserve ammunition stacks, and a blood-loss autoinjector."
 
 // Red team outfit paths.
 /datum/outfit/arena/red/ak

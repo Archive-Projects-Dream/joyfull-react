@@ -67,6 +67,9 @@
 	recoil_animation_information = list("recoil_angle_upper" = -15, "recoil_angle_lower" = -30)
 	client_recoil_animation_information = list("strength" = 0.5, "duration" = 2.5)
 
+/obj/item/gun/ballistic/revolver/hd_gun/gado/ctf
+	default_attachments = list(/obj/item/attachment/ammo_counter)
+
 // NAMBU REVOLVER
 /obj/item/gun/ballistic/revolver/hd_gun/nova
 	name = "\improper Nova Seguranca M62 revolver"
