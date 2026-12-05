@@ -259,7 +259,7 @@ GLOBAL_DATUM_INIT(arena_admin_menu, /datum/arena_admin_menu, new)
 		maps += list(list(
 			"id" = map_key,
 			"name" = arena_template.name,
-			"mode" = arena_template.mode,
+			"mode" = arena_template.mode == ARENA_MODE_CTF ? "CTF" : "Deathmatch",
 			"description" = arena_template.description,
 			"broken" = (arena_template in SSarena.broken_maps),
 			"min_players" = arena_template.min_players,
@@ -268,6 +268,7 @@ GLOBAL_DATUM_INIT(arena_admin_menu, /datum/arena_admin_menu, new)
 		))
 	return list(
 		"rotation_enabled" = SSarena.map_rotation_enabled,
+		"map_category" = SSarena.map_category,
 		"current_map" = current_map,
 		"next_map" = next_map,
 		"has_forced_map" = !!SSarena.forced_map,
@@ -286,6 +287,14 @@ GLOBAL_DATUM_INIT(arena_admin_menu, /datum/arena_admin_menu, new)
 			var/setting_text = enabled ? "enabled map rotation" : "disabled map rotation"
 			log_admin("[key_name(ui.user)] [setting_text].")
 			message_admins("[key_name_admin(ui.user)] [setting_text].")
+			return TRUE
+		if("set_map_category")
+			var/category = params["category"]
+			if(!SSarena.set_map_category(category))
+				return FALSE
+			var/category_text = (category == ARENA_MAP_CATEGORY_ALL) ? "all map categories" : (category == ARENA_MAP_CATEGORY_CTF) ? "CTF maps" : "Deathmatch maps"
+			log_admin("[key_name(ui.user)] set automatic Arena map category to [category_text].")
+			message_admins("[key_name_admin(ui.user)] set automatic Arena map category to [category_text].")
 			return TRUE
 		if("set_next_map")
 			var/datum/lazy_template/arena/selected = SSarena.get_map_by_key(params["map"])
