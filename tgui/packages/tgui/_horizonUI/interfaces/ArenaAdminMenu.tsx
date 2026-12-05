@@ -17,6 +17,7 @@ type ArenaMap = {
 
 type Data = {
   rotation_enabled: BooleanLike;
+  map_category: string;
   current_map: string;
   next_map: string;
   has_forced_map: BooleanLike;
@@ -55,6 +56,42 @@ export const ArenaAdminMenu = () => {
                     onClick={() => act('set_rotation', { enabled: true })}
                   >
                     Rotate every round
+                  </Button>
+                </Stack.Item>
+              </Stack>
+            </Section>
+          </Stack.Item>
+          <Stack.Item>
+            <Section title="Random map category">
+              <NoticeBox info>
+                Automatic selection uses only the chosen category. A manually queued map takes priority.
+              </NoticeBox>
+              <Stack>
+                <Stack.Item grow>
+                  <Button
+                    fluid
+                    selected={data.map_category === 'all'}
+                    onClick={() => act('set_map_category', { category: 'all' })}
+                  >
+                    All categories
+                  </Button>
+                </Stack.Item>
+                <Stack.Item grow>
+                  <Button
+                    fluid
+                    selected={data.map_category === 'ctf'}
+                    onClick={() => act('set_map_category', { category: 'ctf' })}
+                  >
+                    CTF
+                  </Button>
+                </Stack.Item>
+                <Stack.Item grow>
+                  <Button
+                    fluid
+                    selected={data.map_category === 'deathmatch'}
+                    onClick={() => act('set_map_category', { category: 'deathmatch' })}
+                  >
+                    Deathmatch
                   </Button>
                 </Stack.Item>
               </Stack>
