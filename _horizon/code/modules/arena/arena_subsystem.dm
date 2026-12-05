@@ -321,7 +321,26 @@ SUBSYSTEM_DEF(arena)
 	. = list()
 	for(var/id in class_names)
 		var/datum/outfit/arena/class = arena_class_outfit(id, ARENA_TEAM_RED)
-		. += list(list("id" = id, "name" = class_names[id], "desc" = initial(class.class_description)))
+		var/list/weapons = list()
+		for(var/weapon_path in list(initial(class.primary_weapon), initial(class.secondary_weapon), initial(class.suit_store)))
+			if(!weapon_path)
+				continue
+			var/obj/item/gun/ballistic/weapon_type = weapon_path
+			var/weapon_icon = initial(weapon_type.icon)
+			var/weapon_icon_state = initial(weapon_type.icon_state)
+			if(!weapon_icon || !weapon_icon_state)
+				continue
+			weapons += list(list(
+				"name" = initial(weapon_type.name),
+				"icon" = weapon_icon,
+				"icon_state" = weapon_icon_state,
+			))
+		. += list(list(
+			"id" = id,
+			"name" = class_names[id],
+			"desc" = initial(class.class_description),
+			"weapons" = weapons,
+		))
 
 /datum/controller/subsystem/arena/proc/open_menu(mob/user)
 	if(!mode_active)
