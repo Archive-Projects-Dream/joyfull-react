@@ -383,7 +383,8 @@
 	anchored = TRUE
 	use_power = NO_POWER_USE
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
-	var/team = ARENA_TEAM_RED
+	/// Null on generic map-placed beacons: the match assigns the nearest team spawn.
+	var/team
 
 /obj/machinery/arena/loadout_beacon/red
 	name = "Red team equipment beacon"
