@@ -150,6 +150,67 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 		return
 	GLOB.arena_scoreboard.ui_interact(mob)
 
+// MARK: Player HUD
+/// A compact, per-player score panel shown above the kill feed.
+/atom/movable/screen/arena_player_stats
+	name = "Arena score"
+	screen_loc = "EAST-10,NORTH-2"
+	maptext_width = 320
+	maptext_height = 48
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	layer = SCREENTIP_LAYER
+	var/shown
+
+/atom/movable/screen/arena_player_stats/proc/show_text(text)
+	if(text == shown)
+		return
+	shown = text
+	maptext = MAPTEXT_PIXELLARI("<div style='text-align: right'>[text]</div>")
+
+/datum/controller/subsystem/arena/proc/get_team_round_score(team)
+	if(match?.ctf)
+		return match.ctf.get_points(arena_ctf_team(team)) || 0
+	return match?.team_kills[team] || 0
+
+/datum/controller/subsystem/arena/proc/update_player_stats_hud()
+	if(!mode_active)
+		return
+
+	var/round_score_label = match?.ctf ? "ЦЕЛИ" : "УБИЙСТВА"
+	var/red_round_score = get_team_round_score(ARENA_TEAM_RED)
+	var/blue_round_score = get_team_round_score(ARENA_TEAM_BLUE)
+
+	for(var/client/player_client as anything in GLOB.clients)
+		var/datum/arena_player/player = get_player(player_client.ckey)
+		var/atom/movable/screen/arena_player_stats/stats_screen = player_stats_screens[player_client.ckey]
+		if(!player)
+			if(stats_screen)
+				player_client.screen -= stats_screen
+				qdel(stats_screen)
+				player_stats_screens -= player_client.ckey
+			continue
+
+		if(!stats_screen || QDELETED(stats_screen))
+			stats_screen = new
+			player_stats_screens[player_client.ckey] = stats_screen
+		player_client.screen |= stats_screen
+
+		var/red_series_score = wins[ARENA_TEAM_RED] || 0
+		var/blue_series_score = wins[ARENA_TEAM_BLUE] || 0
+		var/score_text = "<span style='color: #ff6060'>КРАСНЫЕ [red_series_score]</span> : <span style='color: #6080ff'>[blue_series_score] СИНИЕ</span>"
+		var/round_text = "<span style='color: #ff6060'>[red_round_score]</span> : <span style='color: #6080ff'>[blue_round_score]</span>"
+		var/player_color = team_color(player.team)
+		var/text = "СЕРИЯ [score_text]<br>[round_score_label] [round_text]  |  <span style='color: [player_color]'>K/D [player.kills]/[player.deaths]</span>"
+		stats_screen.show_text(text)
+
+	// A disconnected player's HUD object should not be retained for the whole series.
+	for(var/ckey in player_stats_screens.Copy())
+		if(GLOB.directory[ckey])
+			continue
+		var/atom/movable/screen/arena_player_stats/old_screen = player_stats_screens[ckey]
+		qdel(old_screen)
+		player_stats_screens -= ckey
+
 // MARK: Kill feed
 /// Text in the top right corner: who killed whom and with what.
 /atom/movable/screen/arena_killfeed

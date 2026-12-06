@@ -55,6 +55,8 @@ SUBSYSTEM_DEF(arena)
 	var/killfeed_dirty = FALSE
 	var/next_screen_sync = 0
 	var/atom/movable/screen/arena_killfeed/killfeed_screen
+	/// ckey -> personal score and K/D HUD object.
+	var/list/player_stats_screens = list()
 	/// "height" -> list of the free z stacks of this height, every stack is a list of z values (the lowest first)
 	var/list/free_stacks = list()
 	/// "height" -> how many stacks of this height are being cleared
@@ -123,6 +125,7 @@ SUBSYSTEM_DEF(arena)
 /datum/controller/subsystem/arena/fire()
 	update_killfeed()
 	update_round_timer()
+	update_player_stats_hud()
 	update_ctf_respawn_timers()
 	process_music()
 	process_casings()
