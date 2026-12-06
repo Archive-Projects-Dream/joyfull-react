@@ -37,30 +37,9 @@
 	cave_area = new cave_area_type
 	turf_biome_cache = list()
 
-/datum/map_generator/planet_generator/proc/generate_planet_level(planet_name = "Planet", planet_size = 100, baseturf = /turf/closed/void, datum/map_zone/mapzone = null)
+/datum/map_generator/planet_generator/proc/generate_planet_level(planet_name = "Planet", planet_size = 100, baseturf = /turf/closed/void)
 	log_world("MAPGEN: Starting generation for [planet_name] ([planet_size]x[planet_size])")
 	generating = TRUE
-
-	for(var/datum/map_zone/existing_zone as anything in SSmapping.map_zones)
-		if(existing_zone.name == "[planet_name] Zone")
-			log_world("MAPGEN: Planet [planet_name] already exists! Skipping regeneration.")
-			generating = FALSE
-			if(length(existing_zone.virtual_levels))
-				var/datum/virtual_level/existing_vlevel = existing_zone.virtual_levels[1]
-				var/list/existing_docks = list()
-				for(var/obj/docking_port/stationary/dock in SSshuttle.stationary_docking_ports)
-					if(dock.z == existing_vlevel.z_value)
-						existing_docks += dock
-				return list(existing_vlevel, existing_docks, existing_zone.virtual_levels.Copy())
-			return null
-
-	if(!mapzone)
-		log_world("MAPGEN: Creating map zone for [planet_name]...")
-		mapzone = SSmapping.create_map_zone("[planet_name] Zone")
-		if(!mapzone)
-			log_world("MAPGEN ERROR: Failed to create map zone for [planet_name]")
-			generating = FALSE
-			return null
 
 	var/total_size = planet_size + 2
 
@@ -72,59 +51,63 @@
 		list("name" = "[planet_name] Second Floor", "baseturf" = /turf/open/openspace, "generate_terrain" = FALSE)
 	)
 
+	var/levels_to_generate = 4
+
+	// Build the map file before anything is allocated: rust-g can fail, and a planet that cannot be built should not hold any level space.
+	var/file_name
+	if(use_dmm_generation)
+		log_world("MAPGEN: Generating Multi-Z DMM for [planet_name]...")
+		file_name = generate_planet_file(planet_name, planet_size, levels_to_generate)
+		if(!file_name)
+			log_world("MAPGEN ERROR: generate_planet_file failed for [planet_name]")
+			generating = FALSE
+			return null
+
+	// One exclusive claim for the whole planet: a stack with a level per definition, on a footprint nothing else shares.
+	var/datum/level_allocation/stack = GLOB.level_allocator.allocate(total_size, total_size, length(level_definitions), exclusive = TRUE)
+	if(!stack)
+		log_world("MAPGEN ERROR: No level space for [planet_name]")
+		if(file_name)
+			fdel(file_name)
+		generating = FALSE
+		return null
+
+	log_world("MAPGEN: Creating map zone for [planet_name]...")
+	var/datum/map_zone/mapzone = SSmapping.create_map_zone("[planet_name] Zone")
+	// The zone owns the stack, so deleting the zone unloads the planet and undoes a failed generation alike.
+	mapzone.stack_allocation = stack
+
 	var/list/datum/virtual_level/created_levels = list()
-	var/datum/virtual_level/surface_vlevel = null
 
 	log_world("MAPGEN: Creating [length(level_definitions)] virtual levels...")
 	for(var/i in 1 to length(level_definitions))
 		var/list/def = level_definitions[i]
-		var/level_name = def["name"]
-		var/level_baseturf = def["baseturf"]
-
-		var/list/traits = list(
+		var/list/traits = stack.set_level_traits(i, list(
 			ZTRAIT_MINING = TRUE,
-			ZTRAIT_BASETURF = level_baseturf
-		)
-		if(i < length(level_definitions))
-			traits[ZTRAIT_UP] = TRUE
-		if(i > 1)
-			traits[ZTRAIT_DOWN] = TRUE
-
-		var/datum/virtual_level/new_vlevel = SSmapping.create_planet_vlevel(
-			level_name,
-			traits,
-			mapzone,
-			total_size,
-			total_size
-		)
-
-		if(!new_vlevel)
-			log_world("MAPGEN ERROR: Failed to create virtual level [level_name]")
-			generating = FALSE
-			return null
-
+			ZTRAIT_BASETURF = def["baseturf"],
+		))
+		var/datum/virtual_level/new_vlevel = new(def["name"], traits, mapzone, stack.low_x, stack.low_y, stack.high_x, stack.high_y, stack.get_z(i))
 		new_vlevel.reserve_margin(1)
 		created_levels += new_vlevel
 
-	surface_vlevel = created_levels[4]
+	var/datum/virtual_level/surface_vlevel = created_levels[4]
 
 	var/list/docking_ports = create_docking_ports(surface_vlevel, planet_name)
-	var/turf/load_turf = created_levels[1].get_unreserved_bottom_left_turf() // Берем нижний левый турф ПЕРВОГО (самого нижнего) уровня!
+	// The multi-z map starts at the bottom left of the lowest level of the stack.
+	var/turf/load_turf = created_levels[1].get_unreserved_bottom_left_turf()
 
 	if(!load_turf)
 		log_world("MAPGEN ERROR: No unreserved turfs available")
-		generating = FALSE
+		abort_planet(mapzone, docking_ports, file_name)
 		return null
 
-	var/levels_to_generate = 4
 	if(use_dmm_generation)
-		log_world("MAPGEN: Generating Multi-Z DMM for [planet_name]...")
-		if(!generate_planet_dmm(planet_name, planet_size, load_turf, levels_to_generate))
-			log_world("MAPGEN ERROR: generate_planet_dmm failed for [planet_name]")
-			generating = FALSE
+		if(!load_planet_file(planet_name, file_name, load_turf))
+			log_world("MAPGEN ERROR: load_planet_file failed for [planet_name]")
+			abort_planet(mapzone, docking_ports)
 			return null
 	else
-		// Легаси путь (постепенная генерация)
+		// Legacy path: generate the terrain level by level.
 		for(var/i in 1 to length(created_levels))
 			var/datum/virtual_level/vlevel = created_levels[i]
 			var/list/def = level_definitions[i]
@@ -148,13 +131,23 @@
 	generating = FALSE
 	return list(surface_vlevel, docking_ports, created_levels)
 
+/// Takes back a planet that failed halfway: its docks, which resist a normal delete, and its map zone, whose deletion gives the level stack back.
+/datum/map_generator/planet_generator/proc/abort_planet(datum/map_zone/mapzone, list/obj/docking_port/stationary/docking_ports, file_name)
+	for(var/obj/docking_port/stationary/dock as anything in docking_ports)
+		qdel(dock, TRUE)
+	qdel(mapzone)
+	if(file_name && fexists(file_name))
+		fdel(file_name)
+	generating = FALSE
+
 /**
- * Generates terrain via rust-g DMM and loads it at the target turf.
+ * Generates terrain via rust-g and saves it as a multi-z DMM file.
  * Serializes the biome tables into JSON, passes it to rust-g which performs
- * all Perlin noise, CA, biome selection, and flora/fauna placement, generating
- * a single Multi-Z DMM file. Then loads it through /datum/map_template.
+ * all Perlin noise, CA, biome selection, and flora/fauna placement.
+ *
+ * Returns the file name, or null if rust-g failed.
  */
-/datum/map_generator/planet_generator/proc/generate_planet_dmm(planet_name, planet_size, turf/load_turf, z_levels_count = 1)
+/datum/map_generator/planet_generator/proc/generate_planet_file(planet_name, planet_size, z_levels_count = 1)
 	log_world("MAPGEN_DMM: Building JSON config for [planet_name] (Z-Levels: [z_levels_count])...")
 	var/config_json = build_biome_config_json(planet_size, planet_size, dmm_seed, z_levels_count)
 
@@ -166,13 +159,21 @@
 	var/result = rustg_planet_generator_save_dmm(config_json, file_name)
 	if(result != "1")
 		log_world("MAPGEN_DMM ERROR: rust-g failed: [result]")
-		return FALSE
+		return null
+	return file_name
 
+/**
+ * Loads a file made by generate_planet_file into the world through /datum/map_template
+ * and finishes the new turfs: smoothing, atmos and lighting.
+ * The file is deleted afterwards, whether or not the load worked.
+ */
+/datum/map_generator/planet_generator/proc/load_planet_file(planet_name, file_name, turf/load_turf)
 	log_world("MAPGEN_DMM: Setting up map_template...")
 	var/datum/map_template/template = new()
 	template.name = "planet_[planet_name]"
 	template.mappath = file_name
-	template.should_place_on_top = FALSE // НЕ ЗАБЫТЬ УБРАТЬ
+	// The planet turfs replace the empty space they are loaded over instead of stacking on top of it.
+	template.should_place_on_top = FALSE
 
 	log_world("MAPGEN_DMM: Preloading template size...")
 	if(!template.preload_size(template.mappath, TRUE))
@@ -182,8 +183,7 @@
 
 	log_world("MAPGEN_DMM: Loading template into world at [load_turf.x],[load_turf.y],[load_turf.z]...")
 	var/list/bounds = template.load(load_turf, centered = FALSE)
-
-	//fdel(file_name) // НЕ ЗАБЫТЬ УБРАТЬ
+	fdel(file_name)
 
 	if(!bounds)
 		log_world("MAPGEN_DMM ERROR: Template.load() failed.")

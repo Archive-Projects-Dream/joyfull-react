@@ -347,7 +347,8 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 /datum/level_allocation/proc/get_z(index = 1)
 	return root.levels[index].z_value
 
-/// Sets the traits of one level of an exclusive claim. The links to the neighbouring levels are kept, they are what makes the stack a stack.
+/// Sets the traits of one level of an exclusive claim and returns the traits the level ended up with.
+/// The links to the neighbouring levels are added on top, they are what makes the stack a stack.
 /datum/level_allocation/proc/set_level_traits(index, list/new_traits)
 	if(!exclusive)
 		CRASH("Only an exclusive level allocation owns the traits of its levels.")
@@ -357,6 +358,7 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 		merged[trait] = links[trait]
 	var/datum/space_level/level = root.levels[index]
 	level.replace_traits(merged)
+	return merged
 
 /// Swaps the traits of the level and keeps everything derived from them in sync: the per trait level cache of the mapping subsystem, linkage and gravity.
 /// ZTRAIT_UP and ZTRAIT_DOWN describe how the level is stacked and cannot change once it exists, so they must be passed through as they are.

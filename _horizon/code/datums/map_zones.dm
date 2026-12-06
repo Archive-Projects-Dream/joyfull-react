@@ -9,6 +9,8 @@
 	//var/datum/weather_controller/weather_controller
 	/// List of all virtual levels this map zone contains
 	var/list/virtual_levels = list()
+	/// Claim on a stack of z-levels that only this map zone sits on, given back when the zone is deleted.
+	var/datum/level_allocation/stack_allocation
 
 	//Content variables
 	/// List of all gravity generators inside of the sub levels of this map zone
@@ -35,6 +37,8 @@
 	// Virtual levels take themselves out of this list while being deleted, so walk a copy.
 	for(var/datum/virtual_level/vlevel as anything in virtual_levels.Copy())
 		qdel(vlevel)
+	GLOB.level_allocator.release(stack_allocation)
+	stack_allocation = null
 	return ..()
 
 ///If something requires a level to have a weather controller, use this (rad storm, wizard bus events etc, ash staff etc.)
@@ -432,10 +436,6 @@
 /datum/virtual_level/proc/mark_turfs()
 	for(var/turf/turf as anything in get_block())
 		turf.virtual_z = id
-
-/// Wipes everything inside this virtual level back to empty space.
-/datum/virtual_level/proc/clear_reservation()
-	GLOB.level_allocator.scrub_region(z_value, low_x, low_y, high_x, high_y)
 
 /datum/virtual_level/proc/get_trait(trait)
 	return traits[trait]
