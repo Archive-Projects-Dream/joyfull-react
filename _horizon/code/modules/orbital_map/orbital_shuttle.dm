@@ -160,7 +160,7 @@
 	var/full_thrust = 0
 	var/produced_thrust = 0
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in shuttle_port?.engine_list)
-		if(QDELETED(engine) || engine.engine_state != ENGINE_WELDED)
+		if(QDELETED(engine) || !engine.is_welded())
 			continue
 		if(!istype(engine, /obj/machinery/power/shuttle_engine/ship))
 			full_thrust += engine.engine_power

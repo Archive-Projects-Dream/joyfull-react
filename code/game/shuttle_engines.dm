@@ -220,6 +220,12 @@
 	bound_height = 96
 	appearance_flags = LONG_GLIDE
 
+// [HORIZON-ADD] Orbital_Map
+/// Whether the engine is welded to the floor, so its thrust counts for its ship.
+/obj/machinery/power/shuttle_engine/proc/is_welded()
+	return engine_state == ENGINE_WELDED
+// [/HORIZON-ADD]
+
 #undef ENGINE_UNWRENCHED
 #undef ENGINE_WRENCHED
 #undef ENGINE_WELDED
