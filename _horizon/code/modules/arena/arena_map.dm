@@ -71,7 +71,6 @@
 	map_name = "5Z15P"
 	name = "5Z15P"
 	description = "A five level map with shutters on the spawns."
-	min_players = 99
 
 /// Fullbright, no power, nobody can teleport out
 /area/arena
