@@ -154,7 +154,7 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 /// A compact, per-player score panel shown above the kill feed.
 /atom/movable/screen/arena_player_stats
 	name = "Arena score"
-	screen_loc = "EAST-10,NORTH-2"
+	screen_loc = "CENTER-1,NORTH-2"
 	maptext_width = 320
 	maptext_height = 48
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
@@ -165,7 +165,7 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 	if(text == shown)
 		return
 	shown = text
-	maptext = MAPTEXT_PIXELLARI("<div style='text-align: right'>[text]</div>")
+	maptext = MAPTEXT_GRAND9K("<div style='text-align: right'>[text]</div>")
 
 /datum/controller/subsystem/arena/proc/get_team_round_score(team)
 	if(match?.ctf)
@@ -175,10 +175,6 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 /datum/controller/subsystem/arena/proc/update_player_stats_hud()
 	if(!mode_active)
 		return
-
-	var/round_score_label = match?.ctf ? "ЦЕЛИ" : "УБИЙСТВА"
-	var/red_round_score = get_team_round_score(ARENA_TEAM_RED)
-	var/blue_round_score = get_team_round_score(ARENA_TEAM_BLUE)
 
 	for(var/client/player_client as anything in GLOB.clients)
 		var/datum/arena_player/player = get_player(player_client.ckey)
@@ -195,12 +191,10 @@ GLOBAL_DATUM_INIT(arena_scoreboard, /datum/arena_scoreboard, new)
 			player_stats_screens[player_client.ckey] = stats_screen
 		player_client.screen |= stats_screen
 
-		var/red_series_score = wins[ARENA_TEAM_RED] || 0
-		var/blue_series_score = wins[ARENA_TEAM_BLUE] || 0
-		var/score_text = "<span style='color: #ff6060'>КРАСНЫЕ [red_series_score]</span> : <span style='color: #6080ff'>[blue_series_score] СИНИЕ</span>"
-		var/round_text = "<span style='color: #ff6060'>[red_round_score]</span> : <span style='color: #6080ff'>[blue_round_score]</span>"
-		var/player_color = team_color(player.team)
-		var/text = "СЕРИЯ [score_text]<br>[round_score_label] [round_text]  |  <span style='color: [player_color]'>K/D [player.kills]/[player.deaths]</span>"
+		var/red_score = wins[ARENA_TEAM_RED] || 0
+		var/blue_score = wins[ARENA_TEAM_BLUE] || 0
+		var/score_text = "<span style='color: #ff6060'>[red_score]</span> : <span style='color: #6080ff'>[blue_score]</span>"
+		var/text = "Счет раундов: [score_text]<br>Статистика: [player.kills]/[player.deaths]"
 		stats_screen.show_text(text)
 
 	// A disconnected player's HUD object should not be retained for the whole series.
