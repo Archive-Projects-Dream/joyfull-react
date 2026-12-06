@@ -458,7 +458,7 @@
 	var/datum/arena_player/victim = owners[source]
 	if(!victim)
 		return
-	victim.clear_loadout_weapons()
+	// Keep the full loadout on the corpse; it disappears with the body's dust animation.
 	UnregisterSignal(source, list(COMSIG_LIVING_DEATH, COMSIG_LIVING_STATUS_KNOCKDOWN))
 	if(stage != ARENA_STAGE_ACTIVE)
 		return
