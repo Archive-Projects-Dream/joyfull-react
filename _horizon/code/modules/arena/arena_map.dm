@@ -44,6 +44,13 @@
 	name = "3ZDocs"
 	description = "A three level map with shutters on the spawns."
 
+/datum/lazy_template/arena/teamfight/multiz_3zavod
+	turf_reservation_type = /datum/turf_reservation/arena_stack
+	key = "arena_3zavod"
+	map_name = "3Zzavod"
+	name = "3Zzavod"
+	description = "A three level map with shutters on the spawns."
+
 /datum/lazy_template/arena/teamfight/multiz_3zhotel
 	turf_reservation_type = /datum/turf_reservation/arena_stack
 	key = "arena_3zhotel"
