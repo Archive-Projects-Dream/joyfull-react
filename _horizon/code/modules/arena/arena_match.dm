@@ -50,6 +50,8 @@
 	var/list/spawn_pool = list()
 	var/datum/ctf_controller/ctf
 	var/winner
+	/// True for an admin-forced debug round where a team may intentionally be empty.
+	var/ignore_empty_team_elimination = FALSE
 
 /datum/arena_match/New(datum/lazy_template/arena/template, number)
 	src.template = template
@@ -315,7 +317,8 @@
 	if(template.mode == ARENA_MODE_TEAMFIGHT)
 		var/red_alive = count_alive(ARENA_TEAM_RED)
 		var/blue_alive = count_alive(ARENA_TEAM_BLUE)
-		if(!red_alive || !blue_alive)
+		var/both_teams_present = length(SSarena.get_team_players(ARENA_TEAM_RED)) && length(SSarena.get_team_players(ARENA_TEAM_BLUE))
+		if((!ignore_empty_team_elimination || both_teams_present) && (!red_alive || !blue_alive))
 			// One team is wiped out, the team that is still standing wins. Nobody is standing - the kills decide
 			if(red_alive)
 				finish(ARENA_TEAM_RED)

@@ -152,19 +152,20 @@ SUBSYSTEM_DEF(arena)
 	return max(0, match.stage_end - world.time)
 
 // MARK: Rounds
-/datum/controller/subsystem/arena/proc/try_start_round()
+/datum/controller/subsystem/arena/proc/try_start_round(force = FALSE)
 	var/list/participants = get_participants()
-	for(var/team in teams)
-		if(!length(get_team_players(team)))
-			if(world.time >= last_waiting_notice + 1 MINUTES)
-				last_waiting_notice = world.time
-				to_chat(GLOB.current_observers_list, span_notice("Arena: both teams need a player to start. Use the Arena button below to join a team."), type = MESSAGE_TYPE_INFO)
-			return
-	var/datum/lazy_template/arena/chosen = pick_map(length(participants))
+	if(!force)
+		for(var/team in teams)
+			if(!length(get_team_players(team)))
+				if(world.time >= last_waiting_notice + 1 MINUTES)
+					last_waiting_notice = world.time
+					to_chat(GLOB.current_observers_list, span_notice("Arena: both teams need a player to start. Use the Arena button below to join a team."), type = MESSAGE_TYPE_INFO)
+				return FALSE
+	var/datum/lazy_template/arena/chosen = pick_map(length(participants), force)
 	if(!chosen)
 		next_round_at = world.time + 30 SECONDS
 		message_admins("Arena: there is no map to play on.")
-		return
+		return FALSE
 	if(forced_map == chosen)
 		forced_map = null
 	last_map = chosen
@@ -174,7 +175,81 @@ SUBSYSTEM_DEF(arena)
 		series_map = chosen
 	round_number++
 	match = new(chosen, round_number)
+	// A forced solo test must not end immediately because the unused team has no fighters.
+	match.ignore_empty_team_elimination = force
 	INVOKE_ASYNC(match, TYPE_PROC_REF(/datum/arena_match, start))
+	return TRUE
+
+/// Starts a debug round without waiting for a second team or satisfying map population limits.
+/// If the admin has not joined Arena yet, temporarily enroll them in the smaller team.
+/datum/controller/subsystem/arena/proc/admin_force_start_round(mob/admin)
+	if(!mode_active || !admin?.client)
+		return FALSE
+	if(match)
+		to_chat(admin, span_warning("An Arena round is already running."), type = MESSAGE_TYPE_INFO)
+		return FALSE
+	if(series_over)
+		to_chat(admin, span_warning("The Arena series has already ended."), type = MESSAGE_TYPE_INFO)
+		return FALSE
+
+	var/client/admin_client = admin.client
+	var/datum/arena_player/admin_player = get_player(admin_client.ckey)
+	if(!admin_player)
+		var/mob/current_mob = admin_client.mob
+		if(!is_hub_body(current_mob) && !isnewplayer(current_mob) && !isobserver(current_mob))
+			current_mob.ghostize(can_reenter_corpse = TRUE, forced = TRUE)
+		if(!spawn_hub_body(admin_client))
+			to_chat(admin, span_warning("Could not place you in the Arena hub. Become an observer or return to the lobby first."), type = MESSAGE_TYPE_INFO)
+			return FALSE
+		var/team = get_team_count(ARENA_TEAM_RED) <= get_team_count(ARENA_TEAM_BLUE) ? ARENA_TEAM_RED : ARENA_TEAM_BLUE
+		admin_player = new(admin_client, team)
+		players[admin_client.ckey] = admin_player
+		to_chat(admin, span_notice("You were added to the [team] team for this debug round."), type = MESSAGE_TYPE_INFO)
+
+	next_round_at = world.time
+	if(!try_start_round(TRUE))
+		to_chat(admin, span_warning("No eligible Arena map could be started. Check the map list and broken-map status."), type = MESSAGE_TYPE_INFO)
+		return FALSE
+
+	log_admin("[key_name(admin)] forced an Arena round to start.")
+	message_admins("[key_name_admin(admin)] forced Arena round [round_number] to start, bypassing team and map population requirements.")
+	return TRUE
+
+/// Removes the admin from the Arena roster and transfers them to observer mode.
+/datum/controller/subsystem/arena/proc/admin_leave_to_observer(mob/admin)
+	var/client/admin_client = admin?.client
+	if(!mode_active || !admin_client)
+		return FALSE
+
+	var/datum/arena_player/player = get_player(admin_client.ckey)
+	if(player)
+		player.clear_loadout_items()
+		var/mob/living/carbon/human/body = player.body
+		if(!QDELETED(body))
+			if(body.client == admin_client)
+				body.ghostize(can_reenter_corpse = FALSE, forced = TRUE)
+			qdel(body)
+		players -= player.ckey
+		qdel(player)
+
+	var/mob/current_mob = admin_client.mob
+	if(is_hub_body(current_mob))
+		release_hub_body(admin_client)
+	else if(isnewplayer(current_mob))
+		if(spawn_hub_body(admin_client))
+			release_hub_body(admin_client)
+	else if(!isobserver(current_mob))
+		current_mob.ghostize(can_reenter_corpse = TRUE, forced = TRUE)
+
+	if(!isobserver(admin_client.mob))
+		return FALSE
+
+	var/mob/dead/observer/ghost = admin_client.mob
+	ghost.hud_used?.add_screen_object(/atom/movable/screen/ghost/arena_join, HUD_GHOST_ARENA, update_screen = TRUE)
+	log_admin("[key_name(admin_client)] left the Arena and entered observer mode.")
+	message_admins("[key_name_admin(admin_client)] left the Arena and entered observer mode.")
+	to_chat(ghost, span_notice("You are now observing the Arena. Use the Arena button to join again."), type = MESSAGE_TYPE_INFO)
+	return TRUE
 
 /datum/controller/subsystem/arena/proc/round_finished()
 	if(match.aborted)
@@ -212,11 +287,11 @@ SUBSYSTEM_DEF(arena)
 /datum/controller/subsystem/arena/proc/end_server_round()
 	SSticker.force_ending = FORCE_END_ROUND
 
-/datum/controller/subsystem/arena/proc/pick_map(player_count)
+/datum/controller/subsystem/arena/proc/pick_map(player_count, ignore_player_limits = FALSE)
 	// A manually queued map takes priority over the automatic category filter.
-	if(forced_map && !(forced_map in broken_maps) && forced_map.fits(player_count))
+	if(forced_map && !(forced_map in broken_maps) && (ignore_player_limits || forced_map.fits(player_count)))
 		return forced_map
-	if(!map_rotation_enabled && series_map && !(series_map in broken_maps) && series_map.fits(player_count) && map_matches_category(series_map))
+	if(!map_rotation_enabled && series_map && !(series_map in broken_maps) && (ignore_player_limits || series_map.fits(player_count)) && map_matches_category(series_map))
 		return series_map
 
 	var/list/weighted = list()
@@ -226,14 +301,14 @@ SUBSYSTEM_DEF(arena)
 		var/datum/lazy_template/arena/candidate = template
 		if(candidate in broken_maps || !map_matches_category(candidate))
 			continue
-		if(!candidate.fits(player_count))
+		if(!ignore_player_limits && !candidate.fits(player_count))
 			continue
 		if(map_rotation_enabled && candidate == last_map)
 			continue
 		weighted[candidate] = candidate.weight
 
 	// If only one map fits the roster, repeating it is preferable to stalling the series.
-	if(!length(weighted) && last_map && !(last_map in broken_maps) && last_map.fits(player_count) && map_matches_category(last_map))
+	if(!length(weighted) && last_map && !(last_map in broken_maps) && (ignore_player_limits || last_map.fits(player_count)) && map_matches_category(last_map))
 		return last_map
 	return pick_weight(weighted)
 

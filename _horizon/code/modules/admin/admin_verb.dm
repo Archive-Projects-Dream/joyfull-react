@@ -1,6 +1,10 @@
 /client
 	show_popup_menus = FALSE
 
+ADMIN_VERB(open_arena_admin_menu, R_ADMIN, "Arena Control Panel", "Open Arena map settings and debug controls.", ADMIN_CATEGORY_GAME)
+	GLOB.arena_admin_menu.ui_interact(user.mob)
+	BLACKBOX_LOG_ADMIN_VERB("Arena Control Panel")
+
 ADMIN_VERB(toggle_rightclickmenu, R_NONE, "Toggle Right Click Context Menu", "Allows you to right click.", ADMIN_CATEGORY_MAIN)
 	user.toggle_rightclickmenu()
 

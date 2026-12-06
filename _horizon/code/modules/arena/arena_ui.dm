@@ -327,7 +327,14 @@ GLOBAL_DATUM_INIT(arena_admin_menu, /datum/arena_admin_menu, new)
 			"max_players" = arena_template.max_players,
 			"selected" = (arena_template == SSarena.forced_map),
 		))
+	var/datum/arena_player/admin_player = SSarena.get_player(user.ckey)
 	return list(
+		"mode_active" = SSarena.mode_active,
+		"stage" = SSarena.get_stage(),
+		"round_number" = SSarena.round_number,
+		"rounds" = ARENA_SERIES_ROUNDS,
+		"can_force_start" = SSarena.mode_active && !SSarena.match && !SSarena.series_over,
+		"can_spectate" = SSarena.mode_active && (admin_player || !isobserver(user)),
 		"rotation_enabled" = SSarena.map_rotation_enabled,
 		"map_category" = SSarena.map_category,
 		"current_map" = current_map,
@@ -342,6 +349,11 @@ GLOBAL_DATUM_INIT(arena_admin_menu, /datum/arena_admin_menu, new)
 	if(!check_rights(R_ADMIN))
 		return
 	switch(action)
+		if("force_start_round")
+			return SSarena.admin_force_start_round(ui.user)
+		if("spectate")
+			SStgui.close_user_uis(ui.user, src)
+			return SSarena.admin_leave_to_observer(ui.user)
 		if("set_rotation")
 			var/enabled = !!params["enabled"]
 			SSarena.set_map_rotation(enabled)

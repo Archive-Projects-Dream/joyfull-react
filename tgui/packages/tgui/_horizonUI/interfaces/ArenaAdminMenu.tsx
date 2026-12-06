@@ -16,6 +16,12 @@ type ArenaMap = {
 };
 
 type Data = {
+  mode_active: BooleanLike;
+  stage: string;
+  round_number: number;
+  rounds: number;
+  can_force_start: BooleanLike;
+  can_spectate: BooleanLike;
   rotation_enabled: BooleanLike;
   map_category: string;
   current_map: string;
@@ -28,9 +34,42 @@ export const ArenaAdminMenu = () => {
   const { act, data } = useBackend<Data>();
 
   return (
-    <Window title="Arena Settings" width={560} height={640}>
+    <Window title="Arena Control Panel" width={560} height={740}>
       <Window.Content scrollable>
         <Stack vertical fill>
+          <Stack.Item>
+            <Section title="Round controls">
+              <NoticeBox info>
+                {data.mode_active
+                  ? `Arena is active · ${data.stage} · round ${data.round_number}/${data.rounds}.`
+                  : 'Arena mode is not running. Round controls are unavailable.'}
+              </NoticeBox>
+              <NoticeBox warning>
+                Force start skips team population and map player limits. If a Team Deathmatch team is empty, the round stays active until its timer expires.
+              </NoticeBox>
+              <Stack>
+                <Stack.Item grow>
+                  <Button
+                    fluid
+                    color="average"
+                    disabled={!data.can_force_start}
+                    onClick={() => act('force_start_round')}
+                  >
+                    Force start round
+                  </Button>
+                </Stack.Item>
+                <Stack.Item grow>
+                  <Button
+                    fluid
+                    disabled={!data.can_spectate}
+                    onClick={() => act('spectate')}
+                  >
+                    Leave Arena as observer
+                  </Button>
+                </Stack.Item>
+              </Stack>
+            </Section>
+          </Stack.Item>
           <Stack.Item>
             <Section title="Map rotation">
               <NoticeBox info>
