@@ -32,13 +32,10 @@
 /datum/map_zone/Destroy()
 	SSmapping.map_zones -= src
 	//QDEL_NULL(weather_controller) // Commented out - weather controller not implemented yet
-	QDEL_LIST(virtual_levels)
+	// Virtual levels take themselves out of this list while being deleted, so walk a copy.
+	for(var/datum/virtual_level/vlevel as anything in virtual_levels.Copy())
+		qdel(vlevel)
 	return ..()
-
-/// Clears all of what's inside the virtual levels managed by the mapzone.
-/datum/map_zone/proc/clear_reservation()
-	for(var/datum/virtual_level/vlevel as anything in virtual_levels)
-		vlevel.clear_reservation()
 
 ///If something requires a level to have a weather controller, use this (rad storm, wizard bus events etc, ash staff etc.)
 /datum/map_zone/proc/assert_weather_controller()
@@ -120,6 +117,9 @@
 	var/reserved_margin = 0
 	/// Margin for dockers and ruins to avoid placing things
 	var/mapping_margin = MAPPING_MARGIN
+	/// The claim on level space this virtual level lives in, given back when the virtual level is deleted.
+	/// Empty for virtual levels that sit inside a claim owned by their map zone.
+	var/datum/level_allocation/allocation
 
 /datum/virtual_level/proc/is_in_mapping_bounds(atom/Atom)
 	if(Atom.x >= low_x + mapping_margin && Atom.x <= high_x - mapping_margin && Atom.y >= low_y + mapping_margin && Atom.y <= high_y - mapping_margin && Atom.z == z_value)
@@ -148,8 +148,7 @@
  *       list(),
  *       mapzone,
  *       my_template.width + 2,  // +2 for 1-tile margin on each side
- *       my_template.height + 2,
- *       ALLOCATION_FREE
+ *       my_template.height + 2
  *   )
  *   vlevel.reserve_margin(1)
  *   my_template.load(vlevel.get_unreserved_bottom_left_turf())
@@ -425,60 +424,18 @@
 	parent_level = null
 	SSmapping.virtual_z_translation -= "[id]"
 	parent_map_zone.remove_virtual_level(src)
+	// The allocator scrubs the space before anyone else can get it.
+	GLOB.level_allocator.release(allocation)
+	allocation = null
 	return ..()
 
 /datum/virtual_level/proc/mark_turfs()
 	for(var/turf/turf as anything in get_block())
 		turf.virtual_z = id
 
+/// Wipes everything inside this virtual level back to empty space.
 /datum/virtual_level/proc/clear_reservation()
-	/// Create a dummy reservation to safeguard this space from being allocated mid-clearing in case the virtual level does get deleted
-	var/datum/dummy_space_reservation/safeguard = new(low_x, low_y, high_x, high_y, z_value)
-
-	var/area/space_area = GLOB.areas_by_type[/area/space]
-
-	var/list/turf/block_turfs = get_block()
-
-	var/static/list/ignored_atoms = typecacheof(list(/mob/dead)) // Removed lighting_object as it's not /atom/movable
-	for(var/turf/turf as anything in block_turfs)
-		// don't waste time trying to qdelete the lighting object
-		for(var/atom/movable/thing as anything in turf.contents)
-			//There's a dedicated macro for checking in a typecache, but it has unecessary checks
-			//And this needs to be fast
-			if(ignored_atoms[thing.type])
-				continue
-			qdel(thing)
-			// DO NOT CHECK_TICK HERE. IT CAN CAUSE ITEMS TO GET LEFT BEHIND
-			// THIS IS REALLY IMPORTANT FOR CONSISTENCY. SORRY ABOUT THE LAG SPIKE
-
-	for(var/turf/turf as anything in block_turfs)
-		// Reset turf
-		turf.empty(RESERVED_TURF_TYPE, RESERVED_TURF_TYPE, null, CHANGETURF_IGNORE_AIR|CHANGETURF_DEFER_CHANGE)
-		// Reset area
-		var/area/old_area = get_area(turf)
-		space_area.contents += turf
-		turf.change_area(old_area, space_area)
-		// Reset virtual_z to the physical z default ("not in a virtual level"),
-		// consistent with the /turf/New default.
-		turf.virtual_z = turf.z
-		CHECK_TICK
-
-	for(var/turf/turf as anything in block_turfs)
-		turf.AfterChange(CHANGETURF_IGNORE_AIR)
-
-		// we don't need to smooth anything in the reserve, because it's empty, nor do we need to check its starlight.
-		// only the sides need to do that. this saved ~4-5% of reservation clear times in testing
-		if(turf.x != low_x && turf.x != high_x && turf.y != low_y && turf.y != high_y)
-			continue
-
-		QUEUE_SMOOTH(turf)
-		QUEUE_SMOOTH_NEIGHBORS(turf)
-		// Space turf starlight checking - may not be implemented
-		//for(var/turf/open/space/adj in RANGE_TURFS(1, turf))
-		//	adj.check_starlight(turf)
-		CHECK_TICK
-
-	qdel(safeguard)
+	GLOB.level_allocator.scrub_region(z_value, low_x, low_y, high_x, high_y)
 
 /datum/virtual_level/proc/get_trait(trait)
 	return traits[trait]

@@ -705,7 +705,9 @@ SUBSYSTEM_DEF(shuttle)
 		transit_mapzone,
 		transit_width,
 		transit_height,
-		ALLOCATION_FREE
+		// [HORIZON-EDIT] Level_Allocator
+		//ALLOCATION_FREE
+		// [/HORIZON-EDIT]
 	)
 
 	if(!transit_vlevel)
