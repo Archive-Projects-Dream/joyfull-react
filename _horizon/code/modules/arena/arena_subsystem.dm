@@ -224,11 +224,24 @@ SUBSYSTEM_DEF(arena)
 	var/datum/arena_player/player = get_player(admin_client.ckey)
 	if(player)
 		player.clear_loadout_items()
+		clear_ctf_respawn_timer(admin_client.ckey)
 		var/mob/living/carbon/human/body = player.body
-		if(!QDELETED(body))
+		if(body && !QDELETED(body))
 			if(body.client == admin_client)
 				body.ghostize(can_reenter_corpse = FALSE, forced = TRUE)
-			qdel(body)
+			if(!QDELETED(body))
+				qdel(body)
+
+		// Detach the CTF-side player record as well, so rejoining creates a fresh participant.
+		if(match?.ctf)
+			var/ctf_team_color = arena_ctf_team(player.team)
+			var/datum/ctf_team/ctf_team = match.ctf.teams[ctf_team_color]
+			var/datum/component/ctf_player/ctf_member = ctf_team?.team_members[player.ckey]
+			if(ctf_member)
+				ctf_team.team_members -= player.ckey
+				ctf_member.player_mob = null
+				ctf_member.end_game()
+
 		players -= player.ckey
 		qdel(player)
 

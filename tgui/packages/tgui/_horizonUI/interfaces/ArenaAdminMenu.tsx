@@ -44,7 +44,7 @@ export const ArenaAdminMenu = () => {
                   ? `Arena is active · ${data.stage} · round ${data.round_number}/${data.rounds}.`
                   : 'Arena mode is not running. Round controls are unavailable.'}
               </NoticeBox>
-              <NoticeBox warning>
+              <NoticeBox info>
                 Force start skips team population and map player limits. If a Team Deathmatch team is empty, the round stays active until its timer expires.
               </NoticeBox>
               <Stack>
