@@ -11,10 +11,10 @@
 	for(var/datum/action/item_action/toggle_safety/safety_action in gun.actions)
 		safety_action.update_icon()
 	gun.AddElement(/datum/element/delete_on_drop)
-	// spent casings must not pile up on the floor
+	// Spent casings should dust away instead of vanishing instantly.
 	for(var/obj/item/ammo_casing/casing as anything in gun.magazine?.ammo_list())
-		casing.AddElement(/datum/element/delete_on_drop)
-	gun.chambered?.AddElement(/datum/element/delete_on_drop)
+		casing.AddElement(/datum/element/ctf_dust_casing)
+	gun.chambered?.AddElement(/datum/element/ctf_dust_casing)
 	RegisterSignal(gun, COMSIG_PROJECTILE_BEFORE_FIRE, PROC_REF(on_before_fire))
 	RegisterSignal(gun, COMSIG_GUN_FIRED, PROC_REF(on_fired))
 	gun.update_appearance()
@@ -34,8 +34,26 @@
 	if(!mag || mag.ammo_count(FALSE) >= mag.max_ammo)
 		return
 	var/obj/item/ammo_casing/new_round = new mag.ammo_type(mag)
-	new_round.AddElement(/datum/element/delete_on_drop)
+	new_round.AddElement(/datum/element/ctf_dust_casing)
 	mag.give_round(new_round, replace_spent = TRUE)
+
+/// Dusts a spent casing when it is ejected or dropped onto the floor.
+/datum/element/ctf_dust_casing
+
+/datum/element/ctf_dust_casing/Attach(datum/target)
+	. = ..()
+	if(!istype(target, /obj/item/ammo_casing))
+		return ELEMENT_INCOMPATIBLE
+	RegisterSignals(target, list(COMSIG_ITEM_DROPPED, COMSIG_CASING_EJECTED), PROC_REF(dust_on_drop))
+
+/datum/element/ctf_dust_casing/Detach(datum/source)
+	UnregisterSignal(source, list(COMSIG_ITEM_DROPPED, COMSIG_CASING_EJECTED))
+	return ..()
+
+/datum/element/ctf_dust_casing/proc/dust_on_drop(obj/item/ammo_casing/source)
+	SIGNAL_HANDLER
+	if(isturf(source.loc))
+		source.dust()
 
 /// Projectile side: the shot passes through everybody who does not play and does not damage the map. The players take the normal damage
 /// of the ammo, the armor decides the rest.
