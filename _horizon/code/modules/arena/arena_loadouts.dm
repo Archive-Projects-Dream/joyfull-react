@@ -7,7 +7,7 @@
 	spawn_magazine_type = /obj/item/ammo_box/magazine/m12g
 	internal_magazine = FALSE
 
-/// Keeps Arena gun handling familiar while restricting its projectiles to current Arena fighters.
+/// Keeps Arena-specific gun handling without changing standard projectile behaviour.
 /// Unlike /datum/element/ctf_weapon, this element never replenishes fired ammunition.
 /datum/element/arena_weapon
 	/// The element is shared by all guns, so keep one timer per attached weapon.
@@ -24,13 +24,12 @@
 	for(var/obj/item/ammo_casing/casing as anything in gun.magazine?.ammo_list())
 		casing.AddElement(/datum/element/arena_casing)
 	gun.chambered?.AddElement(/datum/element/arena_casing)
-	RegisterSignal(gun, COMSIG_PROJECTILE_BEFORE_FIRE, PROC_REF(on_before_fire))
 	RegisterSignal(gun, COMSIG_ITEM_DROPPED, PROC_REF(on_weapon_dropped))
 	RegisterSignal(gun, COMSIG_MOVABLE_MOVED, PROC_REF(on_weapon_moved))
 	gun.update_appearance()
 
 /datum/element/arena_weapon/Detach(datum/source)
-	UnregisterSignal(source, list(COMSIG_PROJECTILE_BEFORE_FIRE, COMSIG_ITEM_DROPPED, COMSIG_MOVABLE_MOVED))
+	UnregisterSignal(source, list(COMSIG_ITEM_DROPPED, COMSIG_MOVABLE_MOVED))
 	var/drop_timer = drop_cleanup_timers[source]
 	if(drop_timer)
 		deltimer(drop_timer)
@@ -59,33 +58,6 @@
 	drop_cleanup_timers -= dropped_weapon
 	if(isturf(dropped_weapon.loc))
 		dropped_weapon.dust()
-
-/datum/element/arena_weapon/proc/on_before_fire(obj/item/gun/source, obj/projectile/projectile, atom/original)
-	SIGNAL_HANDLER
-	projectile.AddElement(/datum/element/arena_projectile)
-
-/// Arena shots retain normal damage against structures while remaining harmless to non-participants.
-/// The shared CTF projectile element also suppresses damage to structures, so Arena needs its own filter.
-/datum/element/arena_projectile
-
-/datum/element/arena_projectile/Attach(datum/target)
-	. = ..()
-	if(!istype(target, /obj/projectile))
-		return ELEMENT_INCOMPATIBLE
-	RegisterSignal(target, COMSIG_PROJECTILE_SELF_PREHIT, PROC_REF(on_prehit))
-
-/datum/element/arena_projectile/Detach(datum/source)
-	UnregisterSignal(source, COMSIG_PROJECTILE_SELF_PREHIT)
-	return ..()
-
-/datum/element/arena_projectile/proc/on_prehit(obj/projectile/source, atom/target)
-	SIGNAL_HANDLER
-	if(is_ctf_target(target) || SSarena.is_fighter(target) || istype(target, /obj/structure))
-		return NONE
-	if(isliving(target))
-		return PROJECTILE_INTERRUPT_HIT_PHASE
-	source.damage = 0
-	return NONE
 
 /// Worn Arena kit pieces are removed from the floor after a minute using the standard dust effect.
 /// The element is shared, so each piece keeps its own stoppable timer.
