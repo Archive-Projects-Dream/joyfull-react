@@ -1084,6 +1084,10 @@
 /obj/machinery/door/airlock/maintenance,
 /turf/open/floor/iron/dark/diagonal,
 /area/arena)
+"jD" = (
+/obj/structure/window/reinforced/fulltile,
+/turf/open/floor/iron/dark/smooth_large,
+/area/arena)
 "jE" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible/layer4,
 /turf/open/floor/iron/dark/smooth_half{
@@ -8984,7 +8988,7 @@ jv
 fm
 wL
 Yy
-XL
+jD
 cW
 gB
 IE
@@ -9026,7 +9030,7 @@ Ny
 fm
 wL
 Yy
-XL
+jD
 FG
 gB
 IE
@@ -9068,7 +9072,7 @@ jv
 fm
 wL
 Yy
-XL
+jD
 hm
 IE
 IE

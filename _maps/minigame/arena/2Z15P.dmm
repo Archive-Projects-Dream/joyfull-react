@@ -850,8 +850,7 @@
 /turf/open/floor/wood/parquet,
 /area/arena)
 "hV" = (
-/obj/effect/spawner/structure/window,
-/obj/effect/decal/cleanable/blood/splatter/over_window,
+/obj/structure/window/reinforced/fulltile,
 /turf/open/floor/concrete,
 /area/arena)
 "hX" = (
@@ -3773,10 +3772,6 @@
 /obj/machinery/light/floor/burned,
 /turf/open/floor/concrete/slab_2,
 /area/arena)
-"St" = (
-/obj/effect/spawner/structure/window,
-/turf/open/floor/concrete,
-/area/arena)
 "Su" = (
 /obj/structure/table/reinforced/plasmarglass,
 /obj/item/grenade/frag,
@@ -5671,7 +5666,7 @@ oM
 lQ
 ik
 Da
-St
+hV
 un
 Es
 Es
@@ -5706,7 +5701,7 @@ wS
 Cy
 wS
 iu
-St
+hV
 un
 Es
 ot
@@ -5846,7 +5841,7 @@ Ds
 xh
 Xj
 ci
-St
+hV
 un
 Es
 Es
@@ -5881,7 +5876,7 @@ Kp
 xh
 hG
 MH
-St
+hV
 vZ
 Es
 Es
@@ -5916,7 +5911,7 @@ Qk
 cB
 wS
 ik
-St
+hV
 vZ
 Es
 Es
@@ -5951,7 +5946,7 @@ oh
 Or
 XJ
 cu
-St
+hV
 fG
 Es
 Es
@@ -8335,7 +8330,7 @@ gh
 zf
 VS
 oo
-St
+hV
 GG
 Dy
 Dy
@@ -8405,7 +8400,7 @@ Uh
 VJ
 LF
 LF
-St
+hV
 GG
 Dy
 Dy
@@ -8440,7 +8435,7 @@ LF
 LF
 LF
 LF
-St
+hV
 GG
 Dy
 Dy
@@ -8475,7 +8470,7 @@ SM
 QJ
 Bj
 qA
-St
+hV
 GG
 Dy
 Dy
@@ -8510,7 +8505,7 @@ mw
 mw
 mw
 hE
-St
+hV
 GG
 Dy
 Dy
@@ -8545,7 +8540,7 @@ Jq
 cr
 mw
 LF
-St
+hV
 GG
 Dy
 Dy
@@ -8580,7 +8575,7 @@ Jq
 Jq
 mw
 qA
-St
+hV
 GG
 Dy
 Dy

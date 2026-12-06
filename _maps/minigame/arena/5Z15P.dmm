@@ -299,7 +299,8 @@
 /turf/open/floor/concrete,
 /area/arena)
 "fD" = (
-/turf/closed/indestructible/fakeglass,
+/obj/structure/window/reinforced/fulltile/indestructible,
+/turf/open/floor/iron/dark/textured_large,
 /area/arena)
 "fH" = (
 /obj/structure/chair/plastic,
@@ -1252,7 +1253,8 @@
 /obj/effect/turf_decal/tile/dark/half{
 	dir = 8
 	},
-/turf/closed/indestructible/fakeglass,
+/obj/structure/window/reinforced/fulltile/indestructible,
+/turf/open/floor/iron/dark/textured_large,
 /area/arena)
 "AU" = (
 /obj/effect/decal/cleanable/dirt/dust,
@@ -2033,6 +2035,10 @@
 	pixel_x = 2;
 	pixel_y = 12
 	},
+/area/arena)
+"Uz" = (
+/obj/structure/window/reinforced/fulltile/indestructible,
+/turf/open/indestructible/plating,
 /area/arena)
 "UD" = (
 /obj/structure/closet/secure_closet/engineering_welding,
@@ -3020,7 +3026,7 @@ xY
 xY
 xY
 xY
-oI
+xY
 ru
 YK
 ai
@@ -3053,9 +3059,9 @@ Kv
 Kv
 Kv
 Wj
-fD
-fD
-fD
+Uz
+Uz
+Uz
 JL
 "}
 (26,1,1) = {"

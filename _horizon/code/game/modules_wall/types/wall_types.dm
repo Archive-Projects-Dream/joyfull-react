@@ -88,6 +88,12 @@
 /turf/closed/wall/concrete/reinforced
 	icon = '_horizon/icons/turf/walls/hexaconcrete.dmi'
 
+/turf/closed/wall/concrete/podesdone
+	icon = '_horizon/icons/turf/walls/podesd1.dmi'
+
+/turf/closed/wall/concrete/podesdtwo
+	icon = '_horizon/icons/turf/walls/podesd2.dmi'
+
 /turf/closed/wall/mineral/titanium
 	icon = '_horizon/icons/turf/walls/shuttle.dmi'
 	diagonal = FALSE
