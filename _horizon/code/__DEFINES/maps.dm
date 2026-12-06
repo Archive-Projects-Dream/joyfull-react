@@ -26,21 +26,3 @@
 #define BIOME_MEDIUM_HUMIDITY "medium_humidity"     // 0.40-0.60
 #define BIOME_HIGH_HUMIDITY "high_humidity"         // 0.60-0.80
 #define BIOME_HIGHEST_HUMIDITY "highest_humidity"   // 0.80-1.0
-
-// Virtual z-level allocation types
-/// Free allocation - places virtual levels anywhere there's free space
-#define ALLOCATION_FREE "free"
-/// Quadrant allocation - divides physical z-levels into 4 quadrants
-#define ALLOCATION_QUADRANT "quadrant"
-/// Octant allocation - divides physical z-levels into 8 sections
-#define ALLOCATION_OCTODRANT "octodrant"
-
-// Virtual z-level allocation sizes
-/// Default allocation jump size
-#define DEFAULT_ALLOC_JUMP 5
-/// Size of quadrant splitting
-#define QUADRANT_MAP_SIZE 127
-/// Border size for quadrant maps
-#define QUADRANT_SIZE_BORDER 10
-/// Size of octodrant maps
-#define OCTODRANT_MAP_SIZE 63

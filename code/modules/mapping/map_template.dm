@@ -120,9 +120,6 @@
 		mapzone,
 		width + 2,  // Add margin for safety
 		height + 2,
-		// [HORIZON-EDIT] Level_Allocator
-		//ALLOCATION_FREE
-		// [/HORIZON-EDIT]
 	)
 
 	if(!vlevel)

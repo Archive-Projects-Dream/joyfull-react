@@ -9,14 +9,11 @@
 	var/yi   //imaginary placements on the grid
 	/// Virtual levels contained in this z level.
 	var/list/virtual_levels = list()
-	/// Type of an allocation virtual levels will be nested in.
-	var/allocation_type = ALLOCATION_FREE
 
-/datum/space_level/New(new_z, new_name, list/new_traits = list(), new_allocation_type = ALLOCATION_FREE)
+/datum/space_level/New(new_z, new_name, list/new_traits = list())
 	z_value = new_z
 	name = new_name
 	traits = new_traits
-	allocation_type = new_allocation_type
 
 	if (islist(new_traits))
 		for (var/trait in new_traits)
