@@ -69,6 +69,7 @@
 #include "code\modules\buildmode\submodes\builder.dm"
 #include "code\modules\client\preferences\directional_attack.dm"
 #include "code\modules\hud\screen_objects.dm"
+#include "code\modules\level_allocator\level_allocator.dm"
 #include "code\modules\mob\dead\dead.dm"
 #include "code\modules\mob\living\carry_weight.dm"
 #include "code\modules\mob\living\living.dm"
