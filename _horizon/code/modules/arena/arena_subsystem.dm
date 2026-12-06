@@ -417,7 +417,7 @@ SUBSYSTEM_DEF(arena)
 		for(var/weapon_path in list(initial(class.primary_weapon), initial(class.secondary_weapon), initial(class.suit_store)))
 			if(!weapon_path)
 				continue
-			var/obj/item/gun/ballistic/weapon_type = weapon_path
+			var/obj/item/gun/weapon_type = weapon_path
 			var/weapon_icon = initial(weapon_type.icon)
 			var/weapon_icon_state = initial(weapon_type.icon_state)
 			if(!weapon_icon || !weapon_icon_state)

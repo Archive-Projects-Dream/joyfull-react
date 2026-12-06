@@ -8,5 +8,5 @@
 /obj/item/ammo_casing/energy/esg
 	fire_sound = '_horizon/sound/weapons/guns/energy/esg.ogg'
 	select_name = "glue melter"
-	e_cost = LASER_SHOTS(125, STANDARD_CELL_CHARGE)
+	e_cost = LASER_SHOTS(15, STANDARD_CELL_CHARGE)
 	projectile_type = /obj/projectile/beam/laser/esg

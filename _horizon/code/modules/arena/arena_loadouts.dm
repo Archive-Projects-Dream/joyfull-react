@@ -59,6 +59,24 @@
 	if(isturf(dropped_weapon.loc))
 		dropped_weapon.dust()
 
+/// Keeps Arena energy gun projectiles from damaging non-participants or the map in CTF rounds.
+/datum/element/arena_energy_weapon
+
+/datum/element/arena_energy_weapon/Attach(datum/target)
+	. = ..()
+	if(!istype(target, /obj/item/gun/energy))
+		return ELEMENT_INCOMPATIBLE
+	RegisterSignal(target, COMSIG_PROJECTILE_BEFORE_FIRE, PROC_REF(on_before_fire))
+
+/datum/element/arena_energy_weapon/Detach(datum/source)
+	UnregisterSignal(source, COMSIG_PROJECTILE_BEFORE_FIRE)
+	return ..()
+
+/datum/element/arena_energy_weapon/proc/on_before_fire(obj/item/gun/source, obj/projectile/projectile, atom/original)
+	SIGNAL_HANDLER
+	if(SSarena.match?.template.mode == ARENA_MODE_CTF)
+		projectile.AddElement(/datum/element/ctf_projectile)
+
 /// Worn Arena kit pieces are removed from the floor after a minute using the standard dust effect.
 /// The element is shared, so each piece keeps its own stoppable timer.
 /datum/element/arena_dropped_equipment
@@ -205,6 +223,7 @@
 		/obj/item/restraints/handcuffs,
 		/obj/item/restraints/legcuffs/bola,
 		/obj/item/reagent_containers/hypospray/medipen,
+		/obj/item/stock_parts/power_store/cell/weapon,
 	))
 
 /obj/item/storage/belt/security/webbing/arena
@@ -296,22 +315,18 @@
 	class_description = "Rifleman: PMC armor and helmet, two spare 5.56 magazines, and one fragmentation grenade. Versatile, but has less sustained ammunition."
 
 /datum/outfit/arena/loadout/solitario
-	name = "Solitario"
-	primary_weapon = /obj/item/gun/ballistic/automatic/hd_gun/smg/solitario
-	suit = /obj/item/clothing/suit/armor/vest/durathread/arena
-	shoes = /obj/item/clothing/shoes/wheelys/rollerskates
-	head = null
-	belt_contents = list(/obj/item/ammo_box/magazine/hksmg22lr = 2, /obj/item/grenade/frag = 1)
+	name = "ESG"
+	primary_weapon = /obj/item/gun/energy/hd_gun/esg/arena
+	suit = /obj/item/clothing/suit/armor/vest/alt/arena
+	head = /obj/item/clothing/head/helmet/swat
+	belt_contents = list(/obj/item/stock_parts/power_store/cell/weapon = 2, /obj/item/grenade/frag = 1)
 	r_pocket = /obj/item/reagent_containers/hypospray/medipen/blood_loss
 	icon_state = "ctf_rifleman"
-	class_description = "Scout: minimal armor, no helmet, four spare .22 LR magazines, and smoke. High mobility and ammunition, low protection and stopping power."
+	class_description = "Scout: minimal armor, ESG energy gun, two spare power cells, and a fragmentation grenade. Fast and versatile, but poorly protected."
 
-/obj/item/clothing/suit/armor/vest/durathread/arena/Initialize(mapload)
-	. = ..()
-	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
-/obj/item/clothing/shoes/wheelys/rollerskates/Initialize(mapload)
-	. = ..()
-	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+/// Arena Scout ESG: removable cells are the ammunition, so it must not regenerate its own charge.
+/obj/item/gun/energy/hd_gun/esg/arena
+	selfcharge = FALSE
 
 /datum/outfit/arena/loadout/revolver
 	name = "Revolver Man"
