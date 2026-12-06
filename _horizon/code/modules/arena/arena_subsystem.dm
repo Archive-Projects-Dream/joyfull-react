@@ -185,34 +185,35 @@ SUBSYSTEM_DEF(arena)
 /datum/controller/subsystem/arena/proc/admin_force_start_round(mob/admin)
 	if(!mode_active || !admin?.client)
 		return FALSE
-	if(match)
-		to_chat(admin, span_warning("An Arena round is already running."), type = MESSAGE_TYPE_INFO)
-		return FALSE
-	if(series_over)
-		to_chat(admin, span_warning("The Arena series has already ended."), type = MESSAGE_TYPE_INFO)
-		return FALSE
 
 	var/client/admin_client = admin.client
+	if(match)
+		to_chat(admin_client, span_warning("An Arena round is already running."), type = MESSAGE_TYPE_INFO)
+		return FALSE
+	if(series_over)
+		to_chat(admin_client, span_warning("The Arena series has already ended."), type = MESSAGE_TYPE_INFO)
+		return FALSE
+
 	var/datum/arena_player/admin_player = get_player(admin_client.ckey)
 	if(!admin_player)
 		var/mob/current_mob = admin_client.mob
 		if(!is_hub_body(current_mob) && !isnewplayer(current_mob) && !isobserver(current_mob))
 			current_mob.ghostize(can_reenter_corpse = TRUE, forced = TRUE)
 		if(!spawn_hub_body(admin_client))
-			to_chat(admin, span_warning("Could not place you in the Arena hub. Become an observer or return to the lobby first."), type = MESSAGE_TYPE_INFO)
+			to_chat(admin_client, span_warning("Could not place you in the Arena hub. Become an observer or return to the lobby first."), type = MESSAGE_TYPE_INFO)
 			return FALSE
 		var/team = get_team_count(ARENA_TEAM_RED) <= get_team_count(ARENA_TEAM_BLUE) ? ARENA_TEAM_RED : ARENA_TEAM_BLUE
 		admin_player = new(admin_client, team)
 		players[admin_client.ckey] = admin_player
-		to_chat(admin, span_notice("You were added to the [team] team for this debug round."), type = MESSAGE_TYPE_INFO)
+		to_chat(admin_client, span_notice("You were added to the [team] team for this debug round."), type = MESSAGE_TYPE_INFO)
 
 	next_round_at = world.time
 	if(!try_start_round(TRUE))
-		to_chat(admin, span_warning("No eligible Arena map could be started. Check the map list and broken-map status."), type = MESSAGE_TYPE_INFO)
+		to_chat(admin_client, span_warning("No eligible Arena map could be started. Check the map list and broken-map status."), type = MESSAGE_TYPE_INFO)
 		return FALSE
 
-	log_admin("[key_name(admin)] forced an Arena round to start.")
-	message_admins("[key_name_admin(admin)] forced Arena round [round_number] to start, bypassing team and map population requirements.")
+	log_admin("[key_name(admin_client)] forced an Arena round to start.")
+	message_admins("[key_name_admin(admin_client)] forced Arena round [round_number] to start, bypassing team and map population requirements.")
 	return TRUE
 
 /// Removes the admin from the Arena roster and transfers them to observer mode.
