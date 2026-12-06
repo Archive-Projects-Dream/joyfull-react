@@ -329,16 +329,12 @@
 	suit = /obj/item/clothing/suit/armor/vest/durathread/arena
 	shoes = /obj/item/clothing/shoes/wheelys/rollerskates
 	head = null
-	mask = /obj/item/clothing/mask/madness_mask
 	belt_contents = list(/obj/item/ammo_box/magazine/hksmg22lr = 2, /obj/item/grenade/frag = 1)
 	r_pocket = /obj/item/reagent_containers/hypospray/medipen/blood_loss
 	icon_state = "ctf_rifleman"
 	class_description = "Scout: minimal armor, no helmet, four spare .22 LR magazines, and smoke. High mobility and ammunition, low protection and stopping power."
 
 /obj/item/clothing/suit/armor/vest/durathread/arena/Initialize(mapload)
-	. = ..()
-	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
-/obj/item/clothing/mask/madness_mask/arena/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
 /obj/item/clothing/shoes/wheelys/rollerskates/Initialize(mapload)
@@ -357,6 +353,13 @@
 	class_description = "Rev: .357-caliber revolvers light armor, two reserve ammunition stacks, and a blood-loss autoinjector."
 
 // MARK: Uniform
+/obj/item/clothing/under/color/arena
+	resistance_flags = INDESTRUCTIBLE
+
+/obj/item/clothing/under/color/arena/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+
 /obj/item/clothing/under/color/arena/red
 	name = "red jumpsuit"
 	icon_state = "/obj/item/clothing/under/color/red"
@@ -366,10 +369,6 @@
 	name = "blue jumpsuit"
 	icon_state = "/obj/item/clothing/under/color/blue"
 	greyscale_colors = "#52aecc"
-
-/obj/item/clothing/under/color/arena/Initialize(mapload)
-	. = ..()
-	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
 
 // Red team outfit paths.
 /datum/outfit/arena/red/ak
