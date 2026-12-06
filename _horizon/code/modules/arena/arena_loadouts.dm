@@ -356,63 +356,78 @@
 	icon_state = "ctf_marksman"
 	class_description = "Rev: .357-caliber revolvers light armor, two reserve ammunition stacks, and a blood-loss autoinjector."
 
+// MARK: Uniform
+/obj/item/clothing/under/color/arena/red
+	name = "red jumpsuit"
+	icon_state = "/obj/item/clothing/under/color/red"
+	greyscale_colors = "#eb0c07"
+
+/obj/item/clothing/under/color/arena/blue
+	name = "blue jumpsuit"
+	icon_state = "/obj/item/clothing/under/color/blue"
+	greyscale_colors = "#52aecc"
+
+/obj/item/clothing/under/color/arena/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_NODROP, INNATE_TRAIT)
+
 // Red team outfit paths.
 /datum/outfit/arena/red/ak
 	parent_type = /datum/outfit/arena/loadout/ak
-	uniform = /obj/item/clothing/under/color/red
+	uniform = /obj/item/clothing/under/color/arena/red
 
 /datum/outfit/arena/red/combat
 	parent_type = /datum/outfit/arena/loadout/combat
-	uniform = /obj/item/clothing/under/color/red
+	uniform = /obj/item/clothing/under/color/arena/red
 
 /datum/outfit/arena/red/svd
 	parent_type = /datum/outfit/arena/loadout/svd
-	uniform = /obj/item/clothing/under/color/red
+	uniform = /obj/item/clothing/under/color/arena/red
 
 /datum/outfit/arena/red/ppsh
 	parent_type = /datum/outfit/arena/loadout/ppsh
-	uniform = /obj/item/clothing/under/color/red
+	uniform = /obj/item/clothing/under/color/arena/red
 
 /datum/outfit/arena/red/g36
 	parent_type = /datum/outfit/arena/loadout/g36
-	uniform = /obj/item/clothing/under/color/red
+	uniform = /obj/item/clothing/under/color/arena/red
 
 /datum/outfit/arena/red/solitario
 	parent_type = /datum/outfit/arena/loadout/solitario
-	uniform = /obj/item/clothing/under/color/red
+	uniform = /obj/item/clothing/under/color/arena/red
 
 /datum/outfit/arena/red/revolver
 	parent_type = /datum/outfit/arena/loadout/revolver
-	uniform = /obj/item/clothing/under/color/red
+	uniform = /obj/item/clothing/under/color/arena/red
 
 // Blue team outfit paths.
 /datum/outfit/arena/blue/ak
 	parent_type = /datum/outfit/arena/loadout/ak
-	uniform = /obj/item/clothing/under/color/blue
+	uniform = /obj/item/clothing/under/color/arena/blue
 
 /datum/outfit/arena/blue/combat
 	parent_type = /datum/outfit/arena/loadout/combat
-	uniform = /obj/item/clothing/under/color/blue
+	uniform = /obj/item/clothing/under/color/arena/blue
 
 /datum/outfit/arena/blue/svd
 	parent_type = /datum/outfit/arena/loadout/svd
-	uniform = /obj/item/clothing/under/color/blue
+	uniform = /obj/item/clothing/under/color/arena/blue
 
 /datum/outfit/arena/blue/ppsh
 	parent_type = /datum/outfit/arena/loadout/ppsh
-	uniform = /obj/item/clothing/under/color/blue
+	uniform = /obj/item/clothing/under/color/arena/blue
 
 /datum/outfit/arena/blue/g36
 	parent_type = /datum/outfit/arena/loadout/g36
-	uniform = /obj/item/clothing/under/color/blue
+	uniform = /obj/item/clothing/under/color/arena/blue
 
 /datum/outfit/arena/blue/solitario
 	parent_type = /datum/outfit/arena/loadout/solitario
-	uniform = /obj/item/clothing/under/color/blue
+	uniform = /obj/item/clothing/under/color/arena/blue
 
 /datum/outfit/arena/blue/revolver
 	parent_type = /datum/outfit/arena/loadout/revolver
-	uniform = /obj/item/clothing/under/color/blue
+	uniform = /obj/item/clothing/under/color/arena/blue
 
 // MARK: TeamFight loadout beacons. CTF maps keep their existing CTF controllers.
 /obj/machinery/arena/loadout_beacon
