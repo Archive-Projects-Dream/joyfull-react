@@ -359,7 +359,7 @@
 				var/dist = sqrt(dist_sq)
 				if(dist > 0.01)
 					var/datum/orbital_vector/norm = delta.ScaleSelf(-1 / dist)
-						position.Set(planet.position.x + norm.x * coll_radius, planet.position.y + norm.y * coll_radius, planet.position.z + norm.z * coll_radius)
+					position.Set(planet.position.x + norm.x * coll_radius, planet.position.y + norm.y * coll_radius, planet.position.z + norm.z * coll_radius)
 
 					var/velocity_dot_norm = velocity.Dot(norm)
 					if(velocity_dot_norm < 0)
