@@ -78,17 +78,17 @@
 		return
 	docking_ports += port
 
-/datum/orbital_object/station/proc/find_or_create_for_port(obj/docking_port/stationary/port, datum/overmap_star_system/target_system)
+/datum/controller/subsystem/supercruise/proc/find_or_create_station_for_port(obj/docking_port/stationary/port, datum/overmap_star_system/target_system)
 	if(!port || QDELETED(port))
 		return null
-	for(var/system_id in SSsupercruise.star_systems)
-		var/datum/overmap_star_system/system = SSsupercruise.star_systems[system_id]
+	for(var/system_id in star_systems)
+		var/datum/overmap_star_system/system = star_systems[system_id]
 		for(var/datum/orbital_object/station/existing_station in system.get_stations())
 			if(port in existing_station.docking_ports)
 				return existing_station
 
 	if(!target_system)
-		target_system = SSsupercruise.get_default_system()
+		target_system = get_default_system()
 	if(!target_system)
 		return null
 
