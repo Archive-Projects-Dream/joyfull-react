@@ -363,7 +363,7 @@
 	if(new_cutoffs ~= light_cutoffs)
 		return
 
-	remove_filter(list("light_cutdown", "light_cutup"))
+	remove_filter(list("light_cutdown", "light_cutup", "shadow"))
 
 	var/ratio = light_cutoff/100
 	if(!color_cutoffs)

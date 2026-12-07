@@ -278,6 +278,7 @@
 /turf/closed/wall/mineral/plastitanium/survival/nodiagonal
 	//smoothing_flags = SMOOTH_BITMASK
 
+/turf/closed/wall/mineral/plastitanium/survival/nodiagonal //Понабирают всяких долбаёбав
 /turf/closed/wall/mineral/plastitanium/survival/pod
 	//smoothing_groups = SMOOTH_GROUP_SURVIVAL_TITANIUM_POD + SMOOTH_GROUP_TITANIUM_WALLS + SMOOTH_GROUP_WALLS + SMOOTH_GROUP_CLOSED_TURFS
 	//canSmoothWith = SMOOTH_GROUP_SURVIVAL_TITANIUM_POD
