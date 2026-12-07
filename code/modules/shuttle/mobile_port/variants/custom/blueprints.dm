@@ -525,7 +525,13 @@
 				name = "\improper Unnamed Shuttle",
 				id = "custom_[length(SSshuttle.custom_shuttles)+1]"
 			)
+			if(!shuttle)
+				balloon_alert(usr, "ship creation failed!")
+				return TRUE
 			link_to_shuttle(shuttle, TRUE)
+			// Keep BYOS independent: only the finished mobile port is handed to Supercruise.
+			if(SSsupercruise && !SSsupercruise.register_shuttle_port(shuttle))
+				log_world("BYOS: failed to register newly built shuttle [shuttle] with Supercruise.")
 			return TRUE
 		if("tryLinkShuttle")
 			if(shuttle_ref?.resolve())

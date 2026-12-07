@@ -468,6 +468,14 @@
 				velocity.ScaleSelf(-0.8)
 
 /datum/orbital_object/shuttle/Destroy()
+	if(shuttle_port)
+		UnregisterSignal(shuttle_port, COMSIG_QDELETING)
+		if(SSsupercruise)
+			SSsupercruise.unregister_shuttle_port(shuttle_port, src)
+		shuttle_port = null
+	if(docked_at && !QDELETED(docked_at))
+		docked_at.undock_shuttle(src)
+	docked_at = null
 	QDEL_NULL(position)
 	QDEL_NULL(velocity)
 	QDEL_NULL(thrust)
@@ -475,6 +483,7 @@
 	QDEL_NULL(target_pos)
 	QDEL_NULL(rcs_strafe)
 	QDEL_NULL(docked_offset)
+	QDEL_NULL(rcs_target_velocity)
 	return ..()
 
 /datum/orbital_object/shuttle/get_map_data()
@@ -618,13 +627,7 @@
 	velocity.Set(0, 0, 0)
 	kill_thrust()
 
-	var/obj/docking_port/stationary/target_dock = null
-	if(original_dock)
-		target_dock = original_dock
-	else if(length(target_station.docking_ports))
-		for(var/obj/docking_port/stationary/port in target_station.docking_ports)
-			target_dock = port
-			break
+	var/obj/docking_port/stationary/target_dock = target_station.get_available_docking_port(shuttle_port)
 
 	if(!target_dock)
 		target_station.undock_shuttle(src)
@@ -638,6 +641,7 @@
 		return "Failed to dock shuttle ([docking_result])"
 
 	docked_at = target_station
+	original_dock = target_dock
 	is_docking = FALSE
 	var/datum/orbital_vector/new_offset = position.Subtract(target_station.position)
 	docked_offset.Set(new_offset.x, new_offset.y, new_offset.z)

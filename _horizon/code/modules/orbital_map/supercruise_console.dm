@@ -16,24 +16,10 @@
 
 /obj/machinery/computer/shuttle_flight/connect_to_shuttle(mapload, obj/docking_port/mobile/port, obj/docking_port/stationary/dock)
 	if(!port)
-		return
+		return FALSE
 
-	for(var/system_id in SSsupercruise.star_systems)
-		var/datum/overmap_star_system/system = SSsupercruise.star_systems[system_id]
-		for(var/datum/orbital_object/shuttle/existing_shuttle in system.get_shuttles())
-			if(existing_shuttle.shuttle_port == port)
-				controlled_shuttle = existing_shuttle
-				return TRUE
-
-	controlled_shuttle = new /datum/orbital_object/shuttle()
-	controlled_shuttle.shuttle_port = port
-	controlled_shuttle.name = port.name || "Shuttle"
-	controlled_shuttle.position.Set(100, 50, 0)
-
-	var/datum/overmap_star_system/default_system = SSsupercruise.get_default_system()
-	if(default_system)
-		default_system.add_object(controlled_shuttle)
-	return TRUE
+	controlled_shuttle = SSsupercruise.register_shuttle_port(port)
+	return !!controlled_shuttle
 
 /obj/machinery/computer/shuttle_flight/Destroy()
 	SStgui.close_uis(src)

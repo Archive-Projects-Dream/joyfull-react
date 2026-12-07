@@ -38,16 +38,23 @@
 		return "Station docking port occupied"
 	if(!in_docking_range(target_shuttle))
 		return "Out of docking range ([docking_range]km)"
-
-	if(length(docking_ports))
-		var/found_available = FALSE
-		for(var/obj/docking_port/port in docking_ports)
-			found_available = TRUE
-			break
-		if(!found_available)
-			return "No available docking ports"
+	if(!target_shuttle.shuttle_port)
+		return "Shuttle has no docking port"
+	if(!get_available_docking_port(target_shuttle.shuttle_port))
+		return "No available docking ports"
 
 	occupied = TRUE
+	return null
+
+/// Returns a real, currently free BYOND docking port for this orbital station.
+/// A station without physical docking ports is a map object, not a usable dock.
+/datum/orbital_object/station/proc/get_available_docking_port(obj/docking_port/mobile/for_shuttle)
+	for(var/obj/docking_port/stationary/port as anything in docking_ports)
+		if(QDELETED(port))
+			continue
+		var/obj/docking_port/mobile/docked_shuttle = port.get_docked()
+		if(!docked_shuttle || docked_shuttle == for_shuttle)
+			return port
 	return null
 
 /datum/orbital_object/station/proc/undock_shuttle(datum/orbital_object/shuttle/target_shuttle)
@@ -67,23 +74,32 @@
 	return null
 
 /datum/orbital_object/station/proc/add_docking_port(obj/docking_port/stationary/port)
-	if(!port || (port in docking_ports))
+	if(!port || QDELETED(port) || (port in docking_ports))
 		return
 	docking_ports += port
 
 /datum/orbital_object/station/proc/find_or_create_for_port(obj/docking_port/stationary/port, datum/overmap_star_system/target_system)
+	if(!port || QDELETED(port))
+		return null
 	for(var/system_id in SSsupercruise.star_systems)
 		var/datum/overmap_star_system/system = SSsupercruise.star_systems[system_id]
 		for(var/datum/orbital_object/station/existing_station in system.get_stations())
 			if(port in existing_station.docking_ports)
 				return existing_station
 
-	var/datum/orbital_object/station/new_station = new()
-	new_station.name = port.name || "Docking Port [port.shuttle_id]"
-	new_station.add_docking_port(port)
-	new_station.position.Set(port.x * 0.5, port.y * 0.5, port.z * 0.5)
-
 	if(!target_system)
 		target_system = SSsupercruise.get_default_system()
-	target_system.add_object(new_station)
+	if(!target_system)
+		return null
+
+	// Give New() the real position and target system; moving after registration
+	// would leave the station in its old spatial-grid cell.
+	var/datum/orbital_object/station/new_station = new(
+		port.x * 0.5,
+		port.y * 0.5,
+		port.z * 0.5,
+		port.name || "Docking Port [port.shuttle_id]",
+		target_system
+	)
+	new_station.add_docking_port(port)
 	return new_station
