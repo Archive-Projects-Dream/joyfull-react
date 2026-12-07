@@ -165,6 +165,7 @@
 #include "code\modules\ships_r_us\code\shuttle_templates\incomplete.dm"
 #include "code\modules\ships_r_us\code\shuttle_templates\mining.dm"
 #include "code\modules\ships_r_us\code\shuttle_templates\pods.dm"
+#include "code\modules\shipyard\_shipyard.dm"
 #include "code\modules\shuttle\engine\shuttle_engine.dm"
 #include "code\modules\shuttle\engine\electric.dm"
 #include "code\modules\shuttle\engine\fuel.dm"

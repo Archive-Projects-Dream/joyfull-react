@@ -433,7 +433,7 @@
 /obj/item/shuttle_blueprints/proc/get_shuttle_tip()
 	. = list()
 	if(!shuttle_ref)
-		. += span_notice("It can be used to construct a custom shuttle.")
+		. += span_notice("It can be used to construct a custom shuttle, once at least one engine is welded to its frame.") // [HORIZON-EDIT] Shipyard: mention the engine requirement
 		return
 	var/obj/docking_port/mobile/custom/shuttle = shuttle_ref.resolve()
 	if(!shuttle)
@@ -516,6 +516,12 @@
 			if(check_status & CONTAINS_APC_OF_NON_CUSTOM_AREA)
 				balloon_alert(usr, "frame contains apc of non-custom area!")
 				return TRUE
+			// [HORIZON-ADD] Shipyard: engines are a required component of every
+			// player-built ship, see assembly.dm in the shipyard module.
+			if(!count_welded_ship_engines(shuttle_turfs))
+				balloon_alert(usr, "no welded engines!")
+				return TRUE
+			// [/HORIZON-ADD]
 			var/obj/docking_port/mobile/custom/shuttle = create_shuttle(
 				usr,
 				shuttle_origin,
