@@ -1,0 +1,159 @@
+/**
+ * Shuttle docking, undocking and jump drive.
+ */
+
+/// Records the object the shuttle docked at and its offset from it.
+/datum/orbital_object/shuttle/proc/set_docked_at(datum/orbital_object/dock)
+	docked_at = dock
+	if(!dock)
+		return
+	var/datum/orbital_vector/offset = position.Subtract(dock.position)
+	docked_offset.Set(offset.x, offset.y, offset.z)
+
+/datum/orbital_object/shuttle/proc/adjust_altitude(dz)
+	if(!dz)
+		return null
+	if(is_docked())
+		return "Cannot change altitude while docked"
+	velocity.z += dz
+	return null
+
+/**
+ * Docks at a station. Returns null on success or an error message.
+ */
+/datum/orbital_object/shuttle/proc/dock_at_station(datum/orbital_object/station/target_station)
+	if(!target_station)
+		return "No target station specified"
+	if(docked_at)
+		return "Already docked at [docked_at.name]"
+	if(is_docking)
+		return "Already docking"
+	if(!shuttle_port)
+		return "Shuttle has no docking port"
+
+	var/dock_error = target_station.dock_shuttle(src)
+	if(dock_error)
+		return dock_error
+
+	is_docking = TRUE
+	autopilot_enabled = FALSE
+	has_target_position = FALSE
+	velocity.Set(0, 0, 0)
+	kill_thrust()
+
+	var/obj/docking_port/stationary/target_dock = null
+	if(original_dock)
+		target_dock = original_dock
+	else if(length(target_station.docking_ports))
+		for(var/obj/docking_port/stationary/port in target_station.docking_ports)
+			target_dock = port
+			break
+
+	if(!target_dock)
+		target_station.undock_shuttle(src)
+		is_docking = FALSE
+		return "No docking port available at station"
+
+	var/docking_result = shuttle_port.initiate_docking(target_dock)
+	if(docking_result != DOCKING_SUCCESS)
+		target_station.undock_shuttle(src)
+		is_docking = FALSE
+		return "Failed to dock shuttle ([docking_result])"
+
+	set_docked_at(target_station)
+	is_docking = FALSE
+	return null
+
+/**
+ * Undocks from whatever the shuttle is docked to and moves it to a transit
+ * dock. Returns null on success or an error message.
+ */
+/datum/orbital_object/shuttle/proc/undock_from_station()
+	if(is_docking)
+		return "Currently docking, please wait"
+	if(!shuttle_port)
+		return "Shuttle has no docking port"
+
+	if(docked_at)
+		var/datum/orbital_vector/new_pos = docked_at.position.Add(docked_offset)
+		var/undock_error = docked_at.undock_shuttle(src)
+		if(undock_error)
+			return undock_error
+		position.Set(new_pos.x, new_pos.y, new_pos.z)
+
+	var/obj/docking_port/stationary/current_dock = shuttle_port.get_docked()
+	if(!current_dock)
+		if(docked_at)
+			docked_at = null
+		return "Error: Shuttle not physically docked"
+
+	if(!original_dock)
+		original_dock = current_dock
+
+	if(!shuttle_port.assigned_transit)
+		var/success = SSshuttle.generate_transit_dock(shuttle_port)
+		if(!success)
+			docked_at = null
+			return "Error: Failed to generate transit dock"
+
+	var/docking_result = shuttle_port.initiate_docking(shuttle_port.assigned_transit)
+	if(docking_result != DOCKING_SUCCESS)
+		docked_at = null
+		stack_trace("Failed to move shuttle [shuttle_port.shuttle_id] to transit dock. Error code: [docking_result]")
+		return "Error: Failed to move shuttle to transit ([docking_result])"
+
+	docked_at = null
+	return null
+
+/datum/orbital_object/shuttle/proc/jump_to_system(system_id, mob/user)
+	if(!has_jump_drive)
+		return "This shuttle does not have a jump drive installed"
+	if(is_jumping)
+		return "Jump drive is already charging"
+	if(docked_at || is_docking)
+		return "Cannot jump while docked - undock first"
+
+	var/time_since_jump = (world.time - last_jump_time)
+	if(time_since_jump < jump_cooldown)
+		var/remaining = jump_cooldown - time_since_jump
+		return "Jump drive is cooling down - [round(remaining)] seconds remaining"
+
+	if(!star_system)
+		return "Error: Shuttle is not in a star system"
+
+	var/datum/overmap_star_system/target_system = SSsupercruise.get_system(system_id)
+	if(!target_system)
+		return "Error: Target system not found"
+	if(target_system == star_system)
+		return "Already in target system"
+
+	is_jumping = TRUE
+	if(user)
+		to_chat(user, span_notice("Initiating jump to [target_system.system_name]..."))
+
+	var/jump_result = SSsupercruise.move_to_system(src, target_system, position.x, position.y, position.z)
+	if(!jump_result)
+		is_jumping = FALSE
+		return "Error: Failed to execute jump"
+
+	last_jump_time = world.time
+	is_jumping = FALSE
+
+	if(user)
+		to_chat(user, span_notice("Jump complete! Now in [target_system.system_name]."))
+	return null
+
+/datum/orbital_object/shuttle/proc/get_jump_destinations()
+	if(!star_system)
+		return list()
+	var/list/destinations = list()
+	for(var/system_id in SSsupercruise.star_systems)
+		var/datum/overmap_star_system/system = SSsupercruise.star_systems[system_id]
+		if(system == star_system || !system.can_jump)
+			continue
+		destinations += list(list(
+			"id" = system.system_id,
+			"name" = system.system_name,
+			"description" = system.system_description
+		))
+	return destinations

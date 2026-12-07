@@ -11,9 +11,9 @@
 	var/name = "Unknown Object"
 	/// Mass of the object in solar masses
 	var/mass = 0
-	/// Radius of the object in ~~parsecs~~ arbitary space units
+	/// Radius of the object in arbitrary space units
 	var/radius = 1
-	/// Position of the object (0,0,0) is the center of the map.
+	/// Position of the object. (0, 0, 0) is the center of the map.
 	var/datum/orbital_vector/position
 	/// Velocity of the object
 	var/datum/orbital_vector/velocity
@@ -27,9 +27,6 @@
 	var/velocity_multiplier = 1
 	var/static_object = FALSE
 	var/ignore_gravity = FALSE
-
-	/// TODO: Интеракции с объектом
-	//var/list/interaction_options = list()
 
 /datum/orbital_object/New(x_pos = 0, y_pos = 0, z_pos = 0, datum/overmap_star_system/spawn_system = null)
 	. = ..()
@@ -57,18 +54,20 @@
 	var/datum/orbital_object/dominant_body = null
 	var/max_pull = 0
 
-	// Находим доминирующее тело (SOI)
+	// Find the dominating body, the sphere of influence we are in.
 	for(var/datum/orbital_object/body in star_system.orbital_objects)
-		if(!body.mass || body == src) continue
+		if(!body.mass || body == src)
+			continue
 		var/datum/orbital_vector/delta = body.position.Subtract(position)
 		var/dist_sq = delta.Dot(delta)
-		if(dist_sq > 1000000) continue // увеличили cut-off
+		if(dist_sq > 1000000)
+			continue
 		var/pull = body.mass / max(dist_sq, 1)
 		if(pull > max_pull)
 			max_pull = pull
 			dominant_body = body
 
-	// Ускорение от доминанта
+	// Acceleration from the dominating body.
 	if(dominant_body)
 		var/datum/orbital_vector/delta = dominant_body.position.Subtract(position)
 		var/dist = max(delta.Length(), 0.1)
@@ -76,11 +75,11 @@
 		var/datum/orbital_vector/norm = delta.GetNormalized()
 		total_accel.AddSelf(norm.Scale(pull))
 
-	// Слабое влияние центральной звезды (для долгосрочной стабильности)
+	// A weak pull from the central star keeps long term orbits stable.
 	if(star_system.central_star && dominant_body != star_system.central_star)
 		var/datum/orbital_vector/delta = star_system.central_star.position.Subtract(position)
 		var/dist = max(delta.Length(), 0.1)
-		var/pull = star_system.central_star.mass / (dist * dist) * 0.05 // 5% от силы
+		var/pull = star_system.central_star.mass / (dist * dist) * 0.05
 		var/datum/orbital_vector/norm = delta.GetNormalized()
 		total_accel.AddSelf(norm.Scale(pull))
 
@@ -90,6 +89,13 @@
 
 /datum/orbital_object/proc/check_collisions()
 	return
+
+/**
+ * Releases a shuttle docked at this object. Stations and planets override it.
+ * Returns null on success or an error message.
+ */
+/datum/orbital_object/proc/undock_shuttle(datum/orbital_object/shuttle/target_shuttle)
+	return "[name] has no docking ports"
 
 /datum/orbital_object/proc/get_map_data()
 	return list(
