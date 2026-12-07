@@ -1,0 +1,26 @@
+/**
+ * Research designs for the orbital map.
+ *
+ * NOTE: /datum/techweb_node/mining/New() is overridden HERE and nowhere else.
+ * DM silently keeps only the last compiled definition of a duplicated proc, so
+ * every design hooked onto an existing node must be accumulated in this single
+ * override instead of overriding the node again next to each design.
+ */
+
+/datum/design/board/supercruise_flight
+	name = "Supercruise Flight Console"
+	desc = "A console for controlling a vessel in supercruise, the missing piece of every ship assembled in the shipyard."
+	build_path = /obj/item/circuitboard/computer/supercruise_flight
+	category = list(
+		RND_CATEGORY_COMPUTER + RND_SUBCATEGORY_COMPUTER_ENGINEERING
+	)
+	departmental_flags = DEPARTMENT_BITFLAG_ENGINEERING
+
+/datum/techweb_node/mining/New()
+	. = ..()
+	unlocked_designs += list(
+		/datum/design/board/supercruise_flight,
+		/datum/design/board/salvage_computer,
+		/datum/design/board/salvage_docking_clamp,
+	)
+	return .

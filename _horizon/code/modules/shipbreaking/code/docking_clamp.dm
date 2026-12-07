@@ -17,13 +17,6 @@
 	)
 	departmental_flags = DEPARTMENT_BITFLAG_ENGINEERING
 
-/datum/techweb_node/mining/New()
-	. = ..()
-	unlocked_designs += list(
-		/datum/design/board/salvage_docking_clamp,
-	)
-	return .
-
 // Everything else
 
 /obj/machinery/docking_clamp

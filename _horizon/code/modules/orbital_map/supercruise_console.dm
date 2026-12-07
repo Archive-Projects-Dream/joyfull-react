@@ -1,18 +1,40 @@
 /**
  * # Supercruise Flight Console
  */
+
+// The board makes the console buildable in the shipyard: a ship assembled from
+// blueprints gets its flight console bolted in like any other machine.
+/obj/item/circuitboard/computer/supercruise_flight
+	name = "Supercruise Flight Console"
+	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
+	build_path = /obj/machinery/computer/shuttle_flight
+
 /obj/machinery/computer/shuttle_flight
 	name = "supercruise flight console"
 	desc = "A console for controlling a vessel in supercruise."
 	icon_screen = "shuttle"
 	icon_keyboard = "generic_key"
+	circuit = /obj/item/circuitboard/computer/supercruise_flight
 
 	var/datum/orbital_object/shuttle/controlled_shuttle
 	var/last_action_error = ""
+	/// Links us to a shuttle raised around the console after it was built, see on_loc_added_to_shuttle().
+	var/static/list/connections = list(COMSIG_TURF_ADDED_TO_SHUTTLE = PROC_REF(on_loc_added_to_shuttle))
 
 /obj/machinery/computer/shuttle_flight/Initialize(mapload)
 	. = ..()
-	connect_to_shuttle(mapload, SSshuttle.get_containing_shuttle(src))
+	// A console built before its ship was blueprinted in has no port to link to
+	// yet; watch the turfs so we bind the moment the frame is christened.
+	if(!connect_to_shuttle(mapload, SSshuttle.get_containing_shuttle(src)))
+		AddElement(/datum/element/connect_loc, connections)
+
+/// The turf under the console joined a shuttle. Bind to that shuttle.
+/obj/machinery/computer/shuttle_flight/proc/on_loc_added_to_shuttle(turf/source, obj/docking_port/mobile/port)
+	SIGNAL_HANDLER
+	if(!istype(port))
+		return
+	if(connect_to_shuttle(TRUE, port))
+		RemoveElement(/datum/element/connect_loc, connections)
 
 /obj/machinery/computer/shuttle_flight/connect_to_shuttle(mapload, obj/docking_port/mobile/port, obj/docking_port/stationary/dock)
 	if(!port)

@@ -9,6 +9,7 @@
 #include "supercruise_console.dm"
 #include "orbital_docker.dm"
 #include "orbital_shuttle_registry.dm"
+#include "rnd.dm"
 
 #include "object_types/orbital_outpost.dm"
 #include "object_types/planets.dm"

@@ -30,13 +30,6 @@ GLOBAL_LIST_EMPTY(shipbreaking_templates)
 	)
 	departmental_flags = DEPARTMENT_BITFLAG_ENGINEERING
 
-/datum/techweb_node/mining/New()
-	. = ..()
-	unlocked_designs += list(
-		/datum/design/board/salvage_computer,
-	)
-	return .
-
 // Everything else
 
 /obj/machinery/computer/salvage_bay_controller
