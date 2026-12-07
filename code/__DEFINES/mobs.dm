@@ -223,8 +223,6 @@
 #define DIGITIGRADE_NEVER 0
 ///The species can have digitigrade legs in generation
 #define DIGITIGRADE_OPTIONAL 1
-///The species is forced to have digitigrade legs in generation.
-#define DIGITIGRADE_FORCED 2
 
 // Preferences for leg types
 /// Legs that are normal
@@ -327,6 +325,28 @@
 
 // After this amount of time overeating carbons become fat
 #define OVEREAT_TIME_LIMIT 200 SECONDS
+
+// [HORIZON-ADD] NEED_WATER
+//Humans get thirsty
+#define THIRST_LEVEL_OVERHYDRATED 300
+#define THIRST_LEVEL_NORMAL 150
+#define THIRST_LEVEL_THIRSTY 100
+#define THIRST_LEVEL_DEHYDRATED 50
+#define THIRST_LEVEL_MAX 350
+
+#define THIRST_LOSS_PER_LIFE 0.04
+#define THIRST_LOSS_PER_MOVE 0.005
+
+#define DRINK_THIRST_FACTOR_HIGH 2.5
+#define DRINK_THIRST_FACTOR_MEDIUM 1.5
+#define DRINK_THIRST_FACTOR_LOW 0.75
+#define DRINK_THIRST_FACTOR_SALTY -1
+
+#define THIRST_STUTTER_RATE 15
+
+#define THIRST_LEVEL_START_MIN 200
+#define THIRST_LEVEL_START_MAX 250
+// [/HORIZON-ADD]
 
 //Disgust levels for humans
 #define DISGUST_LEVEL_MAXEDOUT 150
