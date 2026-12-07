@@ -56,140 +56,137 @@
 	return GLOB.default_state
 
 /obj/machinery/computer/shuttle_flight/ui_data(mob/user)
-	var/system_id = controlled_shuttle?.star_system?.system_id
-	var/list/data = SSsupercruise.get_orbital_map_data(system_id)
-
-	if(controlled_shuttle)
-		data["linkedToShuttle"] = TRUE
-		data["shuttleName"] = controlled_shuttle.name
-		data["shuttleAngle"] = controlled_shuttle.thrust_angle
-		data["shuttlePitch"] = controlled_shuttle.thrust_pitch
-		data["shuttleThrust"] = controlled_shuttle.thrust_power
-		data["shuttleHeading"] = controlled_shuttle.heading
-		data["shuttleHeadingPitch"] = controlled_shuttle.heading_pitch
-		data["shuttleMaxSpeed"] = controlled_shuttle.max_speed
-		data["shuttleVelX"] = controlled_shuttle.velocity.x
-		data["shuttleVelY"] = controlled_shuttle.velocity.y
-		data["shuttleVelZ"] = controlled_shuttle.velocity.z
-
-		if(controlled_shuttle.docked_at)
-			data["shuttlePosX"] = controlled_shuttle.docked_at.position.x
-			data["shuttlePosY"] = controlled_shuttle.docked_at.position.y
-			data["shuttlePosZ"] = controlled_shuttle.docked_at.position.z
-		else
-			data["shuttlePosX"] = controlled_shuttle.position.x
-			data["shuttlePosY"] = controlled_shuttle.position.y
-			data["shuttlePosZ"] = controlled_shuttle.position.z
-
-		var/list/our_obj_data = controlled_shuttle.get_map_data()
-		if(controlled_shuttle.docked_at)
-			our_obj_data["position_x"] = data["shuttlePosX"]
-			our_obj_data["position_y"] = data["shuttlePosY"]
-			our_obj_data["position_z"] = data["shuttlePosZ"]
-		data["ourObject"] = our_obj_data
-		data["autopilotEnabled"] = controlled_shuttle.autopilot_mode > 0
-		data["autopilotMode"] = controlled_shuttle.autopilot_mode
-		data["targetObjectId"] = controlled_shuttle.target_object_id
-
-		var/obj/docking_port/stationary/current_dock = controlled_shuttle.shuttle_port?.get_docked()
-		var/is_in_transit = istype(current_dock, /obj/docking_port/stationary/transit)
-		var/is_docked = (controlled_shuttle.docked_at != null) || (current_dock && !is_in_transit)
-		data["isDocked"] = is_docked
-
-		var/docked_station_name = null
-		if(controlled_shuttle.docked_at)
-			if(istype(controlled_shuttle.docked_at, /datum/orbital_object/station))
-				var/datum/orbital_object/station/station = controlled_shuttle.docked_at
-				docked_station_name = station.name
-			else
-				docked_station_name = controlled_shuttle.docked_at.name
-		else if(is_docked && current_dock)
-			docked_station_name = current_dock.name
-		data["dockedStation"] = docked_station_name
-
-		var/list/nearby_stations = list()
-		for(var/datum/orbital_object/station/station in controlled_shuttle.get_nearby_stations())
-			var/dist = controlled_shuttle.position.DistanceTo(station.position)
-			nearby_stations += list(list(
-				"id" = station.unique_id,
-				"name" = station.name,
-				"distance" = round(dist, 0.1),
-				"occupied" = station.occupied
-			))
-		data["nearbyStations"] = nearby_stations
-
-		var/list/nearby_objects = list()
-		for(var/datum/orbital_object/obj in controlled_shuttle.get_nearby_objects(30))
-			var/dist = controlled_shuttle.position.DistanceTo(obj.position)
-			nearby_objects += list(list(
-				"id" = obj.unique_id,
-				"name" = obj.name,
-				"distance" = round(dist, 0.1),
-				"type" = obj.render_mode,
-				"occupied" = istype(obj, /datum/orbital_object/station) ? obj:occupied : FALSE
-			))
-		data["nearbyObjects"] = nearby_objects
-
-		var/datum/orbital_object/target_obj = SSsupercruise.find_object(controlled_shuttle.target_object_id, controlled_shuttle.star_system)
-		if(target_obj)
-			data["targetX"] = target_obj.position.x
-			data["targetY"] = target_obj.position.y
-			data["targetZ"] = target_obj.position.z
-		else if(controlled_shuttle.has_target_position || controlled_shuttle.has_pending_target)
-			data["targetX"] = controlled_shuttle.target_pos.x
-			data["targetY"] = controlled_shuttle.target_pos.y
-			data["targetZ"] = controlled_shuttle.target_pos.z
-
-		if(controlled_shuttle.has_pending_target)
-			data["pendingTargetX"] = controlled_shuttle.pending_target.x
-			data["pendingTargetY"] = controlled_shuttle.pending_target.y
-			data["pendingTargetZ"] = controlled_shuttle.pending_target.z
-			data["hasPendingTarget"] = TRUE
-		else
-			data["hasPendingTarget"] = FALSE
-
-		data["hasJumpDrive"] = controlled_shuttle.has_jump_drive
-		data["isJumping"] = controlled_shuttle.is_jumping
-		data["jumpCooldown"] = controlled_shuttle.jump_cooldown
-		var/time_since_jump = (world.time - controlled_shuttle.last_jump_time)
-		data["jumpReady"] = (time_since_jump >= controlled_shuttle.jump_cooldown)
-		data["jumpCooldownRemaining"] = max(0, controlled_shuttle.jump_cooldown - time_since_jump) / 10
-		data["jumpDestinations"] = controlled_shuttle.get_jump_destinations()
-		data["currentSystemName"] = controlled_shuttle.star_system?.system_name || "Unknown"
-	else
-		data["linkedToShuttle"] = FALSE
-
-	var/list/engine_info_list = list()
-
-	if(controlled_shuttle?.shuttle_port)
-		for(var/obj/machinery/power/shuttle_engine/ship/ship_engine in controlled_shuttle.shuttle_port.engine_list)
-			if(QDELETED(ship_engine))
-				continue
-
-			ship_engine.update_engine()
-
-			var/has_smes = FALSE
-			if(istype(ship_engine, /obj/machinery/power/shuttle_engine/ship/electric))
-				var/obj/machinery/power/shuttle_engine/ship/electric/elec = ship_engine
-				has_smes = elec.has_smes()
-
-			var/list/engine_data = list(
-				"name" = ship_engine.name,
-				"fuel" = ship_engine.thruster_active ? (ship_engine.return_fuel() || 0) : 0,
-				"maxFuel" = ship_engine.thruster_active ? (ship_engine.return_fuel_cap() || 100) : 100,
-				"enabled" = ship_engine.enabled,
-				"connected" = ship_engine.thruster_active,
-				"hasSmes" = has_smes,
-				"ref" = REF(ship_engine)
-			)
-			engine_info_list += list(engine_data)
-
-	data["engineInfo"] = engine_info_list
+	var/list/data = SSsupercruise.get_orbital_map_data(controlled_shuttle?.star_system?.system_id)
+	data += get_flight_data()
+	data["engineInfo"] = get_engine_data()
 	data["estThrust"] = controlled_shuttle ? controlled_shuttle.get_engine_thrust()[1] : 0
-
 	data["lastActionError"] = last_action_error
 	last_action_error = ""
 	return data
+
+/// Builds the shuttle block of the UI payload.
+/obj/machinery/computer/shuttle_flight/proc/get_flight_data()
+	var/list/data = list()
+	var/datum/orbital_object/shuttle/shuttle = controlled_shuttle
+	if(!shuttle)
+		data["linkedToShuttle"] = FALSE
+		return data
+
+	data["linkedToShuttle"] = TRUE
+	data["shuttleName"] = shuttle.name
+	data["shuttleAngle"] = shuttle.thrust_angle
+	data["shuttlePitch"] = shuttle.thrust_pitch
+	data["shuttleThrust"] = shuttle.thrust_power
+	data["shuttleHeading"] = shuttle.heading
+	data["shuttleHeadingPitch"] = shuttle.heading_pitch
+	data["shuttleMaxSpeed"] = shuttle.max_speed
+	data["shuttleVelX"] = shuttle.velocity.x
+	data["shuttleVelY"] = shuttle.velocity.y
+	data["shuttleVelZ"] = shuttle.velocity.z
+
+	var/datum/orbital_vector/display_position = shuttle.docked_at ? shuttle.docked_at.position : shuttle.position
+	data["shuttlePosX"] = display_position.x
+	data["shuttlePosY"] = display_position.y
+	data["shuttlePosZ"] = display_position.z
+
+	var/list/our_object_data = shuttle.get_map_data()
+	if(shuttle.docked_at)
+		our_object_data["position_x"] = display_position.x
+		our_object_data["position_y"] = display_position.y
+		our_object_data["position_z"] = display_position.z
+	data["ourObject"] = our_object_data
+	data["autopilotEnabled"] = shuttle.autopilot_mode > 0
+	data["autopilotMode"] = shuttle.autopilot_mode
+	data["targetObjectId"] = shuttle.target_object_id
+
+	var/is_docked = shuttle.is_docked()
+	data["isDocked"] = is_docked
+
+	var/docked_station_name = null
+	if(shuttle.docked_at)
+		docked_station_name = shuttle.docked_at.name
+	else if(is_docked)
+		var/obj/docking_port/stationary/current_dock = shuttle.shuttle_port?.get_docked()
+		docked_station_name = current_dock?.name
+	data["dockedStation"] = docked_station_name
+
+	var/list/nearby_stations = list()
+	for(var/datum/orbital_object/station/station in shuttle.get_nearby_stations())
+		nearby_stations += list(list(
+			"id" = station.unique_id,
+			"name" = station.name,
+			"distance" = round(shuttle.position.DistanceTo(station.position), 0.1),
+			"occupied" = station.occupied
+		))
+	data["nearbyStations"] = nearby_stations
+
+	var/list/nearby_objects = list()
+	for(var/datum/orbital_object/orbital_object in shuttle.get_nearby_objects(30))
+		nearby_objects += list(list(
+			"id" = orbital_object.unique_id,
+			"name" = orbital_object.name,
+			"distance" = round(shuttle.position.DistanceTo(orbital_object.position), 0.1),
+			"type" = orbital_object.render_mode,
+			"occupied" = istype(orbital_object, /datum/orbital_object/station) ? orbital_object:occupied : FALSE
+		))
+	data["nearbyObjects"] = nearby_objects
+
+	var/datum/orbital_object/target_object = SSsupercruise.find_object(shuttle.target_object_id, shuttle.star_system)
+	if(target_object)
+		data["targetX"] = target_object.position.x
+		data["targetY"] = target_object.position.y
+		data["targetZ"] = target_object.position.z
+	else if(shuttle.has_target_position || shuttle.has_pending_target)
+		data["targetX"] = shuttle.target_pos.x
+		data["targetY"] = shuttle.target_pos.y
+		data["targetZ"] = shuttle.target_pos.z
+
+	if(shuttle.has_pending_target)
+		data["pendingTargetX"] = shuttle.pending_target.x
+		data["pendingTargetY"] = shuttle.pending_target.y
+		data["pendingTargetZ"] = shuttle.pending_target.z
+		data["hasPendingTarget"] = TRUE
+	else
+		data["hasPendingTarget"] = FALSE
+
+	data["hasJumpDrive"] = shuttle.has_jump_drive
+	data["isJumping"] = shuttle.is_jumping
+	data["jumpCooldown"] = shuttle.jump_cooldown
+	var/time_since_jump = world.time - shuttle.last_jump_time
+	data["jumpReady"] = time_since_jump >= shuttle.jump_cooldown
+	data["jumpCooldownRemaining"] = max(0, shuttle.jump_cooldown - time_since_jump) / 10
+	data["jumpDestinations"] = shuttle.get_jump_destinations()
+	data["currentSystemName"] = shuttle.star_system?.system_name || "Unknown"
+	return data
+
+/// Builds the engine block of the UI payload.
+/obj/machinery/computer/shuttle_flight/proc/get_engine_data()
+	var/list/engine_info_list = list()
+	var/datum/orbital_object/shuttle/shuttle = controlled_shuttle
+	if(!shuttle?.shuttle_port)
+		return engine_info_list
+
+	for(var/obj/machinery/power/shuttle_engine/ship/ship_engine in shuttle.shuttle_port.engine_list)
+		if(QDELETED(ship_engine))
+			continue
+
+		ship_engine.update_engine()
+
+		var/has_smes = FALSE
+		if(istype(ship_engine, /obj/machinery/power/shuttle_engine/ship/electric))
+			var/obj/machinery/power/shuttle_engine/ship/electric/electric_engine = ship_engine
+			has_smes = electric_engine.has_smes()
+
+		engine_info_list += list(list(
+			"name" = ship_engine.name,
+			"fuel" = ship_engine.thruster_active ? (ship_engine.return_fuel() || 0) : 0,
+			"maxFuel" = ship_engine.thruster_active ? (ship_engine.return_fuel_cap() || 100) : 100,
+			"enabled" = ship_engine.enabled,
+			"connected" = ship_engine.thruster_active,
+			"hasSmes" = has_smes,
+			"ref" = REF(ship_engine)
+		))
+	return engine_info_list
 
 /obj/machinery/computer/shuttle_flight/ui_act(action, list/params)
 	. = ..()
@@ -199,10 +196,6 @@
 	if(!controlled_shuttle)
 		return
 
-	var/obj/docking_port/stationary/current_dock = controlled_shuttle.shuttle_port?.get_docked()
-	var/is_in_transit = istype(current_dock, /obj/docking_port/stationary/transit)
-	var/is_docked = (controlled_shuttle.docked_at != null) || (current_dock && !is_in_transit)
-
 	var/list/flight_actions = list(
 		"set_thrust", "set_thrust_3d", "set_heading", "setTargetCoords",
 		"confirmAutopilot", "adjust_altitude", "kill_thrust",
@@ -210,7 +203,7 @@
 		"toggle_rotate_pitch_up", "toggle_rotate_pitch_down"
 	)
 
-	if(is_docked && (action in flight_actions))
+	if(controlled_shuttle.is_docked() && (action in flight_actions))
 		last_action_error = "Cannot perform flight actions while docked"
 		to_chat(usr, span_warning("Cannot control thrust while docked!"))
 		return FALSE
@@ -239,28 +232,22 @@
 			var/new_z = text2num(params["z"])
 			if(!isnull(new_x) && !isnull(new_y))
 				var/datum/orbital_vector/delta = new(new_x - controlled_shuttle.position.x, new_y - controlled_shuttle.position.y, (isnull(new_z) ? 0 : new_z) - controlled_shuttle.position.z)
-				var/mag = delta.Length()
-				if(mag > 0.001)
-					controlled_shuttle.set_thrust_3d(delta.x / mag, delta.y / mag, delta.z / mag, controlled_shuttle.thrust_power)
+				var/magnitude = delta.Length()
+				if(magnitude > 0.001)
+					controlled_shuttle.set_thrust_3d(delta.x / magnitude, delta.y / magnitude, delta.z / magnitude, controlled_shuttle.thrust_power)
 			return TRUE
 
 		if("setTargetCoords")
 			var/x = text2num(params["x"])
 			var/y = text2num(params["y"])
 			var/z = text2num(params["z"])
-			var/objectId = params["objectId"]
-			var	altKey = params["altKey"]
-
-			if(altKey)
-				controlled_shuttle.autopilot_mode = 0
+			var/object_id = params["objectId"]
+			if(params["altKey"])
 				controlled_shuttle.kill_thrust()
-			else if(objectId)
-				controlled_shuttle.target_object_id = objectId
-				controlled_shuttle.has_pending_target = TRUE
+			else if(object_id)
+				controlled_shuttle.set_pending_object(object_id)
 			else if(!isnull(x) && !isnull(y) && !isnull(z))
-				controlled_shuttle.target_object_id = null
-				controlled_shuttle.target_pos.Set(x, y, z)
-				controlled_shuttle.has_pending_target = TRUE
+				controlled_shuttle.set_pending_position(x, y, z)
 			return TRUE
 
 		if("setAutopilotMode")
@@ -273,20 +260,15 @@
 				controlled_shuttle.has_pending_target = FALSE
 				controlled_shuttle.has_target_position = FALSE
 				return TRUE
-			else if(controlled_shuttle.has_pending_target && !controlled_shuttle.target_object_id)
-				controlled_shuttle.autopilot_mode = 1
+			if(controlled_shuttle.has_pending_target)
+				controlled_shuttle.autopilot_mode = AUTOPILOT_TRAVEL
 				controlled_shuttle.has_target_position = TRUE
 				controlled_shuttle.has_pending_target = FALSE
 				return TRUE
 			return FALSE
 
 		if("clearPendingTarget")
-			controlled_shuttle.has_pending_target = FALSE
-			controlled_shuttle.has_target_position = FALSE
-			controlled_shuttle.target_object_id = null
-			if(controlled_shuttle.autopilot_mode > 0)
-				controlled_shuttle.autopilot_mode = 0
-				controlled_shuttle.kill_thrust()
+			controlled_shuttle.clear_pending_target()
 			return TRUE
 
 		if("adjust_altitude")
