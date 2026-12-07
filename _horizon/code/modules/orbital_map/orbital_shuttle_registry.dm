@@ -46,7 +46,7 @@
 	// Temporary BYOS spawn docks are deleted after undocking and must not become
 	// permanent orbital stations. Real stationary docks can safely be mapped.
 	if(current_dock && !istype(current_dock, /obj/docking_port/stationary/transit) && !current_dock.delete_after)
-		docked_station = /datum/orbital_object/station/find_or_create_for_port(current_dock, spawn_system)
+		docked_station = SSsupercruise.find_or_create_station_for_port(current_dock, spawn_system)
 		if(docked_station)
 			spawn_system = docked_station.star_system || spawn_system
 
