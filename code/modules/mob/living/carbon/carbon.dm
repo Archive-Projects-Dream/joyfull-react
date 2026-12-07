@@ -9,6 +9,7 @@
 	GLOB.carbon_list += src
 	add_traits(list(TRAIT_FENCE_CLIMBER, TRAIT_CAN_THROW_ITEMS), INNATE_TRAIT)
 	breathing_loop = new(src, _direct = TRUE)
+	AddComponent(/datum/component/carry_weight) // [HORIZON-ADD] CARRY_WEIGHT
 
 /mob/living/carbon/Destroy()
 	//This must be done first, so the mob ghosts correctly before DNA etc is nulled
@@ -699,6 +700,10 @@
 	if(heal_flags & HEAL_RESTRAINTS)
 		QDEL_NULL(handcuffed)
 		QDEL_NULL(legcuffed)
+
+	if(heal_flags & HEAL_TOX)
+		for(var/obj/item/organ/organ as anything in organs)
+			organ.clear_radiation()
 
 	return ..()
 

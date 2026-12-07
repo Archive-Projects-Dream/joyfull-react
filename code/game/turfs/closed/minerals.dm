@@ -645,7 +645,6 @@
 
 /turf/closed/mineral/random/snow
 	name = "snowy mountainside"
-	icon = MAP_SWITCH('icons/turf/walls/mountain_wall.dmi', 'icons/turf/mining.dmi')
 	defer_change = TRUE
 	turf_type = /turf/open/misc/asteroid/snow/icemoon
 	baseturfs = /turf/open/misc/asteroid/snow/icemoon
@@ -653,13 +652,6 @@
 	weak_turf = TRUE
 	exposure_based = TRUE
 	wall_icon_state = "mountainrock"
-
-/turf/closed/mineral/random/snow/change_ore(ore_type, random = TRUE)
-	. = ..()
-	if(mineral_type)
-		icon = 'icons/turf/walls/icerock_wall.dmi'
-		icon_state = "icerock_wall-0"
-		base_icon_state = "icerock_wall"
 
 /turf/closed/mineral/random/snow/mineral_chances()
 	return list(
@@ -771,8 +763,6 @@
 	defer_change = TRUE
 
 /turf/closed/mineral/iron/ice
-	icon_state = "icerock_iron"
-	icon = MAP_SWITCH('icons/turf/walls/icerock_wall.dmi', 'icons/turf/mining.dmi')
 	turf_type = /turf/open/misc/asteroid/snow/ice
 	baseturfs = /turf/open/misc/asteroid/snow/ice
 	initial_gas_mix = FROZEN_ATMOS
@@ -1044,7 +1034,7 @@
 	if(stage != GIBTONITE_UNSTRUCK)
 		return
 
-	activated_overlay = mutable_appearance('icons/turf/smoothrocks_overlays.dmi', "rock_Gibtonite_inactive", ON_EDGED_TURF_LAYER) //shows in gaps between pulses if there are any
+	activated_overlay = mutable_appearance('icons/turf/smoothrocks_overlays.dmi', "rock_Gibtonite_inactive", ON_EDGED_TURF_LAYER, src, ABOVE_GAME_PLANE) //shows in gaps between pulses if there are any // [HORIZON-EDIT] Shadow-Render
 	activated_overlay.pixel_x = 2
 	activated_overlay.pixel_y = 2
 	add_overlay(activated_overlay)
@@ -1065,7 +1055,7 @@
 /turf/closed/mineral/gibtonite/proc/countdown(notify_admins = FALSE)
 	set waitfor = FALSE
 	while(istype(src, /turf/closed/mineral/gibtonite) && stage == GIBTONITE_ACTIVE && det_time > 0 && mineral_amt >= 1)
-		var/mutable_appearance/boom_overlay = mutable_appearance('icons/turf/smoothrocks_overlays.dmi', "rock_Gibtonite_active", ON_EDGED_TURF_LAYER + 0.1)
+		var/mutable_appearance/boom_overlay = mutable_appearance('icons/turf/smoothrocks_overlays.dmi', "rock_Gibtonite_active", ON_EDGED_TURF_LAYER + 0.1, src, ABOVE_GAME_PLANE) // [HORIZON-EDIT] Shadow-Render
 		boom_overlay.pixel_x = 2
 		boom_overlay.pixel_y = 2
 		flick_overlay_view(boom_overlay, 0.5 SECONDS) //makes the animation pulse one time per tick

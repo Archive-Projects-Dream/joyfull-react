@@ -10,6 +10,7 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 	"Atomic" = '_horizon/icons/ui/themed/screen_atomic.dmi',
 	"Expanse" = '_horizon/icons/ui/themed/screen_expanse.dmi',
 	"Belter" = '_horizon/icons/ui/themed/screen_belter.dmi',
+	"Sunset" = '_horizon/icons/ui/themed/screen_reddawn.dmi',
 ))
 
 // Mapping of UI styles to their corresponding 48x32 wide HUD icons (hands, back, belt, suit storage)
@@ -17,12 +18,14 @@ GLOBAL_LIST_INIT(available_wide_icons, list(
 	"Atomic" = '_horizon/icons/ui/themed/screen_wide_atomic.dmi',
 	"Expanse" = '_horizon/icons/ui/themed/screen_wide_expanse.dmi',
 	"Belter" = '_horizon/icons/ui/themed/screen_wide_belter.dmi',
+	"Sunset" = '_horizon/icons/ui/themed/screen_wide_reddawn.dmi',
 ))
 
 GLOBAL_LIST_INIT(available_progbar_icons, list(
 	"Atomic" = '_horizon/icons/ui/themed/progessbar_atomic.dmi',
 	"Expanse" = '_horizon/icons/ui/themed/progessbar_expanse.dmi',
 	"Belter" = '_horizon/icons/ui/themed/progessbar_belter.dmi',
+	"Sunset" = '_horizon/icons/ui/themed/progessbar_reddawn.dmi',
 ))
 
 /proc/ui_style2icon(ui_style)
@@ -66,7 +69,7 @@ GLOBAL_LIST_INIT(available_progbar_icons, list(
 	/// This is updated by the preference for cheaper reads than would be
 	/// had with a proc call, especially on one of the hottest procs in the
 	/// game (MouseEntered).
-	var/screentips_enabled = SCREENTIP_PREFERENCE_CONTEXT_ONLY // [HORIZON-EDIT]
+	var/screentips_enabled = SCREENTIP_PREFERENCE_CONTEXT_ONLY // [HORIZON-EDIT] Shadow-Render
 	/// Whether to use text or images for click hints.
 	/// Same behavior as `screentips_enabled`--very hot, updated when the preference is updated.
 	var/screentip_images = TRUE
@@ -222,6 +225,10 @@ GLOBAL_LIST_INIT(available_progbar_icons, list(
 	var/client/client = mymob.canon_client
 	RegisterSignal(client, COMSIG_CLIENT_SET_EYE, PROC_REF(on_eye_change))
 	on_eye_change(null, null, client.eye)
+	// if we changed z while nobody was logged in, the offset got built without client prefs, and on_eye_change won't redo it since the offset matches
+	for(var/group_key in master_groups)
+		var/datum/plane_master_group/group = master_groups[group_key]
+		group.refresh_planes_offset()
 
 /datum/hud/proc/clear_client(datum/source)
 	SIGNAL_HANDLER

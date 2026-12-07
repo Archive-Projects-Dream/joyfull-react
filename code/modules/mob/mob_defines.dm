@@ -9,6 +9,7 @@
 /mob
 	density = TRUE
 	layer = MOB_LAYER
+	flags_1 = NAV_IRRELEVANT_1 //Mobs move too much and are really not relevant for navigation
 	abstract_type = /mob
 	animate_movement = SLIDE_STEPS
 	hud_possible = list(ANTAG_HUD)
@@ -114,6 +115,10 @@
 
 	/// Hunger level of the mob
 	var/nutrition = NUTRITION_LEVEL_START_MIN // randomised in Initialize
+
+	/// Thirst level of the mob // [HORIZON-ADD] NEED_WATER
+	var/thirst = THIRST_LEVEL_START_MIN
+
 	/// Satiation level of the mob
 	var/satiety = 0//Carbon
 

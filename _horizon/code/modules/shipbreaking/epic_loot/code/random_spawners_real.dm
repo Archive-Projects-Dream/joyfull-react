@@ -556,7 +556,7 @@
 		/obj/item/food/cheese/firm_cheese = 1,
 		/obj/item/food/chocolatebar = 2,
 		/obj/item/food/cnds/random = 3,
-		/obj/item/food/cornchips/random = 2,
+		/obj/item/food/chips/corn/random = 2,
 		/obj/item/food/peanuts/random = 2,
 		/obj/item/food/ready_donk = 1,
 		/obj/item/food/ready_donk/donkhiladas = 1,

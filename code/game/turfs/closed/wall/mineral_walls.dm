@@ -27,8 +27,6 @@
 /turf/closed/wall/mineral/diamond
 	name = "diamond wall"
 	desc = "A wall with diamond plating. You monster."
-	icon_state = "diamond_wall-0"
-	base_icon_state = "diamond_wall"
 	sheet_type = /obj/item/stack/sheet/mineral/diamond
 	hardness = 5 //diamond is very hard
 	slicing_duration = 200   //diamond wall takes twice as much time to slice
@@ -114,8 +112,6 @@
 /turf/closed/wall/mineral/plasma
 	name = "plasma wall"
 	desc = "A wall with plasma plating. This is definitely a bad idea."
-	icon_state = "plasma_wall-0"
-	base_icon_state = "plasma_wall"
 	sheet_type = /obj/item/stack/sheet/mineral/plasma
 	hardness = 70 // I'll tentatively compare it to Bismuth
 	thermal_conductivity = 0.04
@@ -168,8 +164,6 @@
 /turf/closed/wall/mineral/iron
 	name = "rough iron wall"
 	desc = "A wall with rough iron plating."
-	icon_state = "iron_wall-0"
-	base_icon_state = "iron_wall"
 	sheet_type = /obj/item/stack/rods
 	hardness = 60
 	sheet_amount = 5
@@ -179,9 +173,6 @@
 /turf/closed/wall/mineral/snow
 	name = "packed snow wall"
 	desc = "A wall made of densely packed snow blocks."
-	icon = 'icons/turf/walls/snow_wall.dmi'
-	icon_state = "snow_wall-0"
-	base_icon_state = "snow_wall"
 	hardness = 80
 	explosive_resistance = 0
 	slicing_duration = 30
@@ -229,15 +220,9 @@
 	return ..()
 
 /turf/closed/wall/mineral/titanium/nodiagonal
-
-/turf/closed/wall/mineral/titanium/overspace
-	//icon = MAP_SWITCH('icons/turf/walls/shuttle_wall.dmi', 'icons/turf/walls/misc_wall.dmi')
-	//icon_state = MAP_SWITCH("shuttle_wall-0", "shuttle_nd")
 	//smoothing_flags = SMOOTH_BITMASK
 
 /turf/closed/wall/mineral/titanium/overspace
-	//icon = MAP_SWITCH('icons/turf/walls/shuttle_wall.dmi', 'icons/turf/walls/misc_wall.dmi')
-	//icon_state = MAP_SWITCH("shuttle_wall-0", "shuttle_overspace")
 	//fixed_underlay = list("space" = TRUE)
 
 /turf/closed/wall/mineral/titanium/interior/copyTurf(turf/copy_to_turf, copy_air = FALSE, flags = null)
@@ -274,7 +259,6 @@
 	desc = "An easily-compressible wall used for temporary shelter."
 	sheet_type = /obj/item/stack/wall_filling/plastitanium/pod
 	sheet_amount = 1
-	icon = 'icons/turf/walls/dark_pod.dmi'
 	rust_resistance = RUST_RESISTANCE_TITANIUM
 
 /turf/closed/wall/mineral/plastitanium/redpod
@@ -282,7 +266,6 @@
 	desc = "An easily-compressible wall used for temporary shelter."
 	sheet_type = /obj/item/stack/wall_filling/plastitanium/redpod
 	sheet_amount = 1
-	icon = 'icons/turf/walls/red_pod.dmi'
 	rust_resistance = RUST_RESISTANCE_TITANIUM
 
 /turf/closed/wall/mineral/plastitanium/survival
@@ -292,8 +275,13 @@
 	sheet_amount = 1
 	rust_resistance = RUST_RESISTANCE_TITANIUM
 
+/turf/closed/wall/mineral/plastitanium/survival/nodiagonal
+	//smoothing_flags = SMOOTH_BITMASK
+
 /turf/closed/wall/mineral/plastitanium/survival/nodiagonal //Понабирают всяких долбаёбав
 /turf/closed/wall/mineral/plastitanium/survival/pod
+	//smoothing_groups = SMOOTH_GROUP_SURVIVAL_TITANIUM_POD + SMOOTH_GROUP_TITANIUM_WALLS + SMOOTH_GROUP_WALLS + SMOOTH_GROUP_CLOSED_TURFS
+	//canSmoothWith = SMOOTH_GROUP_SURVIVAL_TITANIUM_POD
 
 /turf/closed/wall/mineral/plastitanium/rust_turf(magic = FALSE)
 	if(HAS_TRAIT(src, TRAIT_RUSTY))
