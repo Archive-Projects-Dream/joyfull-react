@@ -18,6 +18,8 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 	var/list/datum/level_root/roots = list()
 	/// Set while a root is being created: creating z-levels yields, and the levels of a stack must stay consecutive.
 	var/growing = FALSE
+	/// Allocations that were released and wait for their scrub to finish, oldest first. Their space stays claimed until then.
+	var/list/datum/level_allocation/releasing = list()
 
 /**
  * Claims a rectangle of free space, creating a new root when nothing fits. May sleep.
@@ -60,7 +62,17 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 	// The timer also keeps this out of qdel chains: the scrub deletes atoms, and one of them may be the very
 	// thing whose Destroy ended up here.
 	allocation.released = TRUE
+	releasing += allocation
 	addtimer(CALLBACK(src, PROC_REF(finish_release), allocation), 1)
+
+/// Takes back a claim nobody owns any more, which is what a leaked claim looks like. The space is scrubbed like for any other release.
+/datum/level_allocator/proc/reclaim(datum/level_root/root, datum/level_node/node)
+	if(!node.allocated)
+		return
+	for(var/datum/level_allocation/pending as anything in releasing)
+		if(pending.node == node)
+			return
+	release(new /datum/level_allocation(root, node, node.width, node.height, node == root.tree))
 
 /// Walks the existing roots of the right depth and claims in the first one that has room.
 /datum/level_allocator/proc/find_room(width, height, depth, exclusive)
@@ -109,6 +121,7 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 			var/datum/space_level/level = root.levels[index]
 			level.replace_traits(root.get_baseline_traits(index))
 	root.free(allocation.node)
+	releasing -= allocation
 	allocation.root = null
 	allocation.node = null
 #ifdef TESTING
