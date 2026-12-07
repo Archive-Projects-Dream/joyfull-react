@@ -8,6 +8,10 @@
 #define ORBITAL_RCS_ACCEL_SCALE 0.35
 /// RCS station keeping acceleration as a fraction of the main engine acceleration.
 #define ORBITAL_RCS_HOLD_ACCEL_SCALE 0.4
+/// How much RCS authority one anchored hull RCS pod adds, as a multiplier.
+#define ORBITAL_RCS_MODULE_BONUS 0.25
+/// Cap on the RCS authority multiplier from hull RCS pods.
+#define ORBITAL_RCS_MODULE_MAX 2
 
 /**
  * Returns the turf count of the ship, which is its mass for the engines.
@@ -25,6 +29,32 @@
 		turf_count_cache += length(shuttle_area.get_turfs_from_all_zlevels())
 	turf_count_cache_expires = world.time + 30 SECONDS
 	return turf_count_cache
+
+/**
+ * Counts the RCS pods bolted to the wall turfs of this shuttle, cached for half
+ * a minute. The pods are shipyard wall modules anchored to hull walls, see the
+ * wall_modules.dm in the shipyard module.
+ */
+/datum/orbital_object/shuttle/proc/get_rcs_module_count()
+	if(!shuttle_port)
+		return 0
+	if(world.time < rcs_module_cache_expires)
+		return rcs_module_cache
+	rcs_module_cache = 0
+	for(var/area/shuttle_area as anything in shuttle_port.shuttle_areas)
+		for(var/turf/shuttle_turf as anything in shuttle_area.get_turfs_from_all_zlevels())
+			for(var/obj/structure/hull_module/rcs/module in shuttle_turf)
+				if(module.anchored)
+					rcs_module_cache++
+	rcs_module_cache_expires = world.time + 30 SECONDS
+	return rcs_module_cache
+
+/**
+ * Returns the RCS authority multiplier from the hull RCS pods: each anchored
+ * pod adds ORBITAL_RCS_MODULE_BONUS, capped at ORBITAL_RCS_MODULE_MAX.
+ */
+/datum/orbital_object/shuttle/proc/get_rcs_module_scale()
+	return min(1 + get_rcs_module_count() * ORBITAL_RCS_MODULE_BONUS, ORBITAL_RCS_MODULE_MAX)
 
 /**
  * Returns the thrust of the shuttle engines as list(full thrust, produced thrust).
@@ -200,6 +230,8 @@
 	if(rcs_power <= 0 || rcs_mode == RCS_OFF)
 		return
 
+	var/rcs_module_scale = get_rcs_module_scale()
+
 	if(rcs_mode == RCS_TRANSLATE)
 		var/yaw = TORADIANS(heading)
 		var/pitch = TORADIANS(heading_pitch)
@@ -218,7 +250,7 @@
 
 		var/magnitude = world_command.Length()
 		if(magnitude > 0.001)
-			var/acceleration_step = (rcs_power / 100) * acceleration * ORBITAL_RCS_ACCEL_SCALE * seconds_per_tick
+			var/acceleration_step = (rcs_power / 100) * acceleration * ORBITAL_RCS_ACCEL_SCALE * rcs_module_scale * seconds_per_tick
 			velocity.AddSelf(world_command.Scale(acceleration_step / magnitude))
 
 	else if(rcs_mode == RCS_HOLD_POS)
@@ -233,7 +265,7 @@
 		var/error_magnitude = velocity_error.Length()
 		if(error_magnitude > 0.2)
 			var/datum/orbital_vector/direction = velocity_error.GetNormalized()
-			var/acceleration_step = acceleration * ORBITAL_RCS_HOLD_ACCEL_SCALE * seconds_per_tick
+			var/acceleration_step = acceleration * ORBITAL_RCS_HOLD_ACCEL_SCALE * rcs_module_scale * seconds_per_tick
 			velocity.AddSelf(direction.Scale(min(error_magnitude, acceleration_step)))
 
 /datum/orbital_object/shuttle/proc/set_thrust_3d(tx, ty, tz, power)
@@ -327,7 +359,7 @@
 				var/dist = sqrt(dist_sq)
 				if(dist > 0.01)
 					var/datum/orbital_vector/norm = delta.ScaleSelf(-1 / dist)
-					position.Set(planet.position.x + norm.x * coll_radius, planet.position.y + norm.y * coll_radius, planet.position.z + norm.z * coll_radius)
+						position.Set(planet.position.x + norm.x * coll_radius, planet.position.y + norm.y * coll_radius, planet.position.z + norm.z * coll_radius)
 
 					var/velocity_dot_norm = velocity.Dot(norm)
 					if(velocity_dot_norm < 0)

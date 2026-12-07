@@ -41,6 +41,9 @@
 	/// Turf count of the ship, used when the shuttle port does not count its turfs.
 	var/turf_count_cache = 0
 	var/turf_count_cache_expires = 0
+	/// Cached count of RCS pods bolted to the shuttle's hull walls.
+	var/rcs_module_cache = 0
+	var/rcs_module_cache_expires = 0
 
 	/// Unit vector the main engines are pointing along.
 	var/datum/orbital_vector/thrust = new()
