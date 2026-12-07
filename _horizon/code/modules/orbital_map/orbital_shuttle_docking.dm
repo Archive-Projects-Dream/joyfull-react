@@ -41,13 +41,15 @@
 	velocity.Set(0, 0, 0)
 	kill_thrust()
 
+	// Prefer the dock the shuttle originally undocked from when it is still free,
+	// then fall back to any free port of the station.
 	var/obj/docking_port/stationary/target_dock = null
-	if(original_dock)
-		target_dock = original_dock
-	else if(length(target_station.docking_ports))
-		for(var/obj/docking_port/stationary/port in target_station.docking_ports)
-			target_dock = port
-			break
+	if(original_dock && !QDELETED(original_dock))
+		var/obj/docking_port/mobile/port_occupant = original_dock.get_docked()
+		if(!port_occupant || port_occupant == shuttle_port)
+			target_dock = original_dock
+	if(!target_dock)
+		target_dock = target_station.get_available_docking_port(shuttle_port)
 
 	if(!target_dock)
 		target_station.undock_shuttle(src)
@@ -61,6 +63,7 @@
 		return "Failed to dock shuttle ([docking_result])"
 
 	set_docked_at(target_station)
+	original_dock = target_dock
 	is_docking = FALSE
 	return null
 
