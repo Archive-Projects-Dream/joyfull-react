@@ -476,8 +476,7 @@
 	if(docked_at && !QDELETED(docked_at))
 		docked_at.undock_shuttle(src)
 	docked_at = null
-	QDEL_NULL(position)
-	QDEL_NULL(velocity)
+	// The parent Destroy() removes us from the spatial grid and still needs position.
 	QDEL_NULL(thrust)
 	QDEL_NULL(pending_target)
 	QDEL_NULL(target_pos)
