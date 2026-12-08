@@ -288,6 +288,7 @@
 #include "plane_double_transform.dm"
 #include "plane_dupe_detector.dm"
 #include "plane_sanity.dm"
+#include "plane_shadow_offset.dm"
 #include "plantgrowth_tests.dm"
 #include "preference_species.dm"
 #include "preferences.dm"

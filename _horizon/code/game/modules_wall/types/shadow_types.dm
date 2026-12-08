@@ -5,6 +5,11 @@
 	plane = ATOMS_FOV_SHADOWS_PLANE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
+/atom/movable/atom_shadow/Initialize(mapload, ...)
+	. = ..()
+	// Shadows spawn directly on their owner, so no z-change callback offsets them on creation.
+	SET_PLANE_IMPLICIT(src, initial(plane))
+
 /// The owner (door setDir / wall smoothing) controls our direction, the shuttle must not rotate us a second time
 /atom/movable/atom_shadow/shuttleRotate(rotation, params)
 	return
