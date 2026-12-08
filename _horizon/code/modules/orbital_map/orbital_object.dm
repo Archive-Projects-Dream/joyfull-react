@@ -5,7 +5,10 @@
  * Has a position and velocity, gets updated by SSsupercruise.
  */
 /datum/orbital_object
-	/// Unique identifier
+	/// Unique identifier, stable for the lifetime of the object and never
+	/// recycled. The old "\ref[src]" id could be handed to a new datum after
+	/// the original was deleted, which made find_object() return the wrong
+	/// object for a stale id.
 	var/unique_id = ""
 	/// Display name
 	var/name = "Unknown Object"
@@ -28,9 +31,13 @@
 	var/static_object = FALSE
 	var/ignore_gravity = FALSE
 
+	/// Monotonic counter backing unique_id, so ids are never recycled.
+	var/static/id_counter = 0
+
 /datum/orbital_object/New(x_pos = 0, y_pos = 0, z_pos = 0, datum/overmap_star_system/spawn_system = null)
 	. = ..()
-	unique_id = "\ref[src]"
+	id_counter++
+	unique_id = "orbital_[id_counter]"
 	position = new(x_pos, y_pos, z_pos)
 	velocity = new()
 
@@ -84,8 +91,28 @@
 		total_accel.AddSelf(norm.Scale(pull))
 
 	velocity.AddSelf(total_accel.ScaleSelf(seconds_per_tick))
+	var/old_x = position.x
+	var/old_y = position.y
+	var/old_z = position.z
 	position.AddSelf(velocity.Scale(seconds_per_tick * velocity_multiplier))
+	// Keep the collision grid honest: without this every moving object stays
+	// registered in the cell it spawned in, and collision detection reads
+	// stale positions.
+	star_system.on_body_moved(src, old_x, old_y, old_z)
 	check_collisions()
+
+/**
+ * Moves the object to a new position and keeps the star system's spatial grid
+ * in sync. Use this instead of writing to position directly: the grid is what
+ * collision detection reads, and a stale cell means missed or phantom hits.
+ */
+/datum/orbital_object/proc/set_position(x_pos, y_pos, z_pos)
+	var/old_x = position.x
+	var/old_y = position.y
+	var/old_z = position.z
+	position.Set(x_pos, y_pos, z_pos)
+	if(star_system)
+		star_system.on_body_moved(src, old_x, old_y, old_z)
 
 /datum/orbital_object/proc/check_collisions()
 	return
