@@ -29,29 +29,6 @@ const boxOf = (rect: Rect, worldHeight: number): Box => ({
   height: rect.height,
 });
 
-/** Diagonal lines inside a box, to mark space that is taken but not used. */
-const hatch = (
-  ctx: CanvasRenderingContext2D,
-  box: Box,
-  color: string,
-  pixel: number,
-) => {
-  const step = 8 * pixel;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(box.left, box.top, box.width, box.height);
-  ctx.clip();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = pixel;
-  ctx.beginPath();
-  for (let shift = -box.height; shift < box.width; shift += step) {
-    ctx.moveTo(box.left + shift, box.top + box.height);
-    ctx.lineTo(box.left + shift + box.height, box.top);
-  }
-  ctx.stroke();
-  ctx.restore();
-};
-
 /** Lines of text in the top left corner of a box, cut off at its edge. */
 const writeLines = (
   ctx: CanvasRenderingContext2D,
@@ -134,16 +111,6 @@ export const drawScene = (ctx: CanvasRenderingContext2D, scene: Scene) => {
     ctx.lineTo(worldWidth, y);
   }
   ctx.stroke();
-
-  // An exclusive claim holds the whole footprint, including what it does not use.
-  if (root.claims.some((claim) => !!claim.exclusive)) {
-    hatch(
-      ctx,
-      { left: 0, top: 0, width: worldWidth, height: worldHeight },
-      'rgba(160, 165, 175, 0.18)',
-      pixel,
-    );
-  }
 
   ctx.setLineDash([4 * pixel, 3 * pixel]);
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';

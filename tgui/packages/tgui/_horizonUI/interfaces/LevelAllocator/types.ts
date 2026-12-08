@@ -1,9 +1,7 @@
-import type { BooleanLike } from 'tgui-core/react';
-
 /**
  * What a claimed rectangle is:
- * - flat: a virtual level that shares its root with others
- * - stack: a planet that owns a whole root of stacked levels
+ * - flat: a virtual level in a root of one level, which it shares with others
+ * - stack: a planet, whose levels sit in a root of stacked levels that other planets share
  * - releasing: space that was given back and is still being scrubbed
  * - orphan: a claim nobody owns, which is a leak
  */
@@ -23,9 +21,9 @@ export type Claim = Rect & {
   name: string;
   /** Name of the map zone a flat claim sits in. */
   owner: string;
-  /** The claim holds its whole root, so nothing else can share the footprint. */
-  exclusive: BooleanLike;
   players: number;
+  /** The levels as the owner names them, for a planet. Anything else shows the levels of its root. */
+  levels?: RootLevel[];
 };
 
 export type RootLevel = {

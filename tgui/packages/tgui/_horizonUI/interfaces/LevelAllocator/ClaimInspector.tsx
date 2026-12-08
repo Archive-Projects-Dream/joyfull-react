@@ -20,6 +20,8 @@ export const ClaimInspector = (props: Props) => {
   const { root, claim } = props;
   const style = KIND_STYLES[claim.kind];
   const center = centerOf(claim);
+  // A planet names its own levels, the root only knows the physical ones.
+  const levels = claim.levels ?? root.levels;
 
   const jump = (zIndex: number) =>
     act('jump', { root: root.id, z_index: zIndex, x: center.x, y: center.y });
@@ -28,10 +30,7 @@ export const ClaimInspector = (props: Props) => {
     <>
       <LabeledList>
         <LabeledList.Item label="Kind">
-          <Box color={style.color}>
-            {style.label}
-            {!!claim.exclusive && ' (whole root)'}
-          </Box>
+          <Box color={style.color}>{style.label}</Box>
         </LabeledList.Item>
         <LabeledList.Item label="Name">{claim.name}</LabeledList.Item>
         {claim.kind === 'flat' && (
@@ -52,11 +51,9 @@ export const ClaimInspector = (props: Props) => {
           </Box>
         </LabeledList.Item>
         {root.depth === 1 ? (
-          <LabeledList.Item label="Level">
-            z{root.levels[0]?.z}
-          </LabeledList.Item>
+          <LabeledList.Item label="Level">z{levels[0]?.z}</LabeledList.Item>
         ) : (
-          root.levels.map((level) => (
+          levels.map((level) => (
             <LabeledList.Item key={level.index} label={`Level ${level.index}`}>
               <Stack align="center">
                 <Stack.Item grow>

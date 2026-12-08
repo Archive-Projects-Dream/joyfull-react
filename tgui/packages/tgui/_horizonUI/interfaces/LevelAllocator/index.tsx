@@ -55,13 +55,6 @@ const Legend = () => (
       label="Free"
       style={{ border: '1px dashed rgba(255, 255, 255, 0.5)' }}
     />
-    <LegendSwatch
-      label="Held by an exclusive claim"
-      style={{
-        background:
-          'repeating-linear-gradient(135deg, rgba(160, 165, 175, 0.5) 0 1px, transparent 1px 4px)',
-      }}
-    />
   </Stack>
 );
 
