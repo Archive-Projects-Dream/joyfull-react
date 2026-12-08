@@ -206,7 +206,8 @@
 
 	var/list/flight_actions = list(
 		"set_thrust", "set_thrust_3d", "set_heading", "setTargetCoords",
-		"confirmAutopilot", "adjust_altitude", "kill_thrust",
+		"setAutopilotMode", "adjust_altitude", "kill_thrust",
+		"set_rcs", "set_rcs_mode", "set_sas_mode",
 		"toggle_rotate_left", "toggle_rotate_right",
 		"toggle_rotate_pitch_up", "toggle_rotate_pitch_down"
 	)
@@ -368,9 +369,9 @@
 			return TRUE
 
 		if("set_sas_mode")
-			controlled_shuttle.sas_mode = text2num(params["mode"])
+			controlled_shuttle.sas_mode = clamp(text2num(params["mode"]) || SAS_OFF, SAS_OFF, SAS_HOLD)
 			return TRUE
 
 		if("set_rcs_mode")
-			controlled_shuttle.rcs_mode = text2num(params["mode"])
+			controlled_shuttle.rcs_mode = clamp(text2num(params["mode"]) || RCS_OFF, RCS_OFF, RCS_HOLD_POS)
 			return TRUE
