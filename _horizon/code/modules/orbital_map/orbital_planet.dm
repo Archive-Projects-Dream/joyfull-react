@@ -116,7 +116,7 @@
 			for(var/obj/docking_port/mobile/M in SSshuttle.mobile_docking_ports)
 				if(M.get_docked() == dock)
 					occupied = TRUE
-					break
+				break
 			if(!occupied && !dock.current_docking_ticket)
 				dock_to_use = dock
 				break
@@ -226,6 +226,10 @@
 		return "Docking failed: [docking_result]"
 
 	to_chat(user, span_boldnotice("Landing successful! Welcome to [name]."))
+	// Release whatever the shuttle was docked at: silently overwriting
+	// docked_at left the previous station flagged occupied forever.
+	if(interacting_shuttle.docked_at && interacting_shuttle.docked_at != src)
+		interacting_shuttle.docked_at.undock_shuttle(interacting_shuttle)
 	interacting_shuttle.docked_at = src
 	qdel(ticket)
 	interacting_shuttle.docked_offset = interacting_shuttle.position.Subtract(position)
@@ -312,6 +316,9 @@
 		qdel(ticket)
 		return FALSE
 
+	// Release whatever the shuttle was docked at, mirroring list_based_dock().
+	if(dock_requester.docked_at && dock_requester.docked_at != src)
+		dock_requester.docked_at.undock_shuttle(dock_requester)
 	dock_requester.docked_offset = dock_requester.position.Subtract(position)
 	dock_requester.docked_at = src
 

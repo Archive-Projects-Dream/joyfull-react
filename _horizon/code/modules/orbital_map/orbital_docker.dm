@@ -147,6 +147,12 @@
 
 	docking_initiated = TRUE
 
+	// Release whatever the shuttle was docked at before switching docked_at:
+	// overwriting it silently left the previous station flagged occupied
+	// forever. The console now refuses docking while docked, but this guard
+	// keeps the invariant even for other entry points.
+	if(orbital_shuttle.docked_at && orbital_shuttle.docked_at != target_orbital_object)
+		orbital_shuttle.docked_at.undock_shuttle(orbital_shuttle)
 	orbital_shuttle.docked_at = target_orbital_object
 	orbital_shuttle.docked_offset = orbital_shuttle.position.Subtract(target_orbital_object.position)
 	orbital_shuttle.kill_thrust()

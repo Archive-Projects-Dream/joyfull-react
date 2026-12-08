@@ -342,6 +342,13 @@
 				last_action_error = "No target specified"
 				return FALSE
 
+			// Docking somewhere else while still docked silently overwrote
+			// docked_at and left the previous station flagged occupied forever.
+			if(controlled_shuttle.is_docked())
+				last_action_error = "Already docked - undock first"
+				to_chat(usr, span_warning("Undock before docking somewhere else!"))
+				return FALSE
+
 			var/datum/overmap_star_system/current_system = SSsupercruise.get_current_system(controlled_shuttle)
 			var/datum/orbital_object/target_object = SSsupercruise.find_object(object_id, current_system)
 			if(!target_object)

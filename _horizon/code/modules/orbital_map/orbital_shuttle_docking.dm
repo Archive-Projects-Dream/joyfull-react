@@ -41,6 +41,13 @@
 	velocity.Set(0, 0, 0)
 	kill_thrust()
 
+	// Record the station before the fallible steps. dock_shuttle() already
+	// flagged it occupied; with docked_at set, Destroy() and the failure paths
+	// below release that flag through the same undock path, so the station
+	// cannot get stuck occupied when docking aborts halfway or the shuttle is
+	// deleted mid-dock.
+	set_docked_at(target_station)
+
 	// Prefer the dock the shuttle originally undocked from when it is still free,
 	// then fall back to any free port of the station.
 	var/obj/docking_port/stationary/target_dock = null
@@ -53,16 +60,17 @@
 
 	if(!target_dock)
 		target_station.undock_shuttle(src)
+		docked_at = null
 		is_docking = FALSE
 		return "No docking port available at station"
 
 	var/docking_result = shuttle_port.initiate_docking(target_dock)
 	if(docking_result != DOCKING_SUCCESS)
 		target_station.undock_shuttle(src)
+		docked_at = null
 		is_docking = FALSE
 		return "Failed to dock shuttle ([docking_result])"
 
-	set_docked_at(target_station)
 	original_dock = target_dock
 	is_docking = FALSE
 	return null
