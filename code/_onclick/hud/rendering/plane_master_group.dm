@@ -90,6 +90,13 @@
 	for(var/thing, plane in plane_masters)
 		show_plane(plane)
 
+/datum/plane_master_group/proc/show_plane_offset_range(starting_offset, ending_offset)
+	for(var/thing, _plane in plane_masters)
+		var/atom/movable/screen/plane_master/plane = _plane
+		if(plane.offset < starting_offset || plane.offset > ending_offset)
+			continue
+		show_plane(plane)
+
 /datum/plane_master_group/proc/set_perspective(atom/new_perspective)
 	var/atom/old_perspective = perspective
 	if(old_perspective)
