@@ -150,9 +150,17 @@
 		data["targetZ"] = shuttle.target_pos.z
 
 	if(shuttle.has_pending_target)
-		data["pendingTargetX"] = shuttle.pending_target.x
-		data["pendingTargetY"] = shuttle.pending_target.y
-		data["pendingTargetZ"] = shuttle.pending_target.z
+		// Follow a live object target so the marker tracks the moving body,
+		// matching what shuttle.get_map_data() reports.
+		var/datum/orbital_object/pending_object = shuttle.target_object_id ? SSsupercruise.find_object(shuttle.target_object_id, shuttle.star_system) : null
+		if(pending_object)
+			data["pendingTargetX"] = pending_object.position.x
+			data["pendingTargetY"] = pending_object.position.y
+			data["pendingTargetZ"] = pending_object.position.z
+		else
+			data["pendingTargetX"] = shuttle.pending_target.x
+			data["pendingTargetY"] = shuttle.pending_target.y
+			data["pendingTargetZ"] = shuttle.pending_target.z
 		data["hasPendingTarget"] = TRUE
 	else
 		data["hasPendingTarget"] = FALSE
@@ -369,7 +377,7 @@
 			return TRUE
 
 		if("set_sas_mode")
-			controlled_shuttle.sas_mode = clamp(text2num(params["mode"]) || SAS_OFF, SAS_OFF, SAS_HOLD)
+			controlled_shuttle.set_sas_mode(text2num(params["mode"]) || SAS_OFF)
 			return TRUE
 
 		if("set_rcs_mode")

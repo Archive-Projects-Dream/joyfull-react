@@ -21,6 +21,10 @@
 #define ORBITAL_AUTOPILOT_ORBIT_INCLINATION_LIFT 0.3
 #define ORBITAL_AUTOPILOT_ORBIT_ALTITUDE_GAIN 0.4
 #define ORBITAL_AUTOPILOT_ORBIT_ALTITUDE_LIMIT 8
+/// Smallest stand-off distance the orbit mode will circle at. A radius of 0
+/// aimed the desired position straight at the target body and the orbital
+/// speed blew up as sqrt(mass / 1).
+#define ORBITAL_AUTOPILOT_MIN_ORBIT_RADIUS 50
 
 /**
  * Runs the active autopilot mode. Disengages instead of flying on a stale
@@ -122,6 +126,10 @@
 		disengage_autopilot()
 		return
 
+	// Clamp the stand-off distance: the console enforces a minimum of 50, but
+	// the orbit mode can also be engaged from code with an unset radius.
+	var/orbit_radius = max(target_orbit_radius, ORBITAL_AUTOPILOT_MIN_ORBIT_RADIUS)
+
 	var/datum/orbital_vector/to_target = target.position.Subtract(position)
 	var/distance = to_target.Length()
 	var/datum/orbital_vector/radial = to_target.GetNormalized()
@@ -130,8 +138,8 @@
 		var/datum/orbital_object/planet/planet = target
 		tangential.z = sin(TORADIANS(planet.orbit_inclination)) * ORBITAL_AUTOPILOT_ORBIT_INCLINATION_LIFT
 
-	var/orbital_speed = sqrt(target.mass / max(target_orbit_radius, 1)) * ORBITAL_AUTOPILOT_ORBIT_SPEED_SCALE
-	var/altitude_error = distance - target_orbit_radius
+	var/orbital_speed = sqrt(target.mass / orbit_radius) * ORBITAL_AUTOPILOT_ORBIT_SPEED_SCALE
+	var/altitude_error = distance - orbit_radius
 	var/datum/orbital_vector/desired_velocity = target.velocity.Copy()
 	desired_velocity.AddSelf(tangential.Scale(orbital_speed))
 	desired_velocity.AddSelf(radial.Scale(-clamp(

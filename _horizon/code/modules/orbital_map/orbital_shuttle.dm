@@ -77,8 +77,10 @@
 
 	/// Flat list of x, y, z triples that make up the trail.
 	var/list/position_history = list()
-	/// Maximum flat length of the trail list, three entries per point.
-	var/max_history = 40
+	/// Maximum flat length of the trail list, three entries per point. 150
+	/// entries at the 0.2 s supercruise tick is roughly ten seconds of flight,
+	/// enough for a visible arc at full burn; the old 40 gave under three.
+	var/max_history = 150
 
 	var/slowdown_distance = 100
 	var/arrival_threshold = 5
@@ -96,6 +98,9 @@
 	var/rotation_rate = 30
 
 	var/sas_mode = SAS_OFF
+	/// Attitude captured when SAS_HOLD was engaged; the SAS steers back to it.
+	var/sas_hold_heading = 0
+	var/sas_hold_pitch = 0
 	var/rcs_mode = RCS_OFF
 
 /datum/orbital_object/shuttle/process(seconds_per_tick)

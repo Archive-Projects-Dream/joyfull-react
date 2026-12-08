@@ -202,8 +202,23 @@
 		heading = thrust_angle
 		heading_pitch = thrust_pitch
 
+/**
+ * Switches the SAS mode. SAS_HOLD captures the current nose attitude here,
+ * so update_sas() has something to steer back to.
+ */
+/datum/orbital_object/shuttle/proc/set_sas_mode(mode)
+	sas_mode = clamp(mode, SAS_OFF, SAS_HOLD)
+	if(sas_mode == SAS_HOLD)
+		sas_hold_heading = heading
+		sas_hold_pitch = heading_pitch
+
 /datum/orbital_object/shuttle/proc/update_sas(seconds_per_tick)
 	if(sas_mode == SAS_HOLD)
+		// Hold the attitude the mode was engaged at. This branch used to be a
+		// bare return, so "hold" was indistinguishable from SAS_OFF apart from
+		// locking manual rotation out.
+		turn_toward(sas_hold_heading, sas_hold_pitch, rotation_rate * seconds_per_tick * ORBITAL_SAS_TURN_RATE)
+		point_engines_at(heading, heading_pitch)
 		return
 
 	var/list/target_attitude = get_sas_target_attitude()
