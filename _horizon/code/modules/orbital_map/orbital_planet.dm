@@ -151,7 +151,13 @@
 	var/final_y = base_x * sin(orbit_ascension) + inc_y * cos(orbit_ascension)
 	var/final_z = inc_z
 
-	position.Set(orbit_center.position.x + final_x, orbit_center.position.y + final_y, orbit_center.position.z + final_z)
+	// set_position keeps the star system's collision grid in sync with the
+	// orbit; a plain position.Set left the planet in its spawn cell forever.
+	set_position(
+		orbit_center.position.x + final_x,
+		orbit_center.position.y + final_y,
+		orbit_center.position.z + final_z
+	)
 
 	var/d_omega = orbit_speed * (PI / 180)
 	var/vx = -orbit_radius * sin(orbit_angle) * d_omega * cos(orbit_ascension) - (orbit_radius * cos(orbit_angle) * cos(orbit_inclination) * sin(orbit_ascension)) * d_omega
