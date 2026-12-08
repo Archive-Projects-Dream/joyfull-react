@@ -63,8 +63,12 @@
 			generating = FALSE
 			return null
 
-	// One exclusive claim for the whole planet: a stack with a level per definition, on a footprint nothing else shares.
-	var/datum/level_allocation/stack = GLOB.level_allocator.allocate(total_size, total_size, length(level_definitions), exclusive = TRUE)
+	// One claim for the whole planet: a rectangle of a stack with a level per definition. Every planet asks for the same
+	// levels, which is what lets planets share a stack instead of each one taking five z-levels of its own.
+	var/list/level_traits = list()
+	for(var/list/def as anything in level_definitions)
+		level_traits += list(list(ZTRAIT_MINING = TRUE, ZTRAIT_BASETURF = def["baseturf"]))
+	var/datum/level_allocation/stack = GLOB.level_allocator.allocate(total_size, total_size, level_traits)
 	if(!stack)
 		log_world("MAPGEN ERROR: No level space for [planet_name]")
 		if(file_name)
@@ -74,7 +78,7 @@
 
 	log_world("MAPGEN: Creating map zone for [planet_name]...")
 	var/datum/map_zone/mapzone = SSmapping.create_map_zone("[planet_name] Zone")
-	// The zone owns the stack, so deleting the zone unloads the planet and undoes a failed generation alike.
+	// The zone owns the claim, so deleting the zone unloads the planet and undoes a failed generation alike.
 	mapzone.stack_allocation = stack
 
 	var/list/datum/virtual_level/created_levels = list()
@@ -82,11 +86,7 @@
 	log_world("MAPGEN: Creating [length(level_definitions)] virtual levels...")
 	for(var/i in 1 to length(level_definitions))
 		var/list/def = level_definitions[i]
-		var/list/traits = stack.set_level_traits(i, list(
-			ZTRAIT_MINING = TRUE,
-			ZTRAIT_BASETURF = def["baseturf"],
-		))
-		var/datum/virtual_level/new_vlevel = new(def["name"], traits, mapzone, stack.low_x, stack.low_y, stack.high_x, stack.high_y, stack.get_z(i))
+		var/datum/virtual_level/new_vlevel = new(def["name"], stack.get_level_traits(i), mapzone, stack.low_x, stack.low_y, stack.high_x, stack.high_y, stack.get_z(i))
 		new_vlevel.reserve_margin(1)
 		created_levels += new_vlevel
 
@@ -131,7 +131,7 @@
 	generating = FALSE
 	return list(surface_vlevel, docking_ports, created_levels)
 
-/// Takes back a planet that failed halfway: its docks, which resist a normal delete, and its map zone, whose deletion gives the level stack back.
+/// Takes back a planet that failed halfway: its docks, which resist a normal delete, and its map zone, whose deletion gives the claim back.
 /datum/map_generator/planet_generator/proc/abort_planet(datum/map_zone/mapzone, list/obj/docking_port/stationary/docking_ports, file_name)
 	for(var/obj/docking_port/stationary/dock as anything in docking_ports)
 		qdel(dock, TRUE)

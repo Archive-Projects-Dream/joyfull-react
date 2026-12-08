@@ -63,7 +63,6 @@ ADMIN_VERB(level_allocator_panel, R_DEBUG, "Level Allocator", "See where virtual
 				"id" = zone.id,
 				"name" = zone.name,
 				"owner" = "",
-				"allocation" = stack,
 				"vlevels" = zone.virtual_levels,
 				"level_names" = level_names,
 			)
@@ -76,7 +75,6 @@ ADMIN_VERB(level_allocator_panel, R_DEBUG, "Level Allocator", "See where virtual
 				"id" = vlevel.id,
 				"name" = vlevel.name,
 				"owner" = zone.name,
-				"allocation" = claim,
 				"vlevels" = list(vlevel),
 				"level_names" = list(),
 			)
@@ -101,7 +99,6 @@ ADMIN_VERB(level_allocator_panel, R_DEBUG, "Level Allocator", "See where virtual
 /datum/level_allocator_panel/proc/describe_root(datum/level_root/root, list/owners, list/players)
 	var/list/claims = list()
 	var/list/free = list()
-	var/list/stack_level_names
 	var/free_area = 0
 	var/largest_width = 0
 	var/largest_height = 0
@@ -115,10 +112,7 @@ ADMIN_VERB(level_allocator_panel, R_DEBUG, "Level Allocator", "See where virtual
 			pending += node.first
 			continue
 		if(node.allocated)
-			var/list/owner = owners[node]
-			if(owner && owner["kind"] == "stack")
-				stack_level_names = owner["level_names"]
-			claims += list(describe_claim(root, node, owner, players))
+			claims += list(describe_claim(root, node, owners[node], players))
 			continue
 		free += list(list("x" = node.low_x, "y" = node.low_y, "width" = node.width, "height" = node.height))
 		free_area += node.width * node.height
@@ -126,19 +120,10 @@ ADMIN_VERB(level_allocator_panel, R_DEBUG, "Level Allocator", "See where virtual
 			largest_width = node.width
 			largest_height = node.height
 
-	// A planet names its levels, anything else keeps the name the physical level was created with.
-	var/list/levels = list()
-	for(var/index in 1 to root.depth)
-		var/datum/space_level/level = root.levels[index]
-		var/level_name = level.name
-		if(stack_level_names && stack_level_names["[level.z_value]"])
-			level_name = stack_level_names["[level.z_value]"]
-		levels += list(list("index" = index, "z" = level.z_value, "name" = level_name))
-
 	return list(
 		"id" = root.id,
 		"depth" = root.depth,
-		"levels" = levels,
+		"levels" = describe_levels(root),
 		"claims" = claims,
 		"free" = free,
 		"area" = root.tree.width * root.tree.height,
@@ -146,47 +131,45 @@ ADMIN_VERB(level_allocator_panel, R_DEBUG, "Level Allocator", "See where virtual
 		"largest_free" = list("width" = largest_width, "height" = largest_height),
 	)
 
+/// The levels of a root by position and z. A planet names its own levels, anything else keeps the name the physical level was created with.
+/datum/level_allocator_panel/proc/describe_levels(datum/level_root/root, list/level_names)
+	var/list/levels = list()
+	for(var/index in 1 to root.depth)
+		var/datum/space_level/level = root.levels[index]
+		levels += list(list("index" = index, "z" = level.z_value, "name" = level_names?["[level.z_value]"] || level.name))
+	return levels
+
 /// One claimed rectangle: whose it is, how big it is and how many players stand in it.
 /// A claim without an owner is either waiting for its scrub to finish or leaked.
 /datum/level_allocator_panel/proc/describe_claim(datum/level_root/root, datum/level_node/node, list/owner, list/players)
-	var/datum/level_allocation/allocation
-	var/kind
-	var/id = 0
-	var/name
-	var/owner_name = ""
-	var/player_count = 0
-	if(owner)
-		allocation = owner["allocation"]
-		kind = owner["kind"]
-		id = owner["id"]
-		name = owner["name"]
-		owner_name = owner["owner"]
-		player_count = count_players_in(owner["vlevels"], players)
-	else
-		for(var/datum/level_allocation/pending as anything in GLOB.level_allocator.releasing)
-			if(pending.node == node)
-				allocation = pending
-				break
-		kind = allocation ? "releasing" : "orphan"
-		name = allocation ? "Scrubbing" : "Leaked claim"
-
-	// An allocation knows the rectangle it was asked for, which is smaller than its cell when it took a whole root.
-	var/low_x = allocation ? allocation.low_x : node.low_x
-	var/low_y = allocation ? allocation.low_y : node.low_y
-	var/high_x = allocation ? allocation.high_x : node.low_x + node.width - 1
-	var/high_y = allocation ? allocation.high_y : node.low_y + node.height - 1
-	return list(
-		"kind" = kind,
-		"id" = id,
-		"name" = name,
-		"owner" = owner_name,
-		"x" = low_x,
-		"y" = low_y,
-		"width" = high_x - low_x + 1,
-		"height" = high_y - low_y + 1,
-		"exclusive" = allocation ? allocation.exclusive : node == root.tree,
-		"players" = player_count,
+	var/list/claim = list(
+		"x" = node.low_x,
+		"y" = node.low_y,
+		"width" = node.width,
+		"height" = node.height,
 	)
+	if(owner)
+		claim["kind"] = owner["kind"]
+		claim["id"] = owner["id"]
+		claim["name"] = owner["name"]
+		claim["owner"] = owner["owner"]
+		claim["players"] = count_players_in(owner["vlevels"], players)
+		// Planets share their stack, so the names of the levels belong to the claim and not to the root.
+		if(owner["kind"] == "stack")
+			claim["levels"] = describe_levels(root, owner["level_names"])
+		return claim
+
+	var/waiting = FALSE
+	for(var/datum/level_allocation/pending as anything in GLOB.level_allocator.releasing)
+		if(pending.node == node)
+			waiting = TRUE
+			break
+	claim["kind"] = waiting ? "releasing" : "orphan"
+	claim["id"] = 0
+	claim["name"] = waiting ? "Scrubbing" : "Leaked claim"
+	claim["owner"] = ""
+	claim["players"] = 0
+	return claim
 
 /datum/level_allocator_panel/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
