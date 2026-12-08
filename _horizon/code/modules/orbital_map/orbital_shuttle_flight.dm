@@ -250,7 +250,10 @@
 
 		var/magnitude = world_command.Length()
 		if(magnitude > 0.001)
-			var/acceleration_step = (rcs_power / 100) * acceleration * ORBITAL_RCS_ACCEL_SCALE * rcs_module_scale * seconds_per_tick
+			// The console sends RCS power on a 0-10 scale, not 0-100: scale it
+			// back to a fraction here. The old /100 division made full RCS a
+			// tenth of the intended authority and translation was uselessly weak.
+			var/acceleration_step = (rcs_power / 10) * acceleration * ORBITAL_RCS_ACCEL_SCALE * rcs_module_scale * seconds_per_tick
 			velocity.AddSelf(world_command.Scale(acceleration_step / magnitude))
 
 	else if(rcs_mode == RCS_HOLD_POS)
@@ -324,16 +327,29 @@
 	rotating_pitch_up = FALSE
 	rotating_pitch_down = FALSE
 
+/**
+ * Manual rotation inputs are ignored while the autopilot owns the attitude:
+ * handle_manual_rotation() does not run, so the flags would just sit armed and
+ * start spinning the ship the moment the autopilot disengages.
+ */
 /datum/orbital_object/shuttle/proc/toggle_rotate_left(enable)
+	if(autopilot_mode != AUTOPILOT_OFF)
+		return
 	rotating_left = enable
 
 /datum/orbital_object/shuttle/proc/toggle_rotate_right(enable)
+	if(autopilot_mode != AUTOPILOT_OFF)
+		return
 	rotating_right = enable
 
 /datum/orbital_object/shuttle/proc/toggle_rotate_pitch_up(enable)
+	if(autopilot_mode != AUTOPILOT_OFF)
+		return
 	rotating_pitch_up = enable
 
 /datum/orbital_object/shuttle/proc/toggle_rotate_pitch_down(enable)
+	if(autopilot_mode != AUTOPILOT_OFF)
+		return
 	rotating_pitch_down = enable
 
 /datum/orbital_object/shuttle/check_collisions()
@@ -359,7 +375,8 @@
 				var/dist = sqrt(dist_sq)
 				if(dist > 0.01)
 					var/datum/orbital_vector/norm = delta.ScaleSelf(-1 / dist)
-					position.Set(planet.position.x + norm.x * coll_radius, planet.position.y + norm.y * coll_radius, planet.position.z + norm.z * coll_radius)
+					// set_position keeps the collision grid honest about the pushout.
+					set_position(planet.position.x + norm.x * coll_radius, planet.position.y + norm.y * coll_radius, planet.position.z + norm.z * coll_radius)
 
 					var/velocity_dot_norm = velocity.Dot(norm)
 					if(velocity_dot_norm < 0)
@@ -369,4 +386,17 @@
 			var/datum/orbital_object/star/star = obj
 			var/coll_radius = star.collision_radius || star.radius
 			if(dist_sq < coll_radius * coll_radius)
-				velocity.ScaleSelf(-0.8)
+				var/dist = sqrt(dist_sq)
+				// Push the ship back out of the star before reflecting. The old
+				// code only flipped velocity, so the ship stayed inside the
+				// collision radius, flipped again on the next tick and could
+				// never leave the star while its gravity kept pulling it in.
+				if(dist > 0.01)
+					var/datum/orbital_vector/norm = delta.ScaleSelf(-1 / dist)
+					set_position(star.position.x + norm.x * coll_radius, star.position.y + norm.y * coll_radius, star.position.z + norm.z * coll_radius)
+
+					// Reflect the inward velocity component back out at 80%,
+					// like the planet pushout but with some bounce to it.
+					var/velocity_dot_norm = velocity.Dot(norm)
+					if(velocity_dot_norm < 0)
+						velocity.AddSelf(norm.ScaleSelf(-velocity_dot_norm * 1.8))
