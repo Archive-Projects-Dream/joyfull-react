@@ -288,6 +288,11 @@ GLOBAL_LIST_INIT(available_progbar_icons, list(
 	for(var/group_key, _group in master_groups)
 		var/datum/plane_master_group/group = _group
 		group.build_plane_masters(starting_offset, ending_offset)
+		// Runtime Z-stack growth creates new plane masters after this HUD is already attached.
+		// Their relays are generated during Initialize(), but the masters themselves still need
+		// to be put on the client's screen and reconciled with the current multiz visibility bounds.
+		group.show_hud()
+		group.refresh_planes_offset()
 
 /// Returns the plane master that matches the input plane from the passed in group
 /datum/hud/proc/get_plane_master(plane, group_key = PLANE_GROUP_MAIN) as /atom/movable/screen/plane_master
