@@ -16,7 +16,7 @@
 	/// Every virtual level owned by this planet (dungeon, caves, surface, etc).
 	var/list/datum/virtual_level/planet_levels
 	var/list/obj/docking_port/stationary/reserve_docks
-	/// Set while the planet is being generated. Generating yields, and a second run would build the same planet again on a stack of its own.
+	/// Set while the planet is being generated. Generating yields, and a second run would build the same planet twice.
 	var/generating_level = FALSE
 	var/baseturf_type = /turf/open/space/basic
 	var/preserve_level = FALSE
@@ -266,8 +266,8 @@
 		qdel(dock, TRUE)
 	reserve_docks = null
 
-	// The map zone owns every level of the planet (surface, caves, dungeon, sky) and the stack they sit on.
-	// Deleting it deletes the levels and hands the stack back to the allocator, which scrubs it before reuse.
+	// The map zone owns every level of the planet (surface, caves, dungeon, sky) and the claim they sit in.
+	// Deleting it deletes the levels and hands the claim back to the allocator, which scrubs it before reuse.
 	qdel(planet_level.parent_map_zone)
 	planet_levels = null
 	planet_level = null

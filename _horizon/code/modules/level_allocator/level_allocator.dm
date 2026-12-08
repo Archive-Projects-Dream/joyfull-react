@@ -5,8 +5,10 @@
 // The world is made of roots. A root is a stack of consecutive z-levels that share one footprint
 // (1..world.maxx by 1..world.maxy), and the footprint is carved into rectangles with a binary cut tree:
 // - Flat content (transit space, hotel rooms, away missions) lives in depth 1 roots and shares them.
-// - A planet takes a whole root of its own, as deep as the planet is, so its levels sit on consecutive z
-//   with ZTRAIT_UP/ZTRAIT_DOWN and the renderer sees a real multi-z stack.
+// - A planet takes a rectangle of a stack as deep as the planet is, so its levels sit on consecutive z
+//   with ZTRAIT_UP/ZTRAIT_DOWN and the renderer sees a real multi-z stack. Planets share their stacks.
+// The traits of a z-level belong to the level and not to the claim inside it, so a root gets them when it is
+// created and only serves claims that ask for the same traits.
 // BYOND cannot remove z-levels, so roots are never deleted: releasing an allocation scrubs the space and
 // puts it back into the pool.
 
@@ -18,39 +20,44 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 	var/list/datum/level_root/roots = list()
 	/// Set while a root is being created: creating z-levels yields, and the levels of a stack must stay consecutive.
 	var/growing = FALSE
+	/// Allocations that were released and wait for their scrub to finish, oldest first. Their space stays claimed until then.
+	var/list/datum/level_allocation/releasing = list()
 
 /**
  * Claims a rectangle of free space, creating a new root when nothing fits. May sleep.
  *
  * Arguments:
  * * width, height - size of the rectangle in turfs
- * * depth - how many consecutive z-levels the rectangle spans, only roots of exactly this depth are used
- * * exclusive - take a whole root for this claim alone instead of sharing it
+ * * level_traits - for a claim that spans several z-levels: one list of z traits per level, lowest first, and the claim is
+ *   as deep as the list is long. The links between the levels are added by the root. Only a root made for the same traits
+ *   serves the claim, because the traits belong to the physical levels. Leave it empty for a single level without traits.
  *
  * Returns a /datum/level_allocation, or null when the request can never fit.
  */
-/datum/level_allocator/proc/allocate(width, height, depth = 1, exclusive = FALSE)
-	if(width < 1 || height < 1 || depth < 1 || width > world.maxx || height > world.maxy)
-		stack_trace("Level allocation of [width]x[height]x[depth] can never fit a [world.maxx]x[world.maxy] level.")
+/datum/level_allocator/proc/allocate(width, height, list/level_traits)
+	if(!length(level_traits))
+		level_traits = null
+	if(width < 1 || height < 1 || width > world.maxx || height > world.maxy)
+		stack_trace("Level allocation of [width]x[height] can never fit a [world.maxx]x[world.maxy] level.")
 		return null
 
-	var/datum/level_allocation/allocation = find_room(width, height, depth, exclusive)
+	var/datum/level_allocation/allocation = find_room(width, height, level_traits)
 	if(allocation)
 		return allocation
 
 	// Nothing fits, so the world has to grow. Growing yields, so one caller does it at a time, and a caller
 	// that waited looks again first because whoever grew the world before it may have left room behind.
 	UNTIL(!growing)
-	allocation = find_room(width, height, depth, exclusive)
+	allocation = find_room(width, height, level_traits)
 	if(allocation)
 		return allocation
 
 	growing = TRUE
-	var/datum/level_root/root = create_root(depth)
+	var/datum/level_root/root = create_root(level_traits)
 	growing = FALSE
 	if(!root)
 		return null
-	return claim_in(root, width, height, exclusive)
+	return claim_in(root, width, height)
 
 /// Gives an allocation back. The space is scrubbed first, detached from the caller's stack, and only then offered again.
 /datum/level_allocator/proc/release(datum/level_allocation/allocation)
@@ -60,34 +67,44 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 	// The timer also keeps this out of qdel chains: the scrub deletes atoms, and one of them may be the very
 	// thing whose Destroy ended up here.
 	allocation.released = TRUE
+	releasing += allocation
 	addtimer(CALLBACK(src, PROC_REF(finish_release), allocation), 1)
 
-/// Walks the existing roots of the right depth and claims in the first one that has room.
-/datum/level_allocator/proc/find_room(width, height, depth, exclusive)
+/// Takes back a claim nobody owns any more, which is what a leaked claim looks like. The space is scrubbed like for any other release.
+/datum/level_allocator/proc/reclaim(datum/level_root/root, datum/level_node/node)
+	if(!node.allocated)
+		return
+	for(var/datum/level_allocation/pending as anything in releasing)
+		if(pending.node == node)
+			return
+	release(new /datum/level_allocation(root, node, node.width, node.height))
+
+/// Walks the existing roots that serve the wanted traits and claims in the first one that has room.
+/datum/level_allocator/proc/find_room(width, height, list/level_traits)
 	for(var/datum/level_root/root as anything in roots)
-		if(root.depth != depth)
+		if(!root.serves(level_traits))
 			continue
-		var/datum/level_allocation/allocation = claim_in(root, width, height, exclusive)
+		var/datum/level_allocation/allocation = claim_in(root, width, height)
 		if(allocation)
 			return allocation
 	return null
 
-/datum/level_allocator/proc/claim_in(datum/level_root/root, width, height, exclusive)
-	var/datum/level_node/spot = root.claim(width, height, exclusive)
+/datum/level_allocator/proc/claim_in(datum/level_root/root, width, height)
+	var/datum/level_node/spot = root.claim(width, height)
 	if(!spot)
 		return null
 #ifdef TESTING
 	root.validate()
 #endif
-	return new /datum/level_allocation(root, spot, width, height, exclusive)
+	return new /datum/level_allocation(root, spot, width, height)
 
-/// Creates a root of the given depth out of brand new consecutive z-levels. May sleep.
-/datum/level_allocator/proc/create_root(depth)
-	var/datum/level_root/root = new(depth)
-	for(var/index in 1 to depth)
-		var/datum/space_level/level = SSmapping.add_new_zlevel(root.get_level_name(index), root.get_baseline_traits(index))
+/// Creates a root for the given traits out of brand new consecutive z-levels. May sleep.
+/datum/level_allocator/proc/create_root(list/level_traits)
+	var/datum/level_root/root = new(level_traits)
+	for(var/index in 1 to root.depth)
+		var/datum/space_level/level = SSmapping.add_new_zlevel(root.get_level_name(index), root.get_level_traits(index))
 		if(!level)
-			stack_trace("Level root [root.id] could not create z-level [index] of [depth].")
+			stack_trace("Level root [root.id] could not create z-level [index] of [root.depth].")
 			return null
 		// add_new_zlevel is locked, so back to back calls stay consecutive. Someone adding a z by other means would break the stack.
 		if(index > 1 && level.z_value != root.levels[index - 1].z_value + 1)
@@ -95,7 +112,7 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 			return null
 		root.levels += level
 	roots += root
-	log_mapping("LEVEL ALLOCATOR: root [root.id] created, depth [depth], from z[root.levels[1].z_value].")
+	log_mapping("LEVEL ALLOCATOR: root [root.id] created, depth [root.depth], from z[root.levels[1].z_value].")
 	return root
 
 /// Scrubs what an allocation left behind, then returns its space to the root.
@@ -103,12 +120,8 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 	var/datum/level_root/root = allocation.root
 	for(var/datum/space_level/level as anything in root.levels)
 		scrub_region(level.z_value, allocation.low_x, allocation.low_y, allocation.high_x, allocation.high_y)
-	// Only an exclusive claim owned the traits of the levels, and the next owner starts from a clean slate.
-	if(allocation.exclusive)
-		for(var/index in 1 to root.depth)
-			var/datum/space_level/level = root.levels[index]
-			level.replace_traits(root.get_baseline_traits(index))
 	root.free(allocation.node)
+	releasing -= allocation
 	allocation.root = null
 	allocation.node = null
 #ifdef TESTING
@@ -154,14 +167,20 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 	var/static/next_id = 0
 	/// How many z-levels the stack has. Fixed for the whole life of the root.
 	var/depth
+	/// The traits the levels were created with, one list per level and lowest first. Null for a single level without traits.
+	var/list/level_traits
 	/// The physical levels, lowest first.
 	var/list/datum/space_level/levels = list()
 	/// The whole footprint. A leaf is a free or claimed rectangle, anything else is a cut into two halves.
 	var/datum/level_node/tree
 
-/datum/level_root/New(new_depth)
+/datum/level_root/New(list/new_level_traits)
 	id = ++next_id
-	depth = new_depth
+	depth = max(1, length(new_level_traits))
+	if(length(new_level_traits))
+		level_traits = list()
+		for(var/list/traits as anything in new_level_traits)
+			level_traits += list(traits.Copy())
 	tree = new /datum/level_node(1, 1, world.maxx, world.maxy)
 
 /datum/level_root/proc/get_level_name(index)
@@ -169,27 +188,26 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 		return "Level Pool [id]"
 	return "Level Stack [id] ([index]/[depth])"
 
-/// The traits a level of this root has while nothing owns it. A stack only needs its links to the neighbours above and below.
-/datum/level_root/proc/get_baseline_traits(index)
-	. = list()
+/// Whether the levels of this root were made for the wanted traits, which is what decides if a claim may share the root.
+/datum/level_root/proc/serves(list/wanted_traits)
+	return deep_compare_list(level_traits, wanted_traits)
+
+/// The traits of a level of this root: the ones it was made for, plus the links to the neighbours that make a stack a stack.
+/datum/level_root/proc/get_level_traits(index)
+	var/list/own_traits = length(level_traits) ? level_traits[index] : null
+	. = own_traits ? own_traits.Copy() : list()
 	if(index > 1)
 		.[ZTRAIT_DOWN] = TRUE
 	if(index < depth)
 		.[ZTRAIT_UP] = TRUE
 
 /// Claims a rectangle anchored at the origin of the returned node, or returns null when nothing fits.
-/// An exclusive claim takes the whole untouched footprint, anything else the tightest free leaf that is big enough.
-/datum/level_root/proc/claim(width, height, exclusive)
-	var/datum/level_node/spot
-	if(exclusive)
-		if(tree.first || tree.allocated || width > tree.width || height > tree.height)
-			return null
-		spot = tree
-	else
-		spot = find_spot(width, height)
-		if(!spot)
-			return null
-		spot = spot.carve(width, height)
+/// The tightest free leaf that is big enough is cut down to the size that was asked for.
+/datum/level_root/proc/claim(width, height)
+	var/datum/level_node/spot = find_spot(width, height)
+	if(!spot)
+		return null
+	spot = spot.carve(width, height)
 	spot.allocated = TRUE
 	return spot
 
@@ -328,15 +346,12 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 	var/high_y
 	/// Z of the lowest level the claim spans. The claim covers as many consecutive levels as the root is deep.
 	var/low_z
-	/// Whether the claim owns the whole root, and with it the traits of its levels.
-	var/exclusive = FALSE
 	/// Set by release(), the space is not reusable until the scrub that follows is done.
 	var/released = FALSE
 
-/datum/level_allocation/New(datum/level_root/new_root, datum/level_node/new_node, width, height, new_exclusive)
+/datum/level_allocation/New(datum/level_root/new_root, datum/level_node/new_node, width, height)
 	root = new_root
 	node = new_node
-	exclusive = new_exclusive
 	low_x = node.low_x
 	low_y = node.low_y
 	high_x = low_x + width - 1
@@ -347,39 +362,7 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 /datum/level_allocation/proc/get_z(index = 1)
 	return root.levels[index].z_value
 
-/// Sets the traits of one level of an exclusive claim and returns the traits the level ended up with.
-/// The links to the neighbouring levels are added on top, they are what makes the stack a stack.
-/datum/level_allocation/proc/set_level_traits(index, list/new_traits)
-	if(!exclusive)
-		CRASH("Only an exclusive level allocation owns the traits of its levels.")
-	var/list/merged = new_traits.Copy()
-	var/list/links = root.get_baseline_traits(index)
-	for(var/trait in links)
-		merged[trait] = links[trait]
-	var/datum/space_level/level = root.levels[index]
-	level.replace_traits(merged)
-	return merged
-
-/// Swaps the traits of the level and keeps everything derived from them in sync: the per trait level cache of the mapping subsystem, linkage and gravity.
-/// ZTRAIT_UP and ZTRAIT_DOWN describe how the level is stacked and cannot change once it exists, so they must be passed through as they are.
-/// Only the linkages that need no space transition grid are supported, which is none and self looping.
-/datum/space_level/proc/replace_traits(list/new_traits)
-	for(var/trait in traits)
-		if(trait in new_traits)
-			continue
-		var/list/cached = SSmapping.z_trait_levels[trait]
-		if(cached)
-			SSmapping.z_trait_levels[trait] = cached - z_value
-	for(var/trait in new_traits)
-		if(trait in traits)
-			continue
-		SSmapping.z_trait_levels[trait] += list(z_value)
-
-	var/old_linkage = traits[ZTRAIT_LINKAGE]
-	traits = new_traits.Copy()
-	if(old_linkage != traits[ZTRAIT_LINKAGE])
-		neigbours = list()
-		set_linkage(traits[ZTRAIT_LINKAGE])
-
-	SSmapping.generate_linkages_for_z_level(z_value)
-	SSmapping.calculate_z_level_gravity(z_value)
+/// A copy of the traits of the level at the given position of the stack, 1 being the lowest. The level is shared with every other
+/// claim of the root, so these are what the level is, not something the claim could change.
+/datum/level_allocation/proc/get_level_traits(index = 1)
+	return root.get_level_traits(index)

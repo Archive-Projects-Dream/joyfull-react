@@ -9,7 +9,7 @@
 	//var/datum/weather_controller/weather_controller
 	/// List of all virtual levels this map zone contains
 	var/list/virtual_levels = list()
-	/// Claim on a stack of z-levels that only this map zone sits on, given back when the zone is deleted.
+	/// Claim on a rectangle of a stack of z-levels that this map zone sits on, given back when the zone is deleted.
 	var/datum/level_allocation/stack_allocation
 
 	//Content variables
