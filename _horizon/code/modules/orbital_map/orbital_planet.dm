@@ -225,7 +225,7 @@
 	interacting_shuttle.docked_offset = interacting_shuttle.position.Subtract(position)
 	return null
 
-/datum/orbital_object/planet/proc/undock_shuttle(datum/orbital_object/shuttle/target_shuttle)
+/datum/orbital_object/planet/undock_shuttle(datum/orbital_object/shuttle/target_shuttle)
 	if(!target_shuttle)
 		return "Invalid shuttle"
 	target_shuttle.docked_at = null

@@ -57,7 +57,7 @@
 			return port
 	return null
 
-/datum/orbital_object/station/proc/undock_shuttle(datum/orbital_object/shuttle/target_shuttle)
+/datum/orbital_object/station/undock_shuttle(datum/orbital_object/shuttle/target_shuttle)
 	if(!target_shuttle)
 		return "Invalid shuttle"
 	occupied = FALSE

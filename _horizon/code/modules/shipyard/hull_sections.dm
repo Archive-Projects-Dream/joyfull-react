@@ -83,7 +83,7 @@
 	desc = "A prefabricated section of reinforced hull plating. Goes onto a reinforced girder."
 	icon_state = "sheet-plasteel"
 	inhand_icon_state = "sheet-plasteel"
-	custom_materials = list(/datum/material/plasteel = SHEET_MATERIAL_AMOUNT * 2)
+	custom_materials = list(/datum/material/alloy/plasteel = SHEET_MATERIAL_AMOUNT * 2)
 	wall_type = /turf/closed/wall/r_wall
 	wall_name = "reinforced wall"
 	girder_name = "reinforced girder"

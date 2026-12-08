@@ -71,7 +71,7 @@
 	desc = "A bolt-on reaction control pod for hull walls. Every pod mounted on a ship raises its RCS authority during supercruise flight."
 	icon_state = "burst_r"
 	structure_type = /obj/structure/hull_module/rcs
-	custom_materials = list(/datum/material/plasteel = SHEET_MATERIAL_AMOUNT * 2)
+	custom_materials = list(/datum/material/alloy/plasteel = SHEET_MATERIAL_AMOUNT * 2)
 
 /obj/item/wall_module/headlight
 	name = "hull headlight array"
@@ -83,7 +83,7 @@
 	name = "hull crash bar"
 	desc = "A bolt-on grid of hazard-striped bars for hull walls. It takes the hits meant for the plating behind it."
 	structure_type = /obj/structure/hull_module/crash_bar
-	custom_materials = list(/datum/material/plasteel = SHEET_MATERIAL_AMOUNT * 3)
+	custom_materials = list(/datum/material/alloy/plasteel = SHEET_MATERIAL_AMOUNT * 3)
 
 /datum/armor/hull_module
 	melee = 30
