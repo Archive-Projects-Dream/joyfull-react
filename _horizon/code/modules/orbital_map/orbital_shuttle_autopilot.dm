@@ -24,12 +24,16 @@
 
 /**
  * Runs the active autopilot mode. Disengages instead of flying on a stale
- * command when the engines or the target are gone.
+ * command when the target is gone, but only pauses while the engines are
+ * dead: a single unpowered tick used to wipe the whole flight plan.
  */
 /datum/orbital_object/shuttle/proc/handle_autopilot()
 	var/available_acceleration = get_thrust_acceleration()
 	if(available_acceleration <= 0)
-		disengage_autopilot()
+		// The engines may only be momentary dead (power blip, heater refill).
+		// Cut thrust and hold the course: the autopilot resumes on its own
+		// once the engines produce thrust again. The player can still kill
+		// thrust from the console to drop the plan entirely.
 		cut_engines()
 		return
 
