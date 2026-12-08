@@ -82,7 +82,8 @@
 		var/undock_error = docked_at.undock_shuttle(src)
 		if(undock_error)
 			return undock_error
-		position.Set(new_pos.x, new_pos.y, new_pos.z)
+		// set_position keeps the collision grid in sync with the restore.
+		set_position(new_pos.x, new_pos.y, new_pos.z)
 
 	var/obj/docking_port/stationary/current_dock = shuttle_port.get_docked()
 	if(!current_dock)
@@ -130,11 +131,35 @@
 	if(target_system == star_system)
 		return "Already in target system"
 
+	// Arrive away from the destination star. Both systems place their star at
+	// the map origin, so reusing the departure coordinates could drop the ship
+	// straight into the arrival system's star.
+	var/arrival_x = position.x
+	var/arrival_y = position.y
+	var/arrival_z = position.z
+	var/datum/orbital_object/star/arrival_star = target_system.central_star
+	if(arrival_star)
+		var/datum/orbital_vector/star_delta = new(
+			arrival_x - arrival_star.position.x,
+			arrival_y - arrival_star.position.y,
+			arrival_z - arrival_star.position.z
+		)
+		var/star_distance = star_delta.Length()
+		var/safe_distance = (arrival_star.collision_radius || arrival_star.radius) + 50
+		if(star_distance < safe_distance)
+			if(star_distance < 0.001)
+				star_delta.Set(1, 0, 0)
+				star_distance = 1
+			star_delta.ScaleSelf(safe_distance / star_distance)
+			arrival_x = arrival_star.position.x + star_delta.x
+			arrival_y = arrival_star.position.y + star_delta.y
+			arrival_z = arrival_star.position.z + star_delta.z
+
 	is_jumping = TRUE
 	if(user)
 		to_chat(user, span_notice("Initiating jump to [target_system.system_name]..."))
 
-	var/jump_result = SSsupercruise.move_to_system(src, target_system, position.x, position.y, position.z)
+	var/jump_result = SSsupercruise.move_to_system(src, target_system, arrival_x, arrival_y, arrival_z)
 	if(!jump_result)
 		is_jumping = FALSE
 		return "Error: Failed to execute jump"
