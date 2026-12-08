@@ -131,11 +131,15 @@
 	var/obj/docking_port/stationary/current_dock = shuttle_port?.get_docked()
 	return current_dock && !istype(current_dock, /obj/docking_port/stationary/transit)
 
-/// Clears every control input while the shuttle is docked.
+/**
+ * Clears every control input while the shuttle is docked. The pending autopilot
+ * target survives the wipe: docking used to drop it every tick, so a course
+ * queued while docked was always gone by the time the ship undocked.
+ */
 /datum/orbital_object/shuttle/proc/reset_flight_state()
 	velocity.Set(0, 0, 0)
 	cut_engines()
-	disengage_autopilot()
+	autopilot_mode = AUTOPILOT_OFF
 	sas_mode = SAS_OFF
 	rcs_mode = RCS_OFF
 
@@ -149,12 +153,19 @@
 /datum/orbital_object/shuttle/proc/set_pending_object(object_id)
 	has_pending_target = TRUE
 	target_object_id = object_id
+	// Snapshot the object's position for the map marker. get_map_data()
+	// resolves the live position of an object target every update, but the
+	// snapshot also covers the tick where the object is already gone.
+	var/datum/orbital_object/target = SSsupercruise.find_object(object_id, star_system)
+	if(target)
+		pending_target.Set(target.position.x, target.position.y, target.position.z)
 
 /// Marks a free space point as the pending autopilot target.
 /datum/orbital_object/shuttle/proc/set_pending_position(x, y, z)
 	has_pending_target = TRUE
 	target_object_id = null
 	target_pos.Set(x, y, z)
+	pending_target.Set(x, y, z)
 
 /// Forgets the pending target, disengaging the autopilot if it was using it.
 /datum/orbital_object/shuttle/proc/clear_pending_target()
@@ -197,9 +208,16 @@
 	data["max_speed"] = max_speed
 	data["autopilot_enabled"] = autopilot_enabled
 	if(has_pending_target)
-		data["pendingTargetX"] = pending_target.x
-		data["pendingTargetY"] = pending_target.y
-		data["pendingTargetZ"] = pending_target.z
+		// An object target moves; report where it actually is right now.
+		var/datum/orbital_object/pending_object = target_object_id ? SSsupercruise.find_object(target_object_id, star_system) : null
+		if(pending_object)
+			data["pendingTargetX"] = pending_object.position.x
+			data["pendingTargetY"] = pending_object.position.y
+			data["pendingTargetZ"] = pending_object.position.z
+		else
+			data["pendingTargetX"] = pending_target.x
+			data["pendingTargetY"] = pending_target.y
+			data["pendingTargetZ"] = pending_target.z
 		data["hasPendingTarget"] = TRUE
 	else
 		data["hasPendingTarget"] = FALSE
