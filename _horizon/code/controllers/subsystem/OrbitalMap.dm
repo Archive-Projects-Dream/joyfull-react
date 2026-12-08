@@ -76,10 +76,13 @@ SUBSYSTEM_DEF(supercruise)
 
 	var/datum/overmap_star_system/system = star_systems[system_id]
 	if(!system)
-		// Fall back to first available system
-		if(length(star_systems))
-			system = star_systems[star_systems[1]]
-		else
+		// Fall back to the first available system. star_systems is keyed by id,
+		// so indexing it with a value (star_systems[star_systems[1]]) returned
+		// null and the map data call crashed on a null system.
+		for(var/fallback_id in star_systems)
+			system = star_systems[fallback_id]
+			break
+		if(!system)
 			return list("error" = "No systems available")
 
 	var/list/data = system.get_map_data()
@@ -152,11 +155,13 @@ SUBSYSTEM_DEF(supercruise)
 	if(obj.star_system)
 		obj.star_system.remove_object(obj)
 
+	// Set the new position before registering in the system: add_object()
+	// bins the object into the spatial grid at its current position, and a
+	// later plain position.Set left the grid pointing at the old coordinates.
+	obj.set_position(x_pos, y_pos, z_pos)
+
 	// Add to new system
 	new_system.add_object(obj)
-
-	// Set new position
-	obj.position.Set(x_pos, y_pos, z_pos)
 
 	// Reset movement for shuttles
 	if(istype(obj, /datum/orbital_object/shuttle))
