@@ -1,4 +1,6 @@
 #include "orbital_object.dm"
+#include "orbital_debug.dm"
+#include "orbital_physics_tests.dm"
 #include "orbital_planet.dm"
 #include "orbital_shuttle.dm"
 #include "orbital_shuttle_flight.dm"
@@ -16,3 +18,4 @@
 #include "object_types/star.dm"
 
 #include "orbital_map_components/orbital_vector.dm"
+#include "orbital_map_components/orbital_physics.dm"

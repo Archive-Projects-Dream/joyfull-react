@@ -112,6 +112,58 @@
 	var/datum/orbital_vector/normalized_thrust = thrust.GetNormalized()
 	velocity.AddSelf(normalized_thrust.ScaleSelf(effective_acceleration * seconds_per_tick))
 
+/**
+ * Acceleration available for braking, ou/s^2. Reads the engines without
+ * burning fuel, so it is safe to call from guidance and from the UI.
+ */
+/datum/orbital_object/shuttle/proc/get_braking_acceleration()
+	return get_thrust_acceleration(100, 0)
+
+/**
+ * Distance needed to come to a stop from speed, ou, including the safety
+ * factor. Returns INFINITY with dead engines: a ship that cannot brake has no
+ * braking distance, and callers must treat that as "do not accelerate".
+ */
+/datum/orbital_object/shuttle/proc/get_stopping_distance(speed)
+	var/braking = get_braking_acceleration()
+	if(braking <= 0)
+		return INFINITY
+	return ((speed * speed) / (2 * braking)) * ORBITAL_BRAKE_SAFETY
+
+/// TRUE when the gap left is no larger than what braking needs.
+/datum/orbital_object/shuttle/proc/should_begin_braking(distance, relative_speed)
+	return distance <= get_stopping_distance(relative_speed)
+
+/**
+ * Kills velocity relative to a reference body, or absolutely when there is
+ * none. This is the "full stop" the player expects from a Homeworld style
+ * order, and it is the only place that is allowed to fight gravity for free:
+ * it still costs engine fuel through apply_main_thrust().
+ */
+/datum/orbital_object/shuttle/proc/command_full_stop(datum/orbital_object/reference = null)
+	autopilot_mode = AUTOPILOT_OFF
+	autopilot_phase = ORBITAL_PHASE_BRAKE
+	var/datum/orbital_vector/reference_velocity = reference ? reference.velocity.Copy() : new /datum/orbital_vector()
+	var/datum/orbital_vector/relative = velocity.Subtract(reference_velocity)
+	var/speed = relative.Length()
+	if(speed < ORBITAL_ARRIVAL_VELOCITY_TOLERANCE)
+		cut_engines()
+		autopilot_phase = ORBITAL_PHASE_IDLE
+		return TRUE
+	var/datum/orbital_vector/direction = relative.GetNormalized()
+	set_thrust_3d(-direction.x, -direction.y, -direction.z, 100)
+	sync_attitude_to_engines()
+	sas_mode = SAS_RETROGRADE
+	return TRUE
+
+/// Matches velocity with an object without closing the distance to it.
+/datum/orbital_object/shuttle/proc/command_match_velocity(datum/orbital_object/target)
+	if(!target)
+		return FALSE
+	target_object_id = target.unique_id
+	rcs_mode = RCS_HOLD_POS
+	return command_full_stop(target)
+
 /// Clamps the velocity to max_speed.
 /datum/orbital_object/shuttle/proc/clamp_speed()
 	var/current_speed = velocity.Length()

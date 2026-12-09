@@ -106,6 +106,16 @@
 	data["autopilotEnabled"] = shuttle.autopilot_mode > 0
 	data["autopilotMode"] = shuttle.autopilot_mode
 	data["targetObjectId"] = shuttle.target_object_id
+	// Flight telemetry. The map needs these to draw a readable navigation
+	// overlay: where the ship is heading with no further input, how far it
+	// needs to brake, and which body currently owns its trajectory.
+	data["autopilotPhase"] = shuttle.autopilot_phase
+	data["predictedPath"] = shuttle.predicted_path
+	data["brakingDistance"] = round(shuttle.get_stopping_distance(shuttle.velocity.Length()), 0.1)
+	data["currentAcceleration"] = round(shuttle.get_braking_acceleration(), 0.01)
+	data["primaryBodyName"] = shuttle.primary_body?.name
+	data["primaryBodyId"] = shuttle.primary_body?.unique_id
+	data["speed"] = round(shuttle.velocity.Length(), 0.1)
 
 	var/is_docked = shuttle.is_docked()
 	data["isDocked"] = is_docked
@@ -215,6 +225,7 @@
 	var/list/flight_actions = list(
 		"set_thrust", "set_thrust_3d", "set_heading", "setTargetCoords",
 		"setAutopilotMode", "adjust_altitude", "kill_thrust",
+		"full_stop", "match_velocity",
 		"set_rcs", "set_rcs_mode", "set_sas_mode",
 		"toggle_rotate_left", "toggle_rotate_right",
 		"toggle_rotate_pitch_up", "toggle_rotate_pitch_down"
@@ -299,6 +310,29 @@
 
 		if("kill_thrust")
 			controlled_shuttle.kill_thrust()
+			return TRUE
+
+		if("full_stop")
+			// Absolute stop, or stop relative to the current target when there
+			// is one. Reports why it cannot comply instead of failing silently.
+			if(controlled_shuttle.get_braking_acceleration() <= 0)
+				last_action_error = "Unable to brake: no engine thrust available"
+				to_chat(usr, span_warning("AUTOPILOT: no thrust available, cannot brake."))
+				return FALSE
+			var/datum/orbital_object/stop_reference = controlled_shuttle.target_object_id ? SSsupercruise.find_object(controlled_shuttle.target_object_id, controlled_shuttle.star_system) : null
+			controlled_shuttle.command_full_stop(stop_reference)
+			to_chat(usr, span_notice("AUTOPILOT: braking manoeuvre started."))
+			return TRUE
+
+		if("match_velocity")
+			var/datum/orbital_object/match_target = SSsupercruise.find_object(params["objectId"], controlled_shuttle.star_system)
+			if(!match_target)
+				last_action_error = "Target no longer exists"
+				return FALSE
+			if(!controlled_shuttle.command_match_velocity(match_target))
+				last_action_error = "Unable to match velocity"
+				return FALSE
+			to_chat(usr, span_notice("AUTOPILOT: matching velocity with [match_target.name]."))
 			return TRUE
 
 		if("toggle_rotate_left")

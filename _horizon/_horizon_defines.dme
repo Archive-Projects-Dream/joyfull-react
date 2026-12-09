@@ -18,6 +18,7 @@
 #include "code\__DEFINES\keybinding.dm"
 #include "code\__DEFINES\maps.dm"
 #include "code\__DEFINES\orbit_defines.dm"
+#include "code\__DEFINES\orbital_physics_defines.dm"
 #include "code\__DEFINES\particles.dm"
 #include "code\__DEFINES\physics.dm"
 #include "code\__DEFINES\shipbreaking.dm"

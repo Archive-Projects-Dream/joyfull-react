@@ -41,7 +41,21 @@
 	orbit_radius = _radius
 	orbit_inclination = inclination
 	orbit_ascension = ascension
-	orbit_speed = _orbit_speed
+	// Angular speed is derived from the orbit, not handed in. A caller passing
+	// an arbitrary degrees-per-second made close planets crawl and distant
+	// ones sprint, which is backwards. _orbit_speed is kept as an optional
+	// per planet tempo multiplier.
+	orbit_speed = orbital_rail_angular_speed(center, orbit_radius) * (_orbit_speed || 1) * (direction < 0 ? -1 : 1)
+
+	// Sphere of influence from the mass ratio, clamped to a playable band.
+	// A ship inside this radius treats the planet, not the star, as its
+	// gravity source.
+	var/mass_ratio = center.mass > 0 ? (mass / center.mass) : 0
+	if(mass_ratio > 0)
+		soi_radius = clamp(orbit_radius * (mass_ratio ** 0.4), ORBITAL_SOI_MIN, ORBITAL_SOI_MAX)
+	else
+		soi_radius = ORBITAL_SOI_MIN
+
 	orbit_angle = rand(0, 360)
 
 	process(0)

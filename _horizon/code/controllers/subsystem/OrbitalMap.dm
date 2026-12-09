@@ -19,6 +19,12 @@ SUBSYSTEM_DEF(supercruise)
 	/// The default system ID for new objects
 	var/default_system_id = "sol_system"
 
+	/// Leftover real time not yet consumed by a fixed physics step, seconds.
+	var/physics_accumulator = 0
+	/// Total simulated seconds since round start. Bodies on rails use this
+	/// instead of counting ticks, so their phase survives a laggy tick.
+	var/simulation_time = 0
+
 /datum/controller/subsystem/supercruise/Initialize()
 	// Create the first star system (Sol System)
 	var/datum/overmap_star_system/sol_system = new("sol_system", "Sol System", "The home system of humanity.")
@@ -46,16 +52,31 @@ SUBSYSTEM_DEF(supercruise)
 
 	// Both systems can be jumped to (can_jump defaults to TRUE)
 	log_world("Supercruise: Initialized [length(star_systems)] star systems")
+	log_world("Supercruise: physics core step [ORBITAL_PHYSICS_STEP]s, G [ORBITAL_G], body time scale [ORBITAL_BODY_TIME_SCALE]")
 
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/supercruise/fire(resumed)
-	// Update all orbital objects in all systems
-	// Convert wait (deciseconds) to seconds for the process call
-	var/seconds_per_tick = wait / 10
-	for(var/system_id in star_systems)
-		var/datum/overmap_star_system/system = star_systems[system_id]
-		system.process_objects(seconds_per_tick)
+	// Fixed timestep. The subsystem fires on a wall clock that stretches under
+	// load; the physics must not. Accumulate real time and spend it in equal
+	// ORBITAL_PHYSICS_STEP chunks, so the same manoeuvre gives the same result
+	// on an empty server and on a full one.
+	physics_accumulator += wait / 10
+
+	var/substeps = 0
+	while(physics_accumulator >= ORBITAL_PHYSICS_STEP && substeps < ORBITAL_PHYSICS_MAX_SUBSTEPS)
+		for(var/system_id in star_systems)
+			var/datum/overmap_star_system/system = star_systems[system_id]
+			system.process_objects(ORBITAL_PHYSICS_STEP)
+		simulation_time += ORBITAL_PHYSICS_STEP
+		physics_accumulator -= ORBITAL_PHYSICS_STEP
+		substeps++
+
+	// Spiral of death guard: after a long hitch, drop the debt instead of
+	// trying to catch up. Catching up would teleport every ship in flight.
+	if(physics_accumulator > ORBITAL_PHYSICS_STEP * ORBITAL_PHYSICS_MAX_SUBSTEPS)
+		log_world("Supercruise: dropped [round(physics_accumulator, 0.01)]s of physics debt after a stall")
+		physics_accumulator = 0
 
 	// Update all open UIs
 	for(var/datum/tgui/ui in open_orbital_maps)

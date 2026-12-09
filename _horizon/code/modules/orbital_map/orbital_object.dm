@@ -27,6 +27,10 @@
 	/// The star system this object belongs to
 	var/datum/overmap_star_system/star_system = null
 
+	/// Legacy display field only. The integrator no longer multiplies velocity
+	/// by anything: a multiplier applied after the physics silently broke
+	/// braking distance, orbit radius, collisions and every autopilot gain.
+	/// Ship speed now comes from max_speed and acceleration alone.
 	var/velocity_multiplier = 1
 	var/static_object = FALSE
 	var/ignore_gravity = FALSE
@@ -54,52 +58,13 @@
 	return ..()
 
 /datum/orbital_object/process(seconds_per_tick)
-	if(static_object || ignore_gravity || !star_system)
+	if(static_object || !star_system)
 		return
-
-	var/datum/orbital_vector/total_accel = new()
-	var/datum/orbital_object/dominant_body = null
-	var/max_pull = 0
-
-	// Find the dominating body, the sphere of influence we are in.
-	for(var/datum/orbital_object/body in star_system.orbital_objects)
-		if(!body.mass || body == src)
-			continue
-		var/datum/orbital_vector/delta = body.position.Subtract(position)
-		var/dist_sq = delta.Dot(delta)
-		if(dist_sq > 1000000)
-			continue
-		var/pull = body.mass / max(dist_sq, 1)
-		if(pull > max_pull)
-			max_pull = pull
-			dominant_body = body
-
-	// Acceleration from the dominating body.
-	if(dominant_body)
-		var/datum/orbital_vector/delta = dominant_body.position.Subtract(position)
-		var/dist = max(delta.Length(), 0.1)
-		var/pull = dominant_body.mass / (dist * dist)
-		var/datum/orbital_vector/norm = delta.GetNormalized()
-		total_accel.AddSelf(norm.Scale(pull))
-
-	// A weak pull from the central star keeps long term orbits stable.
-	if(star_system.central_star && dominant_body != star_system.central_star)
-		var/datum/orbital_vector/delta = star_system.central_star.position.Subtract(position)
-		var/dist = max(delta.Length(), 0.1)
-		var/pull = star_system.central_star.mass / (dist * dist) * 0.05
-		var/datum/orbital_vector/norm = delta.GetNormalized()
-		total_accel.AddSelf(norm.Scale(pull))
-
-	velocity.AddSelf(total_accel.ScaleSelf(seconds_per_tick))
-	var/old_x = position.x
-	var/old_y = position.y
-	var/old_z = position.z
-	position.AddSelf(velocity.Scale(seconds_per_tick * velocity_multiplier))
-	// Keep the collision grid honest: without this every moving object stays
-	// registered in the cell it spawned in, and collision detection reads
-	// stale positions.
-	star_system.on_body_moved(src, old_x, old_y, old_z)
-	check_collisions()
+	// All of the above now lives in orbital_physics.dm: one dominant gravity
+	// source resolved with hysteresis, continuous acceleration with no cutoff,
+	// semi-implicit Euler, no post-integration velocity multiplier. The grid
+	// sync and collision check moved into physics_step() with it.
+	physics_step(seconds_per_tick)
 
 /**
  * Moves the object to a new position and keeps the star system's spatial grid
@@ -137,6 +102,9 @@
 		"radius" = radius,
 		"render_mode" = render_mode,
 		"vel_mult" = velocity_multiplier,
+		"soi_radius" = get_soi_radius() >= INFINITY ? 0 : get_soi_radius(),
+		"primary_body_id" = primary_body?.unique_id,
+		"mu" = get_gravitational_parameter(),
 		"priority" = 0,
 		"supercruise_color" = supercruise_color,
 		"system_id" = star_system?.system_id

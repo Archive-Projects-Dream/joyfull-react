@@ -27,17 +27,28 @@
 /datum/orbital_object/shuttle
 	render_mode = "shuttle"
 	radius = 5
-	velocity_multiplier = 3
 
-	/// Top speed in map units per second.
-	var/max_speed = 50
+	/// Top speed in ou/s. The old 50 was multiplied by three after the physics
+	/// ran, so the real figure was 150 while every gain in the autopilot was
+	/// computed against 50. Same speed, now honest.
+	var/max_speed = 150
 	/// Yaw of the nose in degrees, 0 to 360.
 	var/heading = 0
 	/// Pitch of the nose in degrees, -90 to 90.
 	var/heading_pitch = 0
-	/// Acceleration the engines reach when their thrust is large for the ship.
-	var/acceleration = 10
+	/// Acceleration in ou/s^2 the engines reach when their thrust is large for
+	/// the ship. Raised with max_speed so time to top speed stays ~5 s.
+	var/acceleration = 30
 	var/space_drag = 0
+	/// Last tick the guidance was recomputed. Physics runs at 10 Hz,
+	/// navigation at 5 Hz; recomputing a PD controller every substep is waste.
+	var/last_guidance_time = 0
+	/// Last tick the trajectory prediction was rebuilt.
+	var/last_prediction_time = 0
+	/// Cached flat x, y, z list of the predicted path.
+	var/list/predicted_path = list()
+	/// Phase string the autopilot is in, surfaced to the console.
+	var/autopilot_phase = ORBITAL_PHASE_IDLE
 	/// Turf count of the ship, used when the shuttle port does not count its turfs.
 	var/turf_count_cache = 0
 	var/turf_count_cache_expires = 0
@@ -116,7 +127,10 @@
 	else if(autopilot_mode == AUTOPILOT_OFF)
 		handle_manual_rotation(seconds_per_tick)
 
-	if(autopilot_mode != AUTOPILOT_OFF)
+	// Guidance is throttled, thrust application is not: the engines keep
+	// burning the command from the last guidance pass every physics step.
+	if(autopilot_mode != AUTOPILOT_OFF && world.time >= last_guidance_time + ORBITAL_GUIDANCE_INTERVAL)
+		last_guidance_time = world.time
 		handle_autopilot()
 
 	apply_rcs_thrust(seconds_per_tick)
@@ -125,6 +139,10 @@
 	. = ..(seconds_per_tick)
 
 	clamp_speed()
+
+	if(world.time >= last_prediction_time + ORBITAL_PREDICTION_INTERVAL)
+		last_prediction_time = world.time
+		predicted_path = predict_path()
 
 /**
  * Returns TRUE while the shuttle is docked to an orbital object or resting on
@@ -212,6 +230,11 @@
 	data["heading_pitch"] = heading_pitch
 	data["max_speed"] = max_speed
 	data["autopilot_enabled"] = autopilot_enabled
+	data["predicted_path"] = predicted_path
+	data["autopilot_phase"] = autopilot_phase
+	data["primary_body"] = primary_body?.name
+	data["braking_distance"] = round(get_stopping_distance(velocity.Length()), 0.1)
+	data["acceleration"] = round(get_thrust_acceleration(100, 0), 0.01)
 	if(has_pending_target)
 		// An object target moves; report where it actually is right now.
 		var/datum/orbital_object/pending_object = target_object_id ? SSsupercruise.find_object(target_object_id, star_system) : null
