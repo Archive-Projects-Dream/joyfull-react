@@ -470,20 +470,25 @@
 
 	var/open_turf = B.open_turf_type
 	var/closed_turf = B.closed_turf_type
+	var/flora_chance = B.flora_density
+	var/feature_chance = B.feature_density
+	var/fauna_chance = B.fauna_density
+	var/mob_exclusion_radius = B.mob_exclusion_radius
+	var/feature_exclusion_radius = B.feature_exclusion_radius
 
 	qdel(B)
 
 	return list(
 		"open_turf" = open_turf ? "[open_turf]" : "",
 		"closed_turf" = closed_turf ? "[closed_turf]" : "",
-		"flora_chance" = B.flora_density,
+		"flora_chance" = flora_chance,
 		"flora" = flora_json,
-		"feature_chance" = B.feature_density,
+		"feature_chance" = feature_chance,
 		"features" = feature_json,
-		"fauna_chance" = B.fauna_density,
+		"fauna_chance" = fauna_chance,
 		"fauna" = fauna_json,
-		"mob_exclusion_radius" = B.mob_exclusion_radius,
-		"feature_exclusion_radius" = B.feature_exclusion_radius,
+		"mob_exclusion_radius" = mob_exclusion_radius,
+		"feature_exclusion_radius" = feature_exclusion_radius,
 	)
 
 /**
