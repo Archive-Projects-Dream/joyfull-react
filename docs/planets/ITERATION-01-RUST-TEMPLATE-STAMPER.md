@@ -48,6 +48,10 @@ Each entry:
 
 The stamper must reject invalid dimensions, out-of-map bounds, invalid Z values, and overlapping dock reservations. It must not move or silently shrink a dock.
 
+`padding` is the complete dock clearance. Do not add the global template
+`min_separation` a second time around a dock. The separation setting applies
+between template footprints; dock clearance is controlled by its own padding.
+
 ### Unique POIs
 
 Each entry:
