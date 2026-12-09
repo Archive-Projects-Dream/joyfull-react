@@ -32,3 +32,10 @@
  */
 #define rustg_planet_generator_save_dmm(config_json, file_path) \
 	RUSTG_CALL(RUST_UTILS, "planet_generator_save_dmm")(config_json, file_path)
+
+/**
+ * Reserves landing zones and stamps unique POIs plus random surface/underground ruins
+ * into an already generated planet DMM. Returns the Rust placement report as JSON.
+ */
+#define rustg_planet_generator_stamp_templates(config_json) \
+	RUSTG_CALL(RUST_UTILS, "planet_generator_stamp_templates")(config_json)
