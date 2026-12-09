@@ -3,6 +3,7 @@
  * Creates a simple rocky/asteroid-like planet with mineral-rich caves
  */
 /datum/map_generator/planet_generator/rocky
+	surface_ruin_files = list("_maps/RandomRuins/SpaceRuins/abandonedzoo.dmm")
 	primary_area_type = /area/planet/rocky
 	cave_area_type = /area/planet/cave/rocky
 	mountain_height = 0.80

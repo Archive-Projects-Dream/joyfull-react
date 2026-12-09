@@ -3,6 +3,8 @@
  * Creates a frozen ice world with icy caves
  */
 /datum/map_generator/planet_generator/ice
+	surface_ruin_files = list("_maps/RandomRuins/SpaceRuins/abandonedzoo.dmm")
+	underground_ruin_files = list("_maps/RandomRuins/IceRuins/icemoon_underground_library.dmm")
 	primary_area_type = /area/planet/ice
 	cave_area_type = /area/planet/cave/ice
 	mountain_height = 0.75

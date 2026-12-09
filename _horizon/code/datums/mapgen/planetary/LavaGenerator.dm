@@ -4,6 +4,7 @@
  * Lava planets are VERY cave-heavy due to volcanic activity creating underground networks
  */
 /datum/map_generator/planet_generator/lava
+	surface_ruin_files = list("_maps/RandomRuins/LavaRuins/lavaland_surface_crashsite.dmm")
 	primary_area_type = /area/planet/lava
 	cave_area_type = /area/planet/cave/lava
 	perlin_zoom = 65

@@ -21,6 +21,7 @@
 	var/area/cave_area
 	var/use_dmm_generation = TRUE
 	var/dmm_seed = 0
+	var/static/next_planet_file_id = 0
 	var/string_gen
 	var/list/turf_biome_cache
 	var/list/created_features
@@ -29,13 +30,8 @@
 	// These lists are overridable by planet subtypes. Unique POIs are authored multi-Z
 	// structures; random ruin groups are kept separate so the planet profile can tune them.
 	var/list/unique_poi_templates = list()
-	var/list/surface_ruin_files = list(
-		"_maps/RandomRuins/SpaceRuins/abandonedzoo.dmm",
-		"_maps/RandomRuins/LavaRuins/lavaland_surface_crashsite.dmm",
-	)
-	var/list/underground_ruin_files = list(
-		"_maps/RandomRuins/IceRuins/icemoon_underground_library.dmm",
-	)
+	var/list/surface_ruin_files = list()
+	var/list/underground_ruin_files = list()
 	var/surface_ruins_per_50_tiles = 1
 	var/underground_ruins_per_100_tiles = 1
 
@@ -51,6 +47,12 @@
 	turf_biome_cache = list()
 
 /datum/map_generator/planet_generator/proc/generate_planet_level(planet_name = "Planet", planet_size = 100, baseturf = /turf/closed/void)
+	if(generating)
+		log_world("MAPGEN ERROR: Generator already busy; refusing a second operation for [planet_name]")
+		return null
+	if(!isnum(planet_size) || planet_size < 1 || round(planet_size) != planet_size || planet_size + 2 > min(world.maxx, world.maxy))
+		log_world("MAPGEN ERROR: Invalid size [planet_size]; planet and its margin must fit in the world")
+		return null
 	log_world("MAPGEN: Starting generation for [planet_name] ([planet_size]x[planet_size])")
 	generating = TRUE
 
@@ -69,6 +71,12 @@
 	// These 1-based map-local coordinates are authoritative. Rust reserves them before
 	// placing anything; the physical BYOND docking ports are created from its report later.
 	var/list/docking_plan = build_docking_plan(planet_size, levels_to_generate)
+	for(var/list/pad as anything in docking_plan)
+		if(pad["x"] < 1 || pad["y"] < 1 || pad["x"] + pad["width"] - 1 > planet_size || pad["y"] + pad["height"] - 1 > planet_size)
+			var/pad_id = pad["id"]
+			log_world("MAPGEN ERROR: Dock [pad_id] does not fit a [planet_size]x[planet_size] map (physical footprint)")
+			generating = FALSE
+			return null
 	var/file_name
 	var/list/stamp_report
 
@@ -147,7 +155,7 @@
 		return null
 
 	if(use_dmm_generation)
-		if(!load_planet_file(planet_name, file_name, load_turf))
+		if(!load_planet_file(planet_name, file_name, load_turf, planet_size, length(created_levels)))
 			log_world("MAPGEN ERROR: load_planet_file failed for [planet_name]")
 			abort_planet(mapzone, list(), file_name)
 			return null
@@ -175,10 +183,15 @@
 	if(use_dmm_generation)
 		dock_report = stamp_report["docks"]
 
-	var/list/docking_ports = create_docking_ports(created_levels, load_turf, dock_report, planet_name)
-	if(!islist(docking_ports) || length(docking_ports) != length(docking_plan))
+	var/list/docking_ports = list()
+	var/list/created_ports
+	try
+		created_ports = create_docking_ports(created_levels, load_turf, dock_report, planet_name, docking_ports)
+	catch(var/exception/error)
+		log_world("MAPGEN ERROR: Dock creation for [planet_name] raised: [error]")
+	if(!islist(created_ports) || length(docking_ports) != length(docking_plan))
 		log_world("MAPGEN ERROR: Could not create every planned docking port for [planet_name]")
-		abort_planet(mapzone, list(), file_name)
+		abort_planet(mapzone, docking_ports, file_name)
 		return null
 
 	log_world("MAPGEN: Planet [planet_name] generation complete!")
@@ -204,14 +217,20 @@
 	log_world("MAPGEN_DMM: Building JSON config for [planet_name] (Z-Levels: [z_levels_count])...")
 	var/config_json = build_biome_config_json(planet_size, planet_size, dmm_seed, z_levels_count)
 
-	var/file_name = "data/tmp/planet_[dmm_seed]_base_multiz.dmm"
-	if(fexists(file_name))
-		fdel(file_name)
+	var/file_name
+	do
+		var/run_id = ++next_planet_file_id
+		file_name = "data/tmp/planet_[world.port]_[world.realtime]_[run_id]_base.dmm"
+	while(fexists(file_name) || fexists("[file_name].stamped.dmm"))
 
 	log_world("MAPGEN_DMM: Calling rust-g to save base DMM to [file_name]...")
+	var/base_started = REALTIMEOFDAY
 	var/result = rustg_planet_generator_save_dmm(config_json, file_name)
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] base_ffi_ds=[REALTIMEOFDAY - base_started]")
 	if(result != "1")
 		log_world("MAPGEN_DMM ERROR: rust-g failed: [result]")
+		if(fexists(file_name))
+			fdel(file_name)
 		return null
 	return file_name
 
@@ -220,9 +239,7 @@
  * The returned report is authoritative for both the final Z count and physical docking ports.
  */
 /datum/map_generator/planet_generator/proc/stamp_planet_file(planet_name, base_file_name, planet_size, levels_to_generate, list/docking_plan)
-	var/output_file = "data/tmp/planet_[dmm_seed]_stamped_multiz.dmm"
-	if(fexists(output_file))
-		fdel(output_file)
+	var/output_file = "[base_file_name].stamped.dmm"
 
 	var/surface_ruin_count = max(1, round(planet_size / 50) * surface_ruins_per_50_tiles)
 	var/underground_ruin_count = max(1, round(planet_size / 100) * underground_ruins_per_100_tiles)
@@ -243,6 +260,10 @@
 		)
 	)
 
+	if(!length(surface_ruin_files) || surface_ruins_per_50_tiles <= 0)
+		template_groups -= "surface"
+	if(!length(underground_ruin_files) || underground_ruins_per_100_tiles <= 0)
+		template_groups -= "underground"
 	var/list/stamp_config = list(
 		"map_path" = base_file_name,
 		"output_path" = output_file,
@@ -259,7 +280,9 @@
 	)
 
 	log_world("MAPGEN_STAMP: Reserving [length(docking_plan)] landing zones and stamping templates...")
+	var/stamp_started = REALTIMEOFDAY
 	var/result = rustg_planet_generator_stamp_templates(json_encode(stamp_config))
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] stamp_ffi_incl_json_ds=[REALTIMEOFDAY - stamp_started]")
 	if(!istext(result) || copytext(result, 1, 2) != "{")
 		log_world("MAPGEN_STAMP ERROR: [result]")
 		if(fexists(base_file_name))
@@ -268,7 +291,16 @@
 			fdel(output_file)
 		return null
 
-	var/list/report = json_decode(result)
+	var/list/report
+	try
+		report = json_decode(result)
+	catch(var/exception/error)
+		log_world("MAPGEN_STAMP ERROR: Failed to decode report for [planet_name]: [error]")
+		if(fexists(base_file_name))
+			fdel(base_file_name)
+		if(fexists(output_file))
+			fdel(output_file)
+		return null
 	if(!islist(report) || !report["ok"] || !isnum(report["levels"]) || !islist(report["docks"]) || length(report["docks"]) != length(docking_plan))
 		log_world("MAPGEN_STAMP ERROR: Rust returned an incomplete report: [result]")
 		if(fexists(base_file_name))
@@ -277,7 +309,7 @@
 			fdel(output_file)
 		return null
 
-	if(!fexists(output_file) || report["width"] != planet_size || report["height"] != planet_size || report["surface_z"] != levels_to_generate || report["levels"] < levels_to_generate)
+	if(report["output_path"] != output_file || report["levels"] != round(report["levels"]) || !fexists(output_file) || report["width"] != planet_size || report["height"] != planet_size || report["surface_z"] != levels_to_generate || report["levels"] < levels_to_generate)
 		log_world("MAPGEN_STAMP ERROR: Rust output dimensions do not match the planet plan")
 		if(fexists(base_file_name))
 			fdel(base_file_name)
@@ -298,7 +330,7 @@
  * and finishes the new turfs: smoothing, atmos and lighting.
  * The file is deleted afterwards, whether or not the load worked.
  */
-/datum/map_generator/planet_generator/proc/load_planet_file(planet_name, file_name, turf/load_turf)
+/datum/map_generator/planet_generator/proc/load_planet_file(planet_name, file_name, turf/load_turf, expected_size = null, expected_levels = null)
 	log_world("MAPGEN_DMM: Setting up map_template...")
 	var/datum/map_template/template = new()
 	template.name = "planet_[planet_name]"
@@ -307,17 +339,28 @@
 	template.should_place_on_top = FALSE
 
 	log_world("MAPGEN_DMM: Preloading template size...")
-	if(!template.preload_size(template.mappath, TRUE))
+	var/stage_started = REALTIMEOFDAY
+	var/list/local_bounds = template.preload_size(template.mappath, TRUE)
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] preload_ds=[REALTIMEOFDAY - stage_started]")
+	if(!local_bounds || (!isnull(expected_size) && (local_bounds[MAP_MINX] != 1 || local_bounds[MAP_MINY] != 1 || local_bounds[MAP_MAXX] != expected_size || local_bounds[MAP_MAXY] != expected_size)) || (!isnull(expected_levels) && (local_bounds[MAP_MINZ] != 1 || local_bounds[MAP_MAXZ] != expected_levels)))
 		log_world("MAPGEN_DMM ERROR: Failed to preload template.")
 		fdel(file_name)
 		return FALSE
 
 	log_world("MAPGEN_DMM: Loading template into world at [load_turf.x],[load_turf.y],[load_turf.z]...")
+	stage_started = REALTIMEOFDAY
 	var/list/bounds = template.load(load_turf, centered = FALSE)
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] load_ds=[REALTIMEOFDAY - stage_started]")
 	fdel(file_name)
 
 	if(!bounds)
 		log_world("MAPGEN_DMM ERROR: Template.load() failed.")
+		return FALSE
+	if(!isnull(expected_size) && (bounds[MAP_MINX] != load_turf.x || bounds[MAP_MINY] != load_turf.y || bounds[MAP_MAXX] != load_turf.x + expected_size - 1 || bounds[MAP_MAXY] != load_turf.y + expected_size - 1))
+		log_world("MAPGEN_DMM ERROR: Loaded XY bounds differ from the planet footprint: [json_encode(bounds)]")
+		return FALSE
+	if(!isnull(expected_levels) && (bounds[MAP_MINZ] != load_turf.z || bounds[MAP_MAXZ] != load_turf.z + expected_levels - 1))
+		log_world("MAPGEN_DMM ERROR: Loaded Z bounds differ from the allocated stack: [json_encode(bounds)]")
 		return FALSE
 
 	log_world("MAPGEN_DMM: Post-processing turfs (smoothing & atmos)...")
@@ -325,11 +368,18 @@
 		bounds[MAP_MINX], bounds[MAP_MINY], bounds[MAP_MINZ],
 		bounds[MAP_MAXX], bounds[MAP_MAXY], bounds[MAP_MAXZ]
 	)
+
+	stage_started = REALTIMEOFDAY
 	smooth_generated_turfs(turfs_to_smooth, load_turf.z)
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] smoothing_ds=[REALTIMEOFDAY - stage_started]")
+	stage_started = REALTIMEOFDAY
 	override_turf_atmospheres(turfs_to_smooth)
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] atmos_ds=[REALTIMEOFDAY - stage_started]")
 
 	log_world("MAPGEN_DMM: Flushing lighting state for [length(turfs_to_smooth)] turfs...")
+	stage_started = REALTIMEOFDAY
 	SSlighting.update_turfs_now(turfs_to_smooth)
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] lighting_ds=[REALTIMEOFDAY - stage_started]")
 
 	log_world("MAPGEN_DMM: Success for [planet_name]")
 	return TRUE
@@ -522,7 +572,7 @@
  * Creates physical docking ports at the exact local coordinates returned by the Rust stamper.
  * Every target is validated before any port is spawned, avoiding half-created dock plans.
  */
-/datum/map_generator/planet_generator/proc/create_docking_ports(list/created_levels, turf/load_turf, list/dock_report, planet_name)
+/datum/map_generator/planet_generator/proc/create_docking_ports(list/created_levels, turf/load_turf, list/dock_report, planet_name, list/docking_ports = null)
 	if(!load_turf || !islist(created_levels) || !islist(dock_report) || !length(dock_report))
 		return null
 
@@ -536,8 +586,16 @@
 		if(!isnum(dock_z) || dock_z < 1 || dock_z > length(created_levels) || !isnum(dock_x) || !isnum(dock_y) || !isnum(dock_width) || !isnum(dock_height) || dock_width < 1 || dock_height < 1)
 			return null
 
+		if(dock_x != round(dock_x) || dock_y != round(dock_y) || dock_width != round(dock_width) || dock_height != round(dock_height) || dock_z != round(dock_z))
+			return null
 		var/datum/virtual_level/dock_level = created_levels[dock_z]
 		if(!dock_level)
+			return null
+		var/turf/first = dock_level.get_unreserved_bottom_left_turf()
+		var/turf/last = dock_level.get_unreserved_top_right_turf()
+		if(!first || !last || first.x != load_turf.x || first.y != load_turf.y)
+			return null
+		if(dock_x < 1 || dock_y < 1 || first.x + dock_x + dock_width - 2 > last.x || first.y + dock_y + dock_height - 2 > last.y)
 			return null
 
 		var/turf/dock_turf = locate(load_turf.x + dock_x - 1, load_turf.y + dock_y - 1, dock_level.z_value)
@@ -546,7 +604,8 @@
 
 		port_placements += list(list("data" = dock_data, "turf" = dock_turf))
 
-	var/list/docking_ports = list()
+	if(isnull(docking_ports))
+		docking_ports = list()
 	var/dock_index = 0
 	for(var/list/placement as anything in port_placements)
 		dock_index++
@@ -557,6 +616,9 @@
 			dock_id = "landing_[dock_index]"
 
 		var/obj/docking_port/stationary/dock = new(primary_turf)
+		if(QDELETED(dock))
+			return null
+		docking_ports += dock
 		dock.dir = NORTH
 		dock.name = "[planet_name] Landing Zone #[dock_index] ([dock_id])"
 		dock.height = dock_data["height"]
@@ -565,7 +627,6 @@
 		dock.dwidth = 0
 		dock.adjust_dock_for_landing = TRUE
 		dock.planet_generator = src
-		docking_ports += dock
 
 	return docking_ports
 
