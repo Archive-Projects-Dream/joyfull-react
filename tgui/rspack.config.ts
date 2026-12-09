@@ -73,6 +73,12 @@ export default defineConfig({
           },
         ],
       },
+      // [HORIZON-ADD] Orbital ship model
+      {
+        test: /\.glb$/,
+        type: 'asset/inline',
+      },
+      // [/HORIZON-ADD]
       {
         test: /\.(png|jpg)$/,
         type: 'asset/resource',

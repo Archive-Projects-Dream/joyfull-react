@@ -3,17 +3,32 @@ import { useBackend } from '../../../backend';
 import { Box, Button, Flex, NoticeBox } from 'tgui-core/components';
 import { Window } from '../../../layouts';
 import { SupercruiseMapCanvas } from './components/MapCanvas';
+import { OrbitalPanelIcon } from './components/OrbitalPanelIcon';
+import {
+  ThreeOrbitalScene,
+  type ThreeOrbitalSceneProps,
+} from './components/ThreeOrbitalScene';
 import { FlightControls } from './screens/FlightControls';
 import { NavigationStatus } from './screens/NavigationStatus';
 import { NearbyContacts } from './screens/NearbyContacts';
 import { JumpDrivePanel } from './screens/JumpDrivePanel';
 import { EnginePanel } from './screens/EnginePanel';
 import { EngineMiniGraph } from './screens/EngineMiniGraph';
+import { objectRange, OrbitalObjectDetails } from './screens/OrbitalObjectDetails';
 import { useShuttleControls } from './ShuttleControls';
+import type { SupercruiseMapData } from './types';
 import '../../styles/OrbitalMap.scss';
 
+const hudPanels = [
+  { id: 'vessel', label: 'Vessel' },
+  { id: 'engines', label: 'Engines' },
+  { id: 'sensors', label: 'Sensors' },
+  { id: 'navigation', label: 'Navigation' },
+  { id: 'objects', label: 'Objects' },
+] as const;
+
 export const SupercruiseMap = () => {
-  const { act, data } = useBackend();
+  const { act, data } = useBackend<SupercruiseMapData>();
   const [showEnginePanel, setShowEnginePanel] = useState(false);
   const {
     map_objects = [],
@@ -40,7 +55,6 @@ export const SupercruiseMap = () => {
     pendingTargetZ = null,
     isDocked = false,
     dockedStation = null,
-    nearbyObjects = [],
     hasJumpDrive = false,
     isJumping = false,
     jumpReady = true,
@@ -54,10 +68,14 @@ export const SupercruiseMap = () => {
     estThrust = 0,
   } = data;
 
-  const [selectedJumpDestination, setSelectedJumpDestination] = useState(null);
+  const [selectedJumpDestination, setSelectedJumpDestination] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
   const [showPanel, setShowPanel] = useState(true);
-  const [hoveredContactId, setHoveredContactId] = useState(null);
+  const [hoveredContactId, setHoveredContactId] = useState<string | null>(null);
+  const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
+  const [useThreeScene, setUseThreeScene] = useState(true);
+  const [activePanel, setActivePanel] =
+    useState<(typeof hudPanels)[number]['id'] | null>('objects');
 
   useEffect(() => {
     if (lastActionError) {
@@ -73,7 +91,186 @@ export const SupercruiseMap = () => {
   const focusY = linkedToShuttle ? ourPos[1] : 0;
   const focusZ = linkedToShuttle ? ourPos[2] : 0;
 
-  const canvasMapObjects = map_objects;
+  const selectedObject = map_objects.find((object) => object.id === selectedObjectId);
+  const range = selectedObject && ourObject ? objectRange(ourObject, selectedObject) : undefined;
+  const canDock = selectedObject?.render_mode === 'station' &&
+    !selectedObject.occupied && range !== undefined && range <= (selectedObject.docking_range ?? 20);
+
+  const handleMapClick: ThreeOrbitalSceneProps['onMapClick'] = (
+    worldX, worldY, clickType, altKey, objectId, clickZ,
+  ) => {
+    if (isDocked) return;
+    switch (clickType) {
+      case 'cancel':
+        act('clearPendingTarget');
+        break;
+      case 'right':
+        if (useThreeScene && !altKey) setActivePanel('navigation');
+        act('setTargetCoords', { x: worldX, y: worldY, z: clickZ ?? focusZ, altKey, objectId });
+        break;
+      case 'double':
+        if (objectId) act('dock', { stationId: objectId });
+        break;
+    }
+  };
+
+  const mapProps = {
+    map_objects, update_index, zoomScale, shuttleAngle, shuttlePitch, shuttleThrust,
+    shuttleHeading, shuttleHeadingPitch, shuttleMaxSpeed, ourObject,
+    targetX, targetY, targetZ, pendingTargetX, pendingTargetY, pendingTargetZ,
+    hasPendingTarget, autopilotEnabled, cameraYaw, cameraPitch, focusX, focusY, focusZ,
+    shuttleVelX, shuttleVelY, shuttleVelZ, onRotate: rotateCamera, onZoom: handleZoom,
+    onMapClick: handleMapClick,
+  };
+  const flightControls = (
+    <FlightControls
+      isDocked={isDocked}
+      shuttleAngle={shuttleAngle}
+      shuttlePitch={shuttlePitch}
+      shuttleThrust={shuttleThrust}
+      act={act}
+      activeKeys={activeKeys}
+    />
+  );
+  const navigation = (
+    <NavigationStatus
+      isDocked={isDocked}
+      dockedStation={dockedStation}
+      hasPendingTarget={hasPendingTarget}
+      pendingTargetX={pendingTargetX}
+      pendingTargetY={pendingTargetY}
+      pendingTargetZ={pendingTargetZ}
+      autopilotMode={autopilotMode}
+      targetObjectId={targetObjectId}
+      targetX={targetX}
+      targetY={targetY}
+      targetZ={targetZ}
+      act={act}
+    />
+  );
+  const jumpDrive = (
+    <JumpDrivePanel
+      hasJumpDrive={hasJumpDrive}
+      currentSystemName={currentSystemName}
+      isJumping={isJumping}
+      jumpReady={jumpReady}
+      isDocked={isDocked}
+      jumpDestinations={jumpDestinations}
+      jumpCooldownRemaining={jumpCooldownRemaining}
+      selectedJumpDestination={selectedJumpDestination}
+      setSelectedJumpDestination={setSelectedJumpDestination}
+      act={act}
+    />
+  );
+  const engineDetails = (
+    <EnginePanel engineInfo={engineInfo} estThrust={estThrust} act={act} isDocked={isDocked} />
+  );
+
+  if (useThreeScene) {
+    const panel = hudPanels.find(({ id }) => id === activePanel);
+    const flightState = isDocked ? 'Docked' : hasPendingTarget ? 'Course pending' : autopilotEnabled ? 'Autopilot engaged' : '';
+    return (
+      <Window width={1100} height={750} theme="Orbital_Map">
+        <Window.Content>
+          <div className="orbital-layout-3d">
+            <ThreeOrbitalScene
+              {...mapProps}
+              selectedObjectId={selectedObjectId}
+              hoveredObjectId={hoveredContactId}
+              onObjectSelect={setSelectedObjectId}
+              onHoverObject={setHoveredContactId}
+              onUnavailable={() => {
+                setUseThreeScene(false);
+                setSelectedObjectId(null);
+                setHoveredContactId(null);
+              }}
+            />
+            <header className="orbital-hud-header">
+              <span>Horizon / Orbital navigation</span>
+              <div className="orbital-hud-status" role="status">{actionError || flightState}</div>
+              <div className="orbital-hud-view">
+                <span>{currentSystemName === 'Unknown' ? 'Local space' : currentSystemName}</span>
+                <button type="button" aria-label="Zoom out" onClick={() => handleZoom(0.7)}>−</button>
+                <span>{zoomScale.toFixed(1)}×</span>
+                <button type="button" aria-label="Zoom in" onClick={() => handleZoom(1.3)}>+</button>
+              </div>
+            </header>
+
+            {panel && (
+              <aside className="orbital-hud-rail orbital-contacts-rail" id="orbital-hud-panel" aria-label={panel.label}>
+                <h2 className="orbital-hud-heading">{panel.label === 'Objects' ? 'Local objects' : panel.label}</h2>
+                {activePanel === 'objects' && (
+                  <NearbyContacts
+                    title={null}
+                    map_objects={map_objects}
+                    ourObject={ourObject}
+                    act={act}
+                    selectedContactId={selectedObjectId}
+                    onContactSelect={setSelectedObjectId}
+                    onContactHover={setHoveredContactId}
+                  />
+                )}
+                {activePanel === 'sensors' && (
+                  <p className="orbital-hud-note">No sensor feed available.</p>
+                )}
+                {activePanel === 'vessel' && (
+                  !linkedToShuttle ? <p className="orbital-hud-note">No shuttle linked.</p> : (
+                    <>
+                      <h3>{shuttleName}</h3>
+                      <dl className="orbital-hud-data">
+                        <dt>Speed</dt><dd>{Math.hypot(shuttleVelX, shuttleVelY, shuttleVelZ).toFixed(1)} km/s</dd>
+                        <dt>Heading</dt><dd>{shuttleHeading.toFixed(0)}°</dd>
+                        <dt>Position</dt><dd>{ourPos.map((value) => value.toFixed(0)).join(' / ')}</dd>
+                      </dl>
+                      {flightControls}
+                    </>
+                  )
+                )}
+                {activePanel === 'engines' && engineDetails}
+                {activePanel === 'navigation' && <>{navigation}{jumpDrive}</>}
+              </aside>
+            )}
+            {selectedObject && (
+              <aside className="orbital-hud-rail orbital-detail-rail">
+                <OrbitalObjectDetails object={selectedObject} range={range} />
+              </aside>
+            )}
+
+            <nav className="orbital-hud-toolbar orbital-hud-tabs" aria-label="Orbital panels">
+              {hudPanels.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-label={label}
+                  aria-expanded={activePanel === id}
+                  aria-controls={panel ? 'orbital-hud-panel' : undefined}
+                  onClick={() => {
+                    setHoveredContactId(null);
+                    setActivePanel((current) => current === id ? null : id);
+                  }}
+                >
+                  <OrbitalPanelIcon panel={id} />
+                </button>
+              ))}
+            </nav>
+            <div className="orbital-hud-toolbar orbital-hud-actions" role="group" aria-label="Flight commands">
+              <button type="button" disabled={!linkedToShuttle || isDocked} onClick={() => {
+                setActivePanel('navigation');
+                if (selectedObject && !hasPendingTarget) {
+                  handleMapClick(selectedObject.position_x, selectedObject.position_y, 'right', false, selectedObject.id, selectedObject.position_z);
+                }
+              }}>Course</button>
+              <button type="button" title="Brake to a full stop" disabled={!linkedToShuttle || isDocked} onClick={() => act('full_stop')}>Stop</button>
+              <button type="button" disabled={!linkedToShuttle || (!isDocked && !canDock)} onClick={() => {
+                if (isDocked) act('undock');
+                else if (canDock && selectedObject) act('dock', { stationId: selectedObject.id });
+              }}>{isDocked ? 'Undock' : 'Dock'}</button>
+            </div>
+          </div>
+        </Window.Content>
+      </Window>
+    );
+  }
 
   return (
     <Window width={1100} height={750} theme="Orbital_Map">
@@ -131,49 +328,16 @@ export const SupercruiseMap = () => {
 
               {showEnginePanel && (
                 <Box position="absolute" bottom="100px" left="calc(50% - 170px)" style={{ zIndex: 20 }}>
-                  <EnginePanel engineInfo={engineInfo} estThrust={estThrust} act={act} isDocked={isDocked} />
+                  {engineDetails}
                 </Box>
               )}
 
               <SupercruiseMapCanvas
-                map_objects={canvasMapObjects}
-                update_index={update_index}
-                zoomScale={zoomScale}
-                shuttleAngle={shuttleAngle}
-                shuttlePitch={shuttlePitch}
-                shuttleThrust={shuttleThrust}
-                shuttleHeading={shuttleHeading}
-                shuttleHeadingPitch={shuttleHeadingPitch}
-                shuttleMaxSpeed={shuttleMaxSpeed}
-                ourObject={ourObject}
-                targetX={targetX} targetY={targetY} targetZ={targetZ}
-                pendingTargetX={pendingTargetX} pendingTargetY={pendingTargetY} pendingTargetZ={pendingTargetZ}
-                hasPendingTarget={hasPendingTarget}
+                {...mapProps}
+                cameraDistance={600}
+                shuttleAlt={ourPos[2]}
                 isDocked={isDocked}
-                autopilotEnabled={autopilotEnabled}
-                cameraYaw={cameraYaw} cameraPitch={cameraPitch} cameraDistance={600}
-                focusX={focusX} focusY={focusY} focusZ={focusZ}
-                shuttleVelX={shuttleVelX} shuttleVelY={shuttleVelY} shuttleVelZ={shuttleVelZ}
-                shuttleAlt={ourPos[2] || 0}
                 highlightedObjectId={hoveredContactId}
-                onRotate={rotateCamera}
-                onZoom={handleZoom}
-                onMapClick={(worldX, worldY, clickType, altKey, objectId, clickZ) => {
-                  if (isDocked) return;
-                  switch (clickType) {
-                    case 'cancel':
-                      act('clearPendingTarget');
-                      break;
-                    case 'right': {
-                      const finalZ = clickZ != null ? clickZ : (ourPos[2] || 0);
-                      act('setTargetCoords', { x: worldX, y: worldY, z: finalZ, altKey, objectId });
-                      break;
-                    }
-                    case 'double':
-                      if (objectId) act('dock', { stationId: objectId });
-                      break;
-                  }
-                }}
               />
             </Box>
           </Flex.Item>
@@ -203,56 +367,23 @@ export const SupercruiseMap = () => {
                       padding: '8px 12px',
                     }}>
                       <Box bold fontSize="1.3em" color="cyan" mb={0.5} style={{ textShadow: '0 0 5px rgba(0, 255, 255, 0.5)' }}>{shuttleName}</Box>
-                      <Box fontSize="0.8em" color="#88ddff" fontFamily="monospace" letterSpacing="1px" bold mb={0.5}>◉ Venture-Class</Box>
+                      <Box fontSize="0.8em" color="#88ddff" fontFamily="monospace" style={{ letterSpacing: '1px' }} bold mb={0.5}>◉ Venture-Class</Box>
                       <Box fontFamily="monospace" fontSize="0.75em" color="label">
                         X: {ourPos[0]?.toFixed(0)} | Y: {ourPos[1]?.toFixed(0)} | Z: {ourPos[2]?.toFixed(0)}
                       </Box>
                     </Box>
 
-                    <FlightControls
-                      isDocked={isDocked}
-                      shuttleAngle={shuttleAngle}
-                      shuttlePitch={shuttlePitch}
-                      shuttleThrust={shuttleThrust}
-                      act={act}
-                      activeKeys={activeKeys}
-                    />
+                    {flightControls}
 
-                    <NavigationStatus
-                      isDocked={isDocked}
-                      dockedStation={dockedStation}
-                      hasPendingTarget={hasPendingTarget}
-                      pendingTargetX={pendingTargetX}
-                      pendingTargetY={pendingTargetY}
-                      pendingTargetZ={pendingTargetZ}
-                      autopilotMode={autopilotMode}
-                      targetObjectId={targetObjectId}
-                      targetX={targetX}
-                      targetY={targetY}
-                      targetZ={targetZ}
-                      act={act}
-                    />
-
-
+                    {navigation}
                     <NearbyContacts
-                      map_objects={canvasMapObjects}
+                      map_objects={map_objects}
                       ourObject={ourObject}
                       act={act}
                       onContactHover={setHoveredContactId}
                     />
 
-                    <JumpDrivePanel
-                      hasJumpDrive={hasJumpDrive}
-                      currentSystemName={currentSystemName}
-                      isJumping={isJumping}
-                      jumpReady={jumpReady}
-                      isDocked={isDocked}
-                      jumpDestinations={jumpDestinations}
-                      jumpCooldownRemaining={jumpCooldownRemaining}
-                      selectedJumpDestination={selectedJumpDestination}
-                      setSelectedJumpDestination={setSelectedJumpDestination}
-                      act={act}
-                    />
+                    {jumpDrive}
                   </>
                 )}
               </Box>

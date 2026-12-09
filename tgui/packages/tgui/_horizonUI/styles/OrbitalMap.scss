@@ -45,3 +45,373 @@
   mask: url('./assets/engines-overlay-icon.svg') no-repeat center / contain;
   transition: background-color 0.3s ease;
 }
+
+.orbital-layout-3d {
+  --hud-inset: 14px;
+  --hud-rail-width: clamp(156px, 25.5%, 248px);
+  --hud-line: #3b5364;
+  --hud-accent: #e5c37c;
+  --hud-text: #d3e2ec;
+  --hud-muted: #9cb3c4;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  color: var(--hud-text);
+}
+
+.orbital-three-host,
+.orbital-three-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.orbital-three-canvas {
+  display: block;
+  touch-action: none;
+}
+
+.orbital-three-compass {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 50%;
+  width: 280px;
+  height: 150px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.orbital-hud-header {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: var(--hud-inset);
+  right: var(--hud-inset);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  color: var(--hud-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.orbital-hud-view {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.orbital-hud-view button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  pointer-events: auto;
+}
+
+.orbital-hud-status:not(:empty) {
+  border: 1px solid var(--hud-line);
+  padding: 4px 8px;
+  background: #182330;
+  color: var(--hud-accent);
+  text-align: center;
+}
+
+.orbital-hud-rail {
+  position: absolute;
+  z-index: 2;
+  top: 23%;
+  width: var(--hud-rail-width);
+  height: 54%;
+  min-height: 0;
+  padding: 10px;
+  overflow: auto;
+  border: 1px solid var(--hud-line);
+  background: rgba(19, 33, 45, 0.86);
+  scrollbar-width: thin;
+  scrollbar-color: var(--hud-line) transparent;
+}
+
+.orbital-contacts-rail {
+  left: var(--hud-inset);
+  display: flex;
+  flex-direction: column;
+}
+
+.orbital-detail-rail {
+  right: var(--hud-inset);
+}
+
+.orbital-hud-heading {
+  flex: none;
+  margin: 0 0 10px;
+  color: var(--hud-accent);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.orbital-hud-note {
+  margin: 0;
+  color: var(--hud-muted);
+}
+
+.orbital-contact-details {
+  overflow-wrap: anywhere;
+}
+
+.orbital-hud-rail h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.orbital-hud-data {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 8px;
+  margin: 8px 0;
+  font-size: 11px;
+}
+
+.orbital-hud-data dt {
+  color: var(--hud-muted);
+  text-transform: uppercase;
+}
+
+.orbital-hud-data dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.orbital-contact-preview {
+  display: grid;
+  height: clamp(38px, 9vh, 76px);
+  place-items: center;
+}
+
+.orbital-contact-silhouette {
+  width: 30px;
+  height: 30px;
+  background: #668495;
+  transform: rotate(45deg) scale(0.6);
+}
+
+.orbital-contact-silhouette.is-shuttle {
+  width: 94px;
+  height: 36px;
+  clip-path: polygon(0 36%, 8% 36%, 8% 12%, 28% 0, 48% 9%, 51% 17%, 72% 20%, 100% 40%, 100% 60%, 72% 80%, 51% 83%, 48% 91%, 28% 100%, 8% 88%, 8% 64%, 0 64%);
+  background: linear-gradient(155deg, #a0b3bd, #5f7a89 60%, #3d5360 61%);
+  transform: none;
+}
+
+.orbital-contact-silhouette.is-station {
+  width: 34px;
+  height: 32px;
+  clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
+  background: linear-gradient(100deg, #9dafb9 32%, #567383 33%, #567383 67%, #314c5c 68%);
+  transform: none;
+}
+
+.orbital-contact-silhouette.is-planet,
+.orbital-contact-silhouette.is-star {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 28% 28%, #b0c3ce, #507081 65%, #273b48);
+  transform: none;
+}
+
+.orbital-contact-silhouette.is-star {
+  background: radial-gradient(circle, #fff4ce, #e3bd68 50%, transparent 70%);
+}
+
+.orbital-contact-row {
+  position: relative;
+  margin-bottom: 4px;
+  background: #203542;
+  border: 1px solid #2d4758;
+}
+
+.orbital-contact-row:hover {
+  border-color: rgba(139, 213, 237, 0.4);
+}
+
+.orbital-contact-row[data-selected='true'] {
+  border-left: 2px solid var(--hud-accent);
+  background: #334956;
+}
+
+.orbital-contact-row:has(.orbital-contact-select:focus-visible) {
+  outline: 1px solid var(--hud-accent);
+  outline-offset: -1px;
+}
+
+.orbital-contact-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.orbital-object-filter {
+  align-self: flex-start;
+  margin-bottom: 8px;
+  padding: 2px 4px;
+  border: 1px solid var(--hud-line);
+  background: #1e323f;
+  color: var(--hud-text);
+  font: inherit;
+  font-size: 10px;
+}
+
+.orbital-hud-toolbar {
+  position: absolute;
+  z-index: 2;
+  bottom: 12px;
+  display: flex;
+  gap: 4px;
+}
+
+.orbital-hud-tabs {
+  left: var(--hud-inset);
+  // Keep the five keys clear of the 280px compass in narrow windows.
+  width: clamp(156px, calc(50% - 140px - var(--hud-inset) - 6px), 216px);
+
+  button {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #b8cfdf;
+    cursor: pointer;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .orbital-tab-frame {
+    fill: rgba(20, 30, 52, 0.88);
+    stroke: #4b647e;
+  }
+
+  .orbital-tab-indicator {
+    visibility: hidden;
+  }
+
+  button:hover,
+  button:focus-visible {
+    color: #f1faff;
+
+    .orbital-tab-frame {
+      fill: #263d58;
+      stroke: #a3cbe8;
+    }
+  }
+
+  button[aria-expanded='true'] {
+    color: #ffda85;
+
+    .orbital-tab-frame {
+      fill: rgba(59, 52, 44, 0.93);
+      stroke: var(--hud-accent);
+    }
+
+    .orbital-tab-indicator {
+      visibility: visible;
+    }
+
+    &:hover {
+      color: #fff0bc;
+    }
+  }
+
+  button:active .orbital-tab-frame {
+    fill: #0b1325;
+    stroke: currentColor;
+  }
+
+  button::after {
+    content: attr(aria-label);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 8px;
+    background: #101b2f;
+    border-bottom: 1px solid currentColor;
+    font-size: 11px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  button:first-child::after {
+    left: 0;
+    transform: none;
+  }
+
+  button:hover::after {
+    visibility: visible;
+    transition: visibility 0s 0.2s;
+  }
+
+  &:not(:has(button:hover)) button:focus-visible::after,
+  button:focus-visible:hover::after {
+    visibility: visible;
+    transition: none;
+  }
+}
+
+.orbital-hud-actions {
+  right: var(--hud-inset);
+}
+
+.orbital-hud-actions button,
+.orbital-hud-view button {
+  border: 1px solid var(--hud-line);
+  background: #1e323f;
+  color: var(--hud-text);
+  cursor: pointer;
+}
+
+.orbital-hud-actions button {
+  min-width: 55px;
+  height: 36px;
+  padding: 0 6px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.orbital-hud-actions button:hover:not(:disabled),
+.orbital-hud-view button:hover {
+  border-color: var(--hud-accent);
+  background: #304652;
+  color: var(--hud-accent);
+}
+
+.orbital-hud-toolbar button:focus-visible,
+.orbital-hud-view button:focus-visible {
+  outline: 1px solid var(--hud-accent);
+  outline-offset: 2px;
+}
+
+.orbital-hud-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

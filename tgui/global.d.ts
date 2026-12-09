@@ -208,3 +208,10 @@ interface Window {
 
   __chatRenderer__: any;
 }
+
+// [HORIZON-ADD] Orbital ship model
+declare module '*.glb' {
+  const content: string;
+  export default content;
+}
+// [/HORIZON-ADD]

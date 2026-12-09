@@ -143,7 +143,7 @@ function drawEquatorSegments(ctx, projectWorld, pointFn) {
 /**
  * Отрисовка 3D компаса и индикаторов скорости/тяги
  */
-function drawSphereCompass(ctx, cx, cy, radius, cameraYaw, cameraPitch, shipHeading, shipHeadingPitch, shuttleThrust, shuttleAngle, velMag, velX, velY, velZ, maxSpeed) {
+export function drawSphereCompass(ctx, cx, cy, radius, cameraYaw, cameraPitch, shipHeading, shipHeadingPitch, shuttleThrust, shuttleAngle, velMag, velX, velY, velZ, maxSpeed) {
   const cosY = Math.cos(cameraYaw * DEG2RAD);
   const sinY = Math.sin(cameraYaw * DEG2RAD);
   const cosP = Math.cos(cameraPitch * DEG2RAD);
@@ -251,36 +251,36 @@ function drawSphereCompass(ctx, cx, cy, radius, cameraYaw, cameraPitch, shipHead
   ctx.lineWidth = barWidth;
 
   // 1. Левая шкала (Скорость)
-  const velX = cx - sphereScale - barLength;
+  const velBarX = cx - sphereScale - barLength;
   const velPct = Math.min(100, (velMag / (maxSpeed || 50)) * 100);
   const velFillTop = barBotY - (barHeight) * (velPct / 100);
 
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
   ctx.beginPath();
-  ctx.moveTo(velX, barTopY);
-  ctx.lineTo(velX, barBotY);
+  ctx.moveTo(velBarX, barTopY);
+  ctx.lineTo(velBarX, barBotY);
   ctx.stroke();
 
   ctx.strokeStyle = '#00ffff';
   ctx.beginPath();
-  ctx.moveTo(velX, barBotY);
-  ctx.lineTo(velX, velFillTop);
+  ctx.moveTo(velBarX, barBotY);
+  ctx.lineTo(velBarX, velFillTop);
   ctx.stroke();
 
   ctx.fillStyle = '#00ffff';
   ctx.beginPath();
-  ctx.moveTo(velX - 2, velFillTop);
-  ctx.lineTo(velX - 8, velFillTop - 4);
-  ctx.lineTo(velX - 8, velFillTop + 4);
+  ctx.moveTo(velBarX - 2, velFillTop);
+  ctx.lineTo(velBarX - 8, velFillTop - 4);
+  ctx.lineTo(velBarX - 8, velFillTop + 4);
   ctx.closePath();
   ctx.fill();
 
   ctx.font = 'bold 10px monospace';
   ctx.textAlign = 'right';
-  ctx.fillText(`${Math.round(velMag * 10)}`, velX - 12, barTopY + 4);
+  ctx.fillText(`${Math.round(velMag * 10)}`, velBarX - 12, barTopY + 4);
   ctx.font = '8px monospace';
   ctx.fillStyle = 'rgba(0, 255, 255, 0.7)';
-  ctx.fillText('км/с', velX - 12, barTopY + 14);
+  ctx.fillText('км/с', velBarX - 12, barTopY + 14);
 
   // 2. Правая шкала (Ускорение/Тяга)
   const thrX = cx + sphereScale + barLength;

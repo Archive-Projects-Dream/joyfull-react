@@ -25,7 +25,10 @@ const getContactInfo = (type: string) => {
 };
 
 export const NearbyContacts = (props) => {
-  const { map_objects = [], ourObject, act, onContactHover } = props;
+  const {
+    map_objects = [], ourObject, act, onContactHover,
+    title = 'SENSOR CONTACTS', selectedContactId, onContactSelect,
+  } = props;
 
   const [sortBy, setSortBy] = useState('distance');
   const [sortAsc, setSortAsc] = useState(true);
@@ -80,33 +83,49 @@ export const NearbyContacts = (props) => {
   ];
 
   return (
-    <Box style={holoPanelStyle}>
+    <Box
+      className={onContactSelect ? 'orbital-object-list' : undefined}
+      style={onContactSelect ? { display: 'flex', flexDirection: 'column', minHeight: 0 } : holoPanelStyle}
+    >
       <style>{`
         .radar-scroll::-webkit-scrollbar { width: 4px; }
         .radar-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
         .radar-scroll::-webkit-scrollbar-thumb { background: rgba(0, 255, 255, 0.4); border-radius: 0px; }
         .radar-scroll { scrollbar-width: thin; scrollbar-color: rgba(0, 255, 255, 0.4) rgba(0,0,0,0.2); }
       `}</style>
-      <Box fontSize="0.7em" color="#88ddff" letterSpacing="2px" mb={1}>SENSOR CONTACTS</Box>
-      <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '8px' }}>
-        {filterButtons.map(f => (
-          <Button
-            key={f.id}
-            compact
-            fontSize="0.7em"
-            color={filter === f.id ? 'cyan' : 'transparent'}
-            onClick={() => setFilter(f.id)}
-            style={{
-              border: `1px solid ${filter === f.id ? '#00ffff' : '#2a4a6a'}`,
-              color: filter === f.id ? '#ffffff' : '#88ddff',
-              borderRadius: '0px',
-              padding: '2px 6px',
-            }}
-          >
-            {f.label}
-          </Button>
-        ))}
-      </div>
+      {title && <Box fontSize="0.7em" color="#88ddff" style={{ letterSpacing: '2px' }} mb={1}>{title}</Box>}
+      {onContactSelect ? (
+        <select
+          className="orbital-object-filter"
+          aria-label="Filter objects"
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+        >
+          {filterButtons.map(({ id, label }) => (
+            <option key={id} value={id}>{label}</option>
+          ))}
+        </select>
+      ) : (
+        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '8px' }}>
+          {filterButtons.map(f => (
+            <Button
+              key={f.id}
+              compact
+              fontSize="0.7em"
+              color={filter === f.id ? 'cyan' : 'transparent'}
+              onClick={() => setFilter(f.id)}
+              style={{
+                border: `1px solid ${filter === f.id ? '#00ffff' : '#2a4a6a'}`,
+                color: filter === f.id ? '#ffffff' : '#88ddff',
+                borderRadius: '0px',
+                padding: '2px 6px',
+              }}
+            >
+              {f.label}
+            </Button>
+          ))}
+        </div>
+      )}
       <div style={{
         display: 'flex',
         marginBottom: '2px',
@@ -136,7 +155,7 @@ export const NearbyContacts = (props) => {
           onClick={() => toggleSort('distance')}
           color={sortBy === 'distance' ? '#88ddff' : 'label'}
         >
-          DISTANCE {sortBy === 'distance' ? (sortAsc ? '↑' : '↓') : ''}
+          {onContactSelect ? 'DIST' : 'DISTANCE'} {sortBy === 'distance' ? (sortAsc ? '↑' : '↓') : ''}
         </Box>
       </div>
       <div className="radar-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '4px', flexGrow: 1, overflowY: 'auto', minHeight: '50px', paddingRight: '4px' }}>
@@ -152,26 +171,37 @@ export const NearbyContacts = (props) => {
             return (
               <div
                 key={obj.id}
+                className={onContactSelect ? 'orbital-contact-row' : undefined}
+                data-selected={onContactSelect ? obj.id === selectedContactId : undefined}
                 onMouseEnter={() => onContactHover(obj.id)}
                 onMouseLeave={() => onContactHover(null)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   padding: '4px',
-                  backgroundColor: 'rgba(20, 30, 50, 0.6)',
+                  backgroundColor: onContactSelect ? undefined : 'rgba(20, 30, 50, 0.6)',
                   borderRadius: '0px',
                   flexShrink: 0,
                   gap: '8px'
                 }}
               >
+                {onContactSelect && (
+                  <button
+                    type="button"
+                    className="orbital-contact-select"
+                    aria-label={obj.name || 'Unknown object'}
+                    aria-pressed={obj.id === selectedContactId}
+                    onClick={() => onContactSelect(obj.id)}
+                  />
+                )}
                 {/* Колонки */}
                 <div style={{ flex: 1.2, display: 'flex', alignItems: 'center', minWidth: 0 }}>
-                  <Box color={info.color} fontSize="0.8em" mr="4px" flexShrink={0}> <i className={`fa fa-${info.icon}`} /> </Box>
+                  <Box color={info.color} fontSize="0.8em" mr="4px" style={{ flexShrink: 0 }}> <i className={`fa fa-${info.icon}`} /> </Box>
                   <Box fontSize="0.85em" color="white" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}> {obj.name || 'Unknown'} </Box>
                 </div>
                 <div style={{ flex: 1, textAlign: 'center', fontSize: '0.7em', color: 'label', fontFamily: 'monospace', textTransform: 'uppercase' }}> {obj.render_mode} </div>
-                <div style={{ flex: 0.8, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}> <Box fontSize="0.7em" color="label" fontFamily="monospace"> {obj.distance.toFixed(1)} km </Box>
-                  {isStation && (
+                <div style={{ flex: 0.8, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}> <Box fontSize="0.7em" color="label" fontFamily="monospace" style={onContactSelect ? { whiteSpace: 'nowrap' } : undefined}> {obj.distance.toFixed(1)} km </Box>
+                  {isStation && !onContactSelect && (
                     <Button
                       compact
                       fontSize="0.65em"

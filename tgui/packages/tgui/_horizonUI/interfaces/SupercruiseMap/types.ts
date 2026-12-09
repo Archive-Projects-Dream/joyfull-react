@@ -14,7 +14,9 @@ export interface MapObject {
   supercruise_color: string;
   system_id?: string;
   docking_range?: number;
+  occupied?: boolean;
   position_history?: Array<number>;
+  predicted_path?: Array<number>;
   thrust_x?: number;
   thrust_y?: number;
   thrust_z?: number;
