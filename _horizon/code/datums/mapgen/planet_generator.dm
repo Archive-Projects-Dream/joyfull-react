@@ -195,13 +195,6 @@
 	generating = FALSE
 
 /**
- * Generates terrain via rust-g and saves it as a multi-z DMM file.
- * Serializes the biome tables into JSON, passes it to rust-g which performs
- * all Perlin noise, CA, biome selection, and flora/fauna placement.
- *
- * Returns the file name, or null if rust-g failed.
- */
-/**
  * Generates the base terrain via rust-g and saves it as a multi-z DMM file.
  * Template stamping is a separate call so a failed placement never corrupts the base map.
  *
@@ -284,7 +277,7 @@
 			fdel(output_file)
 		return null
 
-	if(!fexists(output_file) || report["surface_z"] != levels_to_generate || report["levels"] < levels_to_generate)
+	if(!fexists(output_file) || report["width"] != planet_size || report["height"] != planet_size || report["surface_z"] != levels_to_generate || report["levels"] < levels_to_generate)
 		log_world("MAPGEN_STAMP ERROR: Rust output dimensions do not match the planet plan")
 		if(fexists(base_file_name))
 			fdel(base_file_name)
@@ -293,7 +286,11 @@
 		return null
 
 	fdel(base_file_name)
-	log_world("MAPGEN_STAMP: [length(report["placed"])] templates placed; [length(report["skipped"])] skipped; [length(report["failed"])] placement failures; [report["levels"]] total levels")
+	var/placed_count = length(report["placed"])
+	var/skipped_count = length(report["skipped"])
+	var/failed_count = length(report["failed"])
+	var/total_levels = report["levels"]
+	log_world("MAPGEN_STAMP: [placed_count] templates placed; [skipped_count] skipped; [failed_count] placement failures; [total_levels] total levels")
 	return report
 
 /**
@@ -555,7 +552,9 @@
 		dock_index++
 		var/list/dock_data = placement["data"]
 		var/turf/primary_turf = placement["turf"]
-		var/dock_id = dock_data["id"] || "landing_[dock_index]"
+		var/dock_id = dock_data["id"]
+		if(!dock_id)
+			dock_id = "landing_[dock_index]"
 
 		var/obj/docking_port/stationary/dock = new(primary_turf)
 		dock.dir = NORTH
