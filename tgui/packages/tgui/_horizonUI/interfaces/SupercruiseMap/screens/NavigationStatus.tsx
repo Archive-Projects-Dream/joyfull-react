@@ -1,5 +1,7 @@
 import { Box, Button, Flex } from 'tgui-core/components';
 
+import { AUTOPILOT_STOP } from '../flight';
+
 const holoPanelStyle = (color: string) => ({
   backgroundColor: `rgba(${color}, 0.1)`,
   border: `1px solid rgba(${color}, 0.4)`,
@@ -73,6 +75,7 @@ export const NavigationStatus = (props) => {
     if (autopilotMode === 1) modeText = 'AUTOPILOT: TRAVEL';
     if (autopilotMode === 2) modeText = 'AUTOPILOT: ORBIT';
     if (autopilotMode === 3) modeText = 'AUTOPILOT: HOLD';
+    if (autopilotMode === AUTOPILOT_STOP) modeText = 'AUTOPILOT: STOP';
 
     return (
       <Box style={holoPanelStyle(modeColor)}>

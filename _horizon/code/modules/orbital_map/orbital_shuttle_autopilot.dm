@@ -55,6 +55,8 @@
 			autopilot_orbit(target, available_acceleration)
 		if(AUTOPILOT_HOLD)
 			autopilot_hold(target)
+		if(AUTOPILOT_STOP)
+			autopilot_stop(target, available_acceleration)
 
 /// Switches the autopilot off and forgets its target.
 /datum/orbital_object/shuttle/proc/disengage_autopilot()
@@ -126,6 +128,27 @@
 
 	steer_toward_velocity(
 		desired_velocity,
+		available_acceleration,
+		ORBITAL_AUTOPILOT_TRAVEL_DEADBAND,
+		ORBITAL_AUTOPILOT_TRAVEL_POWER_GAIN,
+		ORBITAL_AUTOPILOT_TRAVEL_POWER_BIAS,
+		ORBITAL_AUTOPILOT_TRAVEL_MIN_POWER,
+		ORBITAL_AUTOPILOT_TRAVEL_MAX_POWER
+	)
+
+/// Brakes to rest relative to the target, or absolutely without one, then releases the engines.
+/datum/orbital_object/shuttle/proc/autopilot_stop(datum/orbital_object/target, available_acceleration)
+	var/datum/orbital_vector/reference_velocity = target ? target.velocity.Copy() : new /datum/orbital_vector()
+	var/datum/orbital_vector/relative_velocity = velocity.Subtract(reference_velocity)
+	if(relative_velocity.Length() < ORBITAL_ARRIVAL_VELOCITY_TOLERANCE)
+		autopilot_mode = AUTOPILOT_OFF
+		autopilot_phase = ORBITAL_PHASE_IDLE
+		cut_engines()
+		return
+
+	autopilot_phase = ORBITAL_PHASE_BRAKE
+	steer_toward_velocity(
+		reference_velocity,
 		available_acceleration,
 		ORBITAL_AUTOPILOT_TRAVEL_DEADBAND,
 		ORBITAL_AUTOPILOT_TRAVEL_POWER_GAIN,

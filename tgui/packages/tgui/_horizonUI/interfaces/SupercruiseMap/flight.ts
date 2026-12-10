@@ -1,5 +1,8 @@
 // Shared constants and formatters for the supercruise flight panels.
-// Enum values mirror SAS_*, RCS_* and ORBITAL_PHASE_* in the orbital DM module.
+// Enum values mirror SAS_*, RCS_*, AUTOPILOT_* and ORBITAL_PHASE_* in the orbital DM module.
+
+// AUTOPILOT_STOP: the full stop and match velocity burn, which switches itself off.
+export const AUTOPILOT_STOP = 4;
 
 export type FlightTone = 'is-cyan' | 'is-green' | 'is-amber' | 'is-red';
 
@@ -79,22 +82,23 @@ export type FlightState = {
 type FlightStateInput = {
   isDocked: boolean;
   autopilotEnabled: boolean;
+  autopilotMode?: number;
   hasPendingTarget: boolean;
   phase?: string | null;
-  thrust: number;
 };
 
-// The DM does not clear autopilot_phase on every path (docking leaves it
-// behind), so the phase is only trusted while the autopilot is engaged or
-// while the engines are actually burning a full stop.
+// The phase is only trusted while the autopilot is engaged.
 export const describeFlightState = (input: FlightStateInput): FlightState => {
-  const { isDocked, autopilotEnabled, hasPendingTarget, phase, thrust } = input;
+  const { isDocked, autopilotEnabled, autopilotMode, hasPendingTarget, phase } = input;
   if (isDocked) {
     return { label: 'DOCKED', phase: 'DOCKED', tone: 'is-red' };
   }
   if (autopilotEnabled) {
     if (phase === 'no_thrust') {
       return { label: 'NO THRUST', phase: 'NO THRUST', tone: 'is-red' };
+    }
+    if (autopilotMode === AUTOPILOT_STOP) {
+      return { label: 'BRAKING', phase: 'BRAKING', tone: 'is-amber' };
     }
     if (phase && phase !== 'idle') {
       return {
@@ -104,9 +108,6 @@ export const describeFlightState = (input: FlightStateInput): FlightState => {
       };
     }
     return { label: 'AUTONAV ACTIVE', phase: 'ENGAGED', tone: 'is-green' };
-  }
-  if (phase === 'brake' && thrust > 0) {
-    return { label: 'BRAKING', phase: 'BRAKING', tone: 'is-amber' };
   }
   if (hasPendingTarget) {
     return { label: 'COURSE PENDING', phase: 'MANUAL', tone: 'is-amber' };

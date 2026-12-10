@@ -238,9 +238,9 @@ export const SupercruiseMap = () => {
     const flightState = describeFlightState({
       isDocked: !!isDocked,
       autopilotEnabled: !!autopilotEnabled,
+      autopilotMode,
       hasPendingTarget: !!hasPendingTarget,
       phase: autopilotPhase,
-      thrust: shuttleThrust,
     });
     return (
       <Window width={1100} height={750} theme="Orbital_Map">

@@ -23,6 +23,8 @@
 #define AUTOPILOT_TRAVEL 1
 #define AUTOPILOT_ORBIT 2
 #define AUTOPILOT_HOLD 3
+/// Brakes to rest relative to a reference, then switches itself off.
+#define AUTOPILOT_STOP 4
 
 /datum/orbital_object/shuttle
 	render_mode = "shuttle"
@@ -178,6 +180,7 @@
 	velocity.Set(0, 0, 0)
 	cut_engines()
 	autopilot_mode = AUTOPILOT_OFF
+	autopilot_phase = ORBITAL_PHASE_IDLE
 	sas_mode = SAS_OFF
 	rcs_mode = RCS_OFF
 

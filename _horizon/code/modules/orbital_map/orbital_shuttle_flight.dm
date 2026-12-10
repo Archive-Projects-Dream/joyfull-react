@@ -141,19 +141,12 @@
  * it still costs engine fuel through apply_main_thrust().
  */
 /datum/orbital_object/shuttle/proc/command_full_stop(datum/orbital_object/reference = null)
-	autopilot_mode = AUTOPILOT_OFF
+	// The autopilot owns the burn until the velocity is matched, and the SAS
+	// would fight it for the nose.
+	target_object_id = reference?.unique_id
+	sas_mode = SAS_OFF
+	autopilot_mode = AUTOPILOT_STOP
 	autopilot_phase = ORBITAL_PHASE_BRAKE
-	var/datum/orbital_vector/reference_velocity = reference ? reference.velocity.Copy() : new /datum/orbital_vector()
-	var/datum/orbital_vector/relative = velocity.Subtract(reference_velocity)
-	var/speed = relative.Length()
-	if(speed < ORBITAL_ARRIVAL_VELOCITY_TOLERANCE)
-		cut_engines()
-		autopilot_phase = ORBITAL_PHASE_IDLE
-		return TRUE
-	var/datum/orbital_vector/direction = relative.GetNormalized()
-	set_thrust_3d(-direction.x, -direction.y, -direction.z, 100)
-	sync_attitude_to_engines()
-	sas_mode = SAS_RETROGRADE
 	return TRUE
 
 /// Matches velocity with an object without closing the distance to it.
