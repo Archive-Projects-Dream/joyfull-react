@@ -48,7 +48,9 @@
 
 .orbital-layout-3d {
   --hud-inset: 14px;
-  --hud-rail-width: clamp(156px, 25.5%, 248px);
+  --hud-rail-width: clamp(176px, 25.5%, 228px);
+  --hud-rail-top: clamp(60px, 12%, 104px);
+  --hud-toolbar-space: calc(50% - 140px - var(--hud-inset) - 6px);
   --hud-line: #3a4a75;
   --hud-accent: #f2c230;
   --hud-text: #e6edff;
@@ -128,29 +130,47 @@
 .orbital-hud-rail {
   position: absolute;
   z-index: 2;
-  top: 23%;
+  top: var(--hud-rail-top);
   width: var(--hud-rail-width);
-  height: 54%;
-  min-height: 0;
-  padding: 0 10px 10px;
+  max-height: calc(100% - var(--hud-rail-top) - 88px);
+  padding: 0 8px 8px;
   overflow: auto;
   border: 1px solid var(--hud-line);
-  background: linear-gradient(rgba(29, 45, 88, 0.93), rgba(22, 35, 74, 0.93));
-  scrollbar-width: thin;
-  scrollbar-color: var(--hud-line) transparent;
+  background: linear-gradient(rgba(29, 45, 88, 0.9), rgba(16, 25, 53, 0.85));
+  font-variant-numeric: tabular-nums;
+
+  &,
+  .orbital-object-list {
+    scrollbar-width: thin;
+    scrollbar-color: #586d98 transparent;
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
 }
 
 .orbital-contacts-rail {
   left: var(--hud-inset);
-  display: flex;
-  flex-direction: column;
+
+  &[data-panel='objects'] {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+
+    .orbital-hud-heading {
+      margin: 0;
+    }
+  }
 }
 
 .orbital-detail-rail {
   right: var(--hud-inset);
 }
 
-// Panel header plate: runs edge to edge and stays put while the body scrolls.
 .orbital-hud-heading {
   position: sticky;
   top: 0;
@@ -158,133 +178,280 @@
   display: flex;
   flex: none;
   align-items: center;
-  height: 26px;
-  margin: 0 -10px 8px;
-  padding: 0 10px;
+  gap: 7px;
+  min-height: 32px;
+  margin: 0 -8px 8px;
+  padding: 4px 8px;
   background: var(--hud-plate);
-  color: var(--hud-muted);
-  font-size: 11px;
+  border-bottom: 1px solid var(--hud-line);
+  color: var(--hud-text);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
+
+  &::before {
+    content: '';
+    flex: 0 0 3px;
+    height: 12px;
+    background: #a4bbec;
+    transform: skewX(-18deg);
+    box-shadow: 4px 0 var(--hud-line);
+    margin-right: 2px;
+  }
+
+  h2 {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+  }
 }
 
 .orbital-hud-note {
-  margin: 0;
-  color: var(--hud-muted);
-}
-
-.orbital-contact-details {
-  overflow-wrap: anywhere;
-}
-
-.orbital-hud-rail h3 {
-  margin: 0 0 6px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.orbital-hud-data {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 6px 8px;
-  margin: 8px 0;
-  font-size: 11px;
-}
-
-.orbital-hud-data dt {
-  color: var(--hud-muted);
-  text-transform: uppercase;
-}
-
-.orbital-hud-data dd {
-  margin: 0;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.orbital-contact-preview {
-  display: grid;
-  height: clamp(38px, 9vh, 76px);
-  place-items: center;
-}
-
-.orbital-contact-silhouette {
-  width: 30px;
-  height: 30px;
-  background: #668495;
-  transform: rotate(45deg) scale(0.6);
-}
-
-.orbital-contact-silhouette.is-shuttle {
-  width: 94px;
-  height: 36px;
-  clip-path: polygon(0 36%, 8% 36%, 8% 12%, 28% 0, 48% 9%, 51% 17%, 72% 20%, 100% 40%, 100% 60%, 72% 80%, 51% 83%, 48% 91%, 28% 100%, 8% 88%, 8% 64%, 0 64%);
-  background: linear-gradient(155deg, #a0b3bd, #5f7a89 60%, #3d5360 61%);
-  transform: none;
-}
-
-.orbital-contact-silhouette.is-station {
-  width: 34px;
-  height: 32px;
-  clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
-  background: linear-gradient(100deg, #9dafb9 32%, #567383 33%, #567383 67%, #314c5c 68%);
-  transform: none;
-}
-
-.orbital-contact-silhouette.is-planet,
-.orbital-contact-silhouette.is-star {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 28% 28%, #b0c3ce, #507081 65%, #273b48);
-  transform: none;
-}
-
-.orbital-contact-silhouette.is-star {
-  background: radial-gradient(circle, #fff4ce, #e3bd68 50%, transparent 70%);
-}
-
-.orbital-contact-row {
-  position: relative;
-  margin-bottom: 4px;
-  background: linear-gradient(90deg, #26375f, #1e2d52);
-  border: 1px solid transparent;
-}
-
-.orbital-contact-row:hover {
-  border-color: rgba(200, 215, 255, 0.35);
-}
-
-.orbital-contact-row[data-selected='true'] {
-  border-left: 3px solid var(--hud-accent);
-  background: linear-gradient(90deg, #3a4d7c, #2b3d68);
-}
-
-.orbital-contact-row:has(.orbital-contact-select:focus-visible) {
-  outline: 1px solid var(--hud-accent);
-  outline-offset: -1px;
-}
-
-.orbital-contact-select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  margin: 4px 0;
+  color: #bac9e9;
+  font-size: 12px;
 }
 
 .orbital-object-filter {
-  align-self: flex-start;
-  margin-bottom: 8px;
-  padding: 2px 4px;
+  min-width: 0;
+  height: 21px;
+  margin-left: auto;
+  padding: 2px 3px;
   border: 1px solid var(--hud-line);
   background: var(--hud-key);
   color: var(--hud-text);
   font: inherit;
   font-size: 10px;
+  cursor: pointer;
+}
+
+.orbital-object-sort {
+  display: flex;
+  flex: none;
+  padding: 0 4px;
+  background: rgba(10, 17, 39, 0.6);
+
+  button {
+    padding: 5px;
+    border: 0;
+    background: none;
+    color: #b8c8e7;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+
+    &:last-child {
+      margin-left: auto;
+    }
+
+    &[aria-pressed='true'] {
+      color: var(--hud-accent);
+    }
+
+    &:hover {
+      color: white;
+    }
+  }
+}
+
+.orbital-object-list {
+  overflow-y: auto;
+
+  .orbital-hud-note {
+    padding: 6px 8px;
+  }
+}
+
+.orbital-contact-select {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-top: 1px solid rgba(8, 15, 32, 0.7);
+  background: linear-gradient(90deg, rgba(48, 66, 110, 0.7), rgba(30, 45, 82, 0.5));
+  color: var(--hud-text);
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+
+  .orbital-object-glyph {
+    width: 100%;
+    max-height: 19px;
+    color: #a7bdde;
+  }
+
+  small {
+    color: #aebfdf;
+    font-size: 9px;
+    font-weight: normal;
+  }
+
+  &:hover {
+    background: var(--hud-key);
+    color: white;
+  }
+
+  &[aria-pressed='true'] {
+    background: linear-gradient(90deg, #3a4d7c, #26375b);
+    box-shadow: inset 3px 0 var(--hud-accent);
+    color: white;
+
+    .orbital-object-glyph,
+    .orbital-object-range {
+      color: var(--hud-accent);
+    }
+  }
+}
+
+.orbital-contact-select:focus-visible,
+.orbital-object-sort button:focus-visible,
+.orbital-object-filter:focus-visible {
+  outline: 1px solid var(--hud-accent);
+  outline-offset: -1px;
+}
+
+.orbital-object-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+
+  small {
+    display: block;
+    margin-top: 1px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+.orbital-object-range {
+  white-space: nowrap;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.orbital-contact-details {
+  .orbital-hud-heading {
+    margin-bottom: 0;
+    letter-spacing: 0.04em;
+
+    &::before {
+      background: var(--hud-accent);
+    }
+  }
+}
+
+.orbital-contact-preview {
+  display: grid;
+  place-items: center;
+  height: clamp(58px, 11vh, 86px);
+  margin: 0 -8px;
+  color: #cfdef8;
+  background:
+    linear-gradient(#aac7ff0d 1px, transparent 1px) center / 16px 16px,
+    linear-gradient(90deg, #aac7ff0d 1px, transparent 1px) center / 16px 16px,
+    radial-gradient(ellipse, #50699d66, transparent 85%);
+  border-bottom: 1px solid var(--hud-line);
+
+  svg {
+    width: 80%;
+    height: 80%;
+  }
+}
+
+.orbital-hud-data {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 5px 8px;
+  margin: 8px 0;
+  font-size: 12px;
+
+  strong {
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+  }
+}
+
+.orbital-hud-data,
+.orbital-coordinates {
+  dt {
+    color: #aabde0;
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+.orbital-engine-summary {
+  display: flex;
+  justify-content: space-between;
+  color: #aabde0;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.orbital-engine-list {
+  display: block;
+
+  tbody {
+    display: block;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 6px;
+    margin-top: 5px;
+    padding: 5px;
+    background: var(--hud-tile);
+  }
+
+  .Table__cell {
+    padding: 0;
+    overflow-wrap: anywhere;
+
+    &:last-child {
+      grid-column: 1 / -1;
+      font-size: 11px;
+    }
+  }
+}
+
+.orbital-coordinates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--hud-line);
+  font-size: 11px;
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px;
+    padding: 0 3px;
+  }
 }
 
 .orbital-hud-toolbar {
@@ -298,7 +465,7 @@
 .orbital-hud-tabs {
   left: var(--hud-inset);
   // Keep the five keys clear of the 280px compass in narrow windows.
-  width: clamp(156px, calc(50% - 140px - var(--hud-inset) - 6px), 216px);
+  width: clamp(156px, var(--hud-toolbar-space), 216px);
 
   button {
     position: relative;
@@ -367,6 +534,7 @@
     transform: translateX(-50%);
     padding: 4px 8px;
     background: #101b2f;
+    color: var(--hud-text);
     border-bottom: 1px solid currentColor;
     font-size: 11px;
     line-height: 1.2;
@@ -395,6 +563,9 @@
 
 .orbital-hud-actions {
   right: var(--hud-inset);
+  width: clamp(156px, var(--hud-toolbar-space), 232px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .orbital-hud-actions button,
@@ -411,11 +582,16 @@
 }
 
 .orbital-hud-actions button {
-  min-width: 55px;
+  flex: 1 0 auto;
   height: 36px;
-  padding: 0 6px;
+  padding: 0 4px;
   font-size: 10px;
   text-transform: uppercase;
+
+  @media (max-width: 720px) {
+    flex-basis: calc(50% - 2px);
+    height: 30px;
+  }
 }
 
 .orbital-hud-actions button:hover:not(:disabled),

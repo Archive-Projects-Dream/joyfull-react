@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import corvetteModelUrl from '../../../../../../../_horizon/assets/orbital/horizon_corvette.glb';
@@ -16,7 +16,21 @@ const MARKER_SIZE = 18;
 const SPACE_COLOR = 0x0a0a1a;
 const LABEL_HEIGHT = 13;
 
+// Panels and the canvas share the same origin inside the orbital layout.
+function panelBounds(panel?: HTMLElement | null) {
+  if (!panel) return null;
+  const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = panel;
+  return {
+    left: offsetLeft - 4,
+    right: offsetLeft + offsetWidth + 4,
+    top: offsetTop - LABEL_HEIGHT,
+    bottom: offsetTop + offsetHeight,
+  };
+}
+
 export interface ThreeOrbitalSceneProps {
+  leftPanelRef?: RefObject<HTMLElement | null>;
+  rightPanelRef?: RefObject<HTMLElement | null>;
   map_objects: MapObject[];
   update_index: number;
   selectedObjectId?: string | null;
@@ -946,6 +960,8 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
 
       const width = host.clientWidth;
       const height = host.clientHeight;
+      const leftPanel = panelBounds(data.leftPanelRef?.current);
+      const rightPanel = panelBounds(data.rightPanelRef?.current);
       const projectionScale = Math.max(height * camera.projectionMatrix.elements[5] / 2, 1);
       const labels: {
         sprite: THREE.Sprite;
@@ -993,10 +1009,19 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         const texture = label.material.map?.image as HTMLCanvasElement;
         const labelWidth = LABEL_HEIGHT * texture.width / texture.height;
         const radius = contactMarker?.visible ? MARKER_SIZE / 2 : entry.labelRadius / unitsPerPixel;
-        const offset = radius + 5;
-        const x = (screenPosition.x + 1) * width / 2 + offset;
+        const centerX = (screenPosition.x + 1) * width / 2;
         const y = (1 - screenPosition.y) * height / 2 - LABEL_HEIGHT / 2;
-        if (x < 0 || x + labelWidth > width || y < 0 || y + LABEL_HEIGHT > height) continue;
+        const minX = leftPanel && y > leftPanel.top && y < leftPanel.bottom ? leftPanel.right : 0;
+        const maxX = rightPanel && y > rightPanel.top && y < rightPanel.bottom ? rightPanel.left : width;
+        if (centerX < minX || centerX > maxX || y < 0 || y + LABEL_HEIGHT > height) continue;
+
+        // Keep the selected name next to its model at the right edge.
+        let offset = radius + 5;
+        if (centerX + offset + labelWidth > maxX) {
+          if (!highlighted || centerX - offset - labelWidth < minX) continue;
+          offset = -offset - labelWidth;
+        }
+        const x = centerX + offset;
 
         const localUnitsPerPixel = unitsPerPixel / entry.group.scale.x;
         label.scale.set(labelWidth * localUnitsPerPixel, LABEL_HEIGHT * localUnitsPerPixel, 1);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useBackend } from '../../../backend';
 import { Box, Button, Flex, NoticeBox } from 'tgui-core/components';
 import { Window } from '../../../layouts';
@@ -83,6 +83,8 @@ export const SupercruiseMap = () => {
   const [hoveredContactId, setHoveredContactId] = useState<string | null>(null);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
   const [useThreeScene, setUseThreeScene] = useState(true);
+  const leftPanelRef = useRef<HTMLElement>(null);
+  const rightPanelRef = useRef<HTMLElement>(null);
   const [activePanel, setActivePanel] =
     useState<(typeof hudPanels)[number]['id'] | null>('objects');
 
@@ -145,6 +147,7 @@ export const SupercruiseMap = () => {
   );
   const navigation = (
     <NavigationStatus
+      compact={useThreeScene}
       isDocked={isDocked}
       dockedStation={dockedStation}
       hasPendingTarget={hasPendingTarget}
@@ -174,7 +177,13 @@ export const SupercruiseMap = () => {
     />
   );
   const engineDetails = (
-    <EnginePanel engineInfo={engineInfo} estThrust={estThrust} act={act} isDocked={isDocked} />
+    <EnginePanel
+      compact={useThreeScene}
+      engineInfo={engineInfo}
+      estThrust={estThrust}
+      act={act}
+      isDocked={isDocked}
+    />
   );
 
   if (useThreeScene) {
@@ -192,6 +201,8 @@ export const SupercruiseMap = () => {
           <div className="orbital-layout-3d">
             <ThreeOrbitalScene
               {...mapProps}
+              leftPanelRef={leftPanelRef}
+              rightPanelRef={rightPanelRef}
               brakingDistance={brakingDistance}
               selectedObjectId={selectedObjectId}
               hoveredObjectId={hoveredContactId}
@@ -229,11 +240,19 @@ export const SupercruiseMap = () => {
             </header>
 
             {panel && (
-              <aside className="orbital-hud-rail orbital-contacts-rail" id="orbital-hud-panel" aria-label={panel.label}>
-                <h2 className="orbital-hud-heading">{panel.label === 'Objects' ? 'Local objects' : panel.label}</h2>
+              <aside
+                key={panel.id}
+                ref={leftPanelRef}
+                className="orbital-hud-rail orbital-contacts-rail"
+                id="orbital-hud-panel"
+                aria-label={panel.label}
+                data-panel={panel.id}
+              >
+                {activePanel !== 'objects' && (
+                  <h2 className="orbital-hud-heading">{panel.label}</h2>
+                )}
                 {activePanel === 'objects' && (
                   <NearbyContacts
-                    title={null}
                     map_objects={map_objects}
                     ourObject={ourObject}
                     act={act}
@@ -272,7 +291,7 @@ export const SupercruiseMap = () => {
               </aside>
             )}
             {selectedObject && (
-              <aside className="orbital-hud-rail orbital-detail-rail">
+              <aside ref={rightPanelRef} className="orbital-hud-rail orbital-detail-rail">
                 <OrbitalObjectDetails object={selectedObject} range={range} />
               </aside>
             )}

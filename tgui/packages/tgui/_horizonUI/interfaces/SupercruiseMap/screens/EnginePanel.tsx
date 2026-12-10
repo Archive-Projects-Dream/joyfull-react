@@ -12,7 +12,7 @@ const holoPanelStyle = {
 };
 
 export const EnginePanel = (props) => {
-  const { engineInfo = [], estThrust = 0, act, isDocked } = props;
+  const { engineInfo = [], estThrust = 0, act, isDocked, compact = false } = props;
   const [currentPage, setCurrentPage] = useState(0);
 
   const totalPages = Math.ceil(engineInfo.length / ENGINES_PER_PAGE);
@@ -21,17 +21,24 @@ export const EnginePanel = (props) => {
   const currentEngines = engineInfo.slice(startIndex, endIndex);
 
   return (
-    <Box style={holoPanelStyle}>
-      <Flex justify="space-between" align="center" mb={1}>
-        <Flex align="center">
-          <Box fontSize="0.8em" color="#88ddff" letterSpacing="2px" bold>
-            ENGINE CONTROL
+    <Box style={compact ? undefined : holoPanelStyle}>
+      {compact ? (
+        <div className="orbital-engine-summary">
+          <span>{engineInfo.length} linked</span>
+          {engineInfo.length > 0 && <span>Fuel / charge</span>}
+        </div>
+      ) : (
+        <Flex justify="space-between" align="center" mb={1}>
+          <Flex align="center">
+            <Box fontSize="0.8em" color="#88ddff" letterSpacing="2px" bold>
+              ENGINE CONTROL
+            </Box>
+          </Flex>
+          <Box fontSize="0.7em" color="label">
+            {engineInfo.length} LINKED
           </Box>
         </Flex>
-        <Box fontSize="0.7em" color="label">
-          {engineInfo.length} LINKED
-        </Box>
-      </Flex>
+      )}
 
       {engineInfo.length === 0 ? (
         <Box color="label" fontSize="0.8em" textAlign="center" py={2}>
@@ -39,12 +46,14 @@ export const EnginePanel = (props) => {
         </Box>
       ) : (
         <>
-          <Table>
-            <Table.Row bold>
-              <Table.Cell collapsing color="label" fontSize="0.8em">STATUS</Table.Cell>
-              <Table.Cell color="label" fontSize="0.8em">NAME</Table.Cell>
-              <Table.Cell color="label" fontSize="0.8em">FUEL / CHARGE</Table.Cell>
-            </Table.Row>
+          <Table className={compact ? 'orbital-engine-list' : undefined}>
+            {!compact && (
+              <Table.Row bold>
+                <Table.Cell collapsing color="label" fontSize="0.8em">STATUS</Table.Cell>
+                <Table.Cell color="label" fontSize="0.8em">NAME</Table.Cell>
+                <Table.Cell color="label" fontSize="0.8em">FUEL / CHARGE</Table.Cell>
+              </Table.Row>
+            )}
             {currentEngines.map((eng) => {
               const fuelPct = eng.maxFuel > 0 ? (eng.fuel / eng.maxFuel) * 100 : 0;
               return (
@@ -52,16 +61,18 @@ export const EnginePanel = (props) => {
                   <Table.Cell collapsing>
                     <Button
                       color={eng.enabled ? 'good' : 'bad'}
-                      icon={eng.enabled ? 'toggle-on' : 'toggle-off'}
+                      icon={compact ? undefined : eng.enabled ? 'toggle-on' : 'toggle-off'}
                       disabled={isDocked}
                       tooltip={isDocked ? "Cannot toggle while docked" : "Toggle Engine"}
                       tooltipPosition="right"
                       onClick={() => act('toggle_engine', { engine: eng.ref })}
-                    />
+                    >
+                      {compact ? (eng.enabled ? 'ON' : 'OFF') : undefined}
+                    </Button>
                   </Table.Cell>
                   <Table.Cell verticalAlign="middle">
                     <Box fontSize="0.85em" color="white" bold>
-                      {eng.name.length < 16 ? eng.name : eng.name.slice(0, 12) + '...'}
+                      {compact || eng.name.length < 16 ? eng.name : eng.name.slice(0, 12) + '...'}
                     </Box>
                     {eng.hasSmes && <Box fontSize="0.6em" color="cyan" bold>SMES LINK</Box>}
                     {!eng.connected && eng.enabled && <Box fontSize="0.6em" color="red" bold>NO POWER NET</Box>}
@@ -115,7 +126,7 @@ export const EnginePanel = (props) => {
           <Table mt={1}>
             <Table.Row>
               <Table.Cell colSpan={2} fontSize="0.8em" color="label" bold>
-                MAX THRUST PER SECOND:
+                {compact ? 'Max thrust/s' : 'MAX THRUST PER SECOND:'}
               </Table.Cell>
               <Table.Cell fontSize="0.9em" color="cyan" bold>
                 {estThrust.toFixed(2)} Gm/s²

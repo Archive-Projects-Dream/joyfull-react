@@ -86,6 +86,9 @@ export const NavigationStatus = (props) => {
   }
 
   // Состояние 3: Ничего не выбрано
+  if (props.compact) {
+    return <p className="orbital-hud-note">Right-click map to set course.</p>;
+  }
   return (
     <Box style={holoPanelStyle('150, 150, 255')}>
       <Box fontSize="0.7em" color="#aaaaff" letterSpacing="2px">NAVIGATION</Box>
