@@ -81,17 +81,19 @@ export function FlightCommands(props: FlightCommandsProps) {
             className={id === 'stop' ? 'is-danger' : undefined}
             aria-label={label}
             aria-keyshortcuts={key}
-            title={hint}
             disabled={!action}
             onClick={action}
           >
             <span className="orbital-command-face">
-              <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.9">
+              <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.2">
                 {icon}
               </svg>
+              <kbd aria-hidden="true">{key}</kbd>
             </span>
-            {label}
-            <kbd aria-hidden="true">{key}</kbd>
+            <span className="orbital-command-hint" aria-hidden="true">
+              <strong>{label}</strong>
+              {hint}
+            </span>
           </button>
         );
       })}

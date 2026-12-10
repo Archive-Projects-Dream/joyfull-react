@@ -88,10 +88,11 @@ export const NearbyContacts = (props) => {
     return (
       <>
         <div className="orbital-hud-heading">
-          <h2>Objects</h2>
+          <h2 title="Sensor contacts">Objects</h2>
           <select
             className="orbital-object-filter"
             aria-label="Filter objects"
+            title="Filter contacts by type"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           >
@@ -105,6 +106,7 @@ export const NearbyContacts = (props) => {
             <button
               key={column}
               type="button"
+              title={`Sort by ${column === 'distance' ? 'range' : column}`}
               aria-pressed={sortBy === column}
               onClick={() => toggleSort(column)}
             >

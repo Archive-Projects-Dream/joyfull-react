@@ -251,7 +251,7 @@ export const SupercruiseMap = () => {
               }}
             />
             <header className="orbital-hud-header">
-              <span>Horizon / Orbital navigation</span>
+              <span>Orbital navigation</span>
               <div className="orbital-hud-center">
                 <div
                   className={`orbital-hud-status ${actionError ? 'is-red' : flightState.tone}`}

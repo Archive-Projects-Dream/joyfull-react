@@ -48,6 +48,7 @@ export const JumpDrivePanel = (props) => {
           <Flex.Item grow={1}>
             <select
               value={selectedJumpDestination || ''}
+              title="Select a jump destination"
               onChange={(e) => setSelectedJumpDestination(e.target.value)}
               style={{
                 width: '100%',
@@ -69,6 +70,7 @@ export const JumpDrivePanel = (props) => {
           </Flex.Item>
           <Flex.Item ml="4px">
             <div
+              title="Jump to the selected system"
               onClick={() => {
                 if (selectedJumpDestination) {
                   act('jump', { systemId: selectedJumpDestination });
