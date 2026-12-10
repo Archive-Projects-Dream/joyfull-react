@@ -167,8 +167,11 @@
   }
 }
 
+// Compact target card: the picked contact as a list row plus a few readouts.
 .orbital-detail-rail {
   right: var(--hud-inset);
+  width: clamp(160px, 22%, 200px);
+  padding: 0;
   max-height: calc(100% - var(--hud-rail-top) - 114px);
 }
 
@@ -343,29 +346,38 @@
 }
 
 .orbital-contact-details {
-  .orbital-hud-heading {
-    margin-bottom: 0;
-    letter-spacing: 0.04em;
-    color: var(--hud-text);
+  .orbital-detail-head {
+    display: grid;
+    grid-template-columns: 23px minmax(0, 1fr) auto;
+    gap: 7px;
+    align-items: center;
+    padding: 6px 8px;
+    background: #354a77;
     box-shadow: inset 3px 0 var(--hud-accent);
+    color: white;
+    line-height: 1.2;
+
+    .orbital-object-glyph {
+      width: 100%;
+      max-height: 19px;
+      color: #d4e1ff;
+    }
+
+    .orbital-object-name {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    small {
+      color: #aebfdf;
+      font-size: 9px;
+      font-weight: normal;
+    }
   }
-}
 
-.orbital-contact-preview {
-  display: grid;
-  place-items: center;
-  height: clamp(58px, 11vh, 86px);
-  margin: 0 -8px;
-  color: #cfdef8;
-  background:
-    linear-gradient(#aac7ff0d 1px, transparent 1px) center / 16px 16px,
-    linear-gradient(90deg, #aac7ff0d 1px, transparent 1px) center / 16px 16px,
-    radial-gradient(ellipse, #50699d66, transparent 85%);
-  border-bottom: 1px solid var(--hud-line);
-
-  svg {
-    width: 80%;
-    height: 80%;
+  .orbital-hud-data {
+    margin: 0;
+    padding: 7px 8px 8px;
   }
 }
 
@@ -384,8 +396,7 @@
   }
 }
 
-.orbital-hud-data,
-.orbital-coordinates {
+.orbital-hud-data {
   dt {
     color: #aabde0;
     font-size: 10px;
@@ -433,25 +444,6 @@
       grid-column: 1 / -1;
       font-size: 11px;
     }
-  }
-}
-
-.orbital-coordinates {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  margin: 0;
-  padding-top: 6px;
-  border-top: 1px solid var(--hud-line);
-  font-size: 11px;
-
-  div {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 2px;
-    padding: 0 3px;
   }
 }
 

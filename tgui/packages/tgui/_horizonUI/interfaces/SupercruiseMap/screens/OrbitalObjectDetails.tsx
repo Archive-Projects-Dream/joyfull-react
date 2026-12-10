@@ -20,30 +20,37 @@ export const OrbitalObjectDetails = ({
 
   return (
     <section className="orbital-contact-details" aria-label="Selected object">
-      <h2 className="orbital-hud-heading">{object.name || 'Unknown object'}</h2>
-      <div className="orbital-contact-preview" aria-hidden="true">
-        <OrbitalObjectGlyph mode={object.render_mode} detailed />
+      <div className="orbital-detail-head">
+        <OrbitalObjectGlyph mode={object.render_mode} />
+        <span className="orbital-object-name">
+          {object.name || 'Unknown object'}
+          <small>{objectType(object.render_mode)}</small>
+        </span>
+        {range !== undefined && (
+          <span className="orbital-object-range">
+            {formatOu(range)} <small>km</small>
+          </span>
+        )}
       </div>
       <dl className="orbital-hud-data">
-        <dt>Type</dt><dd>{objectType(object.render_mode)}</dd>
-        {range !== undefined && (
+        {Number.isFinite(speed) && (
           <>
-            <dt>Range</dt>
-            <dd><strong>{formatOu(range)}</strong> km</dd>
+            <dt>Speed</dt>
+            <dd>{formatOu(speed)} km/s</dd>
           </>
         )}
-        {Number.isFinite(speed) && <><dt>Speed</dt><dd>{formatOu(speed)} km/s</dd></>}
         {object.render_mode === 'station' && object.occupied !== undefined && (
-          <><dt>Dock</dt><dd>{object.occupied ? 'Occupied' : 'Available'}</dd></>
+          <>
+            <dt>Dock</dt>
+            <dd>{object.occupied ? 'Occupied' : 'Available'}</dd>
+          </>
         )}
-      </dl>
-      <dl className="orbital-coordinates" aria-label="Position">
-        {(['x', 'y', 'z'] as const).map((axis) => (
-          <div key={axis}>
-            <dt>{axis}</dt>
-            <dd>{object[`position_${axis}`].toFixed(1)}</dd>
-          </div>
-        ))}
+        <dt>Pos</dt>
+        <dd>
+          {[object.position_x, object.position_y, object.position_z]
+            .map((value) => value.toFixed(0))
+            .join(' / ')}
+        </dd>
       </dl>
     </section>
   );
