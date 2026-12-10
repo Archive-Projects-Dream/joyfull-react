@@ -200,8 +200,7 @@ SUBSYSTEM_DEF(supercruise)
 	if(istype(obj, /datum/orbital_object/shuttle))
 		var/datum/orbital_object/shuttle/shuttle = obj
 		shuttle.velocity.Set(0, 0, 0)
-		shuttle.autopilot_enabled = FALSE
-		shuttle.has_target_position = FALSE
+		// Also drops the autopilot and its course: they point into the old system.
 		shuttle.kill_thrust()
 
 	return TRUE

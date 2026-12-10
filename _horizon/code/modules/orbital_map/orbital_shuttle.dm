@@ -71,7 +71,6 @@
 	/// Free space point the autopilot steers to when there is no object target.
 	var/datum/orbital_vector/target_pos = new()
 	var/has_target_position = FALSE
-	var/autopilot_enabled = FALSE
 	var/autopilot_mode = AUTOPILOT_OFF
 	var/target_object_id = null
 	/// Stand-off distance from the target used by the orbit and hold modes.
@@ -255,7 +254,6 @@
 	data["heading"] = heading
 	data["heading_pitch"] = heading_pitch
 	data["max_speed"] = max_speed
-	data["autopilot_enabled"] = autopilot_enabled
 	data["predicted_path"] = predicted_path
 	data["autopilot_phase"] = autopilot_phase
 	data["primary_body"] = primary_body?.name

@@ -51,7 +51,6 @@ export interface MapObject {
   primary_body?: string | null;
   braking_distance?: number;
   acceleration?: number;
-  autopilot_enabled?: boolean;
   hasPendingTarget?: boolean;
   pendingTargetX?: number;
   pendingTargetY?: number;

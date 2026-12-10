@@ -56,7 +56,6 @@
 	if(!QDELETED(target_station))
 		set_docked_at(target_station)
 		set_position(target_station.position.x, target_station.position.y, target_station.position.z)
-	autopilot_enabled = FALSE
 	has_target_position = FALSE
 	reset_flight_state()
 	return null

@@ -312,6 +312,8 @@
 
 		if("setAutopilotMode")
 			var/mode = text2num(params["mode"])
+			if(!(mode in list(AUTOPILOT_TRAVEL, AUTOPILOT_ORBIT, AUTOPILOT_HOLD)))
+				return FALSE
 			var/orbit_radius = text2num(params["orbitRadius"]) || 150
 
 			if(controlled_shuttle.has_pending_target && controlled_shuttle.target_object_id)
