@@ -415,3 +415,110 @@
   opacity: 0.45;
   cursor: default;
 }
+
+.orbital-hud-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.orbital-hud-status {
+  &.is-green {
+    border-color: rgba(143, 224, 168, 0.55);
+    color: #9be8b1;
+  }
+
+  &.is-cyan {
+    border-color: rgba(125, 211, 236, 0.55);
+    color: #8fd8ee;
+  }
+
+  &.is-red {
+    border-color: rgba(255, 138, 122, 0.6);
+    color: #ff9a8a;
+  }
+}
+
+.orbital-hud-readout {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  color: var(--hud-muted);
+  font-size: 10px;
+  white-space: nowrap;
+  text-shadow: 0 0 4px #000;
+
+  div {
+    display: flex;
+    gap: 5px;
+  }
+
+  dt {
+    opacity: 0.75;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--hud-text);
+    font-variant-numeric: tabular-nums;
+
+    &.is-red {
+      color: #ff9a8a;
+    }
+  }
+}
+
+.orbital-assists {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.orbital-assist-group {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.orbital-assist-label {
+  color: var(--hud-muted);
+  font-size: 10px;
+  cursor: help;
+}
+
+.orbital-assist-options {
+  display: flex;
+  gap: 3px;
+
+  button {
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    padding: 0;
+    border: 1px solid var(--hud-line);
+    background: #1e323f;
+    color: var(--hud-text);
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--hud-accent);
+      color: var(--hud-accent);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--hud-accent);
+      outline-offset: 1px;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--hud-accent);
+      background: #3b3426;
+      color: #ffda85;
+    }
+  }
+}

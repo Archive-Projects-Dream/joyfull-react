@@ -45,6 +45,8 @@ export interface ThreeOrbitalSceneProps {
   pendingTargetZ: number | null;
   hasPendingTarget: boolean;
   autopilotEnabled: boolean;
+  // Distance to a full stop in ou; INFINITY (1e31) when the engines cannot brake.
+  brakingDistance?: number;
   onRotate: (yaw: number, pitch: number) => void;
   onZoom: (factor: number) => void;
   onMapClick: (
@@ -629,6 +631,45 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     );
     scene.add(predictedLine);
 
+    // Braking marker: where the ship would come to rest if it started a full
+    // burn against its velocity right now.
+    const brakeMarker = new THREE.Group();
+    const brakeRing = new THREE.Mesh(
+      new THREE.TorusGeometry(5, 0.4, 8, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0xf0c47e,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false,
+      }),
+    );
+    brakeMarker.add(brakeRing);
+    const brakeLinePositions = new Float32Array(6);
+    const brakeLineGeometry = new THREE.BufferGeometry();
+    brakeLineGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(brakeLinePositions, 3),
+    );
+    const brakeLine = new THREE.Line(
+      brakeLineGeometry,
+      new THREE.LineDashedMaterial({
+        color: 0xf0c47e,
+        transparent: true,
+        opacity: 0.5,
+        dashSize: 4,
+        gapSize: 4,
+        depthWrite: false,
+      }),
+    );
+    // The line is rewritten every frame, so the bounding sphere from the first
+    // (empty) frame would cull it.
+    brakeLine.frustumCulled = false;
+    brakeMarker.add(brakeLine);
+    brakeMarker.visible = false;
+    scene.add(brakeMarker);
+    const brakeDirection = new THREE.Vector3();
+    const zAxis = new THREE.Vector3(0, 0, 1);
+
     let animationFrame = 0;
     let lastFrameTime = performance.now();
     let lastUpdateIndex = -1;
@@ -858,6 +899,36 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
 
       for (const entry of entries.values()) {
         entry.group.position.lerp(entry.targetPosition, movementBlend);
+      }
+
+      const shipEntry = data.ourObject ? entries.get(data.ourObject.id) : undefined;
+      const shipSpeed = Math.hypot(data.shuttleVelX, data.shuttleVelY, data.shuttleVelZ);
+      const brakeDistance = data.brakingDistance;
+      // No marker while docked, at rest or when the engines cannot brake (the
+      // DM reports INFINITY, 1e31, as the braking distance then).
+      if (
+        shipEntry &&
+        shipSpeed > 0.5 &&
+        typeof brakeDistance === 'number' &&
+        brakeDistance > 1 &&
+        brakeDistance < 1e9
+      ) {
+        brakeDirection
+          .copy(byondToThree(data.shuttleVelX, data.shuttleVelY, data.shuttleVelZ))
+          .normalize();
+        brakeMarker.position
+          .copy(shipEntry.group.position)
+          .addScaledVector(brakeDirection, brakeDistance);
+        brakeRing.quaternion.setFromUnitVectors(zAxis, brakeDirection);
+        // The line runs from the marker back to the ship, in marker space.
+        brakeLinePositions[3] = -brakeDirection.x * brakeDistance;
+        brakeLinePositions[4] = -brakeDirection.y * brakeDistance;
+        brakeLinePositions[5] = -brakeDirection.z * brakeDistance;
+        brakeLineGeometry.attributes.position.needsUpdate = true;
+        brakeLine.computeLineDistances();
+        brakeMarker.visible = true;
+      } else {
+        brakeMarker.visible = false;
       }
 
       const cameraYaw = THREE.MathUtils.degToRad(data.cameraYaw);

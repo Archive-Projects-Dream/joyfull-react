@@ -14,7 +14,10 @@ import { NearbyContacts } from './screens/NearbyContacts';
 import { JumpDrivePanel } from './screens/JumpDrivePanel';
 import { EnginePanel } from './screens/EnginePanel';
 import { EngineMiniGraph } from './screens/EngineMiniGraph';
+import { FlightAssists } from './screens/FlightAssists';
+import { FlightReadout } from './screens/FlightReadout';
 import { objectRange, OrbitalObjectDetails } from './screens/OrbitalObjectDetails';
+import { describeFlightState } from './flight';
 import { useShuttleControls } from './ShuttleControls';
 import type { SupercruiseMapData } from './types';
 import '../../styles/OrbitalMap.scss';
@@ -66,6 +69,12 @@ export const SupercruiseMap = () => {
     targetObjectId = null,
     engineInfo = [],
     estThrust = 0,
+    autopilotPhase = 'idle',
+    brakingDistance = 0,
+    currentAcceleration = 0,
+    primaryBodyName = null,
+    sasMode,
+    rcsMode,
   } = data;
 
   const [selectedJumpDestination, setSelectedJumpDestination] = useState<string | null>(null);
@@ -93,6 +102,8 @@ export const SupercruiseMap = () => {
 
   const selectedObject = map_objects.find((object) => object.id === selectedObjectId);
   const range = selectedObject && ourObject ? objectRange(ourObject, selectedObject) : undefined;
+  const canMatchVelocity = !!linkedToShuttle && !isDocked && !!selectedObject &&
+    selectedObject.id !== ourObject?.id;
   const canDock = selectedObject?.render_mode === 'station' &&
     !selectedObject.occupied && range !== undefined && range <= (selectedObject.docking_range ?? 20);
 
@@ -168,13 +179,20 @@ export const SupercruiseMap = () => {
 
   if (useThreeScene) {
     const panel = hudPanels.find(({ id }) => id === activePanel);
-    const flightState = isDocked ? 'Docked' : hasPendingTarget ? 'Course pending' : autopilotEnabled ? 'Autopilot engaged' : '';
+    const flightState = describeFlightState({
+      isDocked: !!isDocked,
+      autopilotEnabled: !!autopilotEnabled,
+      hasPendingTarget: !!hasPendingTarget,
+      phase: autopilotPhase,
+      thrust: shuttleThrust,
+    });
     return (
       <Window width={1100} height={750} theme="Orbital_Map">
         <Window.Content>
           <div className="orbital-layout-3d">
             <ThreeOrbitalScene
               {...mapProps}
+              brakingDistance={brakingDistance}
               selectedObjectId={selectedObjectId}
               hoveredObjectId={hoveredContactId}
               onObjectSelect={setSelectedObjectId}
@@ -187,7 +205,21 @@ export const SupercruiseMap = () => {
             />
             <header className="orbital-hud-header">
               <span>Horizon / Orbital navigation</span>
-              <div className="orbital-hud-status" role="status">{actionError || flightState}</div>
+              <div className="orbital-hud-center">
+                <div
+                  className={`orbital-hud-status ${actionError ? 'is-red' : flightState.tone}`}
+                  role="status"
+                >
+                  {actionError || flightState.label}
+                </div>
+                {!!linkedToShuttle && !isDocked && (
+                  <FlightReadout
+                    brakingDistance={brakingDistance}
+                    brakeAcceleration={currentAcceleration}
+                    primaryBodyName={primaryBodyName}
+                  />
+                )}
+              </div>
               <div className="orbital-hud-view">
                 <span>{currentSystemName === 'Unknown' ? 'Local space' : currentSystemName}</span>
                 <button type="button" aria-label="Zoom out" onClick={() => handleZoom(0.7)}>−</button>
@@ -223,6 +255,7 @@ export const SupercruiseMap = () => {
                         <dt>Position</dt><dd>{ourPos.map((value) => value.toFixed(0)).join(' / ')}</dd>
                       </dl>
                       {flightControls}
+                      <FlightAssists act={act} sasMode={sasMode} rcsMode={rcsMode} />
                     </>
                   )
                 )}
@@ -261,6 +294,12 @@ export const SupercruiseMap = () => {
                 }
               }}>Course</button>
               <button type="button" title="Brake to a full stop" disabled={!linkedToShuttle || isDocked} onClick={() => act('full_stop')}>Stop</button>
+              <button
+                type="button"
+                title="Burn until the selected contact's velocity is matched"
+                disabled={!canMatchVelocity}
+                onClick={() => selectedObject && act('match_velocity', { objectId: selectedObject.id })}
+              >Match</button>
               <button type="button" disabled={!linkedToShuttle || (!isDocked && !canDock)} onClick={() => {
                 if (isDocked) act('undock');
                 else if (canDock && selectedObject) act('dock', { stationId: selectedObject.id });
