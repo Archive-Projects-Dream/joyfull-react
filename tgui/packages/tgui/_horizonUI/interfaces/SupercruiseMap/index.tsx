@@ -15,7 +15,9 @@ import { JumpDrivePanel } from './screens/JumpDrivePanel';
 import { EnginePanel } from './screens/EnginePanel';
 import { EngineMiniGraph } from './screens/EngineMiniGraph';
 import { FlightAssists } from './screens/FlightAssists';
+import { FlightCommands } from './screens/FlightCommands';
 import { FlightReadout } from './screens/FlightReadout';
+import { VesselReadout } from './screens/VesselReadout';
 import { objectRange, OrbitalObjectDetails } from './screens/OrbitalObjectDetails';
 import { describeFlightState } from './flight';
 import { useShuttleControls } from './ShuttleControls';
@@ -188,6 +190,23 @@ export const SupercruiseMap = () => {
 
   if (useThreeScene) {
     const panel = hudPanels.find(({ id }) => id === activePanel);
+    const canFly = linkedToShuttle && !isDocked;
+    const matchVelocity = canMatchVelocity && selectedObject
+      ? () => act('match_velocity', { objectId: selectedObject.id })
+      : undefined;
+    const plotCourse = () => {
+      setActivePanel('navigation');
+      if (selectedObject && !hasPendingTarget) {
+        handleMapClick(
+          selectedObject.position_x, selectedObject.position_y, 'right',
+          false, selectedObject.id, selectedObject.position_z,
+        );
+      }
+    };
+    const toggleDock = () => {
+      if (isDocked) act('undock');
+      else if (canDock && selectedObject) act('dock', { stationId: selectedObject.id });
+    };
     const flightState = describeFlightState({
       isDocked: !!isDocked,
       autopilotEnabled: !!autopilotEnabled,
@@ -267,22 +286,29 @@ export const SupercruiseMap = () => {
                 {activePanel === 'vessel' && (
                   !linkedToShuttle ? <p className="orbital-hud-note">No shuttle linked.</p> : (
                     <>
-                      <h3>{shuttleName}</h3>
-                      <div className="orbital-stat-tiles">
-                        <div className="orbital-stat">
-                          <b>{Math.hypot(shuttleVelX, shuttleVelY, shuttleVelZ).toFixed(1)}</b>
-                          <i>Speed km/s</i>
-                        </div>
-                        <div className="orbital-stat">
-                          <b>{shuttleHeading.toFixed(0)}°</b>
-                          <i>Heading</i>
-                        </div>
-                      </div>
+                      <VesselReadout
+                        name={shuttleName}
+                        speed={Math.hypot(shuttleVelX, shuttleVelY, shuttleVelZ)}
+                        brakingDistance={data.brakingDistance}
+                        acceleration={data.currentAcceleration}
+                      />
+                      <details className="orbital-assist-panel" open>
+                        <summary>Flight assist</summary>
+                        <FlightAssists act={act} sasMode={sasMode} rcsMode={rcsMode} />
+                        <button
+                          type="button"
+                          className="orbital-match-velocity"
+                          disabled={!matchVelocity}
+                          onClick={matchVelocity}
+                        >
+                          Match velocity
+                        </button>
+                      </details>
                       <dl className="orbital-hud-data">
+                        <dt>Heading</dt><dd>{shuttleHeading.toFixed(0)}°</dd>
                         <dt>Position</dt><dd>{ourPos.map((value) => value.toFixed(0)).join(' / ')}</dd>
                       </dl>
                       {flightControls}
-                      <FlightAssists act={act} sasMode={sasMode} rcsMode={rcsMode} />
                     </>
                   )
                 )}
@@ -313,25 +339,13 @@ export const SupercruiseMap = () => {
                 </button>
               ))}
             </nav>
-            <div className="orbital-hud-toolbar orbital-hud-actions" role="group" aria-label="Flight commands">
-              <button type="button" disabled={!linkedToShuttle || isDocked} onClick={() => {
-                setActivePanel('navigation');
-                if (selectedObject && !hasPendingTarget) {
-                  handleMapClick(selectedObject.position_x, selectedObject.position_y, 'right', false, selectedObject.id, selectedObject.position_z);
-                }
-              }}>Course</button>
-              <button type="button" className="is-danger" title="Brake to a full stop" disabled={!linkedToShuttle || isDocked} onClick={() => act('full_stop')}>Stop</button>
-              <button
-                type="button"
-                title="Burn until the selected contact's velocity is matched"
-                disabled={!canMatchVelocity}
-                onClick={() => selectedObject && act('match_velocity', { objectId: selectedObject.id })}
-              >Match</button>
-              <button type="button" disabled={!linkedToShuttle || (!isDocked && !canDock)} onClick={() => {
-                if (isDocked) act('undock');
-                else if (canDock && selectedObject) act('dock', { stationId: selectedObject.id });
-              }}>{isDocked ? 'Undock' : 'Dock'}</button>
-            </div>
+            <FlightCommands
+              docked={!!isDocked}
+              onCourse={canFly ? plotCourse : undefined}
+              onStop={canFly ? () => act('full_stop') : undefined}
+              onMatch={matchVelocity}
+              onDock={linkedToShuttle && (isDocked || canDock) ? toggleDock : undefined}
+            />
           </div>
         </Window.Content>
       </Window>
