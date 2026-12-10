@@ -1,0 +1,122 @@
+import * as THREE from 'three';
+import type { MapObject } from '../types';
+
+const TEXTURE_WIDTH = 192;
+const TEXTURE_HEIGHT = 96;
+
+export function makePlanetGeometry() {
+  return new THREE.SphereGeometry(1, 24, 16);
+}
+
+function hashSurfaceKey(key: string) {
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+  }
+  return hash;
+}
+
+function sampleLattice(x: number, y: number, z: number, seed: number) {
+  const hash = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177) ^ seed;
+  const mixed = Math.imul(hash ^ (hash >>> 13), 1274126177);
+  return ((mixed ^ (mixed >>> 16)) >>> 0) / 4294967295;
+}
+
+function surfaceNoise(x: number, y: number, z: number, seed: number) {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const iz = Math.floor(z);
+  const smooth = (fraction: number) => fraction * fraction * (3 - 2 * fraction);
+  const sx = smooth(x - ix);
+  const sy = smooth(y - iy);
+  const sz = smooth(z - iz);
+  const sample = (dy: number, dz: number) => THREE.MathUtils.lerp(
+    sampleLattice(ix, iy + dy, iz + dz, seed),
+    sampleLattice(ix + 1, iy + dy, iz + dz, seed),
+    sx,
+  );
+  return THREE.MathUtils.lerp(
+    THREE.MathUtils.lerp(sample(0, 0), sample(1, 0), sy),
+    THREE.MathUtils.lerp(sample(0, 1), sample(1, 1), sy),
+    sz,
+  );
+}
+
+function makeSurfaceTexture(key: string, color: THREE.Color) {
+  const seed = hashSurfaceKey(key);
+  const pixels = new Uint8Array(TEXTURE_WIDTH * TEXTURE_HEIGHT * 4);
+  const deep = color.clone().multiplyScalar(0.35);
+  const pale = color.clone().lerp(new THREE.Color('#eee1ce'), 0.42);
+  const tint = new THREE.Color();
+  const rgb = { r: 0, g: 0, b: 0 };
+
+  // Sample a continuous field on a sphere so the texture wraps at the meridian.
+  for (let row = 0; row < TEXTURE_HEIGHT; row++) {
+    const latitude = Math.PI * ((row + 0.5) / TEXTURE_HEIGHT - 0.5);
+    const horizontal = Math.cos(latitude);
+    const y = Math.sin(latitude);
+    for (let column = 0; column < TEXTURE_WIDTH; column++) {
+      const longitude = 2 * Math.PI * (column + 0.5) / TEXTURE_WIDTH;
+      const x = horizontal * Math.cos(longitude);
+      const z = horizontal * Math.sin(longitude);
+      const broad = surfaceNoise(x * 3.2, y * 3.2, z * 3.2, seed);
+      const local = surfaceNoise(x * 8, y * 8, z * 8, seed ^ 1013);
+      const grain = surfaceNoise(x * 24, y * 24, z * 24, seed ^ 2719);
+      const relief = (0.72 * broad + 0.21 * local + 0.07 * grain - 0.5) * 1.65 + 0.5;
+      const strength = THREE.MathUtils.clamp(relief, 0, 1);
+      if (strength < 0.5) {
+        tint.copy(deep).lerp(color, strength * 2);
+      } else {
+        tint.copy(color).lerp(pale, (strength - 0.5) * 2);
+      }
+      tint.getRGB(rgb, THREE.SRGBColorSpace);
+      const offset = (row * TEXTURE_WIDTH + column) * 4;
+      pixels[offset] = Math.round(rgb.r * 255);
+      pixels[offset + 1] = Math.round(rgb.g * 255);
+      pixels[offset + 2] = Math.round(rgb.b * 255);
+      pixels[offset + 3] = 255;
+    }
+  }
+
+  const texture = new THREE.DataTexture(pixels, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export function makeOrbitalPlanet(
+  object: MapObject,
+  radius: number,
+  color: THREE.Color,
+  geometry: THREE.SphereGeometry,
+) {
+  const key = `${object.system_id ?? ''}/${object.name || object.id}`;
+  const map = makeSurfaceTexture(key, color);
+  const lightDirection = new THREE.Vector3(-0.5, 0.8, 0.5).normalize();
+  const material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+
+  // Light the facets from the planet's orbit centre without changing the scene lights.
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.planetLight = { value: lightDirection };
+    shader.vertexShader = 'varying vec3 planetViewPosition;\n' + shader.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\nplanetViewPosition = mvPosition.xyz;',
+    );
+    shader.fragmentShader = (
+      'uniform vec3 planetLight;\nvarying vec3 planetViewPosition;\n' + shader.fragmentShader
+    ).replace('#include <map_fragment>', /* glsl */ `
+      #include <map_fragment>
+      vec3 facetNormal = normalize(cross(dFdx(planetViewPosition), dFdy(planetViewPosition)));
+      float day = smoothstep(-0.14, 0.9, dot(facetNormal, planetLight));
+      diffuseColor.rgb *= mix(vec3(0.19, 0.22, 0.31), vec3(1.05, 0.99, 0.92), day);
+    `);
+  };
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.scale.setScalar(radius);
+  return { mesh, lightDirection };
+}

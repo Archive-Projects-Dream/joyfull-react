@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import corvetteModelUrl from '../../../../../../../_horizon/assets/orbital/horizon_corvette.glb';
 import { drawSphereCompass } from './CanvasHUD';
-import { makePlanetSprite, makeStarSprites } from './OrbitalBodySprites';
+import { makeStarSprites } from './OrbitalBodySprites';
+import { makeOrbitalPlanet, makePlanetGeometry } from './OrbitalPlanet';
+import { loadStationTemplate, makeStationFallback } from './OrbitalStation';
 import type { MapObject } from '../types';
 
 type WorldPoint = { x: number; y: number; z: number };
@@ -84,7 +86,8 @@ type OrbitalEntry = {
   selectedRing: THREE.Mesh;
   label: THREE.Sprite;
   labelRadius: number;
-  planet?: ReturnType<typeof makePlanetSprite>;
+  planet?: ReturnType<typeof makeOrbitalPlanet>;
+  orbitCenterId?: string;
   contactMarker?: THREE.Sprite;
   flame?: THREE.Mesh;
   modelRoot?: THREE.Group;
@@ -238,42 +241,6 @@ const makeShipModel = (color: THREE.Color) => {
   return { group, flame };
 };
 
-const makeStationModel = (color: THREE.Color) => {
-  const group = new THREE.Group();
-  const metal = new THREE.MeshStandardMaterial({
-    color,
-    metalness: 0.8,
-    roughness: 0.35,
-  });
-  const dark = new THREE.MeshStandardMaterial({
-    color: 0x1a2e43,
-    metalness: 0.65,
-    roughness: 0.45,
-  });
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 15, 12), metal);
-  core.rotation.x = Math.PI / 2;
-  group.add(core);
-  const ringMaterial = new THREE.MeshStandardMaterial({
-    color: 0x477b98,
-    metalness: 0.75,
-    roughness: 0.26,
-    emissive: 0x123b53,
-    emissiveIntensity: 0.3,
-  });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(11, 1.15, 8, 48), ringMaterial);
-  ring.rotation.x = Math.PI / 2;
-  group.add(ring);
-  const innerRing = new THREE.Mesh(new THREE.TorusGeometry(5, 0.65, 8, 32), dark);
-  innerRing.rotation.x = Math.PI / 2;
-  group.add(innerRing);
-  for (let i = 0; i < 4; i++) {
-    const spoke = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 10), metal);
-    spoke.rotation.y = (i * Math.PI) / 2;
-    group.add(spoke);
-  }
-  return group;
-};
-
 let shuttleTemplatePromise: Promise<THREE.Group> | null = null;
 
 const loadShuttleTemplate = () => {
@@ -287,12 +254,13 @@ const loadShuttleTemplate = () => {
   return shuttleTemplatePromise;
 };
 
-const makeObjectModel = (object: MapObject) => {
+const makeObjectModel = (object: MapObject, planetGeometry: THREE.SphereGeometry) => {
   const color = new THREE.Color(object.supercruise_color || fallbackColor(object.render_mode));
   const group = new THREE.Group();
   let flame: THREE.Mesh | undefined;
   let modelRoot: THREE.Group | undefined;
-  let planet: ReturnType<typeof makePlanetSprite> | undefined;
+  let stationRoot: THREE.Group | undefined;
+  let planet: ReturnType<typeof makeOrbitalPlanet> | undefined;
   let radius = Math.max(object.radius || 5, 2);
 
   if (object.render_mode === 'star' || object.render_mode === 'sun') {
@@ -304,12 +272,14 @@ const makeObjectModel = (object: MapObject) => {
     light.position.set(0, 0, 0);
     group.add(light);
   } else if (object.render_mode === 'planet') {
-    planet = makePlanetSprite(radius, color);
-    planet.sprite.userData.orbitalId = object.id;
-    group.add(planet.sprite);
+    planet = makeOrbitalPlanet(object, radius, color, planetGeometry);
+    group.add(planet.mesh);
   } else if (object.render_mode === 'station') {
-    group.add(makeStationModel(color));
-    radius = Math.max(radius, 12);
+    radius = Math.max(radius, object.station_visual_radius || 12);
+    stationRoot = new THREE.Group();
+    stationRoot.scale.setScalar(radius);
+    stationRoot.add(makeStationFallback(color));
+    group.add(stationRoot);
   } else if (object.render_mode === 'shuttle') {
     const ship = makeShipModel(color);
     modelRoot = ship.group;
@@ -332,8 +302,11 @@ const makeObjectModel = (object: MapObject) => {
     group.add(marker);
   }
 
+  const isStation = object.render_mode === 'station';
+  const ringRadius = radius * (isStation ? 1.14 : 1.55);
+  const ringWidth = isStation ? 0.55 : Math.max(radius * 0.035, 0.35);
   const selectedRing = new THREE.Mesh(
-    new THREE.TorusGeometry(radius * 1.55, Math.max(radius * 0.035, 0.35), 8, 64),
+    new THREE.TorusGeometry(ringRadius, ringWidth, 8, 64),
     new THREE.MeshBasicMaterial({
       color: 0x71e5ff,
       transparent: true,
@@ -360,7 +333,7 @@ const makeObjectModel = (object: MapObject) => {
   });
 
   const labelRadius = modelRoot ? SHIP_DISPLAY_LENGTH * group.scale.x / 2 : radius;
-  return { group, selectedRing, label, labelRadius, planet, contactMarker, flame, modelRoot };
+  return { group, selectedRing, label, labelRadius, planet, contactMarker, flame, modelRoot, stationRoot };
 };
 
 const makeOrbit = (object: MapObject) => {
@@ -391,10 +364,10 @@ const makeOrbit = (object: MapObject) => {
   return new THREE.Line(geometry, material);
 };
 
-const disposeObject = (object: THREE.Object3D) => {
+const disposeObject = (object: THREE.Object3D, sharedGeometry?: THREE.BufferGeometry) => {
   object.traverse((child) => {
     const mesh = child as THREE.Mesh;
-    if (mesh.geometry) {
+    if (mesh.geometry && mesh.geometry !== sharedGeometry) {
       mesh.geometry.dispose();
     }
     const material = mesh.material;
@@ -410,6 +383,19 @@ const disposeObject = (object: THREE.Object3D) => {
     }
   });
 };
+
+function cloneOrbitalModel(template: THREE.Group, id: string) {
+  const model = template.clone(true);
+  model.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    child.geometry = child.geometry.clone();
+    child.material = Array.isArray(child.material)
+      ? child.material.map((material) => material.clone())
+      : child.material.clone();
+    child.userData.orbitalId = id;
+  });
+  return model;
+}
 
 export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -471,6 +457,7 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(SPACE_COLOR);
     scene.fog = new THREE.FogExp2(SPACE_COLOR, 0.00013);
+    const planetGeometry = makePlanetGeometry();
 
     const camera = new THREE.PerspectiveCamera(
       48,
@@ -547,18 +534,7 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
 
       const oldRoot = entry.modelRoot;
       const modelRoot = new THREE.Group();
-      const model = loadedShuttleTemplate.clone(true);
-      model.traverse((child) => {
-        if (child instanceof THREE.Mesh) {
-          child.geometry = child.geometry.clone();
-          if (Array.isArray(child.material)) {
-            child.material = child.material.map((material) => material.clone());
-          } else {
-            child.material = child.material.clone();
-          }
-          child.userData.orbitalId = entry.id;
-        }
-      });
+      const model = cloneOrbitalModel(loadedShuttleTemplate, entry.id);
 
       const bounds = new THREE.Box3().setFromObject(model);
       const size = bounds.getSize(new THREE.Vector3());
@@ -607,7 +583,6 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     const targetFocus = new THREE.Vector3();
     const cameraSpace = new THREE.Vector3();
     const screenPosition = new THREE.Vector3();
-    const lightDirection = new THREE.Vector3();
     const fallbackLightDirection = new THREE.Vector3(-0.5, 0.8, 0.5);
     let primaryStar: OrbitalEntry | undefined;
     const yawAxis = new THREE.Vector3(0, 1, 0);
@@ -780,11 +755,11 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
             scene.remove(entry.group);
             if (entry.orbit) scene.remove(entry.orbit);
             if (entry.trail) scene.remove(entry.trail);
-            disposeObject(entry.group);
+            disposeObject(entry.group, planetGeometry);
             if (entry.orbit) disposeObject(entry.orbit);
             if (entry.trail) disposeObject(entry.trail);
           }
-          const model = makeObjectModel(object);
+          const model = makeObjectModel(object, planetGeometry);
           entry = {
             id: object.id,
             type: object.render_mode,
@@ -807,7 +782,23 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
           }
           scene.add(entry.group);
           entries.set(object.id, entry);
+          const stationRoot = model.stationRoot;
+          if (stationRoot) {
+            const stationEntry = entry;
+            loadStationTemplate(object.station_model)
+              .then((template) => {
+                if (sceneDisposed || entries.get(object.id) !== stationEntry) return;
+                disposeObject(stationRoot);
+                stationRoot.clear();
+                stationRoot.add(cloneOrbitalModel(template, object.id));
+              })
+              .catch((error) => {
+                if (sceneDisposed || entries.get(object.id) !== stationEntry) return;
+                console.warn(`Unable to load station model for ${object.name}.`, error);
+              });
+          }
         }
+        entry.orbitCenterId = object.orbit_center_id;
         installShuttleModel(entry);
         entry.targetPosition.copy(
           byondToThree(object.position_x, object.position_y, object.position_z),
@@ -846,7 +837,7 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         scene.remove(entry.group);
         if (entry.orbit) scene.remove(entry.orbit);
         if (entry.trail) scene.remove(entry.trail);
-        disposeObject(entry.group);
+        disposeObject(entry.group, planetGeometry);
         if (entry.orbit) disposeObject(entry.orbit);
         if (entry.trail) disposeObject(entry.trail);
         entries.delete(id);
@@ -993,12 +984,14 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         (entry.selectedRing.material as THREE.MeshBasicMaterial).color.set(selected ? '#ffc66d' : '#71e5ff');
 
         if (entry.planet && visibleDepth) {
-          if (primaryStar) {
-            lightDirection.subVectors(primaryStar.group.position, entry.group.position);
+          const center = (entry.orbitCenterId && entries.get(entry.orbitCenterId)) || primaryStar;
+          const { lightDirection } = entry.planet;
+          if (center && !center.group.position.equals(entry.group.position)) {
+            lightDirection.subVectors(center.group.position, entry.group.position);
           } else {
             lightDirection.copy(fallbackLightDirection);
           }
-          entry.planet.setLight(lightDirection.transformDirection(camera.matrixWorldInverse));
+          lightDirection.transformDirection(camera.matrixWorldInverse);
         }
 
         const { label } = entry;
@@ -1205,7 +1198,8 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       renderer.domElement.removeEventListener('dblclick', handleDoubleClick);
       renderer.domElement.removeEventListener('wheel', handleWheel);
       renderer.domElement.removeEventListener('contextmenu', handleContextMenu);
-      disposeObject(scene);
+      disposeObject(scene, planetGeometry);
+      planetGeometry.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };

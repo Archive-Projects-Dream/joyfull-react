@@ -1,0 +1,17 @@
+"a" = (/turf/closed/wall,/area/ruin/space/has_grav/powered/orbital_service)
+"b" = (/turf/open/floor/iron,/area/ruin/space/has_grav/powered/orbital_service)
+"c" = (/obj/machinery/door/airlock/maintenance,/turf/open/floor/iron,/area/ruin/space/has_grav/powered/orbital_service)
+"d" = (/turf/open/floor/plating,/area/space)
+"e" = (/turf/open/space,/area/space)
+
+(1,1,1) = {"
+aaaaaaaaaaa
+abbbbbbbbba
+abbbbbbbbba
+abbbbbbbbba
+aaaaacaaaaa
+eeeeabaeeee
+eeeeacaeeee
+eedddddddee
+eedddddddee
+"}

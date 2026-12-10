@@ -83,6 +83,8 @@
 	var/obj/docking_port/mobile/shuttle_port = null
 	/// Object the shuttle is docked to. Stations and planets both qualify.
 	var/datum/orbital_object/docked_at = null
+	/// Station whose berth is reserved while its physical docking operation runs.
+	var/datum/orbital_object/station/docking_station = null
 	var/obj/docking_port/stationary/original_dock = null
 	var/is_docking = FALSE
 
@@ -115,6 +117,8 @@
 	var/rcs_mode = RCS_OFF
 
 /datum/orbital_object/shuttle/process(seconds_per_tick)
+	if(is_docking)
+		return
 	if(is_docked())
 		reset_flight_state()
 		return
@@ -207,7 +211,10 @@
 		shuttle_port = null
 	if(docked_at && !QDELETED(docked_at))
 		docked_at.undock_shuttle(src)
+	if(docking_station && docking_station != docked_at && !QDELETED(docking_station))
+		docking_station.undock_shuttle(src)
 	docked_at = null
+	docking_station = null
 	// The parent Destroy() removes us from the spatial grid and still needs position.
 	QDEL_NULL(thrust)
 	QDEL_NULL(pending_target)
@@ -219,6 +226,7 @@
 /datum/orbital_object/shuttle/get_map_data()
 	var/list/data = ..()
 	data["priority"] = 10
+	data["is_docked"] = is_docked() ? TRUE : FALSE
 	data["position_history"] = position_history
 	data["thrust_x"] = thrust.x
 	data["thrust_y"] = thrust.y

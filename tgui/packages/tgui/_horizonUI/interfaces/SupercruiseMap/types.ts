@@ -1,3 +1,5 @@
+export type StationModel = 'horizon' | 'shipyard' | 'fuel' | 'mining' | 'radar' | 'trade';
+
 export interface MapObject {
   id: string;
   name: string;
@@ -14,6 +16,10 @@ export interface MapObject {
   supercruise_color: string;
   system_id?: string;
   docking_range?: number;
+  docking_available?: boolean;
+  station_model?: StationModel;
+  station_visual_radius?: number;
+  is_docked?: boolean;
   occupied?: boolean;
   position_history?: Array<number>;
   predicted_path?: Array<number>;

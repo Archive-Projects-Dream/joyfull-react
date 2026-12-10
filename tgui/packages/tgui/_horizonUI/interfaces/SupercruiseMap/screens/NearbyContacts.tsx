@@ -211,6 +211,8 @@ export const NearbyContacts = (props) => {
           processedObjects.map((obj) => {
             const info = getContactInfo(obj.render_mode);
             const isStation = obj.render_mode === 'station';
+            const outOfDockingRange = obj.distance > (obj.docking_range ?? 20);
+            const berthUnavailable = obj.docking_available != null && !obj.docking_available;
 
             return (
               <div
@@ -240,11 +242,11 @@ export const NearbyContacts = (props) => {
                       fontSize="0.65em"
                       color="transparent"
                       icon="anchor"
-                      disabled={obj.occupied || obj.distance > 20}
+                      disabled={obj.occupied || berthUnavailable || outOfDockingRange}
                       onClick={() => act('dock', { stationId: obj.id })}
                       style={{ border: '1px solid #4488ff', color: '#4488ff', borderRadius: '0px', padding: '0 4px', height: '16px', lineHeight: '14px' }}
                     >
-                      {obj.occupied ? 'LOCKED' : obj.distance > 20 ? 'FAR' : 'DOCK'}
+                      {obj.occupied || berthUnavailable ? 'LOCKED' : outOfDockingRange ? 'FAR' : 'DOCK'}
                     </Button>
                   )}
                 </div>

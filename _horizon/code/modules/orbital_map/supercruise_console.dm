@@ -17,6 +17,8 @@
 	circuit = /obj/item/circuitboard/computer/supercruise_flight
 
 	var/datum/orbital_object/shuttle/controlled_shuttle
+	/// Physical mobile port, retained when the template is linked before orbital setup.
+	var/obj/docking_port/mobile/flight_port
 	var/last_action_error = ""
 	/// Links us to a shuttle raised around the console after it was built, see on_loc_added_to_shuttle().
 	var/static/list/connections = list(COMSIG_TURF_ADDED_TO_SHUTTLE = PROC_REF(on_loc_added_to_shuttle))
@@ -40,8 +42,9 @@
 	if(!port)
 		return FALSE
 
+	flight_port = port
 	controlled_shuttle = SSsupercruise.register_shuttle_port(port)
-	return !!controlled_shuttle
+	return TRUE
 
 /obj/machinery/computer/shuttle_flight/Destroy()
 	SStgui.close_uis(src)
@@ -64,7 +67,9 @@
 	return GLOB.default_state
 
 /obj/machinery/computer/shuttle_flight/ui_data(mob/user)
-	var/list/data = SSsupercruise.get_orbital_map_data(controlled_shuttle?.star_system?.system_id)
+	if(QDELETED(controlled_shuttle))
+		controlled_shuttle = SSsupercruise.register_shuttle_port(flight_port)
+	var/list/data = SSsupercruise.get_orbital_map_data(controlled_shuttle?.star_system?.system_id, controlled_shuttle?.shuttle_port)
 	data += get_flight_data()
 	data["engineInfo"] = get_engine_data()
 	data["estThrust"] = controlled_shuttle ? controlled_shuttle.get_engine_thrust()[1] : 0
@@ -106,9 +111,6 @@
 	data["autopilotEnabled"] = shuttle.autopilot_mode > 0
 	data["autopilotMode"] = shuttle.autopilot_mode
 	data["targetObjectId"] = shuttle.target_object_id
-	// Flight telemetry. The map needs these to draw a readable navigation
-	// overlay: where the ship is heading with no further input, how far it
-	// needs to brake, and which body currently owns its trajectory.
 	data["autopilotPhase"] = shuttle.autopilot_phase
 	data["predictedPath"] = shuttle.predicted_path
 	data["brakingDistance"] = round(shuttle.get_stopping_distance(shuttle.velocity.Length()), 0.1)
@@ -116,8 +118,6 @@
 	data["primaryBodyName"] = shuttle.primary_body?.name
 	data["primaryBodyId"] = shuttle.primary_body?.unique_id
 	data["speed"] = round(shuttle.velocity.Length(), 0.1)
-	// Flight assist state, so the console can show which SAS and RCS mode is
-	// active. full_stop and match_velocity switch them behind the pilot's back.
 	data["sasMode"] = shuttle.sas_mode
 	data["rcsMode"] = shuttle.rcs_mode
 
@@ -138,18 +138,19 @@
 			"id" = station.unique_id,
 			"name" = station.name,
 			"distance" = round(shuttle.position.DistanceTo(station.position), 0.1),
-			"occupied" = station.occupied
+			"occupied" = station.is_occupied()
 		))
 	data["nearbyStations"] = nearby_stations
 
 	var/list/nearby_objects = list()
 	for(var/datum/orbital_object/orbital_object in shuttle.get_nearby_objects(30))
+		var/datum/orbital_object/station/station = orbital_object
 		nearby_objects += list(list(
 			"id" = orbital_object.unique_id,
 			"name" = orbital_object.name,
 			"distance" = round(shuttle.position.DistanceTo(orbital_object.position), 0.1),
 			"type" = orbital_object.render_mode,
-			"occupied" = istype(orbital_object, /datum/orbital_object/station) ? orbital_object:occupied : FALSE
+			"occupied" = istype(station) && station.is_occupied()
 		))
 	data["nearbyObjects"] = nearby_objects
 
@@ -164,8 +165,6 @@
 		data["targetZ"] = shuttle.target_pos.z
 
 	if(shuttle.has_pending_target)
-		// Follow a live object target so the marker tracks the moving body,
-		// matching what shuttle.get_map_data() reports.
 		var/datum/orbital_object/pending_object = shuttle.target_object_id ? SSsupercruise.find_object(shuttle.target_object_id, shuttle.star_system) : null
 		if(pending_object)
 			data["pendingTargetX"] = pending_object.position.x
@@ -234,6 +233,10 @@
 		"toggle_rotate_left", "toggle_rotate_right",
 		"toggle_rotate_pitch_up", "toggle_rotate_pitch_down"
 	)
+
+	if(controlled_shuttle.is_docking && ((action in flight_actions) || action == "dock" || action == "undock"))
+		last_action_error = "Docking operation in progress"
+		return FALSE
 
 	if(controlled_shuttle.is_docked() && (action in flight_actions))
 		last_action_error = "Cannot perform flight actions while docked"

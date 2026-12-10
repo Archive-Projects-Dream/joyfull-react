@@ -9,10 +9,20 @@
 /datum/controller/subsystem/supercruise
 	/// One orbital shuttle per physical mobile docking port.
 	var/list/datum/orbital_object/shuttle/orbital_shuttles_by_port = list()
+	/// Consoles in loaded templates request a link before the mobile port reaches its final berth.
+	var/list/obj/docking_port/mobile/pending_shuttle_ports = list()
 
 /datum/controller/subsystem/supercruise/proc/register_shuttle_port(obj/docking_port/mobile/port)
 	if(!istype(port) || QDELETED(port))
 		return null
+	if(!stations_ready || port == SSshuttle.preview_shuttle || !(port in SSshuttle.mobile_docking_ports))
+		if(!(port in pending_shuttle_ports))
+			pending_shuttle_ports += port
+			RegisterSignal(port, COMSIG_QDELETING, PROC_REF(on_pending_shuttle_deleted))
+		return null
+	if(port in pending_shuttle_ports)
+		pending_shuttle_ports -= port
+		UnregisterSignal(port, COMSIG_QDELETING)
 
 	var/datum/orbital_object/shuttle/registered_shuttle = orbital_shuttles_by_port[port]
 	if(istype(registered_shuttle) && !QDELETED(registered_shuttle) && registered_shuttle.shuttle_port == port)
@@ -36,38 +46,37 @@
 	if(!spawn_system)
 		return null
 
-	// Use the same world-to-overmap scale as physical docking-port station mapping.
-	var/start_x = port.x * 0.5
-	var/start_y = port.y * 0.5
-	var/start_z = port.z * 0.5
 	var/obj/docking_port/stationary/current_dock = port.get_docked()
-	var/datum/orbital_object/station/docked_station
-
-	// Temporary BYOS spawn docks are deleted after undocking and must not become
-	// permanent orbital stations. Real stationary docks can safely be mapped.
-	if(current_dock && !istype(current_dock, /obj/docking_port/stationary/transit) && !current_dock.delete_after)
-		docked_station = SSsupercruise.find_or_create_station_for_port(current_dock, spawn_system)
-		if(docked_station)
-			spawn_system = docked_station.star_system || spawn_system
-
+	var/datum/orbital_object/berth_host = get_orbital_berth_host(current_dock)
+	if(berth_host)
+		spawn_system = berth_host.star_system
+	var/datum/orbital_vector/host_position = berth_host?.position
+	// Physical x/y/z are allocator coordinates. Unanchored ships start safely clear of the star.
+	var/start_x = host_position ? host_position.x : spawn_system.star_x + 320
+	var/start_y = host_position ? host_position.y : spawn_system.star_y
+	var/start_z = host_position ? host_position.z : spawn_system.star_z
 	var/datum/orbital_object/shuttle/new_shuttle = new(start_x, start_y, start_z, spawn_system)
 	if(!new_shuttle.bind_to_shuttle_port(port))
 		qdel(new_shuttle)
 		return null
 
 	new_shuttle.name = port.name || "Shuttle"
-	if(docked_station)
-		new_shuttle.docked_at = docked_station
-		new_shuttle.original_dock = current_dock
-		new_shuttle.docked_offset.Set(
-			start_x - docked_station.position.x,
-			start_y - docked_station.position.y,
-			start_z - docked_station.position.z
-		)
-		docked_station.occupied = TRUE
+	if(berth_host)
+		new_shuttle.set_docked_at(berth_host)
+		if(!current_dock.delete_after)
+			new_shuttle.original_dock = current_dock
 
 	orbital_shuttles_by_port[port] = new_shuttle
 	return new_shuttle
+
+/// Called once a runtime shuttle template has been moved out of its preview area.
+/datum/controller/subsystem/supercruise/proc/register_placed_shuttle(obj/docking_port/mobile/port)
+	if((port in pending_shuttle_ports) && port.get_docked())
+		register_shuttle_port(port)
+
+/datum/controller/subsystem/supercruise/proc/on_pending_shuttle_deleted(obj/docking_port/mobile/source)
+	SIGNAL_HANDLER
+	pending_shuttle_ports -= source
 
 /datum/controller/subsystem/supercruise/proc/unregister_shuttle_port(obj/docking_port/mobile/port, datum/orbital_object/shuttle/orbital_shuttle)
 	if(orbital_shuttles_by_port[port] == orbital_shuttle)

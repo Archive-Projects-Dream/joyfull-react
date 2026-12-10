@@ -232,6 +232,9 @@ ADMIN_VERB(level_allocator_panel, R_DEBUG, "Level Allocator", "See where virtual
 			var/datum/virtual_level/vlevel = find_virtual_level(id)
 			if(!vlevel)
 				return
+			if(vlevel.get_trait(ZTRAIT_ORBITAL_STATION))
+				to_chat(user, span_warning("Orbital station levels stay loaded for the entire round."))
+				return
 			var/players = count_players_in(list(vlevel), count_players())
 			var/question = "Delete [vlevel.name]?"
 			if(players)

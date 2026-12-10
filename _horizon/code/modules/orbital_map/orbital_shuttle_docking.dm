@@ -24,55 +24,40 @@
 /datum/orbital_object/shuttle/proc/dock_at_station(datum/orbital_object/station/target_station)
 	if(!target_station)
 		return "No target station specified"
-	if(docked_at)
-		return "Already docked at [docked_at.name]"
 	if(is_docking)
 		return "Already docking"
+	if(is_docked())
+		return "Already docked"
 	if(!shuttle_port)
 		return "Shuttle has no docking port"
+	if(!target_station.in_docking_range(src))
+		return "Out of docking range ([target_station.get_docking_range()]km)"
 
-	var/dock_error = target_station.dock_shuttle(src)
-	if(dock_error)
-		return dock_error
+	var/obj/docking_port/stationary/target_dock = target_station.get_available_docking_port(shuttle_port, original_dock)
+	if(!target_dock)
+		return "No free berth fits this shuttle"
 
 	is_docking = TRUE
-	autopilot_enabled = FALSE
-	has_target_position = FALSE
-	velocity.Set(0, 0, 0)
-	kill_thrust()
-
-	// Record the station before the fallible steps. dock_shuttle() already
-	// flagged it occupied; with docked_at set, Destroy() and the failure paths
-	// below release that flag through the same undock path, so the station
-	// cannot get stuck occupied when docking aborts halfway or the shuttle is
-	// deleted mid-dock.
-	set_docked_at(target_station)
-
-	// Prefer the dock the shuttle originally undocked from when it is still free,
-	// then fall back to any free port of the station.
-	var/obj/docking_port/stationary/target_dock = null
-	if(original_dock && !QDELETED(original_dock))
-		var/obj/docking_port/mobile/port_occupant = original_dock.get_docked()
-		if(!port_occupant || port_occupant == shuttle_port)
-			target_dock = original_dock
-	if(!target_dock)
-		target_dock = target_station.get_available_docking_port(shuttle_port)
-
-	if(!target_dock)
-		target_station.undock_shuttle(src)
-		docked_at = null
-		is_docking = FALSE
-		return "No docking port available at station"
+	docking_station = target_station
+	target_station.berth_reservations[target_dock] = src
 
 	var/docking_result = shuttle_port.initiate_docking(target_dock)
+	if(QDELETED(src))
+		return "Shuttle was removed during docking"
+	if(!QDELETED(target_station))
+		target_station.berth_reservations -= target_dock
+	docking_station = null
+	is_docking = FALSE
 	if(docking_result != DOCKING_SUCCESS)
-		target_station.undock_shuttle(src)
-		docked_at = null
-		is_docking = FALSE
 		return "Failed to dock shuttle ([docking_result])"
 
 	original_dock = target_dock
-	is_docking = FALSE
+	if(!QDELETED(target_station))
+		set_docked_at(target_station)
+		set_position(target_station.position.x, target_station.position.y, target_station.position.z)
+	autopilot_enabled = FALSE
+	has_target_position = FALSE
+	reset_flight_state()
 	return null
 
 /**
@@ -85,36 +70,57 @@
 	if(!shuttle_port)
 		return "Shuttle has no docking port"
 
-	if(docked_at)
-		var/datum/orbital_vector/new_pos = docked_at.position.Add(docked_offset)
-		var/undock_error = docked_at.undock_shuttle(src)
-		if(undock_error)
-			return undock_error
-		// set_position keeps the collision grid in sync with the restore.
-		set_position(new_pos.x, new_pos.y, new_pos.z)
-
+	var/datum/orbital_object/departure = docked_at
 	var/obj/docking_port/stationary/current_dock = shuttle_port.get_docked()
-	if(!current_dock)
-		if(docked_at)
-			docked_at = null
+	if(!current_dock || istype(current_dock, /obj/docking_port/stationary/transit))
+		if(!QDELETED(departure))
+			departure.undock_shuttle(src)
+		docked_at = null
 		return "Error: Shuttle not physically docked"
 
-	if(!original_dock)
-		original_dock = current_dock
+	var/datum/orbital_object/physical_host = SSsupercruise.get_orbital_berth_host(current_dock)
+	if(physical_host && physical_host != departure)
+		departure = physical_host
+		docked_offset.Set(0, 0, 0)
 
+	is_docking = TRUE
 	if(!shuttle_port.assigned_transit)
 		var/success = SSshuttle.generate_transit_dock(shuttle_port)
+		if(QDELETED(src))
+			return "Shuttle was removed during undocking"
 		if(!success)
-			docked_at = null
+			is_docking = FALSE
 			return "Error: Failed to generate transit dock"
 
 	var/docking_result = shuttle_port.initiate_docking(shuttle_port.assigned_transit)
+	if(QDELETED(src))
+		return "Shuttle was removed during undocking"
 	if(docking_result != DOCKING_SUCCESS)
-		docked_at = null
+		is_docking = FALSE
 		stack_trace("Failed to move shuttle [shuttle_port.shuttle_id] to transit dock. Error code: [docking_result]")
 		return "Error: Failed to move shuttle to transit ([docking_result])"
 
+	if(!original_dock && !QDELETED(current_dock))
+		if(!current_dock.delete_after)
+			original_dock = current_dock
+	if(!QDELETED(departure))
+		// Leave room for the visible hull on the same side as the approach.
+		var/datum/orbital_vector/direction = docked_offset.Length() > 0.01 ? docked_offset.GetNormalized() : attitude_vector(heading, heading_pitch)
+		var/departure_radius = departure.radius
+		if(istype(departure, /datum/orbital_object/station))
+			var/datum/orbital_object/station/station = departure
+			departure_radius = station.get_visual_radius()
+		var/clearance = departure_radius + radius * 3 + 2
+		var/datum/orbital_vector/new_pos = departure.position.Add(direction.Scale(clearance))
+		set_position(new_pos.x, new_pos.y, new_pos.z)
+		if(departure.star_system && departure.star_system != star_system)
+			departure.star_system.add_object(src)
+		departure.undock_shuttle(src)
 	docked_at = null
+	reset_flight_state()
+	is_docking = FALSE
+	position_history.Cut()
+	predicted_path.Cut()
 	return null
 
 /datum/orbital_object/shuttle/proc/jump_to_system(system_id, mob/user)

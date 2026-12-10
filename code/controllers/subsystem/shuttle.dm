@@ -976,6 +976,9 @@ SUBSYSTEM_DEF(shuttle)
 	existing_shuttle = null
 	selected = null
 	QDEL_NULL(preview_reservation)
+	// [HORIZON-ADD] Orbital station docking: project the ship from its permanent berth after placement.
+	SSsupercruise.register_placed_shuttle(.)
+	// [/HORIZON-ADD]
 
 /**
  * Loads a shuttle template into the transit Z level, usually referred to elsewhere in the code as a shuttle preview.

@@ -104,12 +104,21 @@ export const SupercruiseMap = () => {
   const focusY = linkedToShuttle ? ourPos[1] : 0;
   const focusZ = linkedToShuttle ? ourPos[2] : 0;
 
-  const selectedObject = map_objects.find((object) => object.id === selectedObjectId);
+  const visibleObjects = useThreeScene
+    ? map_objects.filter((object) =>
+        object.render_mode !== 'shuttle' || (!object.is_docked && !(isDocked && object.id === ourObject?.id)),
+      )
+    : map_objects;
+  const selectedObject = visibleObjects.find((object) => object.id === selectedObjectId);
+  useEffect(() => {
+    if (selectedObjectId && !selectedObject) setSelectedObjectId(null);
+  }, [selectedObject, selectedObjectId]);
   const range = selectedObject && ourObject ? objectRange(ourObject, selectedObject) : undefined;
   const canMatchVelocity = !!linkedToShuttle && !isDocked && !!selectedObject &&
     selectedObject.id !== ourObject?.id;
   const canDock = selectedObject?.render_mode === 'station' &&
-    !selectedObject.occupied && range !== undefined && range <= (selectedObject.docking_range ?? 20);
+    !selectedObject.occupied && (selectedObject.docking_available ?? true) &&
+    range !== undefined && range <= (selectedObject.docking_range ?? 20);
 
   const handleMapClick: ThreeOrbitalSceneProps['onMapClick'] = (
     worldX, worldY, clickType, altKey, objectId, clickZ,
@@ -124,7 +133,14 @@ export const SupercruiseMap = () => {
         act('setTargetCoords', { x: worldX, y: worldY, z: clickZ ?? focusZ, altKey, objectId });
         break;
       case 'double':
-        if (objectId) act('dock', { stationId: objectId });
+        if (objectId && (!useThreeScene || visibleObjects.some((object) =>
+          object.id === objectId &&
+          (object.render_mode === 'planet' || (
+            object.render_mode === 'station' && (object.docking_available ?? !object.occupied)
+          )),
+        ))) {
+          act('dock', { stationId: objectId });
+        }
         break;
     }
   };
@@ -220,6 +236,7 @@ export const SupercruiseMap = () => {
           <div className="orbital-layout-3d">
             <ThreeOrbitalScene
               {...mapProps}
+              map_objects={visibleObjects}
               leftPanelRef={leftPanelRef}
               rightPanelRef={rightPanelRef}
               brakingDistance={brakingDistance}
@@ -272,7 +289,7 @@ export const SupercruiseMap = () => {
                 )}
                 {activePanel === 'objects' && (
                   <NearbyContacts
-                    map_objects={map_objects}
+                    map_objects={visibleObjects}
                     ourObject={ourObject}
                     act={act}
                     selectedContactId={selectedObjectId}
@@ -318,7 +335,13 @@ export const SupercruiseMap = () => {
             )}
             {selectedObject && (
               <aside ref={rightPanelRef} className="orbital-hud-rail orbital-detail-rail">
-                <OrbitalObjectDetails object={selectedObject} range={range} />
+                <OrbitalObjectDetails
+                  object={selectedObject}
+                  range={range}
+                  orbitCenterName={selectedObject.orbit_center_id
+                    ? map_objects.find((object) => object.id === selectedObject.orbit_center_id)?.name
+                    : undefined}
+                />
               </aside>
             )}
 

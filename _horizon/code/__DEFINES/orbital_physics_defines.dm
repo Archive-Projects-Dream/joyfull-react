@@ -26,6 +26,9 @@
 /// (mu 100000, r 200) at ~22 ou/s, both comfortably inside ship top speed.
 #define ORBITAL_G 20
 
+/// Permanent virtual level holding a station service module and its berth.
+#define ZTRAIT_ORBITAL_STATION "Orbital Station"
+
 /// Returns the standard gravitational parameter of a mass.
 #define ORBITAL_MU(mass_value) ((mass_value) * ORBITAL_G)
 

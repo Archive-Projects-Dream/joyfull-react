@@ -15,6 +15,13 @@ export const useShuttleControls = (
   const keysRef = useRef<Record<string, boolean>>({});
   const rcsKeys = ['w', 's', 'a', 'd', 'ц', 'ы', 'ф', 'в', ' ', 'control'];
 
+  useEffect(() => {
+    if (isDocked || !linkedToShuttle) {
+      keysRef.current = {};
+      setActiveKeys({});
+    }
+  }, [isDocked, linkedToShuttle]);
+
   // Хелпер: собирает и отправляет на сервер единый вектор стрейфа
   const calculateRcsVector = () => {
     let sx = 0, sy = 0, sz = 0;
@@ -35,7 +42,7 @@ export const useShuttleControls = (
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (!linkedToShuttle || isDocked) return;
+      if (!linkedToShuttle || isDocked || event.repeat) return;
       const target = document.activeElement;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       const key = event.key.toLowerCase();

@@ -89,11 +89,15 @@
 		central_star = new(star_x, star_y, star_z, "[system_name] Star", src)
 		central_star.supercruise_color = star_color
 
+	// Reserve an inner region for stations and give generated orbits their own bands.
+	var/inner_orbit = 440
+	for(var/datum/orbital_object/station/station as anything in get_stations())
+		inner_orbit = max(inner_orbit, central_star.position.DistanceTo(station.position) + 150)
 	for(var/i in 1 to num_planets)
 		var/planet_type = pick(planet_types)
 		var/planet_name = gen_planet_name()
 		var/datum/orbital_object/planet/planet = new planet_type(star_x, star_y, star_z, planet_name, planet_type, src)
-		var/orbit_radius = rand(100, 500)
+		var/orbit_radius = inner_orbit + (i - 1) * 55 + rand(0, 18)
 		var/inclination = rand(-75, 75)
 		var/ascension = rand(0, 360)
 		var/direction = pick(-1, 1)
@@ -148,7 +152,7 @@
 /**
  * Get map data for all objects in this system
  */
-/datum/overmap_star_system/proc/get_map_data()
+/datum/overmap_star_system/proc/get_map_data(obj/docking_port/mobile/for_shuttle)
 	var/list/data = list()
 	data["system_id"] = system_id
 	data["system_name"] = system_name
@@ -160,7 +164,11 @@
 	data["map_objects"] = list()
 
 	for(var/datum/orbital_object/obj in orbital_objects)
-		data["map_objects"] += list(obj.get_map_data())
+		if(istype(obj, /datum/orbital_object/station))
+			var/datum/orbital_object/station/station = obj
+			data["map_objects"] += list(station.get_map_data(for_shuttle))
+		else
+			data["map_objects"] += list(obj.get_map_data())
 
 	return data
 

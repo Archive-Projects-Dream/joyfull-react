@@ -48,9 +48,9 @@
 
 .orbital-layout-3d {
   --hud-inset: 14px;
-  --hud-rail-width: clamp(176px, 26%, 240px);
   --hud-rail-top: clamp(60px, 12%, 104px);
   --hud-toolbar-space: calc(50% - 140px - var(--hud-inset) - 6px);
+  --hud-rail-width: clamp(156px, var(--hud-toolbar-space), 216px);
   --hud-line: #3a4a75;
   --hud-accent: #f6c733;
   --hud-text: #e6edff;
@@ -170,7 +170,6 @@
 // Compact target card: the picked contact as a list row plus a few readouts.
 .orbital-detail-rail {
   right: var(--hud-inset);
-  width: clamp(160px, 22%, 200px);
   padding: 0;
   max-height: calc(100% - var(--hud-rail-top) - 114px);
 }
@@ -458,7 +457,7 @@
 .orbital-hud-tabs {
   left: var(--hud-inset);
   // Keep the five keys clear of the 280px compass in narrow windows.
-  width: clamp(156px, var(--hud-toolbar-space), 216px);
+  width: var(--hud-rail-width);
 
   button {
     position: relative;

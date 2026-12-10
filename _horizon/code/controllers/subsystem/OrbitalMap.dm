@@ -6,6 +6,7 @@
  */
 SUBSYSTEM_DEF(supercruise)
 	name = "Supercruise"
+	dependencies = list(/datum/controller/subsystem/shuttle)
 	ss_flags = SS_KEEP_TIMING
 	wait = 2 // Update every 0.2 seconds (2 deciseconds) for smoother client interpolation
 	priority = FIRE_PRIORITY_DEFAULT
@@ -18,6 +19,12 @@ SUBSYSTEM_DEF(supercruise)
 
 	/// The default system ID for new objects
 	var/default_system_id = "sol_system"
+	/// Orbital anchor for the physical station loaded by SSmapping.
+	var/datum/orbital_object/station/home_station
+	/// Orbital anchors for other preloaded physical maps.
+	var/list/datum/orbital_object/station/mapped_stations_by_z = list()
+	/// The station layout must be ready before roundstart shuttles are projected.
+	var/stations_ready = FALSE
 
 	/// Leftover real time not yet consumed by a fixed physics step, seconds.
 	var/physics_accumulator = 0
@@ -33,7 +40,13 @@ SUBSYSTEM_DEF(supercruise)
 	sol_system.star_z = 0
 	sol_system.star_color = "#ffff88"
 
-	new /datum/orbital_object/station(100, 50, 0, "Test Station Alpha", sol_system)
+	var/datum/map_template/orbital_service/outpost = new(null, null, TRUE)
+	home_station = load_persistent_station(outpost, 152, 55, 24, "Test Station Alpha", sol_system, "horizon")
+	for(var/obj/docking_port/stationary/port as anything in SSshuttle.stationary_docking_ports)
+		if(is_station_level(port.z) && (istype(port, /obj/docking_port/stationary/mining_home) || istype(port, /obj/docking_port/stationary/laborcamp_home)))
+			home_station?.add_docking_port(port)
+	load_persistent_station(outpost, -172, 119, -35, "Sol Shipyard", sol_system, "shipyard")
+	load_persistent_station(outpost, -29, -225, 28, "Sol Service Depot", sol_system, "fuel")
 
 	// Generate planets for Sol system
 	sol_system.generate_planets(rand(8, 12))
@@ -45,10 +58,18 @@ SUBSYSTEM_DEF(supercruise)
 	alpha_system.star_z = 0
 	alpha_system.star_color = "#ffaa44"
 
-	new /datum/orbital_object/station(150, -100, 0, "Alpha Station One", alpha_system)
+	load_persistent_station(outpost, 150, -100, 0, "Alpha Station One", alpha_system, "trade")
+	load_persistent_station(outpost, -149, -136, 35, "Alpha Mining Station", alpha_system, "mining")
+	load_persistent_station(outpost, -41, 214, -55, "Alpha Listening Post", alpha_system, "radar")
+	qdel(outpost)
 
 	// Generate planets for Alpha Centauri system
 	alpha_system.generate_planets(rand(5, 8))
+
+	stations_ready = TRUE
+	for(var/obj/docking_port/mobile/port as anything in pending_shuttle_ports.Copy())
+		if(port.registered)
+			register_shuttle_port(port)
 
 	// Both systems can be jumped to (can_jump defaults to TRUE)
 	log_world("Supercruise: Initialized [length(star_systems)] star systems")
@@ -91,7 +112,7 @@ SUBSYSTEM_DEF(supercruise)
  * If system_id is provided, returns data for that system only
  * If system_id is null, returns data for the default system
  */
-/datum/controller/subsystem/supercruise/proc/get_orbital_map_data(system_id = null)
+/datum/controller/subsystem/supercruise/proc/get_orbital_map_data(system_id = null, obj/docking_port/mobile/for_shuttle)
 	if(!system_id)
 		system_id = default_system_id
 
@@ -106,7 +127,7 @@ SUBSYSTEM_DEF(supercruise)
 		if(!system)
 			return list("error" = "No systems available")
 
-	var/list/data = system.get_map_data()
+	var/list/data = system.get_map_data(for_shuttle)
 	data["update_index"] = times_fired
 	return data
 
