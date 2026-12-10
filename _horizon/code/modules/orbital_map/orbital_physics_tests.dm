@@ -18,6 +18,7 @@
 	results += orbital_test_constant_acceleration()
 	results += orbital_test_circular_orbit()
 	results += orbital_test_stopping_distance()
+	results += orbital_test_planet_rail_velocity()
 	to_chat(src, results.Join("<br>"))
 
 /// An object with no gravity source must keep its velocity exactly.
@@ -87,3 +88,25 @@
 
 	var/passed = simulated_distance <= analytic
 	return "stopping distance: [passed ? "PASS" : "FAIL"] (needs [round(simulated_distance, 0.1)] ou, budget [round(analytic, 0.1)] ou)"
+
+/// A body on rails must report the velocity its position actually changes with.
+/proc/orbital_test_planet_rail_velocity()
+	var/datum/overmap_star_system/test_system = new("rail_test", "Rail Test", "Scratch system for self checks.")
+	var/datum/orbital_object/star/anchor = new(0, 0, 0, "Test Anchor", test_system)
+	var/datum/orbital_object/planet/probe = new(0, 0, 0, "Test Planet", /datum/orbital_object/planet/rocky, test_system)
+	// A tilted, rotated orbit exercises every term of the rail equations.
+	probe.setup_orbit(anchor, 500, 25, 120, 0.5, 200)
+	var/datum/orbital_vector/start = probe.position.Copy()
+	var/datum/orbital_vector/start_velocity = probe.velocity.Copy()
+	var/interval = 0.5
+	probe.process(interval)
+	var/datum/orbital_vector/travelled = probe.position.Subtract(start)
+	// The mean of both end velocities stands for the middle of the interval.
+	var/datum/orbital_vector/velocity_sum = start_velocity.Add(probe.velocity)
+	var/datum/orbital_vector/expected = velocity_sum.Scale(0.5 * interval)
+	var/datum/orbital_vector/residual = travelled.Subtract(expected)
+	var/error = residual.Length() / interval
+	var/passed = error < 0.01
+	var/report = "planet rail velocity: [passed ? "PASS" : "FAIL"] (error [round(error, 0.001)] ou/s)"
+	qdel(test_system)
+	return report

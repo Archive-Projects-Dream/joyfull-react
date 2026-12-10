@@ -131,12 +131,18 @@
 		orbit_center.position.z + final_z
 	)
 
+	// Velocity is the derivative of the position above, taken term by term.
 	var/d_omega = orbit_speed * (PI / 180)
-	var/vx = -orbit_radius * sin(orbit_angle) * d_omega * cos(orbit_ascension) - (orbit_radius * cos(orbit_angle) * cos(orbit_inclination) * sin(orbit_ascension)) * d_omega
-	var/vy = orbit_radius * cos(orbit_angle) * d_omega * sin(orbit_ascension) - (orbit_radius * sin(orbit_angle) * cos(orbit_inclination) * cos(orbit_ascension)) * d_omega
-	var/vz = (orbit_radius * sin(orbit_angle) * sin(orbit_inclination)) * d_omega
+	var/base_vx = -orbit_radius * sin(orbit_angle) * d_omega
+	var/base_vy = orbit_radius * cos(orbit_angle) * d_omega
+	var/inc_vy = base_vy * cos(orbit_inclination)
+	var/inc_vz = base_vy * sin(orbit_inclination)
 
-	velocity.Set(vx, vy, vz)
+	velocity.Set(
+		base_vx * cos(orbit_ascension) - inc_vy * sin(orbit_ascension),
+		base_vx * sin(orbit_ascension) + inc_vy * cos(orbit_ascension),
+		inc_vz
+	)
 
 /datum/orbital_object/planet/interact(datum/orbital_object/shuttle/interacting_shuttle, mob/user, obj/machinery/computer/shuttle_flight/flight_console = null)
 	if(!istype(interacting_shuttle))
