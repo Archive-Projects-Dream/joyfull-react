@@ -2,18 +2,16 @@ import { useRef, useState, useEffect } from 'react';
 import { Box, Flex, Button } from 'tgui-core/components';
 
 const holoPanelStyle = {
-  backgroundColor: 'rgba(10, 20, 40, 0.7)',
-  border: '1px solid rgba(0, 255, 255, 0.2)',
-  boxShadow: 'inset 0 0 10px rgba(0, 255, 255, 0.1)',
-  padding: '12px 8px',
+  backgroundColor: '#243459',
+  border: '1px solid rgba(150, 175, 230, 0.18)',
+  padding: '8px',
   position: 'relative' as const,
 };
 
 const controlButtonStyle = (isActive: boolean) => ({
-  backgroundColor: isActive ? 'rgba(0, 255, 255, 0.2)' : 'rgba(20, 30, 50, 0.8)',
-  border: `1px solid ${isActive ? '#00ffff' : '#2a4a6a'}`,
-  color: isActive ? '#ffffff' : '#88ddff',
-  boxShadow: isActive ? '0 0 8px rgba(0, 255, 255, 0.6)' : 'none',
+  backgroundColor: isActive ? '#f5f7ff' : '#2b3b63',
+  border: `1px solid ${isActive ? '#ffffff' : '#4a5b8a'}`,
+  color: isActive ? '#111a33' : '#d6e2ff',
   transition: 'all 0.1s ease',
   width: '34px',
   height: '34px',
@@ -22,16 +20,15 @@ const controlButtonStyle = (isActive: boolean) => ({
   justifyContent: 'center',
   cursor: 'pointer',
   userSelect: 'none' as const,
-  borderRadius: '4px',
+  borderRadius: '0px',
   fontSize: '1.1em',
 });
 
 // Специальный стиль для кнопки STOP (в центре)
 const stopButtonStyle = {
-  backgroundColor: 'rgba(50, 20, 20, 0.8)',
-  border: '1px solid #aa2a2a',
-  color: '#ff3333',
-  boxShadow: 'none',
+  backgroundColor: '#5a1f2e',
+  border: '1px solid #ff4a4a',
+  color: '#ff6b6b',
   transition: 'all 0.1s ease',
   width: '34px',
   height: '34px',
@@ -40,7 +37,7 @@ const stopButtonStyle = {
   justifyContent: 'center',
   cursor: 'pointer',
   userSelect: 'none' as const,
-  borderRadius: '4px',
+  borderRadius: '0px',
   fontSize: '0.7em',
   fontWeight: 'bold',
 };
@@ -113,7 +110,7 @@ export const FlightControls = (props) => {
       <Flex direction="column" align="center" gap={1}>
         {/* --- ЕДИНЫЙ БЛОК УПРАВЛЕНИЯ (D-PAD + ТЯГА) --- */}
         <Flex direction="column" align="center" gap={2}>
-          <Box fontSize="0.7em" color={activeKeys['shift'] ? '#bb86fc' : '#88ddff'} mb={0.5} letterSpacing="2px">{activeKeys['shift'] ? 'RCS MODE' : 'FLIGHT CONTROL'}</Box>
+          <Box fontSize="0.7em" color={activeKeys['shift'] ? '#bb86fc' : '#8fa0c4'} mb={0.5} letterSpacing="2px">{activeKeys['shift'] ? 'RCS MODE' : 'FLIGHT CONTROL'}</Box>
 
           {/* Ряд 1: [-], [W], [+] */}
           <Flex gap={2} align="center">
@@ -169,7 +166,7 @@ export const FlightControls = (props) => {
         {/* --- ШКАЛА ТЯГИ --- */}
         <Box width="100%" mt={1}>
           <Flex justify="space-between" mb={0.5}>
-            <Box fontSize="0.7em" color="#88ddff" letterSpacing="2px">THRUST</Box>
+            <Box fontSize="0.7em" color="#8fa0c4" letterSpacing="2px">THRUST</Box>
             <Box fontSize="0.8em" color={getThrustColor(shuttleThrust)} bold>
               {shuttleThrust.toFixed(0)}%
             </Box>
@@ -186,8 +183,8 @@ export const FlightControls = (props) => {
             style={{
               width: '100%',
               height: '16px',
-              backgroundColor: 'rgba(0, 0, 0, 0.6)',
-              border: '1px solid #2a4a6a',
+              backgroundColor: 'rgba(8, 13, 30, 0.7)',
+              border: '1px solid #4a5b8a',
               cursor: 'pointer',
               position: 'relative',
               overflow: 'hidden',

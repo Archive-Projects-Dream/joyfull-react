@@ -139,21 +139,21 @@ export const NearbyContacts = (props) => {
         <Box
           style={{ flex: 1.2, cursor: 'pointer' }}
           onClick={() => toggleSort('name')}
-          color={sortBy === 'name' ? '#88ddff' : 'label'}
+          color={sortBy === 'name' ? '#f2c230' : 'label'}
         >
           NAME {sortBy === 'name' ? (sortAsc ? '↑' : '↓') : ''}
         </Box>
         <Box
           style={{ flex: 1, cursor: 'pointer', textAlign: 'center' }}
           onClick={() => toggleSort('type')}
-          color={sortBy === 'type' ? '#88ddff' : 'label'}
+          color={sortBy === 'type' ? '#f2c230' : 'label'}
         >
           TYPE {sortBy === 'type' ? (sortAsc ? '↑' : '↓') : ''}
         </Box>
         <Box
           style={{ flex: 0.8, cursor: 'pointer', textAlign: 'right' }}
           onClick={() => toggleSort('distance')}
-          color={sortBy === 'distance' ? '#88ddff' : 'label'}
+          color={sortBy === 'distance' ? '#f2c230' : 'label'}
         >
           {onContactSelect ? 'DIST' : 'DISTANCE'} {sortBy === 'distance' ? (sortAsc ? '↑' : '↓') : ''}
         </Box>

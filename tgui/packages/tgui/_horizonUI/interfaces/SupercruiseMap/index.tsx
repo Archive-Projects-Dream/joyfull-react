@@ -249,9 +249,17 @@ export const SupercruiseMap = () => {
                   !linkedToShuttle ? <p className="orbital-hud-note">No shuttle linked.</p> : (
                     <>
                       <h3>{shuttleName}</h3>
+                      <div className="orbital-stat-tiles">
+                        <div className="orbital-stat">
+                          <b>{Math.hypot(shuttleVelX, shuttleVelY, shuttleVelZ).toFixed(1)}</b>
+                          <i>Speed km/s</i>
+                        </div>
+                        <div className="orbital-stat">
+                          <b>{shuttleHeading.toFixed(0)}°</b>
+                          <i>Heading</i>
+                        </div>
+                      </div>
                       <dl className="orbital-hud-data">
-                        <dt>Speed</dt><dd>{Math.hypot(shuttleVelX, shuttleVelY, shuttleVelZ).toFixed(1)} km/s</dd>
-                        <dt>Heading</dt><dd>{shuttleHeading.toFixed(0)}°</dd>
                         <dt>Position</dt><dd>{ourPos.map((value) => value.toFixed(0)).join(' / ')}</dd>
                       </dl>
                       {flightControls}
@@ -293,7 +301,7 @@ export const SupercruiseMap = () => {
                   handleMapClick(selectedObject.position_x, selectedObject.position_y, 'right', false, selectedObject.id, selectedObject.position_z);
                 }
               }}>Course</button>
-              <button type="button" title="Brake to a full stop" disabled={!linkedToShuttle || isDocked} onClick={() => act('full_stop')}>Stop</button>
+              <button type="button" className="is-danger" title="Brake to a full stop" disabled={!linkedToShuttle || isDocked} onClick={() => act('full_stop')}>Stop</button>
               <button
                 type="button"
                 title="Burn until the selected contact's velocity is matched"

@@ -49,10 +49,14 @@
 .orbital-layout-3d {
   --hud-inset: 14px;
   --hud-rail-width: clamp(156px, 25.5%, 248px);
-  --hud-line: #3b5364;
-  --hud-accent: #e5c37c;
-  --hud-text: #d3e2ec;
-  --hud-muted: #9cb3c4;
+  --hud-line: #3a4a75;
+  --hud-accent: #f2c230;
+  --hud-text: #e6edff;
+  --hud-muted: #8fa0c4;
+  --hud-plate: #0f1936;
+  --hud-tile: #243459;
+  --hud-key: #2b3b63;
+  --hud-danger: #ff6b6b;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -116,7 +120,7 @@
 .orbital-hud-status:not(:empty) {
   border: 1px solid var(--hud-line);
   padding: 4px 8px;
-  background: #182330;
+  background: var(--hud-plate);
   color: var(--hud-accent);
   text-align: center;
 }
@@ -128,10 +132,10 @@
   width: var(--hud-rail-width);
   height: 54%;
   min-height: 0;
-  padding: 10px;
+  padding: 0 10px 10px;
   overflow: auto;
   border: 1px solid var(--hud-line);
-  background: rgba(19, 33, 45, 0.86);
+  background: linear-gradient(rgba(29, 45, 88, 0.93), rgba(22, 35, 74, 0.93));
   scrollbar-width: thin;
   scrollbar-color: var(--hud-line) transparent;
 }
@@ -146,12 +150,22 @@
   right: var(--hud-inset);
 }
 
+// Panel header plate: runs edge to edge and stays put while the body scrolls.
 .orbital-hud-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
   flex: none;
-  margin: 0 0 10px;
-  color: var(--hud-accent);
-  font-size: 12px;
-  font-weight: 500;
+  align-items: center;
+  height: 26px;
+  margin: 0 -10px 8px;
+  padding: 0 10px;
+  background: var(--hud-plate);
+  color: var(--hud-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -234,17 +248,17 @@
 .orbital-contact-row {
   position: relative;
   margin-bottom: 4px;
-  background: #203542;
-  border: 1px solid #2d4758;
+  background: linear-gradient(90deg, #26375f, #1e2d52);
+  border: 1px solid transparent;
 }
 
 .orbital-contact-row:hover {
-  border-color: rgba(139, 213, 237, 0.4);
+  border-color: rgba(200, 215, 255, 0.35);
 }
 
 .orbital-contact-row[data-selected='true'] {
-  border-left: 2px solid var(--hud-accent);
-  background: #334956;
+  border-left: 3px solid var(--hud-accent);
+  background: linear-gradient(90deg, #3a4d7c, #2b3d68);
 }
 
 .orbital-contact-row:has(.orbital-contact-select:focus-visible) {
@@ -267,7 +281,7 @@
   margin-bottom: 8px;
   padding: 2px 4px;
   border: 1px solid var(--hud-line);
-  background: #1e323f;
+  background: var(--hud-key);
   color: var(--hud-text);
   font: inherit;
   font-size: 10px;
@@ -304,8 +318,8 @@
   }
 
   .orbital-tab-frame {
-    fill: rgba(20, 30, 52, 0.88);
-    stroke: #4b647e;
+    fill: rgba(22, 35, 74, 0.9);
+    stroke: #5a6d9c;
   }
 
   .orbital-tab-indicator {
@@ -314,20 +328,21 @@
 
   button:hover,
   button:focus-visible {
-    color: #f1faff;
+    color: #fff;
 
     .orbital-tab-frame {
-      fill: #263d58;
-      stroke: #a3cbe8;
+      fill: #2b3b63;
+      stroke: #c9d6ff;
     }
   }
 
+  // The open panel's key is solid white, like the active tab in Homeworld.
   button[aria-expanded='true'] {
-    color: #ffda85;
+    color: #111a33;
 
     .orbital-tab-frame {
-      fill: rgba(59, 52, 44, 0.93);
-      stroke: var(--hud-accent);
+      fill: #f5f7ff;
+      stroke: #fff;
     }
 
     .orbital-tab-indicator {
@@ -335,7 +350,7 @@
     }
 
     &:hover {
-      color: #fff0bc;
+      color: #000;
     }
   }
 
@@ -384,10 +399,15 @@
 
 .orbital-hud-actions button,
 .orbital-hud-view button {
-  border: 1px solid var(--hud-line);
-  background: #1e323f;
+  border: 1px solid #5a6d9c;
+  background: rgba(20, 32, 70, 0.85);
   color: var(--hud-text);
   cursor: pointer;
+}
+
+.orbital-hud-actions button.is-danger {
+  border-color: #ff4a4a;
+  color: var(--hud-danger);
 }
 
 .orbital-hud-actions button {
@@ -401,7 +421,7 @@
 .orbital-hud-actions button:hover:not(:disabled),
 .orbital-hud-view button:hover {
   border-color: var(--hud-accent);
-  background: #304652;
+  background: var(--hud-key);
   color: var(--hud-accent);
 }
 
@@ -498,16 +518,16 @@
     min-width: 0;
     height: 20px;
     padding: 0;
-    border: 1px solid var(--hud-line);
-    background: #1e323f;
+    border: 0;
+    background: var(--hud-key);
     color: var(--hud-text);
     font: inherit;
     font-size: 10px;
+    font-weight: 600;
     cursor: pointer;
 
     &:hover {
-      border-color: var(--hud-accent);
-      color: var(--hud-accent);
+      background: #3a4d7c;
     }
 
     &:focus-visible {
@@ -515,10 +535,37 @@
       outline-offset: 1px;
     }
 
+    // Selected mode: solid white, same as the open panel key.
     &[aria-pressed='true'] {
-      border-color: var(--hud-accent);
-      background: #3b3426;
-      color: #ffda85;
+      background: #f5f7ff;
+      color: #111a33;
     }
+  }
+}
+
+.orbital-stat-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.orbital-stat {
+  padding: 5px 8px;
+  background: var(--hud-tile);
+
+  b {
+    display: block;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  i {
+    color: var(--hud-muted);
+    font-size: 10px;
+    font-style: normal;
   }
 }
