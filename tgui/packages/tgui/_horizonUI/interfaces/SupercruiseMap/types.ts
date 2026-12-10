@@ -26,6 +26,10 @@ export interface MapObject {
   heading?: number;
   heading_pitch?: number;
   max_speed?: number;
+  autopilot_phase?: string;
+  primary_body?: string | null;
+  braking_distance?: number;
+  acceleration?: number;
   autopilot_enabled?: boolean;
   hasPendingTarget?: boolean;
   pendingTargetX?: number;
@@ -101,4 +105,17 @@ export interface SupercruiseMapData {
   targetObjectId?: string | null;
   engineInfo?: EngineInfo[];
   estThrust?: number;
+  // Flight telemetry from the console (see get_flight_data in the DM module).
+  autopilotPhase?: string;
+  predictedPath?: Array<number>;
+  // INFINITY (1e31) when the engines cannot brake the ship.
+  brakingDistance?: number;
+  // Engine acceleration at full power in ou/s^2, which is what braking has.
+  currentAcceleration?: number;
+  primaryBodyName?: string | null;
+  primaryBodyId?: string | null;
+  speed?: number;
+  // SAS_* and RCS_* modes, absent until the console reports them.
+  sasMode?: number;
+  rcsMode?: number;
 }

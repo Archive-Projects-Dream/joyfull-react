@@ -116,6 +116,10 @@
 	data["primaryBodyName"] = shuttle.primary_body?.name
 	data["primaryBodyId"] = shuttle.primary_body?.unique_id
 	data["speed"] = round(shuttle.velocity.Length(), 0.1)
+	// Flight assist state, so the console can show which SAS and RCS mode is
+	// active. full_stop and match_velocity switch them behind the pilot's back.
+	data["sasMode"] = shuttle.sas_mode
+	data["rcsMode"] = shuttle.rcs_mode
 
 	var/is_docked = shuttle.is_docked()
 	data["isDocked"] = is_docked
