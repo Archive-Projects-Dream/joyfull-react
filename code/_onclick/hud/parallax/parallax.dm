@@ -118,6 +118,10 @@
 
 	var/area/areaobj = viewing_from.loc
 	set_perspective_area(areaobj)
+	// [HORIZON-ADD] Orbital Stratosphere
+	var/had_planetary_parallax = planetary_parallax
+	var/animate_planet_view = update_planet_view(viewing_from.get_virtual_level())
+	// [/HORIZON-ADD] Orbital Stratosphere
 
 	// Update the movement direction of the parallax if necessary (for shuttles and such)
 	var/quickstart_parallax = FALSE
@@ -179,6 +183,11 @@
 		else
 			parallax_layer.pixel_w = round(parallax_layer.offset_x, 1)
 			parallax_layer.pixel_z = round(parallax_layer.offset_y, 1)
+	// [HORIZON-ADD] Orbital Stratosphere
+	if(animate_planet_view)
+		for(var/atom/movable/screen/parallax_layer/gas_giant/layer as anything in parallax_layers)
+			layer.animate_clouds(orbital_cloud_phase, !had_planetary_parallax)
+	// [/HORIZON-ADD] Orbital Stratosphere
 
 // Root object for parallax, all parallax layers are drawn onto this and it manages them
 /atom/movable/screen/parallax_home
@@ -218,6 +227,11 @@
 	var/parallax_movedir = NONE
 	/// The area our perspective is currently in
 	var/area/perspective_area
+	// [HORIZON-ADD] Orbital Stratosphere
+	var/datum/virtual_level/orbital_view_level
+	var/planetary_parallax = FALSE
+	var/orbital_cloud_phase
+	// [/HORIZON-ADD] Orbital Stratosphere
 
 /atom/movable/screen/parallax_home/Initialize(mapload, datum/hud/hud_owner, client/owner, submap = null)
 	. = ..()
@@ -250,6 +264,7 @@
 	perspective = new_perspective
 
 	if(!perspective)
+		watch_orbital_view_level(null) // [HORIZON-ADD] Orbital Stratosphere
 		SEND_SIGNAL(src, COMSIG_PARALLAX_PERSPECTIVE_CHANGED, old_perspective, new_perspective)
 		return
 	var/static/list/container_connections = list(
@@ -337,6 +352,22 @@
 	if(layers_to_draw == 0 && !draw_old_space)
 		return
 
+	// [HORIZON-ADD] Orbital Stratosphere
+	if(planetary_parallax)
+		var/static/list/cloud_layers = list(
+			/atom/movable/screen/parallax_layer/gas_giant/horizon,
+			/atom/movable/screen/parallax_layer/gas_giant/clouds1,
+			/atom/movable/screen/parallax_layer/gas_giant/clouds2,
+			/atom/movable/screen/parallax_layer/gas_giant/clouds3,
+		)
+		var/depth = draw_old_space ? 1 : min(layers_to_draw, length(cloud_layers))
+		for(var/i in 1 to depth)
+			var/layer_type = cloud_layers[i]
+			parallax_layers_cached += new layer_type(null, null, src)
+		display_layers()
+		return
+	// [/HORIZON-ADD] Orbital Stratosphere
+
 	parallax_layers_cached = list()
 	for(var/space_layer in 1 to layers_to_draw)
 		var/atom/movable/screen/parallax_layer/parallax = generate_space_layer(space_layer)
@@ -351,6 +382,12 @@
 /atom/movable/screen/parallax_home/proc/clear_layers()
 	hide_layers()
 	QDEL_LIST(parallax_layers_cached)
+	// [HORIZON-ADD] Orbital Stratosphere
+	for(var/layer in parallax_animate_timers)
+		deltimer(parallax_animate_timers[layer])
+	parallax_animate_timers = null
+	parallax_movedir = NONE
+	// [/HORIZON-ADD] Orbital Stratosphere
 
 // We need parallax to always pass its args down into initialize, so we immediate init it
 /atom/movable/screen/parallax_layer
@@ -448,6 +485,78 @@
 	icon_state = "layer3"
 	speed = 1.4
 	layer = 3
+
+// [HORIZON-EDIT] Orbital Stratosphere
+/atom/movable/screen/parallax_home/proc/watch_orbital_view_level(datum/virtual_level/level)
+	if(orbital_view_level == level)
+		return
+	if(orbital_view_level)
+		UnregisterSignal(orbital_view_level, COMSIG_VIRTUAL_LEVEL_ORBITAL_VIEW_CHANGED)
+	orbital_view_level = level
+	if(level)
+		RegisterSignal(level, COMSIG_VIRTUAL_LEVEL_ORBITAL_VIEW_CHANGED, PROC_REF(orbital_view_changed))
+
+/atom/movable/screen/parallax_home/proc/orbital_view_changed(datum/source)
+	SIGNAL_HANDLER
+	update_parallax()
+
+/atom/movable/screen/parallax_home/proc/update_planet_view(datum/virtual_level/level)
+	watch_orbital_view_level(level)
+	var/has_planet = !QDELETED(level?.orbital_view_planet)
+	var/entering = has_planet && !planetary_parallax
+	var/old_phase = orbital_cloud_phase
+	orbital_cloud_phase = level?.orbital_view_phase
+	if(planetary_parallax != has_planet)
+		planetary_parallax = has_planet
+		blend_mode = has_planet ? BLEND_OVERLAY : initial(blend_mode)
+		regenerate_layers()
+		check_parallax()
+	return has_planet && (entering || orbital_cloud_phase != old_phase)
+
+/atom/movable/screen/parallax_layer/gas_giant
+	icon = '_horizon/icons/parallax.dmi'
+	icon_state = null
+	blend_mode = BLEND_OVERLAY
+	speed = 0.6
+	layer = 5
+	var/cruise_alpha = 180
+
+/atom/movable/screen/parallax_layer/gas_giant/horizon
+	icon_state = "layeniahorizon"
+	speed = 0.3
+	cruise_alpha = 255
+
+/atom/movable/screen/parallax_layer/gas_giant/clouds1
+	icon_state = "layenia1"
+	layer = 6
+
+/atom/movable/screen/parallax_layer/gas_giant/clouds2
+	icon_state = "layenia2"
+	speed = 1
+	layer = 7
+	cruise_alpha = 145
+
+/atom/movable/screen/parallax_layer/gas_giant/clouds3
+	icon_state = "layenia3"
+	speed = 1.4
+	layer = 8
+	cruise_alpha = 80
+
+/atom/movable/screen/parallax_layer/gas_giant/Initialize(mapload, datum/hud/hud_owner, atom/movable/screen/parallax_home/home, template = FALSE)
+	. = ..()
+	alpha = cruise_alpha
+
+/atom/movable/screen/parallax_layer/gas_giant/proc/animate_clouds(phase, entering)
+	if(phase == ORBITAL_VIEW_DESCENT && !istype(src, /atom/movable/screen/parallax_layer/gas_giant/horizon))
+		animate(src, alpha = 255, time = ORBITAL_DESCENT_TIME - (0.4 SECONDS), easing = QUAD_EASING | EASE_IN, flags = ANIMATION_PARALLEL)
+	else if(phase == ORBITAL_VIEW_ASCENT)
+		alpha = 255
+		animate(src, alpha = cruise_alpha, time = 3 SECONDS, easing = SINE_EASING, flags = ANIMATION_PARALLEL)
+	else
+		if(entering)
+			alpha = 0
+		animate(src, alpha = cruise_alpha, time = 1.4 SECONDS, easing = SINE_EASING, flags = ANIMATION_PARALLEL)
+// [/HORIZON-EDIT] Orbital Stratosphere
 
 /atom/movable/screen/parallax_layer/old
 	icon = null

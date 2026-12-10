@@ -436,7 +436,7 @@
 			var/datum/orbital_object/planet/planet = obj
 			var/coll_radius = planet.radius + 5
 			if(dist_sq < coll_radius * coll_radius)
-				if(planet.emergency_dock(src))
+				if(planet.landable && world.time >= landing_retry_after && isnull(begin_planet_landing(planet)))
 					return
 
 				var/dist = sqrt(dist_sq)

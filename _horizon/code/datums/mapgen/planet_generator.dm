@@ -57,7 +57,7 @@
 	generating = TRUE
 
 	var/total_size = planet_size + 2
-	var/levels_to_generate = 4
+	var/levels_to_generate = PLANET_TERRAIN_Z_LEVELS
 
 	// The first four entries are the generated terrain stack. Sky levels are appended
 	// only after Rust reports how many are needed by the stamped templates.
@@ -70,7 +70,7 @@
 
 	// These 1-based map-local coordinates are authoritative. Rust reserves them before
 	// placing anything; the physical BYOND docking ports are created from its report later.
-	var/list/docking_plan = build_docking_plan(planet_size, levels_to_generate)
+	var/list/docking_plan = build_planet_docking_plan(planet_size, levels_to_generate)
 	for(var/list/pad as anything in docking_plan)
 		if(pad["x"] < 1 || pad["y"] < 1 || pad["x"] + pad["width"] - 1 > planet_size || pad["y"] + pad["height"] - 1 > planet_size)
 			var/pad_id = pad["id"]
@@ -119,33 +119,15 @@
 			"generate_terrain" = FALSE
 		))
 
-	// One claim for the whole planet. All allocated levels share the same XY footprint.
-	var/list/level_traits = list()
-	for(var/list/def as anything in level_definitions)
-		level_traits += list(list(ZTRAIT_MINING = TRUE, ZTRAIT_BASETURF = def["baseturf"]))
-
-	var/datum/level_allocation/stack = GLOB.level_allocator.allocate(total_size, total_size, level_traits)
-	if(!stack)
+	var/datum/map_zone/mapzone = allocate_planet_stack(planet_name, total_size, total_size, level_definitions)
+	if(!mapzone)
 		log_world("MAPGEN ERROR: No level space for [planet_name]")
 		if(file_name && fexists(file_name))
 			fdel(file_name)
 		generating = FALSE
 		return null
 
-	log_world("MAPGEN: Creating map zone for [planet_name]...")
-	var/datum/map_zone/mapzone = SSmapping.create_map_zone("[planet_name] Zone")
-	// The zone owns the claim, so deleting the zone unloads the planet and undoes a failed generation alike.
-	mapzone.stack_allocation = stack
-
-	var/list/datum/virtual_level/created_levels = list()
-
-	log_world("MAPGEN: Creating [length(level_definitions)] virtual levels...")
-	for(var/i in 1 to length(level_definitions))
-		var/list/def = level_definitions[i]
-		var/datum/virtual_level/new_vlevel = new(def["name"], stack.get_level_traits(i), mapzone, stack.low_x, stack.low_y, stack.high_x, stack.high_y, stack.get_z(i))
-		new_vlevel.reserve_margin(1)
-		created_levels += new_vlevel
-
+	var/list/datum/virtual_level/created_levels = mapzone.virtual_levels
 	var/datum/virtual_level/surface_vlevel = created_levels[levels_to_generate]
 	var/turf/load_turf = created_levels[1].get_unreserved_bottom_left_turf()
 
@@ -198,7 +180,55 @@
 	generating = FALSE
 	return list(surface_vlevel, docking_ports, created_levels)
 
-/// Takes back a planet that failed halfway: its docks, which resist a normal delete, and its map zone, whose deletion gives the claim back.
+/// Allocates one claim with the same XY footprint across the site's layers.
+/datum/map_generator/planet_generator/proc/allocate_planet_stack(site_name, width, height, list/level_definitions)
+	var/list/level_traits = list()
+	for(var/list/definition as anything in level_definitions)
+		level_traits += list(list(ZTRAIT_MINING = TRUE, ZTRAIT_BASETURF = definition["baseturf"]))
+	var/datum/level_allocation/stack = GLOB.level_allocator.allocate(width, height, level_traits)
+	if(!stack)
+		return null
+	var/datum/map_zone/mapzone = SSmapping.create_map_zone("[site_name] Zone")
+	mapzone.stack_allocation = stack
+	for(var/i in 1 to length(level_definitions))
+		var/list/definition = level_definitions[i]
+		var/datum/virtual_level/vlevel = new(definition["name"], stack.get_level_traits(i), mapzone, stack.low_x, stack.low_y, stack.high_x, stack.high_y, stack.get_z(i))
+		vlevel.reserve_margin(1)
+	return mapzone
+
+/// Loads a standalone DMM whose layers define the whole stack for this site.
+/datum/map_generator/planet_generator/proc/load_authored_planet_site(site_name, map_path, list/level_names, landing_level_index, list/docking_plan)
+	var/datum/map_template/planet_site/template = new()
+	template.mappath = map_path
+	template.name = site_name
+	var/list/bounds = template.preload_size(map_path, TRUE)
+	if(!bounds || bounds[MAP_MINX] != 1 || bounds[MAP_MINY] != 1 || bounds[MAP_MINZ] != 1 || bounds[MAP_MAXZ] != length(level_names))
+		log_world("MAPGEN ERROR: Invalid authored DMM bounds for [site_name]")
+		return null
+	if(landing_level_index < 1 || landing_level_index > length(level_names) || landing_level_index != round(landing_level_index))
+		return null
+	for(var/list/berth as anything in docking_plan)
+		if(berth["z"] != landing_level_index)
+			return null
+	var/list/definitions = list()
+	for(var/level_name in level_names)
+		definitions += list(list("name" = "[site_name] [level_name]", "baseturf" = /turf/open/space/basic))
+	var/datum/map_zone/mapzone = allocate_planet_stack(site_name, template.width + 2, template.height + 2, definitions)
+	if(!mapzone)
+		return null
+	var/list/datum/virtual_level/levels = mapzone.virtual_levels
+	var/datum/virtual_level/bottom_level = levels[1]
+	var/turf/origin = bottom_level.get_unreserved_bottom_left_turf()
+	var/list/docking_ports = list()
+	try
+		if(origin && template.load(origin, centered = FALSE) && create_docking_ports(levels, origin, docking_plan, site_name, docking_ports))
+			return list(levels[landing_level_index], docking_ports, levels)
+	catch(var/exception/error)
+		log_world("MAPGEN ERROR: Authored site load failed for [site_name]: [error]")
+	abort_planet(mapzone, docking_ports)
+	return null
+
+/// Releases the docks, map zone and any intermediate file after a failed site load.
 /datum/map_generator/planet_generator/proc/abort_planet(datum/map_zone/mapzone, list/obj/docking_port/stationary/docking_ports, file_name)
 	for(var/obj/docking_port/stationary/dock as anything in docking_ports)
 		qdel(dock, TRUE)
@@ -223,6 +253,8 @@
 		file_name = "data/tmp/planet_[world.port]_[world.realtime]_[run_id]_base.dmm"
 	while(fexists(file_name) || fexists("[file_name].stamped.dmm"))
 
+	// The native generator opens the file directly and expects its parent directory to exist.
+	rustg_file_write("", file_name)
 	log_world("MAPGEN_DMM: Calling rust-g to save base DMM to [file_name]...")
 	var/base_started = REALTIMEOFDAY
 	var/result = rustg_planet_generator_save_dmm(config_json, file_name)
@@ -332,11 +364,9 @@
  */
 /datum/map_generator/planet_generator/proc/load_planet_file(planet_name, file_name, turf/load_turf, expected_size = null, expected_levels = null)
 	log_world("MAPGEN_DMM: Setting up map_template...")
-	var/datum/map_template/template = new()
+	var/datum/map_template/planet_site/template = new()
 	template.name = "planet_[planet_name]"
 	template.mappath = file_name
-	// The planet turfs replace the empty space they are loaded over instead of stacking on top of it.
-	template.should_place_on_top = FALSE
 
 	log_world("MAPGEN_DMM: Preloading template size...")
 	var/stage_started = REALTIMEOFDAY
@@ -442,7 +472,9 @@
 		"width" = width,
 		"height" = height,
 		"seed" = seed,
-		"mountain_height" = mountain_height,
+		// Rust already limits this threshold to below the surface. Its noise is 0..1,
+		// so disabling the cutoff gives every underground tile the cave biomes and CA layout.
+		"mountain_height" = -1,
 		"perlin_zoom" = perlin_zoom,
 		"ca_closed_chance" = initial_closed_chance,
 		"ca_iterations" = smoothing_iterations,
@@ -518,7 +550,7 @@
  * Builds map-local (1-based) reservations. The same records are passed to Rust and
  * later used to create BYOND ports, so the two systems cannot roll different locations.
  */
-/datum/map_generator/planet_generator/proc/build_docking_plan(planet_size, surface_z)
+/proc/build_planet_docking_plan(planet_size, surface_z)
 	var/list/docks = list()
 	var/dock_width = 20
 	var/dock_height = 20

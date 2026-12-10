@@ -7,6 +7,7 @@
 	docked_at = dock
 	if(!dock)
 		return
+	set_stratosphere(null, null)
 	var/datum/orbital_vector/offset = position.Subtract(dock.position)
 	docked_offset.Set(offset.x, offset.y, offset.z)
 
@@ -118,6 +119,10 @@
 		departure.undock_shuttle(src)
 	docked_at = null
 	reset_flight_state()
+	if(!QDELETED(departure))
+		velocity.Set(departure.velocity.x, departure.velocity.y, departure.velocity.z)
+		if(istype(departure, /datum/orbital_object/planet))
+			set_stratosphere(departure, ORBITAL_VIEW_ASCENT)
 	is_docking = FALSE
 	position_history.Cut()
 	predicted_path.Cut()

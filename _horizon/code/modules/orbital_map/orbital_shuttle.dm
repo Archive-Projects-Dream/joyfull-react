@@ -87,6 +87,12 @@
 	var/datum/orbital_object/station/docking_station = null
 	var/obj/docking_port/stationary/original_dock = null
 	var/is_docking = FALSE
+	/// Planet followed while a landing is being prepared or committed.
+	var/datum/planet_landing_site/landing_site
+	var/datum/orbital_object/planet/stratosphere_planet
+	var/datum/virtual_level/stratosphere_level
+	var/landing_error
+	var/landing_retry_after = 0
 
 	/// Flat list of x, y, z triples that make up the trail.
 	var/list/position_history = list()
@@ -118,6 +124,8 @@
 
 /datum/orbital_object/shuttle/process(seconds_per_tick)
 	if(is_docking)
+		if(landing_site && !QDELETED(landing_site.planet))
+			update_planet_landing_position()
 		return
 	if(is_docked())
 		reset_flight_state()
@@ -141,11 +149,14 @@
 	apply_main_thrust(seconds_per_tick)
 
 	. = ..(seconds_per_tick)
+	if(is_docking)
+		return
 
 	clamp_speed()
 
 	if(world.time >= last_prediction_time + ORBITAL_PREDICTION_INTERVAL)
 		last_prediction_time = world.time
+		update_stratosphere()
 		predicted_path = predict_path()
 
 /**
@@ -204,6 +215,7 @@
 		cut_engines()
 
 /datum/orbital_object/shuttle/Destroy()
+	set_stratosphere(null, null)
 	if(shuttle_port)
 		UnregisterSignal(shuttle_port, COMSIG_QDELETING)
 		if(SSsupercruise)
@@ -213,6 +225,9 @@
 		docked_at.undock_shuttle(src)
 	if(docking_station && docking_station != docked_at && !QDELETED(docking_station))
 		docking_station.undock_shuttle(src)
+	if(!QDELETED(landing_site))
+		landing_site.approaching_shuttles -= src
+	landing_site = null
 	docked_at = null
 	docking_station = null
 	// The parent Destroy() removes us from the spatial grid and still needs position.

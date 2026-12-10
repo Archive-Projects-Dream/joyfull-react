@@ -39,3 +39,12 @@
 #define RENDER_MODE_BEACON "beacon"				//Some kind of beacon type thing?
 #define RENDER_MODE_SHUTTLE "shuttle"			//Maybe a green square with heading line + line indicating where it came from
 #define RENDER_MODE_PROJECTILE "projectile"		//No circle, just a straight, short velocity line.
+/// Generated terrain layers, ordered from the dungeon at the bottom to the surface.
+#define PLANET_TERRAIN_Z_LEVELS 4
+
+/// Planet view phases on a virtual level, independent of the ship's navigation state.
+#define ORBITAL_VIEW_CRUISE "cruise"
+#define ORBITAL_VIEW_DESCENT "descent"
+#define ORBITAL_VIEW_ASCENT "ascent"
+#define ORBITAL_DESCENT_TIME (2.5 SECONDS)
+#define COMSIG_VIRTUAL_LEVEL_ORBITAL_VIEW_CHANGED "virtual_level_orbital_view_changed"

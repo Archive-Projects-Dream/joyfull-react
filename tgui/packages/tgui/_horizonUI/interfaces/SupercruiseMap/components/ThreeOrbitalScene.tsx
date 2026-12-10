@@ -263,9 +263,10 @@ const makeObjectModel = (object: MapObject, planetGeometry: THREE.SphereGeometry
   let planet: ReturnType<typeof makeOrbitalPlanet> | undefined;
   let radius = Math.max(object.radius || 5, 2);
 
-  if (object.render_mode === 'star' || object.render_mode === 'sun') {
+  const isStar = object.render_mode === 'star' || object.render_mode === 'sun';
+  if (isStar) {
     radius = Math.max(radius, 12);
-    const { core, glow } = makeStarSprites(radius);
+    const { core, glow } = makeStarSprites(radius, object.star_class);
     core.userData.orbitalId = object.id;
     group.add(core, glow);
     const light = new THREE.PointLight(color, 2.2, 1800, 1.35);
@@ -303,8 +304,8 @@ const makeObjectModel = (object: MapObject, planetGeometry: THREE.SphereGeometry
   }
 
   const isStation = object.render_mode === 'station';
-  const ringRadius = radius * (isStation ? 1.14 : 1.55);
-  const ringWidth = isStation ? 0.55 : Math.max(radius * 0.035, 0.35);
+  const ringRadius = radius * (isStation || isStar || planet ? 1.14 : 1.55);
+  const ringWidth = isStation ? 0.55 : THREE.MathUtils.clamp(radius * 0.035, 0.35, 0.95);
   const selectedRing = new THREE.Mesh(
     new THREE.TorusGeometry(ringRadius, ringWidth, 8, 64),
     new THREE.MeshBasicMaterial({
@@ -690,6 +691,8 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       for (const hit of intersections) {
         const id = hit.object.userData.orbitalId;
         if (!id) continue;
+        const pickRadius = hit.object.userData.pickRadius;
+        if (pickRadius && hit.uv && Math.hypot(hit.uv.x - 0.5, hit.uv.y - 0.5) > pickRadius) continue;
         let node: THREE.Object3D | null = hit.object;
         while (node?.visible) node = node.parent;
         if (!node) return String(id);

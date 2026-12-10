@@ -111,7 +111,7 @@ export const ClaimInspector = (props: Props) => {
             <Button
               icon="trash"
               color="red"
-              tooltip="Unloads the planet that lives here"
+              tooltip="Unloads this planetary landing site"
               onClick={() => act('delete', { kind: claim.kind, id: claim.id })}
             >
               Unload

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { MapObject } from '../types';
+import type { MapObject, PlanetSurface } from '../types';
 
 const TEXTURE_WIDTH = 192;
 const TEXTURE_HEIGHT = 96;
@@ -42,11 +42,16 @@ function surfaceNoise(x: number, y: number, z: number, seed: number) {
   );
 }
 
-function makeSurfaceTexture(key: string, color: THREE.Color) {
-  const seed = hashSurfaceKey(key);
+function makeSurfaceTexture(seed: number, color: THREE.Color, surface: PlanetSurface) {
   const pixels = new Uint8Array(TEXTURE_WIDTH * TEXTURE_HEIGHT * 4);
   const deep = color.clone().multiplyScalar(0.35);
   const pale = color.clone().lerp(new THREE.Color('#eee1ce'), 0.42);
+  const sea = new THREE.Color('#16335e').lerp(color, 0.17);
+  const shallows = new THREE.Color('#5a9ba8');
+  const land = new THREE.Color('#5f7947').lerp(color, 0.21);
+  const highlands = new THREE.Color('#a59665');
+  const ice = new THREE.Color('#d9e7ec');
+  const landTint = new THREE.Color();
   const tint = new THREE.Color();
   const rgb = { r: 0, g: 0, b: 0 };
 
@@ -62,12 +67,27 @@ function makeSurfaceTexture(key: string, color: THREE.Color) {
       const broad = surfaceNoise(x * 3.2, y * 3.2, z * 3.2, seed);
       const local = surfaceNoise(x * 8, y * 8, z * 8, seed ^ 1013);
       const grain = surfaceNoise(x * 24, y * 24, z * 24, seed ^ 2719);
-      const relief = (0.72 * broad + 0.21 * local + 0.07 * grain - 0.5) * 1.65 + 0.5;
-      const strength = THREE.MathUtils.clamp(relief, 0, 1);
-      if (strength < 0.5) {
-        tint.copy(deep).lerp(color, strength * 2);
+      if (surface === 'gas_giant') {
+        const flow = latitude * 18 + broad * 1.75 + local * 0.52;
+        const belts = 0.5 + Math.sin(flow) * 0.33 + Math.sin(flow * 2.35) * 0.12;
+        tint.copy(deep).lerp(pale, belts).lerp(color, grain * 0.22);
+      } else if (surface === 'oceanic') {
+        const elevation = broad * 0.77 + local * 0.18 + grain * 0.05;
+        const coast = THREE.MathUtils.smoothstep(elevation, 0.5, 0.56);
+        const polar = THREE.MathUtils.smoothstep(Math.abs(y) + local * 0.09, 0.87, 0.99);
+        landTint.copy(land).lerp(highlands, THREE.MathUtils.smoothstep(elevation, 0.57, 0.79));
+        tint.copy(sea).lerp(shallows, coast).lerp(
+          landTint,
+          THREE.MathUtils.smoothstep(elevation, 0.54, 0.575),
+        ).lerp(ice, polar);
       } else {
-        tint.copy(color).lerp(pale, (strength - 0.5) * 2);
+        const relief = (0.72 * broad + 0.21 * local + 0.07 * grain - 0.5) * 2.1 + 0.5;
+        const strength = THREE.MathUtils.clamp(relief, 0, 1);
+        if (strength < 0.5) {
+          tint.copy(deep).lerp(color, strength * 2);
+        } else {
+          tint.copy(color).lerp(pale, (strength - 0.5) * 2);
+        }
       }
       tint.getRGB(rgb, THREE.SRGBColorSpace);
       const offset = (row * TEXTURE_WIDTH + column) * 4;
@@ -94,8 +114,9 @@ export function makeOrbitalPlanet(
   color: THREE.Color,
   geometry: THREE.SphereGeometry,
 ) {
-  const key = `${object.system_id ?? ''}/${object.name || object.id}`;
-  const map = makeSurfaceTexture(key, color);
+  const seed = object.planet_surface_seed ??
+    hashSurfaceKey(`${object.system_id ?? ''}/${object.name || object.id}`);
+  const map = makeSurfaceTexture(seed, color, object.planet_surface ?? 'rocky');
   const lightDirection = new THREE.Vector3(-0.5, 0.8, 0.5).normalize();
   const material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
 

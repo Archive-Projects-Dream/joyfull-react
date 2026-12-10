@@ -3,7 +3,7 @@
 // An admin view of GLOB.level_allocator: every root with its z-levels, the free and claimed rectangles of each root,
 // who owns each claim and how many players stand in it. From the panel an admin can jump to a claim, allocate an
 // empty level and delete what lives in a claim.
-// Deleting always asks the owner of the claim (virtual level or planet) to go away, so the space returns to the
+// Deleting always asks the owner of the claim (virtual level or landing site) to go away, so the space returns to the
 // allocator through its scrub like for any other release. A claim that nobody owns is a leak, the panel flags it
 // and can hand it back to the allocator.
 // The canvas view and the admin actions are adapted from the SubLevelsManager panel of Fenysha/BubberFenyshaEventsFork.
@@ -253,21 +253,20 @@ ADMIN_VERB(level_allocator_panel, R_DEBUG, "Level Allocator", "See where virtual
 				qdel(zone)
 		if("stack")
 			var/datum/map_zone/zone = find_map_zone(id)
-			var/datum/orbital_object/planet/planet = zone ? find_planet(zone) : null
-			if(!planet)
-				to_chat(user, span_warning("No planet owns this stack, it may still be generating."))
+			var/datum/planet_landing_site/site = zone ? find_landing_site(zone) : null
+			if(!site)
+				to_chat(user, span_warning("No landing site owns this stack, it may still be generating."))
 				return
-			if(!planet.can_unload_planet())
-				to_chat(user, span_warning("[planet.name] cannot be unloaded while players are inside or a shuttle is docked."))
+			if(!site.can_unload())
+				to_chat(user, span_warning("[site.name] cannot be unloaded during a landing or while players or ships are inside."))
 				return
-			if(tgui_alert(user, "Unload [planet.name]? Its levels are deleted and the system generates a replacement planet.", "Unload planet", list("Unload", "Cancel")) != "Unload")
+			if(tgui_alert(user, "Unload [site.name] on [site.planet.name]?", "Unload landing site", list("Unload", "Cancel")) != "Unload")
 				return
-			// The alert yields, so someone may have landed or the planet may be gone by now.
-			if(QDELETED(planet) || !planet.can_unload_planet())
+			// The alert yields, so verify that the claim still belongs to the same visit.
+			if(QDELETED(site) || site.landing_level?.parent_map_zone != zone || !site.unload())
 				return
-			log_admin("[key_name(user)] unloaded the planet [planet.name] with the level allocator panel.")
-			message_admins("[key_name_admin(user)] unloaded the planet [planet.name] with the level allocator panel.")
-			planet.unload_planet()
+			log_admin("[key_name(user)] unloaded [site.name] on [site.planet.name] with the level allocator panel.")
+			message_admins("[key_name_admin(user)] unloaded [site.name] on [site.planet.name] with the level allocator panel.")
 
 /// Hands a leaked claim back to the allocator. Only a claim that no virtual level, map zone or pending release holds can be reclaimed.
 /datum/level_allocator_panel/proc/reclaim_claim(mob/user, list/params)
@@ -328,13 +327,15 @@ ADMIN_VERB(level_allocator_panel, R_DEBUG, "Level Allocator", "See where virtual
 /datum/level_allocator_panel/proc/find_virtual_level(vlevel_id)
 	return SSmapping.virtual_z_translation["[vlevel_id]"]
 
-/// The loaded planet that lives in a map zone, if there is one.
-/datum/level_allocator_panel/proc/find_planet(datum/map_zone/zone)
+/// Associates a loaded physical stack with its own landing site.
+/datum/level_allocator_panel/proc/find_landing_site(datum/map_zone/zone)
 	for(var/system_id in SSsupercruise.star_systems)
 		var/datum/overmap_star_system/system = SSsupercruise.star_systems[system_id]
-		for(var/datum/orbital_object/planet/planet in system.orbital_objects)
-			if(planet.planet_level?.parent_map_zone == zone)
-				return planet
+		for(var/datum/orbital_object/planet/planet as anything in system.get_planets())
+			for(var/id in planet.landing_sites)
+				var/datum/planet_landing_site/site = planet.landing_sites[id]
+				if(site.landing_level?.parent_map_zone == zone)
+					return site
 	return null
 
 #undef LEVEL_PANEL_MIN_SIZE

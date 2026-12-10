@@ -5,8 +5,8 @@
 // The world is made of roots. A root is a stack of consecutive z-levels that share one footprint
 // (1..world.maxx by 1..world.maxy), and the footprint is carved into rectangles with a binary cut tree:
 // - Flat content (transit space, hotel rooms, away missions) lives in depth 1 roots and shares them.
-// - A planet takes a rectangle of a stack as deep as the planet is, so its levels sit on consecutive z
-//   with ZTRAIT_UP/ZTRAIT_DOWN and the renderer sees a real multi-z stack. Planets share their stacks.
+// - A planetary site can claim a rectangle across consecutive z-levels with ZTRAIT_UP/ZTRAIT_DOWN.
+//   Sites with compatible layers can share a root in separate rectangles.
 // The traits of a z-level belong to the level and not to the claim inside it, so a root gets them when it is
 // created and only serves claims that ask for the same traits.
 // BYOND cannot remove z-levels, so roots are never deleted: releasing an allocation scrubs the space and
@@ -142,14 +142,21 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 			qdel(thing)
 			// DO NOT CHECK_TICK HERE. IT CAN CAUSE ITEMS TO GET LEFT BEHIND
 
+	var/list/area/isolated_areas = list()
 	for(var/turf/turf as anything in block_turfs)
 		turf.empty(RESERVED_TURF_TYPE, RESERVED_TURF_TYPE, null, CHANGETURF_IGNORE_AIR|CHANGETURF_DEFER_CHANGE)
 		var/area/old_area = get_area(turf)
+		if(old_area.is_isolated_map_area)
+			isolated_areas[old_area] = TRUE
 		space_area.contents += turf
 		turf.change_area(old_area, space_area)
 		// Back to the physical z default, which means "not in a virtual level".
 		turf.virtual_z = turf.z
 		CHECK_TICK
+
+	for(var/area/old_area as anything in isolated_areas)
+		if(!old_area.has_contained_turfs())
+			qdel(old_area)
 
 	for(var/turf/turf as anything in block_turfs)
 		turf.AfterChange(CHANGETURF_IGNORE_AIR)

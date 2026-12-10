@@ -90,6 +90,9 @@
 	var/name = "Sub Map Zone"
 	var/relative_id
 	var/id
+	/// Planet observed from this sky or ship transit level.
+	var/datum/orbital_object/planet/orbital_view_planet
+	var/orbital_view_phase
 	/// Virtual level ids start above the physical z-range (BYOND max z is 255,
 	/// we leave a wide margin) so that virtual_z values of regular turfs
 	/// (which default to their physical z) can never collide with vlevel ids

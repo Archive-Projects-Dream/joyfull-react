@@ -85,6 +85,8 @@
 	/// List of area types we've loaded AS A PART OF THIS MAP
 	/// We do this to allow non unique areas, so we'll only load one per map
 	var/list/area/loaded_areas = list()
+	/// [HORIZON-ADD] Planetary Site Areas: keep template areas in this parsed map instead of the global cache.
+	var/isolate_areas = FALSE
 
 	var/list/modelCache
 
@@ -917,13 +919,15 @@ GLOBAL_LIST_EMPTY(map_model_default)
 		var/area/area_instance = loaded_areas[members[index]]
 		if(!area_instance)
 			var/area_type = members[index]
-			// If this parsed map doesn't have that area already, we check the global cache
-			area_instance = GLOB.areas_by_type[area_type]
-			// If the global list DOESN'T have this area it's either not a unique area, or it just hasn't been created yet
-			if (!area_instance)
-				area_instance = new area_type(null)
+			// [HORIZON-EDIT] Planetary Site Areas
+			var/isolated = isolate_areas && area_type != /area/space
+			if(!isolated)
+				area_instance = GLOB.areas_by_type[area_type]
+			if(!area_instance)
+				area_instance = new area_type(null, isolated)
 				if(!area_instance)
 					CRASH("[area_type] failed to be new'd, what'd you do?")
+			// [/HORIZON-EDIT] Planetary Site Areas
 			loaded_areas[area_type] = area_instance
 
 		if(!new_z)

@@ -73,7 +73,7 @@
 	data += get_flight_data()
 	data["engineInfo"] = get_engine_data()
 	data["estThrust"] = controlled_shuttle ? controlled_shuttle.get_engine_thrust()[1] : 0
-	data["lastActionError"] = last_action_error
+	data["lastActionError"] = last_action_error || (controlled_shuttle?.landing_retry_after > world.time ? controlled_shuttle.landing_error : null)
 	last_action_error = ""
 	return data
 
@@ -123,6 +123,10 @@
 
 	var/is_docked = shuttle.is_docked()
 	data["isDocked"] = is_docked
+	data["landingPlanet"] = shuttle.landing_site?.planet?.name
+	data["landingSite"] = shuttle.landing_site?.name
+	data["stratospherePlanet"] = shuttle.stratosphere_planet?.name
+	data["landingDescent"] = shuttle.stratosphere_level?.orbital_view_phase == ORBITAL_VIEW_DESCENT
 
 	var/docked_station_name = null
 	if(shuttle.docked_at)
@@ -227,14 +231,14 @@
 
 	var/list/flight_actions = list(
 		"set_thrust", "set_thrust_3d", "set_heading", "setTargetCoords",
-		"setAutopilotMode", "adjust_altitude", "kill_thrust",
+		"setAutopilotMode", "orbit_planet", "adjust_altitude", "kill_thrust",
 		"full_stop", "match_velocity",
 		"set_rcs", "set_rcs_mode", "set_sas_mode",
 		"toggle_rotate_left", "toggle_rotate_right",
 		"toggle_rotate_pitch_up", "toggle_rotate_pitch_down"
 	)
 
-	if(controlled_shuttle.is_docking && ((action in flight_actions) || action == "dock" || action == "undock"))
+	if(controlled_shuttle.is_docking && ((action in flight_actions) || (action in list("dock", "undock", "land_at_site", "clearPendingTarget", "jump"))))
 		last_action_error = "Docking operation in progress"
 		return FALSE
 
@@ -244,6 +248,27 @@
 		return FALSE
 
 	switch(action)
+		if("orbit_planet")
+			var/datum/orbital_object/planet/planet = SSsupercruise.find_object(params["planetId"], controlled_shuttle.star_system)
+			if(!istype(planet))
+				last_action_error = "Unknown planet"
+				return FALSE
+			controlled_shuttle.set_pending_object(planet.unique_id)
+			controlled_shuttle.has_pending_target = FALSE
+			controlled_shuttle.has_target_position = FALSE
+			controlled_shuttle.autopilot_mode = AUTOPILOT_ORBIT
+			controlled_shuttle.target_orbit_radius = planet.get_low_orbit_radius()
+			return TRUE
+
+		if("land_at_site")
+			var/datum/orbital_object/planet/planet = SSsupercruise.find_object(params["planetId"], controlled_shuttle.star_system)
+			var/site_id = params["siteId"]
+			if(!istype(planet) || !istext(site_id) || !length(site_id))
+				last_action_error = "Unknown landing site"
+				return FALSE
+			last_action_error = controlled_shuttle.begin_planet_landing(planet, site_id, usr)
+			return TRUE
+
 		if("set_thrust")
 			var/angle = text2num(params["angle"])
 			var/power = text2num(params["power"])

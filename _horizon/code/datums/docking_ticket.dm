@@ -31,7 +31,8 @@
 /datum/docking_ticket/Destroy(force)
 	// Release port reservation
 	if(target_port)
-		target_port.current_docking_ticket = null
+		if(target_port.current_docking_ticket == src)
+			target_port.current_docking_ticket = null
 		target_port = null
 	if(issuer)
 		issuer = null

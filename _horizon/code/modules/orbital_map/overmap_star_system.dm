@@ -17,8 +17,8 @@
 	var/star_x = 0
 	var/star_y = 0
 	var/star_z = 0
-	/// Star color (for rendering)
-	var/star_color = "#ffff88"
+	/// Type of the central star.
+	var/star_type = /datum/orbital_object/star
 	/// System bounds (for rendering limits)
 	var/min_height = -300
 	var/max_height = 600
@@ -82,29 +82,44 @@
 /**
  * GENERATION SYSTEM AND PLANETS
  */
-/datum/overmap_star_system/proc/generate_planets(num_planets = 8)
-	var/list/planet_types = GLOB.planet_types
-
-	if(!central_star)
-		central_star = new(star_x, star_y, star_z, "[system_name] Star", src)
-		central_star.supercruise_color = star_color
-
-	// Reserve an inner region for stations and give generated orbits their own bands.
-	var/inner_orbit = 440
+/datum/overmap_star_system/proc/generate_planet_records(num_planets)
+	// Station hulls stay inside the inner edge of the first planetary orbit.
+	var/inner_edge = central_star.collision_radius
 	for(var/datum/orbital_object/station/station as anything in get_stations())
-		inner_orbit = max(inner_orbit, central_star.position.DistanceTo(station.position) + 150)
-	for(var/i in 1 to num_planets)
-		var/planet_type = pick(planet_types)
-		var/planet_name = gen_planet_name()
-		var/datum/orbital_object/planet/planet = new planet_type(star_x, star_y, star_z, planet_name, planet_type, src)
-		var/orbit_radius = inner_orbit + (i - 1) * 55 + rand(0, 18)
-		var/inclination = rand(-75, 75)
-		var/ascension = rand(0, 360)
-		var/direction = pick(-1, 1)
-		var/orbit_speed = (10 / orbit_radius) * 10
+		inner_edge = max(inner_edge, central_star.position.DistanceTo(station.position) + station.get_visual_radius())
+	inner_edge += 120
 
-		planet.setup_orbit(central_star, orbit_radius, inclination, ascension, orbit_speed, direction)
-		log_world("Generated planet: [planet_name] orbiting [central_star.name] at R:[orbit_radius] Inc:[inclination] Asc:[ascension]")
+	// Keep every surface family visible, while retaining the existing landing biomes.
+	var/list/planet_types = GLOB.planet_types
+	var/list/surface_types = list()
+	for(var/datum/orbital_object/planet/planet_type as anything in planet_types)
+		var/surface = initial(planet_type.planet_surface)
+		LAZYADD(surface_types[surface], planet_type)
+	var/list/guaranteed_types = list()
+	if(num_planets >= length(surface_types))
+		for(var/surface in surface_types)
+			guaranteed_types += pick(surface_types[surface])
+
+	var/list/records = list()
+	for(var/i in 1 to num_planets)
+		var/datum/orbital_object/planet/planet_type = i <= length(guaranteed_types) ? guaranteed_types[i] : pick(planet_types)
+		var/planet_radius = initial(planet_type.radius)
+		var/orbit_radius = inner_edge + planet_radius + rand(0, 18)
+		inner_edge = orbit_radius + planet_radius + 55
+		records += list(list(
+			"name" = gen_planet_name(),
+			"type" = "[planet_type]",
+			"radius" = planet_radius,
+			"color" = initial(planet_type.supercruise_color),
+			"surface" = initial(planet_type.planet_surface),
+			"surface_seed" = rand(1, 9999999),
+			"orbit_radius" = orbit_radius,
+			"inclination" = rand(-75, 75),
+			"ascension" = rand(0, 359),
+			"initial_angle" = rand(0, 359),
+			"angular_speed" = orbital_rail_angular_speed(central_star, orbit_radius) * (100 / orbit_radius) * pick(-1, 1),
+		))
+	return records
 
 /datum/overmap_star_system/proc/gen_planet_name()
 	. = ""
@@ -160,7 +175,7 @@
 	data["star_x"] = star_x
 	data["star_y"] = star_y
 	data["star_z"] = star_z
-	data["star_color"] = star_color
+	data["star_color"] = central_star?.supercruise_color
 	data["map_objects"] = list()
 
 	for(var/datum/orbital_object/obj in orbital_objects)
@@ -207,6 +222,9 @@
  */
 /datum/overmap_star_system/proc/get_nearby_objects_for_collision(datum/orbital_object/obj)
 	var/list/result = list()
+	// The central star's collision radius can extend beyond the adjacent cells.
+	if(!QDELETED(central_star))
+		result += central_star
 	var/cx = round(obj.position.x / grid_cell_size)
 	var/cy = round(obj.position.y / grid_cell_size)
 	var/cz = round(obj.position.z / grid_cell_size)

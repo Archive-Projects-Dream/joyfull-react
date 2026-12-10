@@ -1,4 +1,14 @@
 export type StationModel = 'horizon' | 'shipyard' | 'fuel' | 'mining' | 'radar' | 'trade';
+export type StarClass = 'yellow_dwarf' | 'orange_dwarf';
+export type PlanetSurface = 'rocky' | 'oceanic' | 'gas_giant';
+export interface PlanetLandingSite {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  type: 'expedition' | 'special';
+  status: 'charted' | 'loading' | 'available' | 'occupied' | 'unloading' | 'cooldown';
+}
 
 export interface MapObject {
   id: string;
@@ -14,6 +24,11 @@ export interface MapObject {
   vel_mult: number;
   priority: number;
   supercruise_color: string;
+  star_class?: StarClass;
+  planet_surface?: PlanetSurface;
+  planet_surface_seed?: number;
+  landing_sites?: PlanetLandingSite[];
+  landing_range?: number;
   system_id?: string;
   docking_range?: number;
   docking_available?: boolean;
@@ -96,6 +111,10 @@ export interface SupercruiseMapData {
   pendingTargetY: number | null;
   pendingTargetZ: number | null;
   isDocked: boolean;
+  landingPlanet?: string | null;
+  landingSite?: string | null;
+  landingDescent?: boolean;
+  stratospherePlanet?: string | null;
   dockedStation: string | null;
   nearbyStations: NearbyObject[];
   nearbyObjects: NearbyObject[];

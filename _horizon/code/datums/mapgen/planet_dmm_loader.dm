@@ -11,6 +11,23 @@
 
 // ─── Map Template Subtype ──────────────────────────────────────────────────────
 
+/// Template loaded into a private, already allocated site.
+/datum/map_template/planet_site
+	should_place_on_top = FALSE
+
+/datum/map_template/planet_site/preload_size(path, cache = FALSE)
+	. = ..()
+	if(cached_map)
+		cached_map.isolate_areas = TRUE
+
+/datum/map_template/planet_site/initTemplateBounds(list/bounds)
+	// ChangeTurf can leave deferred overlays on levels loaded after lighting initialization.
+	for(var/turf/tile as anything in block(bounds[MAP_MINX], bounds[MAP_MINY], bounds[MAP_MINZ], bounds[MAP_MAXX], bounds[MAP_MAXY], bounds[MAP_MAXZ]))
+		for(var/atom/movable/lighting_object/overlay in tile)
+			if(!(overlay.flags_1 & INITIALIZED_1))
+				qdel(overlay, force = TRUE)
+	return ..()
+
 /// A /datum/map_template that loads from a raw DMM string instead of a file.
 /// /datum/parsed_map accepts raw text in New(), so we bypass the file system entirely.
 /datum/map_template/planet_dmm
@@ -126,7 +143,7 @@
 	generator.dmm_seed = seed
 
 	to_chat(src, "<span class='notice'>Генерация [size]x[size] (Сид: [seed])...</span>")
-	var/config_json = generator.build_biome_config_json(size, size, seed)
+	var/config_json = generator.build_biome_config_json(size, size, seed, PLANET_TERRAIN_Z_LEVELS)
 	var/file_name = "data/debug_planet_[choice]_[seed].dmm"
 	var/result = rustg_planet_generator_save_dmm(config_json, file_name)
 

@@ -29,6 +29,8 @@
 	var/area_flags = VALID_TERRITORY | BLOBS_ALLOWED | CULT_PERMITTED
 	/// Flag for mapping related area properties (such as cavegen)
 	var/area_flags_mapping = UNIQUE_AREA
+	/// [HORIZON-ADD] Planetary Site Areas: an area created solely for a dynamically loaded map.
+	var/is_isolated_map_area = FALSE
 	/// Terrain navigation cost groups applied to every turf in this area.
 	var/nav_cost_flags = NONE
 
@@ -176,10 +178,11 @@ GLOBAL_LIST_EMPTY(teleportlocs)
  *
  *  Adds the item to the GLOB.areas_by_type list based on area type
  */
-/area/New()
+/area/New(loc, isolated_map_area = FALSE) // [HORIZON-EDIT] Planetary Site Areas
+	is_isolated_map_area = isolated_map_area // [HORIZON-ADD] Planetary Site Areas
 	// This interacts with the map loader, so it needs to be set immediately
 	// rather than waiting for atoms to initialize.
-	if (area_flags_mapping & UNIQUE_AREA)
+	if (!isolated_map_area && (area_flags_mapping & UNIQUE_AREA)) // [HORIZON-EDIT] Planetary Site Areas
 		GLOB.areas_by_type[type] = src
 	GLOB.areas += src
 	energy_usage = new /list(AREA_USAGE_LEN) // Some atoms would like to use power in Initialize()

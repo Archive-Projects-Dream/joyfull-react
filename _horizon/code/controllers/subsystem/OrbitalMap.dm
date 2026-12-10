@@ -35,36 +35,27 @@ SUBSYSTEM_DEF(supercruise)
 /datum/controller/subsystem/supercruise/Initialize()
 	// Create the first star system (Sol System)
 	var/datum/overmap_star_system/sol_system = new("sol_system", "Sol System", "The home system of humanity.")
-	sol_system.star_x = 0
-	sol_system.star_y = 0
-	sol_system.star_z = 0
-	sol_system.star_color = "#ffff88"
 
 	var/datum/map_template/orbital_service/outpost = new(null, null, TRUE)
-	home_station = load_persistent_station(outpost, 152, 55, 24, "Test Station Alpha", sol_system, "horizon")
+	home_station = load_persistent_station(outpost, 365, -70, 70, "Test Station Alpha", sol_system, "horizon")
 	for(var/obj/docking_port/stationary/port as anything in SSshuttle.stationary_docking_ports)
 		if(is_station_level(port.z) && (istype(port, /obj/docking_port/stationary/mining_home) || istype(port, /obj/docking_port/stationary/laborcamp_home)))
 			home_station?.add_docking_port(port)
-	load_persistent_station(outpost, -172, 119, -35, "Sol Shipyard", sol_system, "shipyard")
-	load_persistent_station(outpost, -29, -225, 28, "Sol Service Depot", sol_system, "fuel")
+	load_persistent_station(outpost, 98, 484, -44, "Sol Shipyard", sol_system, "shipyard")
+	load_persistent_station(outpost, -70, -530, 65, "Sol Service Depot", sol_system, "fuel")
 
-	// Generate planets for Sol system
-	sol_system.generate_planets(rand(8, 12))
+	sol_system.load_or_generate_planets(rand(8, 12))
 
 	// Create a second test system (Alpha Centauri)
 	var/datum/overmap_star_system/alpha_system = new("alpha_centauri", "Alpha Centauri", "The closest star system to Sol.")
-	alpha_system.star_x = 0
-	alpha_system.star_y = 0
-	alpha_system.star_z = 0
-	alpha_system.star_color = "#ffaa44"
+	alpha_system.star_type = /datum/orbital_object/star/orange_dwarf
 
-	load_persistent_station(outpost, 150, -100, 0, "Alpha Station One", alpha_system, "trade")
-	load_persistent_station(outpost, -149, -136, 35, "Alpha Mining Station", alpha_system, "mining")
-	load_persistent_station(outpost, -41, 214, -55, "Alpha Listening Post", alpha_system, "radar")
+	load_persistent_station(outpost, 350, -235, 0, "Alpha Station One", alpha_system, "trade")
+	load_persistent_station(outpost, -350, -320, 80, "Alpha Mining Station", alpha_system, "mining")
+	load_persistent_station(outpost, -95, 505, -130, "Alpha Listening Post", alpha_system, "radar")
 	qdel(outpost)
 
-	// Generate planets for Alpha Centauri system
-	alpha_system.generate_planets(rand(5, 8))
+	alpha_system.load_or_generate_planets(rand(5, 8))
 
 	stations_ready = TRUE
 	for(var/obj/docking_port/mobile/port as anything in pending_shuttle_ports.Copy())

@@ -59,6 +59,10 @@ export const SupercruiseMap = () => {
     pendingTargetY = null,
     pendingTargetZ = null,
     isDocked = false,
+    landingPlanet = null,
+    landingSite = null,
+    landingDescent = false,
+    stratospherePlanet = null,
     dockedStation = null,
     hasJumpDrive = false,
     isJumping = false,
@@ -93,12 +97,20 @@ export const SupercruiseMap = () => {
   useEffect(() => {
     if (lastActionError) {
       setActionError(lastActionError);
-      const timer = setTimeout(() => setActionError(''), 3000);
-      return () => clearTimeout(timer);
     }
-  }, [lastActionError, update_index]);
+  }, [lastActionError]);
 
-  const { cameraYaw, cameraPitch, zoomScale, rotateCamera, handleZoom, activeKeys } = useShuttleControls(act, linkedToShuttle, isDocked, shuttleAngle, shuttlePitch, shuttleThrust);
+  useEffect(() => {
+    if (!actionError) return;
+    const timer = setTimeout(() => setActionError(''), 3000);
+    return () => clearTimeout(timer);
+  }, [actionError]);
+
+  const flightLocked = isDocked || !!landingPlanet;
+  const landingDestination = landingSite || landingPlanet;
+  const landingStatus = landingDescent ? `Descending to ${landingDestination}` : `Preparing landing at ${landingDestination}`;
+  const stratosphereStatus = stratospherePlanet && `Stratosphere · ${stratospherePlanet}`;
+  const { cameraYaw, cameraPitch, zoomScale, rotateCamera, handleZoom, activeKeys } = useShuttleControls(act, linkedToShuttle, flightLocked, shuttleAngle, shuttlePitch, shuttleThrust);
   const ourPos = ourObject ? [ourObject.position_x || 0, ourObject.position_y || 0, ourObject.position_z || 0] : [0, 0, 0];
   const focusX = linkedToShuttle ? ourPos[0] : 0;
   const focusY = linkedToShuttle ? ourPos[1] : 0;
@@ -114,7 +126,7 @@ export const SupercruiseMap = () => {
     if (selectedObjectId && !selectedObject) setSelectedObjectId(null);
   }, [selectedObject, selectedObjectId]);
   const range = selectedObject && ourObject ? objectRange(ourObject, selectedObject) : undefined;
-  const canMatchVelocity = !!linkedToShuttle && !isDocked && !!selectedObject &&
+  const canMatchVelocity = !!linkedToShuttle && !flightLocked && !!selectedObject &&
     selectedObject.id !== ourObject?.id;
   const canDock = selectedObject?.render_mode === 'station' &&
     !selectedObject.occupied && (selectedObject.docking_available ?? true) &&
@@ -123,7 +135,7 @@ export const SupercruiseMap = () => {
   const handleMapClick: ThreeOrbitalSceneProps['onMapClick'] = (
     worldX, worldY, clickType, altKey, objectId, clickZ,
   ) => {
-    if (isDocked) return;
+    if (flightLocked) return;
     switch (clickType) {
       case 'cancel':
         act('clearPendingTarget');
@@ -206,7 +218,7 @@ export const SupercruiseMap = () => {
 
   if (useThreeScene) {
     const panel = hudPanels.find(({ id }) => id === activePanel);
-    const canFly = linkedToShuttle && !isDocked;
+    const canFly = linkedToShuttle && !flightLocked;
     const matchVelocity = canMatchVelocity && selectedObject
       ? () => act('match_velocity', { objectId: selectedObject.id })
       : undefined;
@@ -257,7 +269,7 @@ export const SupercruiseMap = () => {
                   className={`orbital-hud-status ${actionError ? 'is-red' : flightState.tone}`}
                   role="status"
                 >
-                  {actionError || flightState.label}
+                  {actionError || (landingPlanet ? landingStatus : stratosphereStatus || flightState.label)}
                 </div>
                 {!!linkedToShuttle && !isDocked && (
                   <FlightReadout
@@ -341,6 +353,12 @@ export const SupercruiseMap = () => {
                   orbitCenterName={selectedObject.orbit_center_id
                     ? map_objects.find((object) => object.id === selectedObject.orbit_center_id)?.name
                     : undefined}
+                  onOrbit={canFly && selectedObject.render_mode === 'planet'
+                    ? () => act('orbit_planet', { planetId: selectedObject.id })
+                    : undefined}
+                  onLand={canFly && range !== undefined && range <= (selectedObject.landing_range ?? 0)
+                    ? (siteId) => act('land_at_site', { planetId: selectedObject.id, siteId })
+                    : undefined}
                 />
               </aside>
             )}
@@ -367,7 +385,7 @@ export const SupercruiseMap = () => {
               onCourse={canFly ? plotCourse : undefined}
               onStop={canFly ? () => act('full_stop') : undefined}
               onMatch={matchVelocity}
-              onDock={linkedToShuttle && (isDocked || canDock) ? toggleDock : undefined}
+              onDock={linkedToShuttle && !landingPlanet && (isDocked || canDock) ? toggleDock : undefined}
             />
           </div>
         </Window.Content>
@@ -382,7 +400,7 @@ export const SupercruiseMap = () => {
           <Flex.Item grow>
             <Box position="relative" height="100%" backgroundColor="#0a0a1a">
               {/* === HTML СТАТУС АВТОПИЛОТА / ДОКИНГА === */}
-              {(isDocked || autopilotEnabled || hasPendingTarget || '') && (
+              {(landingPlanet || isDocked || autopilotEnabled || hasPendingTarget || '') && (
                 <Box
                   position="absolute"
                   top="15px"
@@ -402,7 +420,7 @@ export const SupercruiseMap = () => {
                     color: isDocked ? '#ff5050' : autopilotEnabled ? '#32ff32' : '#ffc800',
                   }}
                 >
-                  {isDocked ? 'DOCKED' : autopilotEnabled ? 'AUTOPILOT ENGAGED' : hasPendingTarget ? 'COURSE PENDING' : ''}
+                  {landingPlanet ? `LANDING AT ${landingDestination}` : isDocked ? 'DOCKED' : autopilotEnabled ? 'AUTOPILOT ENGAGED' : hasPendingTarget ? 'COURSE PENDING' : ''}
                 </Box>
               )}
 

@@ -378,6 +378,50 @@
   }
 }
 
+.orbital-landing-sites {
+  display: grid;
+  gap: 4px;
+  padding: 7px 8px 8px;
+  border-top: 1px solid var(--hud-line);
+
+  h3 {
+    margin: 0;
+  }
+
+  small {
+    display: block;
+    color: var(--hud-muted);
+    font-size: 10px;
+  }
+}
+
+.orbital-landing-site {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--hud-tile);
+  font-size: 11px;
+
+  button {
+    border: 1px solid var(--hud-line);
+    background: var(--hud-key);
+    color: var(--hud-text);
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    &:enabled:hover,
+    &:focus-visible {
+      border-color: var(--hud-accent);
+    }
+  }
+}
+
 .orbital-hud-data {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

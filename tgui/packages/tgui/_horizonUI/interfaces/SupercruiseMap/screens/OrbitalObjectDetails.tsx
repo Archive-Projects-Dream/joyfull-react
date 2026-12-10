@@ -1,6 +1,6 @@
 import { objectType, OrbitalObjectGlyph } from '../components/OrbitalObjectGlyph';
 import { formatOu } from '../flight';
-import type { MapObject, StationModel } from '../types';
+import type { MapObject, PlanetLandingSite, PlanetSurface, StarClass, StationModel } from '../types';
 
 const stationLabels: Record<StationModel, string> = {
   horizon: 'Main station',
@@ -9,6 +9,23 @@ const stationLabels: Record<StationModel, string> = {
   mining: 'Mining station',
   radar: 'Radar outpost',
   trade: 'Trade outpost',
+};
+const planetLabels: Record<PlanetSurface, string> = {
+  rocky: 'Rocky planet',
+  oceanic: 'Oceanic planet',
+  gas_giant: 'Gas giant',
+};
+const starLabels: Record<StarClass, string> = {
+  yellow_dwarf: 'Yellow dwarf',
+  orange_dwarf: 'Orange dwarf',
+};
+const landingLabels: Record<PlanetLandingSite['status'], string> = {
+  charted: 'Charted',
+  loading: 'Preparing',
+  available: 'Available',
+  occupied: 'Occupied',
+  unloading: 'Unloading',
+  cooldown: 'Cooldown',
 };
 
 export const objectRange = (origin: MapObject, target: MapObject) =>
@@ -22,13 +39,20 @@ export const OrbitalObjectDetails = ({
   object,
   range,
   orbitCenterName,
+  onLand,
+  onOrbit,
 }: {
   object: MapObject;
   range?: number;
   orbitCenterName?: string;
+  onLand?: (siteId: string) => void;
+  onOrbit?: () => void;
 }) => {
   const speed = Math.hypot(object.velocity_x, object.velocity_y, object.velocity_z);
   const isPlanet = object.render_mode === 'planet';
+  const celestialClass = object.planet_surface ? planetLabels[object.planet_surface] :
+    object.star_class ? starLabels[object.star_class] : undefined;
+  const typeLabel = object.station_model ? stationLabels[object.station_model] : celestialClass ?? objectType(object.render_mode);
 
   return (
     <section className="orbital-contact-details" aria-label="Selected object">
@@ -36,7 +60,7 @@ export const OrbitalObjectDetails = ({
         <OrbitalObjectGlyph mode={object.render_mode} />
         <span className="orbital-object-name">
           {object.name || 'Unknown object'}
-          <small>{object.station_model ? stationLabels[object.station_model] : objectType(object.render_mode)}</small>
+          <small>{typeLabel}</small>
         </span>
         {range !== undefined && (
           <span className="orbital-object-range">
@@ -55,6 +79,12 @@ export const OrbitalObjectDetails = ({
           <>
             <dt>Dock</dt>
             <dd>{object.occupied ? 'Occupied' : (object.docking_available ?? true) ? 'Available' : 'Unavailable'}</dd>
+          </>
+        )}
+        {celestialClass && (
+          <>
+            <dt>Radius</dt>
+            <dd>{formatOu(object.radius)} km</dd>
           </>
         )}
         {isPlanet && orbitCenterName && (
@@ -82,6 +112,38 @@ export const OrbitalObjectDetails = ({
             .join(' / ')}
         </dd>
       </dl>
+      {isPlanet && onOrbit && (
+        <div className="orbital-landing-sites">
+          <div className="orbital-landing-site">
+            <span>Stratosphere</span>
+            <button type="button" onClick={onOrbit}>Low orbit</button>
+          </div>
+        </div>
+      )}
+      {!!object.landing_sites?.length && (
+        <section className="orbital-landing-sites" aria-label="Landing sites">
+          <h3>Landing sites</h3>
+          {object.landing_sites.map((site) => (
+            <div className="orbital-landing-site" key={site.id}>
+              <span>
+                <strong>{site.name}</strong>
+                <small>{site.type === 'special' ? 'Special · ' : ''}{landingLabels[site.status]}</small>
+              </span>
+              <button
+                type="button"
+                aria-label={`Land at ${site.name}`}
+                disabled={!onLand || site.status === 'occupied' || site.status === 'cooldown' || site.status === 'unloading'}
+                onClick={() => onLand?.(site.id)}
+              >
+                Land
+              </button>
+            </div>
+          ))}
+          {range !== undefined && object.landing_range !== undefined && range > object.landing_range && (
+            <small>Approach within {formatOu(object.landing_range, 0)} km</small>
+          )}
+        </section>
+      )}
     </section>
   );
 };

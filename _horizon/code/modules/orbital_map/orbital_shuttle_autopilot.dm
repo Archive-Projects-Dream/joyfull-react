@@ -143,6 +143,9 @@
 	// Clamp the stand-off distance: the console enforces a minimum of 50, but
 	// the orbit mode can also be engaged from code with an unset radius.
 	var/orbit_radius = max(target_orbit_radius, ORBITAL_AUTOPILOT_MIN_ORBIT_RADIUS)
+	if(istype(target, /datum/orbital_object/planet))
+		var/datum/orbital_object/planet/planet = target
+		orbit_radius = max(orbit_radius, planet.get_low_orbit_radius())
 	autopilot_phase = ORBITAL_PHASE_HOLD
 
 	var/datum/orbital_vector/to_target = target.position.Subtract(position)
