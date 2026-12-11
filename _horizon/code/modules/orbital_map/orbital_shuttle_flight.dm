@@ -130,10 +130,6 @@
 		return INFINITY
 	return ((speed * speed) / (2 * braking)) * ORBITAL_BRAKE_SAFETY
 
-/// TRUE when the gap left is no larger than what braking needs.
-/datum/orbital_object/shuttle/proc/should_begin_braking(distance, relative_speed)
-	return distance <= get_stopping_distance(relative_speed)
-
 /**
  * Kills velocity relative to a reference body, or absolutely when there is
  * none. This is the "full stop" the player expects from a Homeworld style
@@ -141,12 +137,8 @@
  * it still costs engine fuel through apply_main_thrust().
  */
 /datum/orbital_object/shuttle/proc/command_full_stop(datum/orbital_object/reference = null)
-	// The autopilot owns the burn until the velocity is matched, and the SAS
-	// would fight it for the nose.
 	target_object_id = reference?.unique_id
-	sas_mode = SAS_OFF
-	autopilot_mode = AUTOPILOT_STOP
-	autopilot_phase = ORBITAL_PHASE_BRAKE
+	engage_autopilot(AUTOPILOT_STOP)
 	return TRUE
 
 /// Matches velocity with an object without closing the distance to it.
@@ -368,10 +360,14 @@
 		return
 	set_thrust_3d(delta.x / magnitude, delta.y / magnitude, delta.z / magnitude, power)
 
-/// Cuts engine and RCS thrust without touching the autopilot or its target.
-/datum/orbital_object/shuttle/proc/cut_engines()
+/// Cuts the main engines only: no RCS, rotation or autopilot state is touched.
+/datum/orbital_object/shuttle/proc/cut_main_thrust()
 	thrust.Set(0, 0, 0)
 	thrust_power = 0
+
+/// Cuts engine and RCS thrust without touching the autopilot or its target.
+/datum/orbital_object/shuttle/proc/cut_engines()
+	cut_main_thrust()
 	rcs_power = 0
 	rcs_strafe.Set(0, 0, 0)
 	stop_all_rotation()
@@ -427,7 +423,7 @@
 
 		if(istype(obj, /datum/orbital_object/planet))
 			var/datum/orbital_object/planet/planet = obj
-			var/coll_radius = planet.radius + 5
+			var/coll_radius = planet.get_collision_radius()
 			if(dist_sq < coll_radius * coll_radius)
 				if(planet.landable && world.time >= landing_retry_after && isnull(begin_planet_landing(planet)))
 					return
@@ -444,7 +440,7 @@
 
 		else if(istype(obj, /datum/orbital_object/star))
 			var/datum/orbital_object/star/star = obj
-			var/coll_radius = star.collision_radius || star.radius
+			var/coll_radius = star.get_collision_radius()
 			if(dist_sq < coll_radius * coll_radius)
 				var/dist = sqrt(dist_sq)
 				// Push the ship back out of the star before reflecting. The old

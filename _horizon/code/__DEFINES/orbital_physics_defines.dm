@@ -56,10 +56,40 @@
 #define ORBITAL_SOI_MIN 60
 #define ORBITAL_SOI_MAX 400
 
-/// Guidance gains for the assisted flight controller, see the PD controller
-/// in orbital_shuttle_autopilot.dm. Tuning values, not physical constants.
-#define ORBITAL_GUIDANCE_POSITION_GAIN 0.015
-#define ORBITAL_GUIDANCE_VELOCITY_GAIN 0.35
+/// Autopilot tuning, see orbital_shuttle_autopilot.dm. These are tuning values,
+/// not physical constants.
+
+/// Time constant in seconds with which a velocity error is closed.
+#define ORBITAL_AUTOPILOT_VELOCITY_TIME 0.6
+/// Speed in ou/s the approach asks for per ou of remaining distance in the
+/// last stretch, which makes the final metres a smooth exponential.
+#define ORBITAL_AUTOPILOT_APPROACH_GAIN 0.8
+/// Share of max_speed the autopilot cruises at, the rest is control margin.
+#define ORBITAL_AUTOPILOT_CRUISE_FRACTION 0.9
+/// Smallest braking acceleration the speed profile trusts, as a share of the
+/// full thrust. Keeps it sane when gravity pulls against the brake.
+#define ORBITAL_AUTOPILOT_MIN_BRAKE_FRACTION 0.2
+/// Engine commands below this power in percent are dropped.
+#define ORBITAL_AUTOPILOT_MIN_POWER 1.5
+/// Share of full thrust a turn around an obstacle may use.
+#define ORBITAL_AUTOPILOT_CORNER_ACCEL 0.5
+/// Gap kept between the autopilot's path and the surface of a star or planet.
+#define ORBITAL_AUTOPILOT_CLEARANCE 35
+/// Docking range share a station approach stops at, so the ship ends up
+/// inside the range and not on the edge of it.
+#define ORBITAL_AUTOPILOT_DOCKING_FRACTION 0.6
+/// Distance inside the landing range a planet approach stops at.
+#define ORBITAL_AUTOPILOT_LANDING_MARGIN 7
+/// Smallest radius the orbit mode will circle at.
+#define ORBITAL_AUTOPILOT_MIN_ORBIT_RADIUS 50
+/// Closing speed under which a travel counts as arrived.
+#define ORBITAL_AUTOPILOT_ARRIVAL_SPEED 1
+/// Share of the circular speed the sideways velocity needs before it is
+/// trusted to say which plane the ship orbits in.
+#define ORBITAL_AUTOPILOT_PLANE_SPEED_FRACTION 0.25
+/// How far ahead along a keep-out zone the detour waypoint sits when the ship
+/// is already inside the zone, in degrees.
+#define ORBITAL_AUTOPILOT_DETOUR_LEAD 23
 
 /// Safety factor on the computed stopping distance. Covers subsystem latency,
 /// a moving target and imperfect attitude control.

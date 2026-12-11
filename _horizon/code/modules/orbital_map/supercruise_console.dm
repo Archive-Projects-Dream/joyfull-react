@@ -256,8 +256,7 @@
 			controlled_shuttle.set_pending_object(planet.unique_id)
 			controlled_shuttle.has_pending_target = FALSE
 			controlled_shuttle.has_target_position = FALSE
-			controlled_shuttle.autopilot_mode = AUTOPILOT_ORBIT
-			controlled_shuttle.target_orbit_radius = planet.get_low_orbit_radius()
+			controlled_shuttle.engage_autopilot(AUTOPILOT_ORBIT, planet.get_low_orbit_radius())
 			return TRUE
 
 		if("land_at_site")
@@ -314,16 +313,17 @@
 			var/mode = text2num(params["mode"])
 			if(!(mode in list(AUTOPILOT_TRAVEL, AUTOPILOT_ORBIT, AUTOPILOT_HOLD)))
 				return FALSE
-			var/orbit_radius = text2num(params["orbitRadius"]) || 150
+			// Zero leaves the stand-off distance to the target itself: the
+			// docking range for a station, the landing range for a planet.
+			var/orbit_radius = text2num(params["orbitRadius"]) || 0
 
 			if(controlled_shuttle.has_pending_target && controlled_shuttle.target_object_id)
-				controlled_shuttle.autopilot_mode = mode
-				controlled_shuttle.target_orbit_radius = max(orbit_radius, 50)
+				controlled_shuttle.engage_autopilot(mode, orbit_radius)
 				controlled_shuttle.has_pending_target = FALSE
 				controlled_shuttle.has_target_position = FALSE
 				return TRUE
 			if(controlled_shuttle.has_pending_target)
-				controlled_shuttle.autopilot_mode = AUTOPILOT_TRAVEL
+				controlled_shuttle.engage_autopilot(AUTOPILOT_TRAVEL)
 				controlled_shuttle.has_target_position = TRUE
 				controlled_shuttle.has_pending_target = FALSE
 				return TRUE

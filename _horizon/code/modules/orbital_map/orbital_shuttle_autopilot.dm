@@ -1,27 +1,67 @@
 /**
- * Shuttle autopilot: travel, orbit and station keeping modes.
+ * Shuttle autopilot: travel, orbit, hold and stop.
  *
- * The autopilot only commands thrust. SAS or manual rotation owns the nose,
- * except that steering points the nose along the engines.
+ * Every mode only decides a desired velocity, and the acceleration that
+ * velocity is changing by. track_velocity() turns the gap to the real velocity
+ * into one main engine command, with the gravity of the primary body cancelled
+ * by feed-forward. There is no bias power and no deadband to chatter around:
+ * the thrust fades out smoothly as the error closes.
+ *
+ * While the autopilot is engaged it owns the main engines, the nose and the
+ * RCS. SAS, manual rotation and RCS take over again when it lets go.
  */
 
-#define ORBITAL_AUTOPILOT_TRAVEL_DEADBAND 0.2
-#define ORBITAL_AUTOPILOT_TRAVEL_POWER_GAIN 70
-#define ORBITAL_AUTOPILOT_TRAVEL_POWER_BIAS 30
-#define ORBITAL_AUTOPILOT_TRAVEL_MIN_POWER 20
-#define ORBITAL_AUTOPILOT_TRAVEL_MAX_POWER 100
-#define ORBITAL_AUTOPILOT_ORBIT_DEADBAND 0.3
-#define ORBITAL_AUTOPILOT_ORBIT_POWER_GAIN 60
-#define ORBITAL_AUTOPILOT_ORBIT_POWER_BIAS 20
-#define ORBITAL_AUTOPILOT_ORBIT_MIN_POWER 15
-#define ORBITAL_AUTOPILOT_ORBIT_MAX_POWER 100
-#define ORBITAL_AUTOPILOT_ORBIT_INCLINATION_LIFT 0.3
-#define ORBITAL_AUTOPILOT_ORBIT_ALTITUDE_GAIN 0.4
-#define ORBITAL_AUTOPILOT_ORBIT_ALTITUDE_LIMIT 8
-/// Smallest stand-off distance the orbit mode will circle at. A radius of 0
-/// aimed the desired position straight at the target body and the orbital
-/// speed blew up as sqrt(mass / 1).
-#define ORBITAL_AUTOPILOT_MIN_ORBIT_RADIUS 50
+/**
+ * Speed the ship should have at a distance from its goal, ou/s: the fastest
+ * the brakes can still stop from, capped by cruise speed, and tapering
+ * linearly near the goal so the ship does not hunt around it.
+ */
+/proc/orbital_approach_speed(distance, braking_acceleration, cruise_speed)
+	if(distance <= 0)
+		return 0
+	return min(cruise_speed, sqrt(2 * braking_acceleration * distance), ORBITAL_AUTOPILOT_APPROACH_GAIN * distance)
+
+/**
+ * How fast the speed from orbital_approach_speed() is falling at this
+ * distance, ou/s^2. Zero while cruising, since the speed is not changing.
+ */
+/proc/orbital_approach_deceleration(distance, braking_acceleration, cruise_speed)
+	if(distance <= 0)
+		return 0
+	var/linear_speed = ORBITAL_AUTOPILOT_APPROACH_GAIN * distance
+	var/braking_speed = sqrt(2 * braking_acceleration * distance)
+	if(cruise_speed <= min(linear_speed, braking_speed))
+		return 0
+	if(linear_speed <= braking_speed)
+		return ORBITAL_AUTOPILOT_APPROACH_GAIN * linear_speed
+	return braking_acceleration
+
+/// Returns a unit vector perpendicular to direction, for when nothing else says which way to turn.
+/proc/orbital_any_perpendicular(datum/orbital_vector/direction)
+	var/datum/orbital_vector/axis = abs(direction.z) < 0.9 ? new /datum/orbital_vector(0, 0, 1) : new /datum/orbital_vector(1, 0, 0)
+	var/datum/orbital_vector/perpendicular = direction.Cross(axis)
+	return perpendicular.GetNormalized()
+
+/**
+ * Distance an autopilot travel stops short of an object's centre. Each type
+ * says where its own business happens, so a station approach ends inside the
+ * docking range and a planet approach inside the landing range.
+ */
+/datum/orbital_object/proc/get_autopilot_standoff()
+	return max(radius, get_collision_radius()) + ORBITAL_AUTOPILOT_CLEARANCE
+
+/datum/orbital_object/station/get_autopilot_standoff()
+	return get_docking_range() * ORBITAL_AUTOPILOT_DOCKING_FRACTION
+
+/datum/orbital_object/planet/get_autopilot_standoff()
+	return get_landing_range() - ORBITAL_AUTOPILOT_LANDING_MARGIN
+
+/// Radius the orbit mode circles an object at when the player gave none.
+/datum/orbital_object/proc/get_autopilot_orbit_radius()
+	return get_autopilot_standoff()
+
+/datum/orbital_object/planet/get_autopilot_orbit_radius()
+	return get_low_orbit_radius()
 
 /**
  * Runs the active autopilot mode. Disengages instead of flying on a stale
@@ -31,32 +71,52 @@
 /datum/orbital_object/shuttle/proc/handle_autopilot()
 	var/available_acceleration = get_thrust_acceleration()
 	if(available_acceleration <= 0)
-		autopilot_phase = ORBITAL_PHASE_NO_THRUST
 		// The engines may only be momentary dead (power blip, heater refill).
-		// Cut thrust and hold the course: the autopilot resumes on its own
-		// once the engines produce thrust again. The player can still kill
-		// thrust from the console to drop the plan entirely.
-		cut_engines()
+		// Hold the course: the autopilot resumes on its own once the engines
+		// produce thrust again. The player can still kill thrust from the
+		// console to drop the plan entirely.
+		autopilot_phase = ORBITAL_PHASE_NO_THRUST
+		cut_main_thrust()
 		return
 
 	var/datum/orbital_object/target = null
 	if(target_object_id)
 		target = SSsupercruise.find_object(target_object_id, star_system)
 		if(!target)
-			autopilot_phase = ORBITAL_PHASE_IDLE
 			disengage_autopilot()
-			cut_engines()
+			cut_main_thrust()
 			return
+	else if(autopilot_mode == AUTOPILOT_ORBIT)
+		disengage_autopilot()
+		cut_main_thrust()
+		return
+
+	var/datum/orbital_object/body = primary_body || resolve_primary_body()
+	var/datum/orbital_vector/gravity = get_gravity_acceleration(body)
 
 	switch(autopilot_mode)
 		if(AUTOPILOT_TRAVEL)
-			autopilot_travel(target, available_acceleration)
-		if(AUTOPILOT_ORBIT)
-			autopilot_orbit(target, available_acceleration)
+			autopilot_position(target, available_acceleration, gravity, FALSE)
 		if(AUTOPILOT_HOLD)
-			autopilot_hold(target)
+			autopilot_position(target, available_acceleration, gravity, TRUE)
+		if(AUTOPILOT_ORBIT)
+			autopilot_orbit(target, available_acceleration, gravity)
 		if(AUTOPILOT_STOP)
-			autopilot_stop(target, available_acceleration)
+			autopilot_stop(target, available_acceleration, gravity)
+
+/**
+ * Engages an autopilot mode on the current target. orbit_radius overrides the
+ * stand-off distance of the orbit mode and of travel and hold, zero leaves it
+ * to the target's own default.
+ */
+/datum/orbital_object/shuttle/proc/engage_autopilot(mode, orbit_radius = 0)
+	autopilot_mode = mode
+	autopilot_phase = (mode == AUTOPILOT_STOP) ? ORBITAL_PHASE_BRAKE : ORBITAL_PHASE_APPROACH
+	target_orbit_radius = max(orbit_radius, 0)
+	orbit_normal.Set(0, 0, 0)
+	stop_all_rotation()
+	// Plan on the next physics step instead of waiting out the guidance interval.
+	last_guidance_time = 0
 
 /// Switches the autopilot off and forgets its target.
 /datum/orbital_object/shuttle/proc/disengage_autopilot()
@@ -67,166 +127,250 @@
 	has_pending_target = FALSE
 
 /**
- * Points the engines along the velocity error and sets a power that closes it.
- * Returns TRUE while the engines are firing.
+ * Commands the main engines so the velocity moves toward desired_velocity.
+ *
+ * feed_forward is the acceleration the desired velocity itself is changing by.
+ * The thrust must also cancel gravity, which is exactly known, so it is added
+ * rather than left to the error term. When the command is more than the engines
+ * can give, the whole vector is scaled so the direction stays right.
  */
-/datum/orbital_object/shuttle/proc/steer_toward_velocity(datum/orbital_vector/desired_velocity, available_acceleration, deadband, gain, bias, minimum_power, maximum_power)
-	var/datum/orbital_vector/steer = desired_velocity.Subtract(velocity)
-	var/steer_magnitude = steer.Length()
-	if(steer_magnitude <= deadband)
-		cut_engines()
-		return FALSE
+/datum/orbital_object/shuttle/proc/track_velocity(datum/orbital_vector/desired_velocity, datum/orbital_vector/feed_forward, datum/orbital_vector/gravity, available_acceleration)
+	var/datum/orbital_vector/command = desired_velocity.Subtract(velocity)
+	command.ScaleSelf(1 / ORBITAL_AUTOPILOT_VELOCITY_TIME)
+	command.AddSelf(feed_forward)
+	command.AddSelf(gravity.Scale(-1))
 
-	var/datum/orbital_vector/direction = steer.GetNormalized()
-	var/power = clamp((steer_magnitude / available_acceleration) * gain + bias, minimum_power, maximum_power)
-	set_thrust_3d(direction.x, direction.y, direction.z, power)
-	sync_attitude_to_engines()
-	return TRUE
-
-/// Flies to the target, slowing down so the braking distance fits the gap.
-/datum/orbital_object/shuttle/proc/autopilot_travel(datum/orbital_object/target, available_acceleration)
-	var/datum/orbital_vector/target_position = target ? target.position : target_pos
-	var/datum/orbital_vector/delta = target_position.Subtract(position)
-	var/distance = delta.Length()
-
-	if(distance < max(arrival_threshold, ORBITAL_ARRIVAL_POSITION_TOLERANCE))
-		autopilot_mode = AUTOPILOT_HOLD
-		autopilot_phase = ORBITAL_PHASE_HOLD
-		cut_engines()
+	var/power = min(command.Length() / available_acceleration * 100, 100)
+	if(power < ORBITAL_AUTOPILOT_MIN_POWER)
+		cut_main_thrust()
 		return
+	set_thrust_3d(command.x, command.y, command.z, power)
+	sync_attitude_to_engines()
 
-	// Closing speed, not absolute speed: chasing a moving station must not
-	// brake for velocity the two of you share.
-	var/datum/orbital_vector/target_velocity = target ? target.velocity.Copy() : new /datum/orbital_vector()
-	var/datum/orbital_vector/relative_velocity = velocity.Subtract(target_velocity)
-	var/closing_speed = max(relative_velocity.Dot(delta.GetNormalized()), 0)
+/**
+ * Looks for a star or planet the straight line to goal would pass too close
+ * to. Returns null when the way is clear, else list(waypoint, zone radius):
+ * the point on the near side of the obstacle's keep-out sphere that gets the
+ * ship around it on the shorter side.
+ *
+ * ignored is the target itself. A body whose keep-out zone holds the goal is
+ * skipped, since the goal is meant to be there, and so is one the ship is
+ * already inside the hull of, where nothing can be steered around.
+ */
+/datum/orbital_object/shuttle/proc/find_autopilot_detour(datum/orbital_vector/goal, datum/orbital_object/ignored)
+	if(!star_system)
+		return null
+	var/datum/orbital_vector/segment = goal.Subtract(position)
+	var/segment_length_sq = segment.Dot(segment)
+	if(segment_length_sq < 0.000001)
+		return null
 
-	var/stopping_distance = get_stopping_distance(closing_speed)
-	var/desired_speed = max_speed
-	if(stopping_distance >= INFINITY)
-		desired_speed = 0
-		autopilot_phase = ORBITAL_PHASE_NO_THRUST
-	else if(distance <= stopping_distance)
-		// Inside the braking envelope: ask for exactly the speed that still
-		// stops in the remaining gap.
-		desired_speed = sqrt(max(2 * available_acceleration * distance / ORBITAL_BRAKE_SAFETY, 0))
+	var/datum/orbital_object/obstacle = null
+	var/datum/orbital_vector/obstacle_offset = null
+	var/obstacle_zone = 0
+	var/obstacle_fraction = INFINITY
+	for(var/datum/orbital_object/body as anything in star_system.orbital_objects)
+		if(body == src || body == ignored || QDELETED(body))
+			continue
+		var/hull_radius = body.get_collision_radius()
+		if(hull_radius <= 0)
+			continue
+		var/zone_radius = hull_radius + ORBITAL_AUTOPILOT_CLEARANCE
+		var/datum/orbital_vector/to_body = body.position.Subtract(position)
+		if(to_body.Length() <= hull_radius + 2)
+			continue
+		if(goal.DistanceTo(body.position) <= zone_radius)
+			continue
+		var/fraction = clamp(to_body.Dot(segment) / segment_length_sq, 0, 1)
+		if(fraction >= obstacle_fraction)
+			continue
+		var/datum/orbital_vector/closest_point = position.Add(segment.Scale(fraction))
+		var/datum/orbital_vector/offset = closest_point.Subtract(body.position)
+		if(offset.Length() >= zone_radius)
+			continue
+		obstacle = body
+		obstacle_offset = offset
+		obstacle_zone = zone_radius
+		obstacle_fraction = fraction
+
+	if(!obstacle)
+		return null
+
+	var/datum/orbital_vector/from_obstacle = position.Subtract(obstacle.position)
+	var/distance = from_obstacle.Length()
+	var/datum/orbital_vector/away = from_obstacle.GetNormalized()
+	// Pass on the side the straight line already leans to.
+	var/datum/orbital_vector/lean = obstacle_offset.Subtract(away.Scale(obstacle_offset.Dot(away)))
+	var/datum/orbital_vector/side = lean.Length() > 0.001 ? lean.GetNormalized() : orbital_any_perpendicular(away)
+	// A hair outside the zone, so the ship does not graze it and drop the detour.
+	var/waypoint_radius = obstacle_zone * 1.02
+	var/lead = distance > waypoint_radius ? arccos(waypoint_radius / distance) : ORBITAL_AUTOPILOT_DETOUR_LEAD
+	var/datum/orbital_vector/direction = away.Scale(cos(lead))
+	direction.AddSelf(side.Scale(sin(lead)))
+	var/datum/orbital_vector/waypoint = obstacle.position.Add(direction.ScaleSelf(waypoint_radius))
+	return list(waypoint, obstacle_zone)
+
+/**
+ * Flies to goal and arrives with goal_velocity, braking along the way at what
+ * the engines can really do. detour is the result of find_autopilot_detour():
+ * the ship aims at its waypoint first and slows down enough to take the turn.
+ */
+/datum/orbital_object/shuttle/proc/fly_to_point(datum/orbital_vector/goal, datum/orbital_vector/goal_velocity, list/detour, available_acceleration, datum/orbital_vector/gravity)
+	var/datum/orbital_vector/aim = goal
+	if(detour)
+		aim = detour[1]
+	var/datum/orbital_vector/to_aim = aim.Subtract(position)
+	var/leg_length = to_aim.Length()
+	var/remaining = leg_length
+	if(detour)
+		remaining += goal.DistanceTo(aim)
+	var/datum/orbital_vector/line = to_aim.GetNormalized()
+
+	// Gravity along the line makes the brakes weaker or stronger, but never
+	// trust them below a fraction of the full thrust.
+	var/braking = max(available_acceleration / ORBITAL_BRAKE_SAFETY - max(gravity.Dot(line), 0), ORBITAL_AUTOPILOT_MIN_BRAKE_FRACTION * available_acceleration)
+	var/cruise = max_speed * ORBITAL_AUTOPILOT_CRUISE_FRACTION
+	var/speed = orbital_approach_speed(remaining, braking, cruise)
+	var/deceleration = orbital_approach_deceleration(remaining, braking, cruise)
+
+	if(detour)
+		// The turn at the waypoint costs lateral speed: the sharper it is, the
+		// slower the ship has to be there.
+		var/datum/orbital_vector/exit_line = goal.Subtract(aim)
+		var/turn_angle = max(line.AngleBetween(exit_line) * (PI / 180), 0.1)
+		var/corner_speed = min(cruise, sqrt(ORBITAL_AUTOPILOT_CORNER_ACCEL * available_acceleration * detour[2] / turn_angle))
+		var/capped_speed = sqrt(corner_speed * corner_speed + 2 * braking * leg_length)
+		if(capped_speed < speed)
+			speed = capped_speed
+			deceleration = capped_speed < cruise ? braking : 0
+
+	if(speed >= cruise - 0.001)
+		autopilot_phase = ORBITAL_PHASE_CRUISE
+	else if(sqrt(2 * braking * remaining) < ORBITAL_AUTOPILOT_APPROACH_GAIN * remaining)
 		autopilot_phase = ORBITAL_PHASE_BRAKE
 	else
-		autopilot_phase = ORBITAL_PHASE_CRUISE
-	desired_speed = clamp(desired_speed, 0, max_speed)
+		autopilot_phase = ORBITAL_PHASE_APPROACH
 
-	var/datum/orbital_vector/desired_velocity = delta.GetNormalized().Scale(desired_speed)
-	desired_velocity.AddSelf(target_velocity)
+	var/datum/orbital_vector/desired_velocity = goal_velocity.Add(line.Scale(speed))
+	var/datum/orbital_vector/feed_forward = line.Scale(-deceleration)
+	track_velocity(desired_velocity, feed_forward, gravity, available_acceleration)
 
-	// Cancel the gravity of the body we are actually inside the SOI of, rather
-	// than always leading the star. One source, measured, multiplied by the
-	// step so it is a velocity and not a fudge factor.
-	var/datum/orbital_object/body = primary_body || resolve_primary_body()
-	if(body)
-		var/datum/orbital_vector/gravity = get_gravity_acceleration(body)
-		desired_velocity.AddSelf(gravity.Scale(-ORBITAL_PHYSICS_STEP))
-
-	steer_toward_velocity(
-		desired_velocity,
-		available_acceleration,
-		ORBITAL_AUTOPILOT_TRAVEL_DEADBAND,
-		ORBITAL_AUTOPILOT_TRAVEL_POWER_GAIN,
-		ORBITAL_AUTOPILOT_TRAVEL_POWER_BIAS,
-		ORBITAL_AUTOPILOT_TRAVEL_MIN_POWER,
-		ORBITAL_AUTOPILOT_TRAVEL_MAX_POWER
-	)
-
-/// Brakes to rest relative to the target, or absolutely without one, then releases the engines.
-/datum/orbital_object/shuttle/proc/autopilot_stop(datum/orbital_object/target, available_acceleration)
-	var/datum/orbital_vector/reference_velocity = target ? target.velocity.Copy() : new /datum/orbital_vector()
-	var/datum/orbital_vector/relative_velocity = velocity.Subtract(reference_velocity)
-	if(relative_velocity.Length() < ORBITAL_ARRIVAL_VELOCITY_TOLERANCE)
-		autopilot_mode = AUTOPILOT_OFF
-		autopilot_phase = ORBITAL_PHASE_IDLE
-		cut_engines()
-		return
-
-	autopilot_phase = ORBITAL_PHASE_BRAKE
-	steer_toward_velocity(
-		reference_velocity,
-		available_acceleration,
-		ORBITAL_AUTOPILOT_TRAVEL_DEADBAND,
-		ORBITAL_AUTOPILOT_TRAVEL_POWER_GAIN,
-		ORBITAL_AUTOPILOT_TRAVEL_POWER_BIAS,
-		ORBITAL_AUTOPILOT_TRAVEL_MIN_POWER,
-		ORBITAL_AUTOPILOT_TRAVEL_MAX_POWER
-	)
-
-/// Circles the target at target_orbit_radius.
-/datum/orbital_object/shuttle/proc/autopilot_orbit(datum/orbital_object/target, available_acceleration)
+/**
+ * Point travel and hold aim at: the target's own position for a free point,
+ * else the spot at the stand-off distance on the side the ship is on.
+ */
+/datum/orbital_object/shuttle/proc/get_autopilot_goal(datum/orbital_object/target)
 	if(!target)
-		disengage_autopilot()
-		return
+		return target_pos.Copy()
+	var/datum/orbital_vector/outward = position.Subtract(target.position)
+	if(outward.Length() < 0.01)
+		outward.Set(1, 0, 0)
+	var/standoff = target_orbit_radius > 0 ? target_orbit_radius : target.get_autopilot_standoff()
+	var/datum/orbital_vector/direction = outward.GetNormalized()
+	return target.position.Add(direction.ScaleSelf(standoff))
 
-	// Clamp the stand-off distance: the console enforces a minimum of 50, but
-	// the orbit mode can also be engaged from code with an unset radius.
-	var/orbit_radius = max(target_orbit_radius, ORBITAL_AUTOPILOT_MIN_ORBIT_RADIUS)
-	if(istype(target, /datum/orbital_object/planet))
-		var/datum/orbital_object/planet/planet = target
-		orbit_radius = max(orbit_radius, planet.get_low_orbit_radius())
-	autopilot_phase = ORBITAL_PHASE_HOLD
+/**
+ * Travel and hold. Both fly to the goal point the same way; travel hands
+ * over to hold on arrival, and hold keeps the ship there against gravity and
+ * a moving target.
+ */
+/datum/orbital_object/shuttle/proc/autopilot_position(datum/orbital_object/target, available_acceleration, datum/orbital_vector/gravity, holding)
+	var/datum/orbital_vector/goal = get_autopilot_goal(target)
+	var/datum/orbital_vector/goal_velocity = target ? target.velocity : new /datum/orbital_vector()
+	var/list/detour = find_autopilot_detour(goal, target)
+	fly_to_point(goal, goal_velocity, detour, available_acceleration, gravity)
 
-	var/datum/orbital_vector/to_target = target.position.Subtract(position)
-	var/distance = to_target.Length()
-	var/datum/orbital_vector/radial = to_target.GetNormalized()
-	var/datum/orbital_vector/tangential = new(-radial.y, radial.x, 0)
-	if(istype(target, /datum/orbital_object/planet))
-		var/datum/orbital_object/planet/planet = target
-		tangential.z = sin(TORADIANS(planet.orbit_inclination)) * ORBITAL_AUTOPILOT_ORBIT_INCLINATION_LIFT
+	if(!holding && !detour && position.DistanceTo(goal) <= ORBITAL_ARRIVAL_POSITION_TOLERANCE)
+		var/datum/orbital_vector/relative_velocity = velocity.Subtract(goal_velocity)
+		if(relative_velocity.Length() <= ORBITAL_AUTOPILOT_ARRIVAL_SPEED)
+			autopilot_mode = AUTOPILOT_HOLD
+			holding = TRUE
+	if(holding)
+		autopilot_phase = ORBITAL_PHASE_HOLD
 
-	// True circular speed: sqrt(mu / r). The floor keeps a stand-off around a
-	// light body legible on the map instead of a crawl, and the ceiling stops
-	// a close pass around a star asking for more than the ship can hold.
-	var/orbital_speed = clamp(
+/**
+ * Circles the target at its orbit radius.
+ *
+ * Far away the ship simply flies to the orbit radius. Close in, the desired
+ * velocity blends from "close the radial gap" into "circular speed along the
+ * orbit", with the centripetal acceleration fed forward. The orbit plane and
+ * direction are taken from the ship's own motion around the target, so it
+ * keeps going the way it was already going.
+ */
+/datum/orbital_object/shuttle/proc/autopilot_orbit(datum/orbital_object/target, available_acceleration, datum/orbital_vector/gravity)
+	var/orbit_radius = max(target_orbit_radius, target.get_autopilot_orbit_radius(), ORBITAL_AUTOPILOT_MIN_ORBIT_RADIUS)
+	var/datum/orbital_vector/from_target = position.Subtract(target.position)
+	var/distance = from_target.Length()
+	if(distance < 0.01)
+		from_target.Set(1, 0, 0)
+		distance = 1
+	var/datum/orbital_vector/outward = from_target.GetNormalized()
+	var/radius_error = distance - orbit_radius
+	var/radius_sign = radius_error > 0 ? 1 : -1
+
+	if(radius_error > 0.5 * orbit_radius + ORBITAL_AUTOPILOT_CLEARANCE)
+		var/datum/orbital_vector/entry_point = target.position.Add(outward.Scale(orbit_radius))
+		var/list/detour = find_autopilot_detour(entry_point, target)
+		if(detour)
+			fly_to_point(entry_point, target.velocity, detour, available_acceleration, gravity)
+			return
+
+	var/datum/orbital_vector/relative_velocity = velocity.Subtract(target.velocity)
+	var/circular_speed = clamp(
 		orbital_circular_speed(target, orbit_radius),
 		ORBITAL_MIN_ORBIT_SPEED,
 		max_speed * ORBITAL_MAX_ORBIT_SPEED_FRACTION
 	)
-	var/altitude_error = distance - orbit_radius
-	var/datum/orbital_vector/desired_velocity = target.velocity.Copy()
-	desired_velocity.AddSelf(tangential.Scale(orbital_speed))
-	desired_velocity.AddSelf(radial.Scale(-clamp(
-		altitude_error * ORBITAL_AUTOPILOT_ORBIT_ALTITUDE_GAIN,
-		-ORBITAL_AUTOPILOT_ORBIT_ALTITUDE_LIMIT,
-		ORBITAL_AUTOPILOT_ORBIT_ALTITUDE_LIMIT
-	)))
 
-	if(!steer_toward_velocity(
-		desired_velocity,
-		available_acceleration,
-		ORBITAL_AUTOPILOT_ORBIT_DEADBAND,
-		ORBITAL_AUTOPILOT_ORBIT_POWER_GAIN,
-		ORBITAL_AUTOPILOT_ORBIT_POWER_BIAS,
-		ORBITAL_AUTOPILOT_ORBIT_MIN_POWER,
-		ORBITAL_AUTOPILOT_ORBIT_MAX_POWER
-	))
-		sas_mode = SAS_PROGRADE
-
-/// Holds position at target_orbit_radius from the target.
-/datum/orbital_object/shuttle/proc/autopilot_hold(datum/orbital_object/target)
-	var/datum/orbital_vector/target_position = target ? target.position : target_pos
-	var/datum/orbital_vector/delta = target_position.Subtract(position)
-	var/datum/orbital_vector/desired_position = target ? target_position.Subtract(delta.GetNormalized().Scale(target_orbit_radius)) : target_position.Copy()
-	var/datum/orbital_vector/position_error = desired_position.Subtract(position)
-	var/error_magnitude = position_error.Length()
-
-	var/datum/orbital_vector/target_velocity = target ? target.velocity.Copy() : new()
-	var/datum/orbital_vector/relative_velocity = velocity.Subtract(target_velocity)
-	var/relative_speed = relative_velocity.Length()
-
-	// Two phases: kill relative velocity first, then drift to the hold point.
-	if(relative_speed > 1.5)
-		var/datum/orbital_vector/direction = relative_velocity.GetNormalized()
-		set_thrust_3d(-direction.x, -direction.y, -direction.z, 40)
-	else if(error_magnitude > 2)
-		var/datum/orbital_vector/direction = position_error.GetNormalized()
-		set_thrust_3d(direction.x, direction.y, direction.z, 25)
+	// Orbit plane: the ship's angular momentum when it has some, else the
+	// ecliptic. Kept between passes so a slow moment does not flip it.
+	var/datum/orbital_vector/angular_momentum = from_target.Cross(relative_velocity)
+	var/sideways_speed = angular_momentum.Length() / distance
+	if(sideways_speed > ORBITAL_AUTOPILOT_PLANE_SPEED_FRACTION * circular_speed || (orbit_normal.IsZero() && sideways_speed > 1))
+		var/datum/orbital_vector/plane = angular_momentum.GetNormalized()
+		orbit_normal.Set(plane.x, plane.y, plane.z)
+	else if(orbit_normal.IsZero())
+		if(abs(outward.z) < 0.95)
+			orbit_normal.Set(0, 0, 1)
+		else
+			orbit_normal.Set(1, 0, 0)
+	var/datum/orbital_vector/tangent = orbit_normal.Cross(outward)
+	if(tangent.Length() < 0.001)
+		tangent = orbital_any_perpendicular(outward)
 	else
-		cut_engines()
+		tangent = tangent.GetNormalized()
+
+	var/cruise = max_speed * ORBITAL_AUTOPILOT_CRUISE_FRACTION
+	var/braking = max(available_acceleration / ORBITAL_BRAKE_SAFETY, ORBITAL_AUTOPILOT_MIN_BRAKE_FRACTION * available_acceleration)
+	var/radial_speed = -radius_sign * orbital_approach_speed(abs(radius_error), braking, cruise)
+	var/radial_deceleration = orbital_approach_deceleration(abs(radius_error), braking, cruise)
+	// Sideways speed is brought in as the radius closes, not before: a ship
+	// that is far out has no business going round yet.
+	var/blend = clamp(1 - abs(radius_error) / (0.5 * orbit_radius + ORBITAL_AUTOPILOT_CLEARANCE), 0, 1)
+	var/sideways_target = circular_speed * blend
+
+	var/datum/orbital_vector/desired_velocity = target.velocity.Add(outward.Scale(radial_speed))
+	desired_velocity.AddSelf(tangent.Scale(sideways_target))
+	var/feed_forward_radial = radius_sign * radial_deceleration - (sideways_target * sideways_target) / orbit_radius
+	var/datum/orbital_vector/feed_forward = outward.Scale(feed_forward_radial)
+	track_velocity(desired_velocity, feed_forward, gravity, available_acceleration)
+
+	if(abs(radius_error) < 0.25 * orbit_radius)
+		autopilot_phase = ORBITAL_PHASE_HOLD
+	else if(abs(radius_error) < orbit_radius)
+		autopilot_phase = ORBITAL_PHASE_APPROACH
+	else
+		autopilot_phase = ORBITAL_PHASE_CRUISE
+
+/// Brakes to rest relative to the target, or absolutely without one, then releases the engines.
+/datum/orbital_object/shuttle/proc/autopilot_stop(datum/orbital_object/target, available_acceleration, datum/orbital_vector/gravity)
+	var/datum/orbital_vector/reference_velocity = target ? target.velocity : new /datum/orbital_vector()
+	var/datum/orbital_vector/relative_velocity = velocity.Subtract(reference_velocity)
+	if(relative_velocity.Length() < ORBITAL_ARRIVAL_VELOCITY_TOLERANCE)
+		autopilot_mode = AUTOPILOT_OFF
+		autopilot_phase = ORBITAL_PHASE_IDLE
+		cut_main_thrust()
 		return
-	sync_attitude_to_engines()
+
+	autopilot_phase = ORBITAL_PHASE_BRAKE
+	track_velocity(reference_velocity, new /datum/orbital_vector(), gravity, available_acceleration)

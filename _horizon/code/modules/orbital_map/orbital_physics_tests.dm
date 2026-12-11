@@ -19,6 +19,7 @@
 	results += orbital_test_circular_orbit()
 	results += orbital_test_stopping_distance()
 	results += orbital_test_planet_rail_velocity()
+	results += orbital_test_approach_profile()
 	to_chat(src, results.Join("<br>"))
 
 /// An object with no gravity source must keep its velocity exactly.
@@ -110,3 +111,33 @@
 	var/report = "planet rail velocity: [passed ? "PASS" : "FAIL"] (error [round(error, 0.001)] ou/s)"
 	qdel(test_system)
 	return report
+
+/**
+ * The autopilot's approach profile, flown in one dimension with the same
+ * control law and update rate as the shuttle. It has to stop on the goal
+ * without ever crossing it, for weak engines as well as strong ones.
+ */
+/proc/orbital_test_approach_profile()
+	var/passed = TRUE
+	var/worst = ""
+	for(var/list/scenario as anything in list(list(30, 500), list(5, 500), list(60, 80), list(30, 20)))
+		var/acceleration = scenario[1]
+		var/braking = acceleration / ORBITAL_BRAKE_SAFETY
+		var/cruise = 150 * ORBITAL_AUTOPILOT_CRUISE_FRACTION
+		var/remaining = scenario[2]
+		var/closing_speed = 0
+		var/command = 0
+		var/nearest = remaining
+		// Sixty seconds, guidance on every other physics step.
+		for(var/step in 0 to 599)
+			if(step % 2 == 0)
+				var/desired_speed = orbital_approach_speed(remaining, braking, cruise)
+				var/deceleration = orbital_approach_deceleration(remaining, braking, cruise)
+				command = clamp((desired_speed - closing_speed) / ORBITAL_AUTOPILOT_VELOCITY_TIME - deceleration, -acceleration, acceleration)
+			closing_speed += command * ORBITAL_PHYSICS_STEP
+			remaining -= closing_speed * ORBITAL_PHYSICS_STEP
+			nearest = min(nearest, remaining)
+		if(nearest < -1 || abs(remaining) > 1 || abs(closing_speed) > 1)
+			passed = FALSE
+			worst = " (a [acceleration] from [scenario[2]] ou: ended [round(remaining, 0.01)] ou at [round(closing_speed, 0.01)] ou/s, nearest [round(nearest, 0.01)])"
+	return "approach profile: [passed ? "PASS" : "FAIL"][worst]"

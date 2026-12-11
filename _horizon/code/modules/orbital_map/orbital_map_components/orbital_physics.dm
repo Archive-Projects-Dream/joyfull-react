@@ -35,6 +35,19 @@
 	return soi_radius
 
 /**
+ * Radius of the hull a ship collides with, in ou. Zero means the object cannot
+ * be collided with: stations are docked to, not flown into.
+ */
+/datum/orbital_object/proc/get_collision_radius()
+	return 0
+
+/datum/orbital_object/planet/get_collision_radius()
+	return radius + 5
+
+/datum/orbital_object/star/get_collision_radius()
+	return collision_radius || radius
+
+/**
  * Picks the body whose sphere of influence we are in.
  *
  * Capture happens below ORBITAL_SOI_ENTER_FACTOR of the radius and release

@@ -73,8 +73,11 @@
 	var/has_target_position = FALSE
 	var/autopilot_mode = AUTOPILOT_OFF
 	var/target_object_id = null
-	/// Stand-off distance from the target used by the orbit and hold modes.
+	/// Stand-off distance from the target the autopilot flies to or circles at.
+	/// Zero leaves it to the target's own default.
 	var/target_orbit_radius = 0
+	/// Unit normal of the plane the orbit mode circles in, zero while unknown.
+	var/datum/orbital_vector/orbit_normal = new()
 
 	/// Local translation command for the RCS thrusters.
 	var/datum/orbital_vector/rcs_strafe = new()
@@ -101,9 +104,6 @@
 	/// entries at the 0.2 s supercruise tick is roughly ten seconds of flight,
 	/// enough for a visible arc at full burn; the old 40 gave under three.
 	var/max_history = 150
-
-	var/slowdown_distance = 100
-	var/arrival_threshold = 5
 
 	var/has_jump_drive = TRUE
 	var/jump_cooldown = 60 SECONDS
@@ -134,11 +134,14 @@
 
 	record_trail()
 
-	// Manual rotation only runs while no assist owns the attitude.
-	if(sas_mode != SAS_OFF)
-		update_sas(seconds_per_tick)
-	else if(autopilot_mode == AUTOPILOT_OFF)
-		handle_manual_rotation(seconds_per_tick)
+	// The autopilot owns the nose while it flies. SAS and manual rotation come
+	// back when it lets go; running them alongside made the two fight over the
+	// thrust direction every tick.
+	if(autopilot_mode == AUTOPILOT_OFF)
+		if(sas_mode != SAS_OFF)
+			update_sas(seconds_per_tick)
+		else
+			handle_manual_rotation(seconds_per_tick)
 
 	// Guidance is throttled, thrust application is not: the engines keep
 	// burning the command from the last guidance pass every physics step.
@@ -146,7 +149,10 @@
 		last_guidance_time = world.time
 		handle_autopilot()
 
-	apply_rcs_thrust(seconds_per_tick)
+	// RCS hold would drag the ship toward the autopilot target's velocity
+	// while the autopilot is trying to fly there.
+	if(autopilot_mode == AUTOPILOT_OFF)
+		apply_rcs_thrust(seconds_per_tick)
 	apply_main_thrust(seconds_per_tick)
 
 	. = ..(seconds_per_tick)
@@ -236,6 +242,7 @@
 	QDEL_NULL(thrust)
 	QDEL_NULL(pending_target)
 	QDEL_NULL(target_pos)
+	QDEL_NULL(orbit_normal)
 	QDEL_NULL(rcs_strafe)
 	QDEL_NULL(docked_offset)
 	return ..()
