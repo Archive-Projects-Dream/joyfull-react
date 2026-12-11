@@ -185,6 +185,7 @@ export const SupercruiseMap = () => {
       pendingTargetY={pendingTargetY}
       pendingTargetZ={pendingTargetZ}
       autopilotMode={autopilotMode}
+      autopilotPhase={autopilotPhase}
       targetObjectId={targetObjectId}
       targetX={targetX}
       targetY={targetY}

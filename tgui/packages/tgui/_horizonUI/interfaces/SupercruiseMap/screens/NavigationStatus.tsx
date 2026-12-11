@@ -1,6 +1,6 @@
 import { Box, Button, Flex } from 'tgui-core/components';
 
-import { AUTOPILOT_STOP } from '../flight';
+import { AUTOPILOT_STOP, phaseLabel } from '../flight';
 
 const holoPanelStyle = (color: string) => ({
   backgroundColor: `rgba(${color}, 0.1)`,
@@ -14,7 +14,7 @@ export const NavigationStatus = (props) => {
   const {
     isDocked, dockedStation, hasPendingTarget,
     pendingTargetX, pendingTargetY, pendingTargetZ,
-    autopilotMode, targetObjectId,
+    autopilotMode, autopilotPhase, targetObjectId,
     targetX, targetY, targetZ, act
   } = props;
 
@@ -52,8 +52,8 @@ export const NavigationStatus = (props) => {
           {/* Кнопки Орбиты и Удержания доступны только для объектов (планет/станций) */}
           {isObjectTarget && (
             <>
-              <Button fluid compact icon="sync" color="blue" onClick={() => act('setAutopilotMode', { mode: 2, orbitRadius: 150 })}>
-                ENTER ORBIT (150km)
+              <Button fluid compact icon="sync" color="blue" onClick={() => act('setAutopilotMode', { mode: 2 })}>
+                ENTER ORBIT
               </Button>
               <Button fluid compact icon="hand" color="purple" onClick={() => act('setAutopilotMode', { mode: 3 })}>
                 HOLD POSITION
@@ -79,7 +79,9 @@ export const NavigationStatus = (props) => {
 
     return (
       <Box style={holoPanelStyle(modeColor)}>
-        <Box fontSize="0.7em" color="green" letterSpacing="2px" mb={0.5}>{modeText}</Box>
+        <Box fontSize="0.7em" color="green" letterSpacing="2px" mb={0.5}>
+          {modeText}{autopilotPhase ? ` · ${phaseLabel(autopilotPhase)}` : ''}
+        </Box>
         <Box fontFamily="monospace" fontSize="0.85em" color="#33ff33" mb={1}>
           TGT: {targetX?.toFixed(0)} | {targetY?.toFixed(0)} | {(targetZ || 0).toFixed(0)}
         </Box>
