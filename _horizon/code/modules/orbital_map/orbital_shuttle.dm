@@ -89,6 +89,7 @@
 	var/is_docking = FALSE
 	/// Planet followed while a landing is being prepared or committed.
 	var/datum/planet_landing_site/landing_site
+	var/datum/orbital_landing_scene/landing_scene
 	var/datum/orbital_object/planet/stratosphere_planet
 	var/datum/virtual_level/stratosphere_level
 	var/landing_error
@@ -215,6 +216,7 @@
 		cut_engines()
 
 /datum/orbital_object/shuttle/Destroy()
+	QDEL_NULL(landing_scene)
 	set_stratosphere(null, null)
 	if(shuttle_port)
 		UnregisterSignal(shuttle_port, COMSIG_QDELETING)

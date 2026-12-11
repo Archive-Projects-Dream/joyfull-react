@@ -46,5 +46,10 @@
 #define ORBITAL_VIEW_CRUISE "cruise"
 #define ORBITAL_VIEW_DESCENT "descent"
 #define ORBITAL_VIEW_ASCENT "ascent"
-#define ORBITAL_DESCENT_TIME (2.5 SECONDS)
+#define ORBITAL_DESCENT_TIME (6 SECONDS)
+#define ORBITAL_ASCENT_TIME (5 SECONDS)
+/// The cabin view is drawn above space and clipped to the visible transit and hull turfs.
+#define ORBITAL_CINEMATIC_PLANE -19
+#define ORBITAL_CINEMATIC_MASK_PLANE -44
+#define ORBITAL_CINEMATIC_MASK_TARGET "*orbital_cinematic_mask"
 #define COMSIG_VIRTUAL_LEVEL_ORBITAL_VIEW_CHANGED "virtual_level_orbital_view_changed"

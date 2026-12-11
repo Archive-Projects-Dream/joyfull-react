@@ -77,6 +77,8 @@
 		deltimer(parallax_animate_timers[key])
 	parallax_animate_timers = list()
 	for(var/atom/movable/screen/parallax_layer/layer as anything in parallax_layers)
+		if(!layer.scroll_with_view) // [HORIZON-ADD] Orbital Stratosphere
+			continue
 		var/scaled_time = PARALLAX_LOOP_TIME / layer.speed
 		if(new_parallax_movedir == NONE) // If we're stopping, we need to stop on the same dime, yeah?
 			scaled_time = PARALLAX_LOOP_TIME
@@ -145,6 +147,8 @@
 	var/run_parralax = (animate_parallax && glide_rate && !areaobj.parallax_movedir && dont_animate_parallax <= world.time && largest_change <= max_allowed_dist)
 
 	for(var/atom/movable/screen/parallax_layer/parallax_layer as anything in parallax_layers)
+		if(!parallax_layer.scroll_with_view) // [HORIZON-ADD] Orbital Stratosphere
+			continue
 		var/our_speed = parallax_layer.speed
 		var/change_x
 		var/change_y
@@ -231,6 +235,7 @@
 	var/datum/virtual_level/orbital_view_level
 	var/planetary_parallax = FALSE
 	var/orbital_cloud_phase
+	var/datum/orbital_landing_scene/orbital_landing_picture
 	// [/HORIZON-ADD] Orbital Stratosphere
 
 /atom/movable/screen/parallax_home/Initialize(mapload, datum/hud/hud_owner, client/owner, submap = null)
@@ -264,7 +269,10 @@
 	perspective = new_perspective
 
 	if(!perspective)
-		watch_orbital_view_level(null) // [HORIZON-ADD] Orbital Stratosphere
+		// [HORIZON-ADD] Orbital Stratosphere
+		watch_orbital_view_level(null)
+		set_orbital_landing_picture(null)
+		// [/HORIZON-ADD] Orbital Stratosphere
 		SEND_SIGNAL(src, COMSIG_PARALLAX_PERSPECTIVE_CHANGED, old_perspective, new_perspective)
 		return
 	var/static/list/container_connections = list(
@@ -364,6 +372,12 @@
 		for(var/i in 1 to depth)
 			var/layer_type = cloud_layers[i]
 			parallax_layers_cached += new layer_type(null, null, src)
+		if(animate_parallax && depth >= 2)
+			parallax_layers_cached += new /atom/movable/screen/parallax_layer/gas_giant/landing_effect/globe(null, null, src)
+			parallax_layers_cached += new /atom/movable/screen/parallax_layer/gas_giant/landing_effect/globe/clouds(null, null, src)
+			parallax_layers_cached += new /atom/movable/screen/parallax_layer/gas_giant/landing_effect/globe/air(null, null, src)
+			parallax_layers_cached += new /atom/movable/screen/parallax_layer/gas_giant/landing_effect/entry(null, null, src)
+			parallax_layers_cached += new /atom/movable/screen/parallax_layer/gas_giant/landing_effect/mist(null, null, src)
 		display_layers()
 		return
 	// [/HORIZON-ADD] Orbital Stratosphere
@@ -396,6 +410,7 @@
 	var/offset_x = 0
 	var/offset_y = 0
 	var/absolute = FALSE
+	var/scroll_with_view = TRUE // [HORIZON-ADD] Orbital Stratosphere
 	appearance_flags = APPEARANCE_UI | KEEP_TOGETHER
 	blend_mode = BLEND_ADD
 	plane = PLANE_SPACE_PARALLAX
@@ -502,6 +517,7 @@
 
 /atom/movable/screen/parallax_home/proc/update_planet_view(datum/virtual_level/level)
 	watch_orbital_view_level(level)
+	set_orbital_landing_picture(level?.orbital_landing_scene)
 	var/has_planet = !QDELETED(level?.orbital_view_planet)
 	var/entering = has_planet && !planetary_parallax
 	var/old_phase = orbital_cloud_phase

@@ -21,6 +21,7 @@
 		offset.ScaleSelf(1 / distance)
 	offset.ScaleSelf(max(distance, planet.radius + 6))
 	docked_offset.Set(offset.x, offset.y, offset.z)
+	QDEL_NULL(landing_scene)
 	is_docking = TRUE
 	landing_site = site
 	set_stratosphere(planet, ORBITAL_VIEW_CRUISE)
@@ -73,6 +74,7 @@
 		end_planet_landing(error, user)
 
 /datum/orbital_object/shuttle/proc/end_planet_landing(error, mob/user)
+	QDEL_NULL(landing_scene)
 	var/datum/planet_landing_site/site = landing_site
 	if(!QDELETED(site))
 		site.approaching_shuttles -= src

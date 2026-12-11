@@ -43,14 +43,43 @@
 	var/obj/docking_port/mobile/ship = shuttle_port
 	if(QDELETED(site) || QDELETED(berth) || QDELETED(ship))
 		return FALSE
+	var/datum/orbital_landing_scene/scene = prepare_orbital_landing_scene(berth)
+	scene?.play(taking_off = FALSE)
+	if(QDELETED(src) || QDELETED(berth) || QDELETED(ship) || landing_site != site || shuttle_port != ship)
+		qdel(scene)
+		return FALSE
 	set_stratosphere(site.planet, ORBITAL_VIEW_DESCENT)
 	ship.create_ripples(berth, ORBITAL_DESCENT_TIME)
-	playsound(berth, 'sound/ambience/earth_rumble/earth_rumble_distant1.ogg', 35, FALSE)
-	sleep(ORBITAL_DESCENT_TIME)
+	var/list/landing_preview = ship.ripples.Copy()
+	ship.flash_orbital_entry_hull()
+	playsound(berth, '_horizon/sound/effects/orbital_landing/approach.ogg', 48, FALSE, mixer_channel = CHANNEL_SHUTTLES)
+
+	var/static/list/cabin_cues = list(
+		list('_horizon/sound/effects/orbital_landing/entry.ogg', 48, 1.8 SECONDS),
+		list('_horizon/sound/effects/orbital_landing/clouds.ogg', 38, 1.5 SECONDS),
+		list('_horizon/sound/effects/orbital_landing/thrusters.ogg', 45, ORBITAL_DESCENT_TIME - 3.3 SECONDS),
+	)
+	var/channel = SSsounds.random_available_channel()
+	var/list/listeners = list()
+	var/cue_time = world.time
+	for(var/list/cue as anything in cabin_cues)
+		if(QDELETED(src) || QDELETED(berth) || QDELETED(ship) || landing_site != site || shuttle_port != ship)
+			break
+		listeners |= playsound(ship, cue[1], cue[2], FALSE, channel = channel, pressure_affected = FALSE, mixer_channel = CHANNEL_SHUTTLES)
+		cue_time += cue[3]
+		sleep(max(1, cue_time - world.time))
+
+	for(var/mob/listener as anything in listeners)
+		if(listener?.client)
+			SEND_SOUND(listener, sound(null, channel = channel))
 	if(!QDELETED(ship))
-		ship.remove_ripples()
-	return !QDELETED(src) && !QDELETED(berth) && !QDELETED(ship) && shuttle_port == ship && landing_site == site
+		ship.ripples -= landing_preview
+	QDEL_LIST(landing_preview)
+	if(QDELETED(src) || QDELETED(berth) || QDELETED(ship) || shuttle_port != ship || landing_site != site)
+		qdel(scene)
+		return FALSE
+	return TRUE
 
 /datum/orbital_object/shuttle/proc/play_planet_touchdown()
-	playsound(shuttle_port, 'sound/effects/heavy_drop1.ogg', 45, FALSE)
-
+	shuttle_port.show_orbital_touchdown_dust()
+	playsound(shuttle_port, '_horizon/sound/effects/orbital_landing/touchdown.ogg', 55, FALSE, mixer_channel = CHANNEL_SHUTTLES)

@@ -147,6 +147,7 @@
 		to_chat(user, span_warning("ERROR: Landing failed! Error code: [docking_result]"))
 		qdel(my_port, TRUE)
 		my_port = null
+		QDEL_NULL(orbital_shuttle.landing_scene)
 		orbital_shuttle.set_stratosphere(planet, ORBITAL_VIEW_CRUISE)
 		return
 

@@ -93,10 +93,18 @@
 			is_docking = FALSE
 			return "Error: Failed to generate transit dock"
 
+	var/turf/launch_site
+	var/datum/orbital_landing_scene/launch_scene
+	if(istype(departure, /datum/orbital_object/planet))
+		launch_site = get_turf(current_dock)
+		launch_scene = prepare_orbital_landing_scene(current_dock)
+		playsound(shuttle_port, '_horizon/sound/effects/orbital_landing/spool.ogg', 35, FALSE, mixer_channel = CHANNEL_SHUTTLES)
+
 	var/docking_result = shuttle_port.initiate_docking(shuttle_port.assigned_transit)
 	if(QDELETED(src))
 		return "Shuttle was removed during undocking"
 	if(docking_result != DOCKING_SUCCESS)
+		qdel(launch_scene)
 		is_docking = FALSE
 		stack_trace("Failed to move shuttle [shuttle_port.shuttle_id] to transit dock. Error code: [docking_result]")
 		return "Error: Failed to move shuttle to transit ([docking_result])"
@@ -123,6 +131,10 @@
 		velocity.Set(departure.velocity.x, departure.velocity.y, departure.velocity.z)
 		if(istype(departure, /datum/orbital_object/planet))
 			set_stratosphere(departure, ORBITAL_VIEW_ASCENT)
+			if(!QDELETED(launch_scene))
+				launch_scene.play(taking_off = TRUE)
+			playsound(launch_site, '_horizon/sound/effects/orbital_landing/liftoff_outside.ogg', 52, FALSE, mixer_channel = CHANNEL_SHUTTLES)
+			playsound(shuttle_port, '_horizon/sound/effects/orbital_landing/launch.ogg', 47, FALSE, pressure_affected = FALSE, mixer_channel = CHANNEL_SHUTTLES)
 	is_docking = FALSE
 	position_history.Cut()
 	predicted_path.Cut()

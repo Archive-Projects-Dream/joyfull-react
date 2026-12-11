@@ -6,6 +6,8 @@
 #include "orbital_planet_catalog.dm"
 #include "orbital_planet_landing.dm"
 #include "orbital_stratosphere.dm"
+#include "orbital_landing_effects.dm"
+#include "orbital_landing_scene.dm"
 #include "orbital_shuttle.dm"
 #include "orbital_shuttle_flight.dm"
 #include "orbital_shuttle_autopilot.dm"
