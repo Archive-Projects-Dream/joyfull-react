@@ -97,8 +97,18 @@
 	var/datum/orbital_landing_scene/launch_scene
 	if(istype(departure, /datum/orbital_object/planet))
 		launch_site = get_turf(current_dock)
-		launch_scene = prepare_orbital_landing_scene(current_dock)
-		playsound(shuttle_port, '_horizon/sound/effects/orbital_landing/spool.ogg', 35, FALSE, mixer_channel = CHANNEL_SHUTTLES)
+		var/obj/docking_port/mobile/launch_ship = shuttle_port
+		var/obj/docking_port/stationary/transit/launch_dock = launch_ship.assigned_transit
+		playsound(launch_ship, '_horizon/sound/effects/orbital_landing/spool.ogg', 35, FALSE, mixer_channel = CHANNEL_SHUTTLES)
+		var/ready_at = world.time + ORBITAL_ASCENT_WARMUP
+		launch_scene = prepare_orbital_landing_scene(current_dock, taking_off = TRUE)
+		// Send the assembled first frame before moving any of the crew to transit.
+		sleep(max(world.tick_lag, ready_at - world.time))
+		if(QDELETED(src) || QDELETED(departure) || QDELETED(launch_ship) || QDELETED(current_dock) || QDELETED(launch_dock) || shuttle_port != launch_ship || launch_ship.assigned_transit != launch_dock || launch_ship.get_docked() != current_dock)
+			qdel(launch_scene)
+			if(!QDELETED(src))
+				is_docking = FALSE
+			return "Departure berth is no longer available"
 
 	var/docking_result = shuttle_port.initiate_docking(shuttle_port.assigned_transit)
 	if(QDELETED(src))
@@ -130,7 +140,7 @@
 	if(!QDELETED(departure))
 		velocity.Set(departure.velocity.x, departure.velocity.y, departure.velocity.z)
 		if(istype(departure, /datum/orbital_object/planet))
-			set_stratosphere(departure, ORBITAL_VIEW_ASCENT)
+			set_stratosphere(departure, ORBITAL_VIEW_ASCENT, ORBITAL_ASCENT_TIME)
 			if(!QDELETED(launch_scene))
 				launch_scene.play(taking_off = TRUE)
 			playsound(launch_site, '_horizon/sound/effects/orbital_landing/liftoff_outside.ogg', 52, FALSE, mixer_channel = CHANNEL_SHUTTLES)

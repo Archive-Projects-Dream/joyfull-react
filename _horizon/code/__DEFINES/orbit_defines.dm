@@ -44,12 +44,19 @@
 
 /// Planet view phases on a virtual level, independent of the ship's navigation state.
 #define ORBITAL_VIEW_CRUISE "cruise"
+#define ORBITAL_VIEW_ENTRY "entry"
+#define ORBITAL_VIEW_EXIT "exit"
 #define ORBITAL_VIEW_DESCENT "descent"
 #define ORBITAL_VIEW_ASCENT "ascent"
+#define ORBITAL_ENTRY_TIME (0.8 SECONDS)
+#define ORBITAL_EXIT_TIME (0.8 SECONDS)
 #define ORBITAL_DESCENT_TIME (6 SECONDS)
 #define ORBITAL_ASCENT_TIME (5 SECONDS)
-/// The cabin view is drawn above space and clipped to the visible transit and hull turfs.
-#define ORBITAL_CINEMATIC_PLANE -19
-#define ORBITAL_CINEMATIC_MASK_PLANE -44
-#define ORBITAL_CINEMATIC_MASK_TARGET "*orbital_cinematic_mask"
+#define ORBITAL_ASCENT_WARMUP (0.8 SECONDS)
+#define ORBITAL_DESCENT_HEAT_START (0.3 SECONDS)
+#define ORBITAL_DESCENT_HEAT_TIME (1.7 SECONDS)
+#define ORBITAL_DESCENT_PREVIEW_START (1.3 SECONDS)
+#define ORBITAL_DESCENT_GROUND_LEAD (0.3 SECONDS)
+#define ORBITAL_ASCENT_GROUND_END (3.4 SECONDS)
+#define ORBITAL_PREVIEW_FADE (0.8 SECONDS)
 #define COMSIG_VIRTUAL_LEVEL_ORBITAL_VIEW_CHANGED "virtual_level_orbital_view_changed"

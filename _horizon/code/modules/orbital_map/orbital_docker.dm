@@ -133,22 +133,25 @@
 
 	descending = TRUE
 	var/obj/docking_port/stationary/berth = my_port
+	// After committing the berth the pilot watches the approach from the ship.
+	remove_eye_control(user)
 	var/ready_to_land = orbital_shuttle.play_planet_descent(berth)
 	if(QDELETED(src))
 		return
 	descending = FALSE
 	if(!ready_to_land || !owns_landing_hold)
+		finish_landing_control(user)
 		return
 	var/docking_result = orbital_shuttle.shuttle_port.initiate_docking(berth)
 	if(QDELETED(orbital_shuttle))
+		finish_landing_control(user)
 		return
 
 	if(docking_result != DOCKING_SUCCESS)
 		to_chat(user, span_warning("ERROR: Landing failed! Error code: [docking_result]"))
 		qdel(my_port, TRUE)
 		my_port = null
-		QDEL_NULL(orbital_shuttle.landing_scene)
-		orbital_shuttle.set_stratosphere(planet, ORBITAL_VIEW_CRUISE)
+		finish_landing_control(user)
 		return
 
 	docking_initiated = TRUE
@@ -160,10 +163,14 @@
 	orbital_shuttle.reset_flight_state()
 
 	to_chat(user, span_boldnotice("Landing successful! Welcome to [landing_site.name]."))
-	remove_eye_control(user)
+	finish_landing_control(user)
 
 /obj/machinery/computer/camera_advanced/shuttle_docker/orbital/remove_eye_control(mob/living/user)
 	. = ..()
+	if(!descending)
+		finish_landing_control(user)
+
+/obj/machinery/computer/camera_advanced/shuttle_docker/orbital/proc/finish_landing_control(mob/living/user)
 	release_landing_hold()
 	if(!docking_initiated && user)
 		to_chat(user, span_notice("Landing procedure cancelled."))

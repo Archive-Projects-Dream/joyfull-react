@@ -4,12 +4,17 @@
 	apply_parallax_pref()
 
 	// Because other parts of the code can just REMOVE US FROM THE SCREEN for no reason as a joke
-	if (displaying_layers)
+	// [HORIZON-EDIT] Keep the space plane active for the cabin scene regardless of parallax preference.
+	if(displaying_layers || orbital_cabin_sky || orbital_cabin_terrain)
 		ADD_TRAIT(owner, TRAIT_PARALLAX_DISPLAYED(submap), TRAIT_GENERIC)
-		owner.screen |= src
+		if(displaying_layers)
+			owner.screen |= src
+		else
+			owner.screen -= src
 	else
 		REMOVE_TRAIT(owner, TRAIT_PARALLAX_DISPLAYED(submap), TRAIT_GENERIC)
 		owner.screen -= src
+	// [/HORIZON-EDIT]
 
 /atom/movable/screen/parallax_home/proc/apply_parallax_pref()
 	var/turf/screen_location = get_turf(perspective)
@@ -189,7 +194,7 @@
 			parallax_layer.pixel_z = round(parallax_layer.offset_y, 1)
 	// [HORIZON-ADD] Orbital Stratosphere
 	if(animate_planet_view)
-		for(var/atom/movable/screen/parallax_layer/gas_giant/layer as anything in parallax_layers)
+		for(var/atom/movable/screen/parallax_layer/gas_giant/layer in parallax_layers)
 			layer.animate_clouds(orbital_cloud_phase, !had_planetary_parallax)
 	// [/HORIZON-ADD] Orbital Stratosphere
 
@@ -236,6 +241,8 @@
 	var/planetary_parallax = FALSE
 	var/orbital_cloud_phase
 	var/datum/orbital_landing_scene/orbital_landing_picture
+	var/atom/movable/screen/orbital_cabin_terrain/orbital_cabin_terrain
+	var/atom/movable/screen/orbital_cabin_sky/orbital_cabin_sky
 	// [/HORIZON-ADD] Orbital Stratosphere
 
 /atom/movable/screen/parallax_home/Initialize(mapload, datum/hud/hud_owner, client/owner, submap = null)
@@ -272,6 +279,7 @@
 		// [HORIZON-ADD] Orbital Stratosphere
 		watch_orbital_view_level(null)
 		set_orbital_landing_picture(null)
+		update_orbital_cabin_sky(null)
 		// [/HORIZON-ADD] Orbital Stratosphere
 		SEND_SIGNAL(src, COMSIG_PARALLAX_PERSPECTIVE_CHANGED, old_perspective, new_perspective)
 		return
@@ -360,7 +368,17 @@
 	if(layers_to_draw == 0 && !draw_old_space)
 		return
 
+	parallax_layers_cached = list()
 	// [HORIZON-ADD] Orbital Stratosphere
+	// Keep the stars under the cloud deck aboard the shuttle so atmospheric fades can reveal them.
+	if(!planetary_parallax || orbital_view_level?.orbital_view_aboard)
+		for(var/space_layer in 1 to layers_to_draw)
+			var/atom/movable/screen/parallax_layer/parallax = generate_space_layer(space_layer)
+			if(parallax)
+				parallax_layers_cached += parallax
+		if(draw_old_space)
+			parallax_layers_cached += new /atom/movable/screen/parallax_layer/old(null, null, src)
+
 	if(planetary_parallax)
 		var/static/list/cloud_layers = list(
 			/atom/movable/screen/parallax_layer/gas_giant/horizon,
@@ -371,26 +389,10 @@
 		var/depth = draw_old_space ? 1 : min(layers_to_draw, length(cloud_layers))
 		for(var/i in 1 to depth)
 			var/layer_type = cloud_layers[i]
-			parallax_layers_cached += new layer_type(null, null, src)
-		if(animate_parallax && depth >= 2)
-			parallax_layers_cached += new /atom/movable/screen/parallax_layer/gas_giant/landing_effect/globe(null, null, src)
-			parallax_layers_cached += new /atom/movable/screen/parallax_layer/gas_giant/landing_effect/globe/clouds(null, null, src)
-			parallax_layers_cached += new /atom/movable/screen/parallax_layer/gas_giant/landing_effect/globe/air(null, null, src)
-			parallax_layers_cached += new /atom/movable/screen/parallax_layer/gas_giant/landing_effect/entry(null, null, src)
-			parallax_layers_cached += new /atom/movable/screen/parallax_layer/gas_giant/landing_effect/mist(null, null, src)
-		display_layers()
-		return
+			var/atom/movable/screen/parallax_layer/gas_giant/cloud = new layer_type(null, null, src)
+			parallax_layers_cached += cloud
+			cloud.animate_clouds(orbital_cloud_phase, entering = TRUE)
 	// [/HORIZON-ADD] Orbital Stratosphere
-
-	parallax_layers_cached = list()
-	for(var/space_layer in 1 to layers_to_draw)
-		var/atom/movable/screen/parallax_layer/parallax = generate_space_layer(space_layer)
-		if (parallax)
-			parallax_layers_cached += parallax
-
-	if(draw_old_space)
-		parallax_layers_cached += new /atom/movable/screen/parallax_layer/old(null, null, src)
-
 	display_layers()
 
 /atom/movable/screen/parallax_home/proc/clear_layers()
@@ -513,19 +515,29 @@
 
 /atom/movable/screen/parallax_home/proc/orbital_view_changed(datum/source)
 	SIGNAL_HANDLER
-	update_parallax()
+	// A viewer's rendering failure must not interrupt the shuttle's transition.
+	try
+		update_parallax()
+	catch(var/exception/error)
+		log_runtime("Orbital parallax update failed: [error]")
 
 /atom/movable/screen/parallax_home/proc/update_planet_view(datum/virtual_level/level)
+	var/was_aboard = orbital_cabin_sky != null
+	var/had_terrain = orbital_cabin_terrain != null
 	watch_orbital_view_level(level)
 	set_orbital_landing_picture(level?.orbital_landing_scene)
+	update_orbital_cabin_sky(level)
 	var/has_planet = !QDELETED(level?.orbital_view_planet)
 	var/entering = has_planet && !planetary_parallax
 	var/old_phase = orbital_cloud_phase
 	orbital_cloud_phase = level?.orbital_view_phase
-	if(planetary_parallax != has_planet)
+	if(planetary_parallax != has_planet || was_aboard != (orbital_cabin_sky != null))
 		planetary_parallax = has_planet
-		blend_mode = has_planet ? BLEND_OVERLAY : initial(blend_mode)
+		blend_mode = has_planet && !level?.orbital_view_aboard ? BLEND_OVERLAY : initial(blend_mode)
 		regenerate_layers()
+		check_parallax()
+		return FALSE
+	if(had_terrain != (orbital_cabin_terrain != null))
 		check_parallax()
 	return has_planet && (entering || orbital_cloud_phase != old_phase)
 
@@ -563,6 +575,22 @@
 	alpha = cruise_alpha
 
 /atom/movable/screen/parallax_layer/gas_giant/proc/animate_clouds(phase, entering)
+	if(home.orbital_view_level?.orbital_view_aboard)
+		if(phase == ORBITAL_VIEW_ENTRY)
+			if(entering)
+				alpha = 0
+			animate(src, alpha = cruise_alpha, time = ORBITAL_ENTRY_TIME, easing = SINE_EASING, flags = ANIMATION_PARALLEL)
+		else if(phase == ORBITAL_VIEW_EXIT)
+			animate(src, alpha = 0, time = ORBITAL_EXIT_TIME, easing = SINE_EASING, flags = ANIMATION_PARALLEL)
+		else if(phase == ORBITAL_VIEW_DESCENT)
+			animate(src, alpha = 0, time = ORBITAL_DESCENT_PREVIEW_START, easing = SINE_EASING, flags = ANIMATION_PARALLEL)
+		else if(phase == ORBITAL_VIEW_ASCENT)
+			alpha = 0
+			animate(src, alpha = 0, time = 3.4 SECONDS, flags = ANIMATION_PARALLEL)
+			animate(alpha = cruise_alpha, time = 1.2 SECONDS, easing = SINE_EASING)
+		else
+			animate(src, alpha = cruise_alpha, time = 0.6 SECONDS, flags = ANIMATION_PARALLEL)
+		return
 	if(phase == ORBITAL_VIEW_DESCENT && !istype(src, /atom/movable/screen/parallax_layer/gas_giant/horizon))
 		animate(src, alpha = 255, time = ORBITAL_DESCENT_TIME - (0.4 SECONDS), easing = QUAD_EASING | EASE_IN, flags = ANIMATION_PARALLEL)
 	else if(phase == ORBITAL_VIEW_ASCENT)

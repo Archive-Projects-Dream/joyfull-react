@@ -92,6 +92,7 @@
 	var/datum/orbital_landing_scene/landing_scene
 	var/datum/orbital_object/planet/stratosphere_planet
 	var/datum/virtual_level/stratosphere_level
+	var/stratosphere_transition_ends = 0
 	var/landing_error
 	var/landing_retry_after = 0
 

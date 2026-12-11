@@ -10,9 +10,12 @@
 	var/landing_dir
 	var/obj/effect/abstract/orbital_landing_picture/hull
 	var/obj/effect/abstract/orbital_landing_picture/shadow
-	var/obj/effect/abstract/orbital_landing_picture/transit_anchor
-	var/list/image/picture = list()
-	var/list/area/masked_areas = list()
+	var/turf/transit_pivot
+	var/list/atom/movable/screen/orbital_cabin_picture/picture = list()
+	var/cabin_rotation
+	var/cabin_bow_x
+	var/cabin_bow_y
+	var/fading_out = FALSE
 
 /datum/orbital_landing_scene/New(datum/orbital_object/shuttle/flight, obj/docking_port/stationary/berth)
 	orbital_shuttle = flight
@@ -34,12 +37,8 @@
 	if(transit?.orbital_landing_scene == src)
 		transit.orbital_landing_scene = null
 		SEND_SIGNAL(transit, COMSIG_VIRTUAL_LEVEL_ORBITAL_VIEW_CHANGED)
-	for(var/area/masked as anything in masked_areas)
-		if(!QDELETED(masked))
-			masked.cut_overlay(orbital_landing_mask())
-	masked_areas.Cut()
-	picture.Cut()
-	QDEL_NULL(transit_anchor)
+	QDEL_LIST(picture)
+	transit_pivot = null
 	QDEL_NULL(hull)
 	QDEL_NULL(shadow)
 	if(surface)
@@ -56,35 +55,53 @@
 	qdel(src)
 
 /// Visual failures should never get in the way of the physical arrival or departure.
-/datum/orbital_object/shuttle/proc/prepare_orbital_landing_scene(obj/docking_port/stationary/berth)
+/datum/orbital_object/shuttle/proc/prepare_orbital_landing_scene(obj/docking_port/stationary/berth, taking_off = FALSE)
 	QDEL_NULL(landing_scene)
 	var/datum/orbital_landing_scene/scene = new(src, berth)
 	landing_scene = scene
 	try
-		scene.capture_hull()
+		scene.capture_hull(taking_off)
+		scene.build_cabin_view(taking_off)
+		if(!QDELETED(scene) && taking_off)
+			scene.show_cabin_view()
 	catch(var/exception/error)
-		log_world("ORBITAL: Hull projection failed for [name]: [error]")
+		log_world("ORBITAL: Landing projection failed for [name]: [error]")
 		qdel(scene)
 		return null
-	return scene
+	return QDELETED(scene) ? null : scene
 
 /datum/orbital_landing_scene/proc/play(taking_off)
+	if(QDELETED(src))
+		return
 	try
-		if(taking_off)
-			animate_hull(TRUE)
-		show_cabin_view(taking_off)
-		if(QDELETED(src))
-			return
+		if(!taking_off)
+			show_cabin_view()
+		if(length(picture))
+			animate_ground(picture[1], picture[2], taking_off)
+		animate_hull(taking_off)
 		if(taking_off)
 			QDEL_IN(src, ORBITAL_ASCENT_TIME)
-		else
-			animate_hull(FALSE)
 	catch(var/exception/error)
 		log_world("ORBITAL: Landing projection failed: [error]")
 		qdel(src)
 
+/datum/orbital_landing_scene/proc/fade_away()
+	if(fading_out)
+		return
+	if(transit?.orbital_landing_scene != src)
+		qdel(src)
+		return
+	fading_out = TRUE
+	for(var/atom/movable/screen/orbital_cabin_picture/sheet as anything in picture)
+		animate(sheet, alpha = 0, time = ORBITAL_PREVIEW_FADE, flags = ANIMATION_PARALLEL)
+	if(!QDELETED(hull))
+		animate(hull, alpha = 0, time = ORBITAL_PREVIEW_FADE, flags = ANIMATION_PARALLEL)
+	if(!QDELETED(shadow))
+		animate(shadow, alpha = 0, time = ORBITAL_PREVIEW_FADE, flags = ANIMATION_PARALLEL)
+	QDEL_IN(src, ORBITAL_PREVIEW_FADE)
+
 /// Mirrors the shuttle move's port/heading transform at the intended physical berth.
-/datum/orbital_landing_scene/proc/capture_hull()
+/datum/orbital_landing_scene/proc/capture_hull(taking_off)
 	if(!surface)
 		return
 	var/list/sources = ship.return_ordered_turfs(ship.x, ship.y, ship.z, ship.dir)
@@ -92,17 +109,30 @@
 	var/turf/pivot = get_orbital_landing_centre(ship, landing_x, landing_y, surface.z_value, landing_dir)
 	if(!pivot || pivot.get_virtual_level() != surface || length(sources) != length(targets))
 		return
-	var/rotation = dir2angle(landing_dir) - dir2angle(ship.dir)
-	var/list/layers = list()
+	var/list/roof = list()
 	var/list/silhouette = list()
 	for(var/i in 1 to length(sources))
 		var/turf/source = sources[i]
 		var/turf/dest = targets[i]
-		if(!source || !dest || !ship.shuttle_areas[source.loc] || isspaceturf(source) || dest.get_virtual_level() != surface)
+		if(!is_orbital_hull_tile(ship, source) || !dest || dest.get_virtual_level() != surface)
+			continue
+		// Landed ships can have actual ceiling plating on the sky level. Keep exposed openings.
+		var/turf/ceiling = taking_off ? get_step_multiz(source, UP) : null
+		if(isopenspaceturf(ceiling))
 			continue
 		var/offset_x = (dest.x - pivot.x) * ICON_SIZE_X
 		var/offset_y = (dest.y - pivot.y) * ICON_SIZE_Y
-		add_orbital_landing_tile(layers, source, offset_x, offset_y, rotation)
+		var/edge = FALSE
+		for(var/direction in GLOB.cardinals)
+			if(!is_orbital_hull_tile(ship, get_step(source, direction)))
+				edge = TRUE
+				break
+		var/turf/open/floor/engine/hull/panel_type = edge ? /turf/open/floor/engine/hull/reinforced : /turf/open/floor/engine/hull
+		var/mutable_appearance/panel = mutable_appearance(initial(panel_type.icon), initial(panel_type.icon_state), plane = FLOAT_PLANE)
+		panel.color = edge ? "#a6b0c2" : "#d4dce5"
+		panel.pixel_w = offset_x
+		panel.pixel_z = offset_y
+		roof += panel
 		var/mutable_appearance/black_tile = mutable_appearance('icons/effects/alphacolors.dmi', "white", plane = FLOAT_PLANE)
 		black_tile.color = "#101221"
 		black_tile.pixel_w = offset_x
@@ -119,7 +149,7 @@
 	hull = new(pivot)
 	SET_PLANE(hull, ABOVE_LIGHTING_PLANE, pivot)
 	hull.layer = 2
-	hull.overlays = flatten_orbital_landing_layers(layers)
+	hull.overlays = roof
 	var/list/bounds = ship.return_coords(landing_x, landing_y, landing_dir)
 	var/extent = max(abs(bounds[3] - bounds[1]), abs(bounds[4] - bounds[2]))
 	hull.cover_tiles(min(extent, 46) + 8)
@@ -144,94 +174,94 @@
 	shadow.transform = matrix().Scale(0.7).Translate(30, -34)
 	animate(shadow, alpha = 148, transform = low, time = ORBITAL_DESCENT_TIME, easing = SINE_EASING)
 
-/// World-anchored pictures keep their position when the crew walks around the deck.
-/datum/orbital_landing_scene/proc/show_cabin_view(taking_off)
-	if(!transit || !surface || ship.get_virtual_level() != transit)
+/// On departure the first frame is ready at the transit port before the crew moves.
+/datum/orbital_landing_scene/proc/build_cabin_view(taking_off)
+	if(!transit || !surface)
 		return
+	var/obj/docking_port/stationary/transit/dock = ship.assigned_transit
 	var/turf/ground = get_orbital_landing_centre(ship, landing_x, landing_y, surface.z_value, landing_dir)
-	var/turf/anchor = get_orbital_landing_centre(ship, ship.x, ship.y, ship.z, ship.dir)
+	var/turf/anchor = get_orbital_landing_centre(ship, dock.x, dock.y, dock.z, dock.dir)
 	if(!ground || !anchor || ground.get_virtual_level() != surface || anchor.get_virtual_level() != transit)
 		return
-	transit_anchor = new(anchor)
-	transit_anchor.bound_x = (transit.low_x - anchor.x) * ICON_SIZE_X
-	transit_anchor.bound_y = (transit.low_y - anchor.y) * ICON_SIZE_Y
-	transit_anchor.bound_width = (transit.high_x - transit.low_x + 1) * ICON_SIZE_X
-	transit_anchor.bound_height = (transit.high_y - transit.low_y + 1) * ICON_SIZE_Y
-	var/rotation = dir2angle(ship.dir) - dir2angle(landing_dir)
+	transit_pivot = anchor
+	cabin_rotation = dir2angle(dock.dir) - dir2angle(landing_dir)
+	if(taking_off)
+		var/bow = turn(ship.preferred_direction, 180)
+		cabin_bow_x = ((bow & EAST) ? 1 : -((bow & WEST) != 0)) * ICON_SIZE_X
+		cabin_bow_y = ((bow & NORTH) ? 1 : -((bow & SOUTH) != 0)) * ICON_SIZE_Y
 	var/list/far_layers = list()
 	var/list/near_layers = list()
-	var/radius = clamp(round(max(ship.width, ship.height) / 2) + 10, 17, 24)
-	for(var/x_offset in -radius to radius)
-		for(var/y_offset in -radius to radius)
+	var/detail_radius = clamp(round(max(ship.width, ship.height) / 2) + 10, 17, 24)
+	var/overview_radius = 45
+	for(var/x_offset in -overview_radius to overview_radius)
+		for(var/y_offset in -overview_radius to overview_radius)
+			var/in_overview = !(x_offset % 3) && !(y_offset % 3)
+			var/in_detail = abs(x_offset) <= detail_radius && abs(y_offset) <= detail_radius
+			if(!in_overview && !in_detail)
+				continue
 			var/turf/tile = locate(ground.x + x_offset, ground.y + y_offset, ground.z)
 			if(!tile || tile.get_virtual_level() != surface)
 				continue
 			var/offset_x = x_offset * ICON_SIZE_X
 			var/offset_y = y_offset * ICON_SIZE_Y
-			add_orbital_landing_tile(near_layers, tile, offset_x, offset_y)
-			if(!(x_offset % 2) && !(y_offset % 2))
-				add_orbital_landing_tile(far_layers, tile, offset_x, offset_y, overview = TRUE)
+			var/under_shuttle = taking_off && ship.shuttle_areas[tile.loc] && isshuttleturf(tile)
+			if(in_detail)
+				add_orbital_landing_tile(near_layers, tile, offset_x, offset_y, under_shuttle)
+			if(in_overview)
+				add_orbital_landing_tile(far_layers, tile, offset_x, offset_y, under_shuttle, sample_scale = 3)
 
 		CHECK_TICK
 		if(QDELETED(src) || QDELETED(ship) || QDELETED(surface) || QDELETED(transit))
 			return
 
-	var/image/far = new_cabin_picture(1)
+	var/atom/movable/screen/orbital_cabin_picture/far = new_cabin_picture(12)
 	far.overlays = flatten_orbital_landing_layers(far_layers)
-	var/image/near = new_cabin_picture(2)
+	var/atom/movable/screen/orbital_cabin_picture/near = new_cabin_picture(13)
 	near.overlays = flatten_orbital_landing_layers(near_layers)
-	var/image/haze = new_cabin_picture(3)
-	haze.icon = '_horizon/icons/effect/orbital_landing/landing_view.dmi'
-	haze.icon_state = "wisps"
-	haze.color = "#dfebf7"
-	haze.pixel_w = -224
-	haze.pixel_z = -224
-	haze.transform = matrix().Scale(2.8)
+	if(taking_off)
+		far.alpha = 255
+		near.alpha = 255
+		far.transform = matrix().Turn(cabin_rotation)
+		near.transform = matrix().Turn(cabin_rotation)
 
-	if(ship.assigned_transit?.assigned_area)
-		masked_areas |= ship.assigned_transit.assigned_area
-	for(var/area/deck as anything in ship.shuttle_areas)
-		masked_areas |= deck
-	for(var/area/masked as anything in masked_areas)
-		masked.add_overlay(orbital_landing_mask())
+/datum/orbital_landing_scene/proc/show_cabin_view()
+	if(!length(picture) || QDELETED(transit) || QDELETED(ship))
+		return
 	transit.orbital_landing_scene = src
 	SEND_SIGNAL(transit, COMSIG_VIRTUAL_LEVEL_ORBITAL_VIEW_CHANGED)
-	animate_ground(far, near, haze, rotation, taking_off)
 
 /datum/orbital_landing_scene/proc/new_cabin_picture(picture_layer)
-	var/image/sheet = image(loc = transit_anchor)
+	var/atom/movable/screen/orbital_cabin_picture/sheet = new()
 	sheet.layer = picture_layer
-	sheet.plane = ORBITAL_CINEMATIC_PLANE
-	sheet.appearance_flags = KEEP_TOGETHER | PIXEL_SCALE
-	sheet.alpha = 0
-	sheet.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	picture += sheet
 	return sheet
 
-/datum/orbital_landing_scene/proc/animate_ground(image/far, image/near, image/haze, rotation, taking_off)
-	var/matrix/full = matrix().Turn(rotation)
-	var/matrix/close = matrix(full).Scale(0.68).Translate(6, -12)
-	var/matrix/distant = matrix(full).Scale(0.34).Translate(22, -30)
+/datum/orbital_landing_scene/proc/animate_ground(atom/movable/screen/orbital_cabin_picture/far, atom/movable/screen/orbital_cabin_picture/near, taking_off)
+	var/matrix/full = matrix().Turn(cabin_rotation)
 	if(taking_off)
-		near.alpha = 255
-		near.transform = full
-		animate(near, transform = close, time = 1.65 SECONDS, easing = QUAD_EASING | EASE_IN)
-		animate(alpha = 0, transform = distant, time = 1.4 SECONDS, easing = SINE_EASING)
-		far.transform = full
-		animate(far, alpha = 255, transform = close, time = 1.65 SECONDS, easing = QUAD_EASING | EASE_IN)
-		animate(alpha = 0, transform = distant, time = 1.85 SECONDS)
-		animate(haze, alpha = 180, time = 2.2 SECONDS, easing = QUAD_EASING | EASE_IN)
-		animate(alpha = 0, time = 1.55 SECONDS)
+		var/matrix/lifting = matrix(full).Scale(0.85).Translate(-cabin_bow_x, -cabin_bow_y)
+		var/matrix/climbing = matrix(full).Scale(0.28).Translate(-cabin_bow_x * 6, -cabin_bow_y * 6)
+		animate(near, transform = lifting, time = 1 SECONDS, easing = QUAD_EASING | EASE_IN)
+		animate(transform = climbing, alpha = 0, time = ORBITAL_ASCENT_GROUND_END - 1 SECONDS, easing = SINE_EASING)
+		animate(far, transform = lifting, time = 1 SECONDS, easing = QUAD_EASING | EASE_IN)
+		animate(transform = climbing, time = ORBITAL_ASCENT_GROUND_END - 1.5 SECONDS, easing = SINE_EASING)
+		animate(alpha = 0, time = 0.5 SECONDS)
 		return
+
+	var/matrix/distant = matrix(full).Scale(0.38)
+	var/preview_start = ORBITAL_DESCENT_PREVIEW_START
+	var/grow_time = ORBITAL_DESCENT_TIME - preview_start - ORBITAL_DESCENT_GROUND_LEAD
 	far.transform = distant
 	near.transform = distant
-	animate(far, alpha = 0, time = 2 SECONDS)
-	animate(alpha = 245, transform = close, time = 2.1 SECONDS, easing = SINE_EASING)
-	animate(transform = full, time = ORBITAL_DESCENT_TIME - 4.1 SECONDS, easing = QUAD_EASING | EASE_OUT)
-	animate(near, transform = close, time = 4.1 SECONDS, easing = SINE_EASING)
-	animate(alpha = 255, transform = full, time = ORBITAL_DESCENT_TIME - 4.1 SECONDS, easing = QUAD_EASING | EASE_OUT)
-	animate(haze, alpha = 240, time = 2.7 SECONDS, easing = QUAD_EASING | EASE_IN)
-	animate(alpha = 0, time = 1.75 SECONDS, easing = SINE_EASING)
+	animate(far, alpha = 0, time = preview_start)
+	animate(alpha = 255, time = 0.5 SECONDS)
+	animate(far, transform = distant, time = preview_start, flags = ANIMATION_PARALLEL)
+	animate(transform = full, time = grow_time, easing = QUAD_EASING | EASE_OUT)
+	animate(near, transform = distant, time = preview_start)
+	animate(transform = full, time = grow_time, easing = QUAD_EASING | EASE_OUT)
+	var/detail_lead = 2.7 SECONDS
+	animate(near, alpha = 0, time = ORBITAL_DESCENT_TIME - detail_lead, flags = ANIMATION_PARALLEL)
+	animate(alpha = 255, time = detail_lead - ORBITAL_DESCENT_GROUND_LEAD, easing = SINE_EASING)
 
 /obj/effect/abstract/orbital_landing_picture
 	name = "orbital landing projection"
@@ -255,18 +285,41 @@
 	var/list/coords = ship.return_coords(x, y, direction)
 	return locate(round((coords[1] + coords[3]) / 2), round((coords[2] + coords[4]) / 2), z)
 
+/proc/is_orbital_hull_tile(obj/docking_port/mobile/ship, turf/tile)
+	return tile && ship.shuttle_areas[tile.loc] && isshuttleturf(tile) && !isspaceturf(tile) && !isopenspaceturf(tile)
+
+/// Read the surface the shuttle move will uncover, without changing the live turf.
+/proc/add_ground_under_shuttle(list/layers, turf/tile, offset_x, offset_y, sample_scale)
+	var/depth = tile.depth_to_find_baseturf(/turf/baseturf_skipover/shuttle)
+	var/turf/ground_type = tile.baseturf_at_depth(depth + 1)
+	while(ispath(ground_type, /turf/baseturf_skipover))
+		ground_type = tile.baseturf_at_depth(++depth + 1)
+	if(!ispath(ground_type, /turf/open))
+		return
+	var/mutable_appearance/ground = mutable_appearance(initial(ground_type.icon), initial(ground_type.icon_state), plane = FLOAT_PLANE)
+	ground.pixel_w = offset_x
+	ground.pixel_z = offset_y
+	if(sample_scale != 1)
+		ground.transform = matrix().Scale(sample_scale)
+	var/static/ground_key = "[FLOOR_PLANE]"
+	LAZYINITLIST(layers[ground_key])
+	layers[ground_key] += ground
+
 /// Copy the scene's tile and static scenery. The overview uses larger samples and no contents.
-/proc/add_orbital_landing_tile(list/layers, turf/tile, offset_x, offset_y, rotation = 0, overview = FALSE)
+/proc/add_orbital_landing_tile(list/layers, turf/tile, offset_x, offset_y, under_shuttle, sample_scale = 1)
+	if(under_shuttle)
+		add_ground_under_shuttle(layers, tile, offset_x, offset_y, sample_scale)
+		return
 	var/tile_plane = clamp(PLANE_TO_TRUE(tile.plane), FLOOR_PLANE, ABOVE_GAME_PLANE)
-	add_orbital_landing_part(layers, tile, tile_plane, offset_x, offset_y, rotation, overview ? 2 : 1)
-	if(overview)
+	add_orbital_landing_part(layers, tile, tile_plane, offset_x, offset_y, sample_scale)
+	if(sample_scale > 1)
 		return
 	for(var/obj/thing in tile)
 		if(!thing.anchored || !thing.icon || thing.invisibility > SEE_INVISIBLE_LIVING || !thing.alpha || istype(thing, /obj/effect) || istype(thing, /obj/docking_port))
 			continue
 		var/true_plane = PLANE_TO_TRUE(thing.plane)
 		if(true_plane >= FLOOR_PLANE && true_plane <= ABOVE_GAME_PLANE)
-			add_orbital_landing_part(layers, thing, true_plane, offset_x, offset_y, rotation)
+			add_orbital_landing_part(layers, thing, true_plane, offset_x, offset_y)
 	var/atom/movable/lighting_object/light = tile.lighting_object
 	var/area/tile_area = tile.loc
 	if(light && tile_area.static_lighting && !tile_area.base_lighting_alpha)
@@ -277,13 +330,11 @@
 		tone.blend_mode = BLEND_MULTIPLY
 		tone.pixel_w += offset_x
 		tone.pixel_z += offset_y
-		if(rotation)
-			tone.transform = matrix().Turn(rotation)
 		var/key = "[ABOVE_GAME_PLANE + 1]"
 		LAZYINITLIST(layers[key])
 		layers[key] += tone
 
-/proc/add_orbital_landing_part(list/layers, atom/source, source_plane, offset_x, offset_y, rotation, sample_scale = 1)
+/proc/add_orbital_landing_part(list/layers, atom/source, source_plane, offset_x, offset_y, sample_scale = 1)
 	var/mutable_appearance/look = new(source)
 	look.plane = FLOAT_PLANE
 	look.pixel_w += offset_x
@@ -299,8 +350,8 @@
 			if((part.plane == FLOAT_PLANE || (PLANE_TO_TRUE(part.plane) >= FLOOR_PLANE && PLANE_TO_TRUE(part.plane) <= ABOVE_GAME_PLANE)) && !(part.appearance_flags & KEEP_APART))
 				kept += part
 		look.overlays = kept
-	if(rotation || sample_scale != 1)
-		look.transform = matrix(look.transform).Turn(rotation).Scale(sample_scale)
+	if(sample_scale != 1)
+		look.transform = matrix(look.transform).Scale(sample_scale)
 	var/key = "[source_plane]"
 	LAZYINITLIST(layers[key])
 	layers[key] += look
@@ -318,41 +369,51 @@
 		group.overlays = parts
 		. += group
 
-/proc/orbital_landing_mask()
-	var/static/mutable_appearance/mask
-	if(!mask)
-		mask = mutable_appearance('icons/effects/alphacolors.dmi', "white", plane = ORBITAL_CINEMATIC_MASK_PLANE, appearance_flags = RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM, offset_const = 0)
-	return mask
+/// The existing space plane renders behind the hull and uses the same visibility as normal parallax.
+/atom/movable/screen/orbital_cabin_terrain
+	icon = null
+	plane = PLANE_SPACE_PARALLAX
+	screen_loc = "CENTER,CENTER"
+	clear_with_screen = FALSE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	blend_mode = BLEND_OVERLAY
 
-/// Image ownership follows the viewer's eye, not the physical Z shared with other ships.
+/atom/movable/screen/orbital_cabin_picture
+	icon = null
+	plane = PLANE_SPACE_PARALLAX
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	appearance_flags = KEEP_TOGETHER | PIXEL_SCALE
+	blend_mode = BLEND_OVERLAY
+	alpha = 0
+
 /atom/movable/screen/parallax_home/proc/set_orbital_landing_picture(datum/orbital_landing_scene/scene)
-	if(submap || orbital_landing_picture == scene)
+	if(submap)
 		return
-	if(orbital_landing_picture && owner)
-		owner.images -= orbital_landing_picture.picture
-	orbital_landing_picture = scene
-	if(scene && owner)
-		owner.images |= scene.picture
+	var/turf/eye_turf = get_turf(perspective)
+	if(QDELETED(owner) || !scene?.transit_pivot || !eye_turf || scene.transit != eye_turf.get_virtual_level())
+		if(orbital_cabin_terrain)
+			if(owner)
+				owner.screen -= orbital_cabin_terrain
+			orbital_cabin_terrain.vis_contents = null
+			QDEL_NULL(orbital_cabin_terrain)
+		orbital_landing_picture = null
+		return
+	if(!orbital_cabin_terrain)
+		orbital_cabin_terrain = new()
+		owner.screen |= orbital_cabin_terrain
+	if(orbital_landing_picture != scene)
+		orbital_landing_picture = scene
+		orbital_cabin_terrain.vis_contents = scene.picture.Copy()
+	orbital_cabin_terrain.pixel_w = (scene.transit_pivot.x - eye_turf.x) * ICON_SIZE_X
+	orbital_cabin_terrain.pixel_z = (scene.transit_pivot.y - eye_turf.y) * ICON_SIZE_Y
 
-/atom/movable/screen/plane_master/orbital_cinematic_mask
-	name = "orbital landing sight mask"
-	plane = ORBITAL_CINEMATIC_MASK_PLANE
-	appearance_flags = PLANE_MASTER | NO_CLIENT_COLOR
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	render_target = ORBITAL_CINEMATIC_MASK_TARGET
-	render_relay_planes = list()
-	offsetting_flags = BLOCKS_PLANE_OFFSETTING
-	multiz_scaled = FALSE
-
-/atom/movable/screen/plane_master/orbital_cinematic
-	name = "orbital landing view"
-	plane = ORBITAL_CINEMATIC_PLANE
-	appearance_flags = PLANE_MASTER | NO_CLIENT_COLOR
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	render_relay_planes = list(RENDER_PLANE_UNLIT_GAME)
-	offsetting_flags = BLOCKS_PLANE_OFFSETTING
-	multiz_scaled = FALSE
-
-/atom/movable/screen/plane_master/orbital_cinematic/Initialize(mapload, datum/hud/hud_owner, datum/plane_master_group/home, offset)
-	. = ..()
-	add_filter("orbital sight mask", 1, alpha_mask_filter(render_source = ORBITAL_CINEMATIC_MASK_TARGET))
+/atom/movable/screen/parallax_home/proc/update_orbital_cabin_sky(datum/virtual_level/level)
+	if(submap || QDELETED(owner) || !level?.orbital_view_aboard || QDELETED(level.orbital_view_planet))
+		if(orbital_cabin_sky && owner)
+			owner.screen -= orbital_cabin_sky
+		QDEL_NULL(orbital_cabin_sky)
+		return
+	if(!orbital_cabin_sky)
+		orbital_cabin_sky = new()
+		owner.screen |= orbital_cabin_sky
+	orbital_cabin_sky.show_phase(level)

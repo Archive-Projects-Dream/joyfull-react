@@ -24,7 +24,8 @@
 	QDEL_NULL(landing_scene)
 	is_docking = TRUE
 	landing_site = site
-	set_stratosphere(planet, ORBITAL_VIEW_CRUISE)
+	if(stratosphere_planet != planet || stratosphere_level?.orbital_view_phase == ORBITAL_VIEW_EXIT)
+		enter_stratosphere(planet)
 	landing_error = null
 	site.approaching_shuttles |= src
 	site.empty_since = null
@@ -74,7 +75,10 @@
 		end_planet_landing(error, user)
 
 /datum/orbital_object/shuttle/proc/end_planet_landing(error, mob/user)
-	QDEL_NULL(landing_scene)
+	if(error)
+		landing_scene?.fade_away()
+	else
+		QDEL_NULL(landing_scene)
 	var/datum/planet_landing_site/site = landing_site
 	if(!QDELETED(site))
 		site.approaching_shuttles -= src
