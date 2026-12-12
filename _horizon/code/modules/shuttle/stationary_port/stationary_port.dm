@@ -41,6 +41,14 @@
 	// Calculate the direction the stationary port should face (points inward)
 	var/final_facing_dir = angle2dir(dir2angle(shuttle_true_height > shuttle_true_width ? EAST : NORTH) + dir2angle(shuttle.port_direction) + 180)
 
+	// Keep the cabin upright across transit and touchdown when the planetary pad allows it.
+	// Check against the current axes, since the same pad can be reused by different hulls.
+	if(planet_generator && shuttle.assigned_transit && shuttle.get_docked() == shuttle.assigned_transit)
+		var/transit_dir = shuttle.assigned_transit.dir
+		var/same_axes = transit_dir == dir || transit_dir == REVERSE_DIR(dir)
+		if(shuttle.width <= (same_axes ? width : height) && shuttle.height <= (same_axes ? height : width))
+			final_facing_dir = transit_dir
+
 	// Get current corners of the dock's covered area
 	var/list/old_corners = return_coords()
 	var/list/new_dock_location

@@ -13,6 +13,7 @@
 /atom/movable/screen/orbital_cabin_sky/Initialize(mapload)
 	. = ..()
 	vis_contents = list(
+		new /atom/movable/screen/orbital_cabin_effect/sky_tint,
 		new /atom/movable/screen/orbital_cabin_effect/globe,
 		new /atom/movable/screen/orbital_cabin_effect/globe/clouds,
 		new /atom/movable/screen/orbital_cabin_effect/globe/air,
@@ -78,7 +79,7 @@
 /atom/movable/screen/orbital_cabin_effect/proc/play_phase(phase, phase_start, reversing, returning_to_cruise)
 	var/list/track = phase_track(phase)
 	if(length(playing_track))
-		if(reversing && istype(src, /atom/movable/screen/orbital_cabin_effect/globe) && length(track) && (phase == ORBITAL_VIEW_ENTRY || phase == ORBITAL_VIEW_EXIT))
+		if(reversing && length(track) && (phase == ORBITAL_VIEW_ENTRY || phase == ORBITAL_VIEW_EXIT))
 			var/list/previous = sample_track(playing_track, phase_start - started_at)
 			track = track.Copy()
 			track[1] = list(0, previous[2], previous[3], previous[4])
@@ -143,22 +144,17 @@
 /atom/movable/screen/orbital_cabin_effect/globe/air/set_palette(datum/orbital_object/planet/planet)
 	color = BlendRGB(planet?.supercruise_color || "#a0bdfd", "#a8d7f7", 0.65)
 
+/// Crossing the boundary is the only time the whole planet is visible from the cabin.
 /atom/movable/screen/orbital_cabin_effect/globe/phase_track(phase)
 	switch(phase)
 		if(ORBITAL_VIEW_ENTRY)
-			return list(list(0, 0, 0.8, -16), list(0.25 SECONDS, globe_opacity, 1.5, 0))
-		if(ORBITAL_VIEW_CRUISE)
-			return list(list(0, globe_opacity, 1.5, 0))
+			return list(list(0, 0, 0.5, -24), list(0.2 SECONDS, globe_opacity, 1.25, 0), list(0.45 SECONDS, globe_opacity, 2.6, 0), list(0.65 SECONDS, 0, 3.6, 0))
 		if(ORBITAL_VIEW_EXIT)
-			return list(list(0, globe_opacity, 1.5, 0), list(0.35 SECONDS, 0, 1.1, -20))
-		if(ORBITAL_VIEW_DESCENT)
-			return list(list(0, globe_opacity, 1.5, 0), list(0.45 SECONDS, 0, 1.5, 0))
-		if(ORBITAL_VIEW_ASCENT)
-			return list(list(0, 0, 1.5, 0), list(3.9 SECONDS, 0, 1.5, 0), list(4.7 SECONDS, globe_opacity, 1.5, 0))
+			return list(list(0, 0, 3.6, 0), list(0.25 SECONDS, globe_opacity, 2.6, 0), list(0.55 SECONDS, globe_opacity, 1.25, 0), list(ORBITAL_EXIT_TIME, 0, 0.5, -24))
 
 /atom/movable/screen/orbital_cabin_effect/entry
 	icon_state = "streaks"
-	layer = 26
+	layer = EFFECTS_LAYER + 26
 	color = "#ff7959"
 	var/delay = 0
 
@@ -179,7 +175,17 @@
 	icon_state = "white"
 	pixel_w = 224
 	pixel_z = 224
-	layer = 25
+	// Under the moving cloud deck, also covers space with parallax turned off.
+	layer = 4.5
+
+/atom/movable/screen/orbital_cabin_effect/sky_tint/phase_track(phase)
+	switch(phase)
+		if(ORBITAL_VIEW_ENTRY)
+			return list(list(0, 0, 64, 0), list(0.5 SECONDS, 255, 64, 0))
+		if(ORBITAL_VIEW_EXIT)
+			return list(list(0, 255, 64, 0), list(0.3 SECONDS, 255, 64, 0), list(ORBITAL_EXIT_TIME, 0, 64, 0))
+		if(ORBITAL_VIEW_CRUISE, ORBITAL_VIEW_ASCENT, ORBITAL_VIEW_DESCENT)
+			return list(list(0, 255, 64, 0))
 
 /atom/movable/screen/orbital_cabin_effect/sky_tint/set_palette(datum/orbital_object/planet/planet)
 	color = BlendRGB(planet?.supercruise_color || "#9baec3", "#bccdde", 0.72)
@@ -188,19 +194,23 @@
 	parent_type = /atom/movable/screen/orbital_cabin_effect/sky_tint
 	layer = 10
 
+/// Match the billows at the edge of the moving ground to the sky beyond it.
+/proc/orbital_landing_cloud_color(datum/orbital_object/planet/planet)
+	return BlendRGB(planet?.supercruise_color || "#9baec3", "#bdcedd", 0.84)
+
 /atom/movable/screen/orbital_cabin_effect/backdrop/set_palette(datum/orbital_object/planet/planet)
-	color = BlendRGB(planet?.supercruise_color || "#788baf", "#25364e", 0.58)
+	color = orbital_landing_cloud_color(planet)
 
 /atom/movable/screen/orbital_cabin_effect/backdrop/phase_track(phase)
 	switch(phase)
 		if(ORBITAL_VIEW_DESCENT)
-			return list(list(0, 255, 64, 0))
+			return list(list(0, 0, 64, 0), list(1 SECONDS, 255, 64, 0))
 		if(ORBITAL_VIEW_ASCENT)
-			return list(list(0, 255, 64, 0), list(3.2 SECONDS, 255, 64, 0), list(4.7 SECONDS, 0, 64, 0))
+			return list(list(0, 255, 64, 0), list(ORBITAL_ASCENT_GROUND_END, 255, 64, 0), list(4.5 SECONDS, 0, 64, 0))
 
 /atom/movable/screen/orbital_cabin_effect/boundary_flash
 	parent_type = /atom/movable/screen/orbital_cabin_effect/sky_tint
-	layer = 30
+	layer = EFFECTS_LAYER + 30
 
 /atom/movable/screen/orbital_cabin_effect/boundary_flash/set_palette(datum/orbital_object/planet/planet)
 	color = "#ffc1a3"
@@ -211,41 +221,51 @@
 
 /atom/movable/screen/orbital_cabin_effect/haze
 	parent_type = /atom/movable/screen/orbital_cabin_effect/sky_tint
-	layer = 27
+	layer = EFFECTS_LAYER + 27
 
 /atom/movable/screen/orbital_cabin_effect/haze/phase_track(phase)
 	switch(phase)
 		if(ORBITAL_VIEW_DESCENT)
-			return list(list(0, 0, 64, 0), list(ORBITAL_DESCENT_PREVIEW_START, 145, 64, 0), list(2.5 SECONDS, 75, 64, 0), list(4.3 SECONDS, 0, 64, 0))
+			return list(list(0, 0, 64, 0), list(ORBITAL_DESCENT_PREVIEW_START, 185, 64, 0), list(2.7 SECONDS, 102, 64, 0), list(4.8 SECONDS, 0, 64, 0))
 		if(ORBITAL_VIEW_ASCENT)
-			return list(list(0, 0, 64, 0), list(1.2 SECONDS, 0, 64, 0), list(2.6 SECONDS, 175, 64, 0), list(3.4 SECONDS, 120, 64, 0), list(4.1 SECONDS, 0, 64, 0))
+			return list(list(0, 0, 64, 0), list(0.8 SECONDS, 0, 64, 0), list(2.4 SECONDS, 160, 64, 0), list(ORBITAL_ASCENT_GROUND_END, 225, 64, 0), list(4.1 SECONDS, 0, 64, 0))
 
 /atom/movable/screen/orbital_cabin_effect/cloud
 	parent_type = /atom/movable/screen/orbital_cabin_effect/sky_tint
-	layer = 28
+	layer = EFFECTS_LAYER + 28
 
 /atom/movable/screen/orbital_cabin_effect/cloud/set_palette(datum/orbital_object/planet/planet)
 	color = BlendRGB(planet?.supercruise_color || "#d6e0ed", "#eef4fb", 0.85)
 
 /atom/movable/screen/orbital_cabin_effect/cloud/phase_track(phase)
 	switch(phase)
+		if(ORBITAL_VIEW_ENTRY)
+			return list(list(0, 0, 64, 0), list(0.3 SECONDS, 0, 64, 0), list(0.55 SECONDS, 230, 64, 0), list(ORBITAL_ENTRY_TIME, 0, 64, 0))
+		if(ORBITAL_VIEW_EXIT)
+			return list(list(0, 0, 64, 0), list(0.2 SECONDS, 210, 64, 0), list(0.5 SECONDS, 0, 64, 0))
 		if(ORBITAL_VIEW_DESCENT)
-			return list(list(0, 0, 64, 0), list(0.65 SECONDS, 0, 64, 0), list(1.05 SECONDS, 232, 64, 0), list(1.3 SECONDS, 175, 64, 0), list(2 SECONDS, 0, 64, 0))
+			return list(list(0, 0, 64, 0), list(0.55 SECONDS, 0, 64, 0), list(1.1 SECONDS, 248, 64, 0), list(1.65 SECONDS, 248, 64, 0), list(2.6 SECONDS, 0, 64, 0))
 		if(ORBITAL_VIEW_ASCENT)
-			return list(list(0, 0, 64, 0), list(2.1 SECONDS, 0, 64, 0), list(2.9 SECONDS, 225, 64, 0), list(3.35 SECONDS, 225, 64, 0), list(4.1 SECONDS, 0, 64, 0))
+			return list(list(0, 0, 64, 0), list(1.65 SECONDS, 0, 64, 0), list(2.8 SECONDS, 248, 64, 0), list(3.55 SECONDS, 248, 64, 0), list(4.6 SECONDS, 0, 64, 0))
 
 /atom/movable/screen/orbital_cabin_effect/mist
 	icon_state = "wisps"
 	color = "#d8e8f6"
-	layer = 29
+	layer = EFFECTS_LAYER + 29
 	tilt = 73
 
 /atom/movable/screen/orbital_cabin_effect/mist/phase_track(phase)
 	switch(phase)
+		if(ORBITAL_VIEW_ENTRY)
+			return list(list(0, 0, 1.2, -64), list(0.35 SECONDS, 0, 1.5, -40), list(0.6 SECONDS, 205, 2.4, -10), list(ORBITAL_ENTRY_TIME, 55, 3.2, 0))
+		if(ORBITAL_VIEW_CRUISE)
+			return list(list(0, 55, 3.2, 0))
+		if(ORBITAL_VIEW_EXIT)
+			return list(list(0, 55, 3.2, 0), list(0.2 SECONDS, 205, 2.4, -10), list(0.5 SECONDS, 0, 1.5, -40))
 		if(ORBITAL_VIEW_DESCENT)
-			return list(list(0, 0, 1.4, 0), list(0.65 SECONDS, 0, 1.4, 0), list(1.15 SECONDS, 160, 2.2, 0), list(2.3 SECONDS, 0, 3.1, 0))
+			return list(list(0, 55, 3.2, 0), list(0.55 SECONDS, 0, 3.6, 40), list(0.65 SECONDS, 0, 1.5, -75), list(1.6 SECONDS, 210, 2.4, -30), list(2.5 SECONDS, 145, 3.3, 10), list(3.8 SECONDS, 0, 4.8, 95))
 		if(ORBITAL_VIEW_ASCENT)
-			return list(list(0, 0, 3.2, 0), list(1.85 SECONDS, 0, 3.2, 0), list(2.7 SECONDS, 140, 2.7, 0), list(3.4 SECONDS, 125, 2.3, 0), list(4.2 SECONDS, 0, 1.8, 0))
+			return list(list(0, 0, 4.8, 95), list(1 SECONDS, 0, 4.8, 95), list(2 SECONDS, 145, 3.3, 10), list(3 SECONDS, 210, 2.4, -30), list(4.2 SECONDS, 0, 1.5, -75), list(ORBITAL_ASCENT_TIME, 55, 3.2, 0))
 
 /obj/effect/temp_visual/orbital_entry_glow
 	color = "#ff7959"

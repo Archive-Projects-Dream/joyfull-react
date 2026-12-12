@@ -241,7 +241,7 @@
 	var/planetary_parallax = FALSE
 	var/orbital_cloud_phase
 	var/datum/orbital_landing_scene/orbital_landing_picture
-	var/atom/movable/screen/orbital_cabin_terrain/orbital_cabin_terrain
+	var/image/orbital_cabin_terrain
 	var/atom/movable/screen/orbital_cabin_sky/orbital_cabin_sky
 	// [/HORIZON-ADD] Orbital Stratosphere
 

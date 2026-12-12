@@ -323,6 +323,12 @@ All ShuttleMove procs go here
 		return
 	. = ..()
 	if(client && movement_force)
+		// [HORIZON-ADD] Orbital Landing
+		// The cabin view is already aligned with the surface at liftoff.
+		var/datum/orbital_landing_scene/launch = get_virtual_level()?.orbital_landing_scene
+		if(launch && launch.surface == oldT?.get_virtual_level())
+			return .
+		// [/HORIZON-ADD] Orbital Landing
 		var/shake_force = max(movement_force["THROW"], movement_force["KNOCKDOWN"])
 		if(buckled)
 			shake_force *= 0.25

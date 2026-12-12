@@ -124,6 +124,11 @@
 	if(QDELETED(src) || QDELETED(berth) || QDELETED(ship) || shuttle_port != ship || landing_site != site)
 		scene?.fade_away()
 		return FALSE
+	// The physical move can yield after transferring the crew. Retire the exterior
+	// stand-in first so it cannot briefly cover the cabin on the new level.
+	if(!QDELETED(scene))
+		QDEL_NULL(scene.hull)
+		QDEL_NULL(scene.shadow)
 	return TRUE
 
 /datum/orbital_object/shuttle/proc/play_planet_touchdown()
