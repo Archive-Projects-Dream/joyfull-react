@@ -92,6 +92,7 @@
 	data["landable"] = landable
 	data["planet_surface"] = planet_surface
 	data["planet_surface_seed"] = surface_seed
+	data["atmosphere_radius"] = get_stratosphere_range()
 	if(landable)
 		data["landing_range"] = get_landing_range()
 		var/list/site_data = list()

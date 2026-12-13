@@ -156,9 +156,9 @@
 
 	clamp_speed()
 
+	update_stratosphere()
 	if(world.time >= last_prediction_time + ORBITAL_PREDICTION_INTERVAL)
 		last_prediction_time = world.time
-		update_stratosphere()
 		predicted_path = predict_path()
 
 /**

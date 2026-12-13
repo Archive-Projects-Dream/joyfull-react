@@ -27,6 +27,7 @@ export interface MapObject {
   star_class?: StarClass;
   planet_surface?: PlanetSurface;
   planet_surface_seed?: number;
+  atmosphere_radius?: number;
   landing_sites?: PlanetLandingSite[];
   landing_range?: number;
   system_id?: string;

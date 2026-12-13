@@ -108,6 +108,72 @@ function makeSurfaceTexture(seed: number, color: THREE.Color, surface: PlanetSur
   return texture;
 }
 
+function makeAtmosphere(
+  geometry: THREE.SphereGeometry,
+  radius: number,
+  atmosphereRadius: number,
+  seed: number,
+  color: THREE.Color,
+  lightDirection: THREE.Vector3,
+) {
+  const scale = atmosphereRadius / radius;
+  const { h } = color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace);
+  const hue = h + (sampleLattice(0, 1, 0, seed) - 0.5) * 0.12;
+  const tint = new THREE.Color().setHSL(hue, 0.8, 0.69, THREE.SRGBColorSpace);
+
+  const material = new THREE.ShaderMaterial({
+    // The exit face is visible from either side of the boundary. Opaque ships
+    // and the faceted surface already occupy the depth buffer in front of it.
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+    uniforms: {
+      planetRadius: { value: radius },
+      thickness: { value: scale - 1 },
+      tint: { value: tint },
+      planetLight: { value: lightDirection },
+    },
+    vertexShader: /* glsl */ `
+      uniform float planetRadius;
+      varying vec3 viewPosition;
+      varying vec3 centre;
+
+      void main() {
+        vec4 vertex = modelViewMatrix * vec4(position, 1.0);
+        viewPosition = vertex.xyz / planetRadius;
+        centre = modelViewMatrix[3].xyz / planetRadius;
+        gl_Position = projectionMatrix * vertex;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float thickness;
+      uniform vec3 tint;
+      uniform vec3 planetLight;
+      varying vec3 viewPosition;
+      varying vec3 centre;
+
+      void main() {
+        // Closest point on the forward ray, clamped to the eye when looking out.
+        vec3 ray = normalize(viewPosition);
+        vec3 radial = ray * max(dot(centre, ray), 0.0) - centre;
+        float altitude = (length(radial) - 1.0) / thickness;
+        float haze = 1.0 - smoothstep(0.0, 1.0, altitude);
+        float rim = 1.0 - smoothstep(0.0, 0.22, altitude);
+        float day = smoothstep(-0.8, 0.8, dot(radial, planetLight));
+        float alpha = (0.21 * haze + 0.16 * rim) * mix(0.55, 1.0, day);
+        alpha *= smoothstep(0.0, 0.6, length(viewPosition));
+        gl_FragColor = vec4(tint, alpha);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  const shell = new THREE.Mesh(geometry, material);
+  shell.scale.setScalar(scale);
+  shell.raycast = () => undefined;
+  return shell;
+}
+
 export function makeOrbitalPlanet(
   object: MapObject,
   radius: number,
@@ -139,5 +205,9 @@ export function makeOrbitalPlanet(
 
   const mesh = new THREE.Mesh(geometry, material);
   mesh.scale.setScalar(radius);
+  const atmosphereRadius = object.atmosphere_radius;
+  if (atmosphereRadius != null && atmosphereRadius > radius) {
+    mesh.add(makeAtmosphere(geometry, radius, atmosphereRadius, seed, color, lightDirection));
+  }
   return { mesh, lightDirection };
 }

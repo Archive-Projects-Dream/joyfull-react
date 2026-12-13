@@ -986,7 +986,8 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         entry.selectedRing.visible = highlighted && visibleDepth && !contactMarker?.visible;
         (entry.selectedRing.material as THREE.MeshBasicMaterial).color.set(selected ? '#ffc66d' : '#71e5ff');
 
-        if (entry.planet && visibleDepth) {
+        // The atmosphere can fill the view even with the planet centre behind the eye.
+        if (entry.planet) {
           const center = (entry.orbitCenterId && entries.get(entry.orbitCenterId)) || primaryStar;
           const { lightDirection } = entry.planet;
           if (center && !center.group.position.equals(entry.group.position)) {
