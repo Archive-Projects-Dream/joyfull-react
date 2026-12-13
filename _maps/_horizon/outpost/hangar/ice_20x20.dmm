@@ -178,6 +178,19 @@
 	planetary_atmos = 1
 	},
 /area/hangar)
+"ax" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/obj/machinery/light/small/directional/east{
+	light_color = "#FF0000";
+	color = "#FF0000"
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
 "ay" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 4
@@ -221,18 +234,6 @@
 /obj/effect/turf_decal/industrial/traffic,
 /obj/machinery/door/poddoor/ert,
 /turf/open/floor/plating,
-/area/hangar)
-"aD" = (
-/obj/effect/turf_decal/siding/white/corner{
-	dir = 8
-	},
-/obj/structure/railing/corner{
-	dir = 8;
-	layer = 4.1
-	},
-/turf/open/floor/iron/half{
-	dir = 4
-	},
 /area/hangar)
 "aF" = (
 /obj/effect/decal/fakelattice,
@@ -342,19 +343,6 @@
 	planetary_atmos = 1
 	},
 /area/hangar)
-"aQ" = (
-/obj/effect/decal/fakelattice,
-/obj/effect/decal/cleanable/dirt{
-	color = "#808080"
-	},
-/turf/open/floor/plating/elevatorshaft{
-	planetary_atmos = 1
-	},
-/obj/machinery/light/small/directional/east{
-	light_color = "#FF0000";
-	color = "#FF0000"
-	},
-/area/hangar)
 "aR" = (
 /obj/effect/decal/fakelattice,
 /obj/machinery/light/small/directional/east{
@@ -369,9 +357,6 @@
 	},
 /area/hangar)
 "aS" = (
-/turf/open/misc/asteroid/icerock/standard_air,
-/area/hangar)
-"aT" = (
 /turf/open/misc/asteroid/icerock/standard_air,
 /area/hangar)
 "aU" = (
@@ -816,31 +801,6 @@
 /obj/structure/fans/tiny/invisible,
 /obj/structure/plasticflaps/indestructible,
 /turf/open/floor/plating,
-/area/hangar)
-"bM" = (
-/obj/effect/turf_decal/siding/white{
-	dir = 10
-	},
-/obj/structure/rack,
-/obj/item/clothing/suit/hooded/wintercoat,
-/obj/item/clothing/suit/hooded/wintercoat,
-/obj/item/clothing/suit/hooded/wintercoat{
-	pixel_y = 3
-	},
-/obj/item/clothing/suit/hooded/wintercoat{
-	pixel_y = 3
-	},
-/obj/item/clothing/suit/hooded/wintercoat{
-	pixel_y = 6
-	},
-/obj/item/clothing/suit/hooded/wintercoat{
-	pixel_y = 6
-	},
-/obj/structure/railing{
-	layer = 4.1;
-	dir = 10
-	},
-/turf/open/floor/iron/large,
 /area/hangar)
 "bN" = (
 /obj/effect/turf_decal/siding/white,
@@ -1739,29 +1699,29 @@ as
 as
 as
 as
+aa
+aa
+aa
+aa
+aa
+as
+as
+as
+aS
+aa
+aa
+aa
+aa
+aa
 as
 as
 as
 as
 as
 as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
+aS
+aS
+aS
 as
 as
 as
@@ -1781,6 +1741,18 @@ as
 as
 as
 as
+af
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
 aa
 aa
 aa
@@ -1788,23 +1760,11 @@ aa
 aa
 as
 as
-as
-aS
+ab
 aa
 aa
 aa
 aa
-aa
-as
-as
-as
-as
-as
-as
-aS
-aS
-aS
-as
 as
 as
 as
@@ -1822,7 +1782,20 @@ as
 as
 as
 as
-as
+aa
+aa
+aa
+aa
+aa
+af
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
 af
 aa
 aa
@@ -1838,19 +1811,6 @@ aa
 aa
 aa
 aa
-aa
-aa
-as
-as
-ab
-aa
-aa
-aa
-aa
-as
-as
-as
-as
 as
 as
 as
@@ -1861,339 +1821,45 @@ as
 as
 as
 as
-as
-as
-as
 aa
 aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+ag
 aa
 aa
 aa
 af
 aa
 aa
+ab
 aa
-aa
-aa
-aa
-aa
+af
 aa
 af
 aa
 aa
 aa
 aa
+af
 aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-as
-as
 as
 as
 as
 "}
 (6,1,1) = {"
-as
-as
-as
-as
-as
-aa
-aa
-aa
-aa
-ag
-aa
-aa
-aa
-af
-aa
-aa
-aa
-af
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-ag
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-as
-as
-as
-as
-as
-"}
-(7,1,1) = {"
-as
-as
-as
-as
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-ag
-aa
-aa
-aa
-af
-aa
-aa
-ab
-aa
-af
-aa
-af
-aa
-aa
-aa
-ae
-aa
-aa
-as
-as
-as
-as
-"}
-(8,1,1) = {"
-as
-as
-as
-aa
-aa
-aa
-ae
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-ab
-aa
-aS
-as
-as
-as
-"}
-(9,1,1) = {"
-as
-as
-as
-aa
-af
-aa
-aa
-aa
-aa
-aa
-aa
-af
-aa
-aa
-ag
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-af
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-as
-as
-as
-"}
-(10,1,1) = {"
-as
-as
-aS
-aa
-aa
-aa
-aa
-ag
-aa
-aa
-aa
-aa
-aa
-ab
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-af
-aa
-ag
-aa
-aa
-aa
-aa
-ai
-aa
-aa
-af
-aa
-aa
-aa
-ae
-aa
-aS
-as
-as
-"}
-(11,1,1) = {"
-as
-as
-aS
-aa
-aa
-ae
-aa
-ai
-aa
-aa
-aa
-aa
-ag
-aa
-aa
-aa
-af
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-af
-aa
-aa
-aa
-af
-aa
-aa
-aa
-aa
-af
-aa
-aa
-aS
-as
-as
-"}
-(12,1,1) = {"
-as
-as
-as
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-ag
-aa
-aa
-aa
-af
-aa
-aa
-ab
-aa
-af
-aa
-af
-aa
-aa
-aa
-aa
-af
-aa
-as
-as
-as
-"}
-(13,1,1) = {"
 as
 as
 as
@@ -2235,7 +1901,7 @@ as
 as
 as
 "}
-(14,1,1) = {"
+(7,1,1) = {"
 as
 as
 as
@@ -2277,7 +1943,7 @@ as
 as
 as
 "}
-(15,1,1) = {"
+(8,1,1) = {"
 as
 as
 as
@@ -2319,7 +1985,7 @@ am
 am
 am
 "}
-(16,1,1) = {"
+(9,1,1) = {"
 as
 as
 as
@@ -2361,7 +2027,7 @@ am
 an
 am
 "}
-(17,1,1) = {"
+(10,1,1) = {"
 as
 as
 as
@@ -2403,7 +2069,7 @@ aO
 an
 am
 "}
-(18,1,1) = {"
+(11,1,1) = {"
 as
 as
 as
@@ -2445,7 +2111,7 @@ am
 am
 am
 "}
-(19,1,1) = {"
+(12,1,1) = {"
 am
 am
 am
@@ -2487,7 +2153,7 @@ as
 as
 as
 "}
-(20,1,1) = {"
+(13,1,1) = {"
 am
 df
 cX
@@ -2529,7 +2195,7 @@ as
 as
 as
 "}
-(21,1,1) = {"
+(14,1,1) = {"
 am
 dj
 cY
@@ -2571,7 +2237,7 @@ as
 as
 as
 "}
-(22,1,1) = {"
+(15,1,1) = {"
 TY
 dk
 cZ
@@ -2608,12 +2274,12 @@ ch
 bb
 aa
 aa
-aT
+aS
 as
 as
 as
 "}
-(23,1,1) = {"
+(16,1,1) = {"
 am
 jO
 da
@@ -2655,7 +2321,7 @@ as
 as
 as
 "}
-(24,1,1) = {"
+(17,1,1) = {"
 am
 am
 am
@@ -2697,7 +2363,7 @@ as
 as
 as
 "}
-(25,1,1) = {"
+(18,1,1) = {"
 as
 as
 as
@@ -2739,7 +2405,7 @@ as
 as
 as
 "}
-(26,1,1) = {"
+(19,1,1) = {"
 as
 as
 as
@@ -2781,7 +2447,7 @@ as
 as
 as
 "}
-(27,1,1) = {"
+(20,1,1) = {"
 as
 as
 am
@@ -2823,7 +2489,7 @@ as
 as
 as
 "}
-(28,1,1) = {"
+(21,1,1) = {"
 as
 as
 am
@@ -2865,7 +2531,7 @@ as
 as
 as
 "}
-(29,1,1) = {"
+(22,1,1) = {"
 as
 as
 am
@@ -2907,7 +2573,7 @@ as
 as
 as
 "}
-(30,1,1) = {"
+(23,1,1) = {"
 as
 as
 am
@@ -2944,12 +2610,12 @@ bW
 bb
 aa
 ae
-aT
+aS
 as
 as
 as
 "}
-(31,1,1) = {"
+(24,1,1) = {"
 am
 am
 am
@@ -2986,12 +2652,12 @@ ch
 bb
 aa
 aa
-aT
+aS
 as
 as
 as
 "}
-(32,1,1) = {"
+(25,1,1) = {"
 am
 aP
 aA
@@ -3033,7 +2699,7 @@ as
 as
 as
 "}
-(33,1,1) = {"
+(26,1,1) = {"
 am
 bB
 am
@@ -3075,7 +2741,7 @@ as
 as
 as
 "}
-(34,1,1) = {"
+(27,1,1) = {"
 am
 dn
 dc
@@ -3117,7 +2783,7 @@ as
 as
 as
 "}
-(35,1,1) = {"
+(28,1,1) = {"
 am
 am
 mE
@@ -3159,7 +2825,7 @@ as
 as
 as
 "}
-(36,1,1) = {"
+(29,1,1) = {"
 am
 dq
 aM
@@ -3201,7 +2867,7 @@ as
 as
 as
 "}
-(37,1,1) = {"
+(30,1,1) = {"
 am
 am
 am
@@ -3243,91 +2909,7 @@ as
 as
 as
 "}
-(38,1,1) = {"
-as
-as
-as
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-ag
-aa
-aa
-af
-cQ
-dz
-ba
-aa
-aa
-aa
-af
-aa
-aa
-aa
-ag
-aa
-aa
-aa
-ae
-aa
-as
-as
-as
-as
-as
-"}
-(39,1,1) = {"
-as
-as
-as
-aa
-aa
-af
-aa
-ag
-aa
-aa
-aa
-aa
-ae
-af
-aa
-aa
-aa
-ae
-aa
-cQ
-dz
-aD
-bM
-af
-aa
-aa
-aa
-af
-aa
-ae
-aa
-aa
-af
-aa
-aa
-as
-as
-as
-as
-as
-"}
-(40,1,1) = {"
+(31,1,1) = {"
 as
 as
 as
@@ -3369,7 +2951,7 @@ as
 as
 as
 "}
-(41,1,1) = {"
+(32,1,1) = {"
 as
 as
 as
@@ -3411,7 +2993,7 @@ as
 as
 as
 "}
-(42,1,1) = {"
+(33,1,1) = {"
 as
 as
 as
@@ -3453,7 +3035,7 @@ as
 as
 as
 "}
-(43,1,1) = {"
+(34,1,1) = {"
 as
 as
 as
@@ -3495,7 +3077,7 @@ as
 as
 as
 "}
-(44,1,1) = {"
+(35,1,1) = {"
 as
 as
 as
@@ -3537,7 +3119,7 @@ as
 as
 as
 "}
-(45,1,1) = {"
+(36,1,1) = {"
 am
 am
 am
@@ -3579,7 +3161,7 @@ am
 am
 am
 "}
-(46,1,1) = {"
+(37,1,1) = {"
 am
 aw
 aw
@@ -3621,7 +3203,7 @@ au
 at
 am
 "}
-(47,1,1) = {"
+(38,1,1) = {"
 am
 bI
 bI
@@ -3663,7 +3245,7 @@ bI
 br
 am
 "}
-(48,1,1) = {"
+(39,1,1) = {"
 am
 aw
 aw
@@ -3678,7 +3260,7 @@ aw
 au
 at
 at
-aQ
+ax
 aw
 aw
 aw
@@ -3705,7 +3287,7 @@ au
 at
 am
 "}
-(49,1,1) = {"
+(40,1,1) = {"
 am
 am
 am
@@ -3746,256 +3328,4 @@ am
 am
 am
 am
-"}
-(50,1,1) = {"
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-"}
-(51,1,1) = {"
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-"}
-(52,1,1) = {"
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-"}
-(53,1,1) = {"
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-"}
-(54,1,1) = {"
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-"}
-(55,1,1) = {"
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
-as
 "}
