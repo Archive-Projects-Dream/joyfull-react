@@ -35,7 +35,11 @@
 
 /datum/spaceport
 	/// Starter ships are priced relative to the crew paycheck.
-	var/list/prices = list("mining_box" = 2 * PAYCHECK_CREW, "mining_large" = 4 * PAYCHECK_CREW)
+	var/list/prices = list(
+		"mining_box" = 2 * PAYCHECK_CREW,
+		"mining_large" = 4 * PAYCHECK_CREW,
+		"ship_delta" = 5 * PAYCHECK_CREW,
+	)
 	var/processing_sale = FALSE
 
 /datum/spaceport/proc/purchase(datum/bank_account/account, model)
@@ -93,6 +97,9 @@
 		return "Docking failed. Payment refunded."
 
 	hull.postregister()
+	if(istype(hull, /obj/docking_port/mobile/shiphorizon))
+		var/obj/docking_port/mobile/shiphorizon/ship_with_crew = hull
+		ship_with_crew.purchaser_account_id = account.account_id
 	qdel(staging)
 	SSsupercruise.register_placed_shuttle(hull)
 	hull.linkup(sale_berth)

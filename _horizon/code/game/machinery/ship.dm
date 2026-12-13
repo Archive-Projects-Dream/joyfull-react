@@ -1,16 +1,36 @@
 /obj/machinery/rnd/server/ship
 
-/obj/machinery/cryopod
-/obj/machinery/computer/cryopod
-
+/// Recruitment belongs to the physical hull, even when its orbital object is docked.
 /obj/docking_port/mobile/shiphorizon
-	requires_power = TRUE
+	var/list/obj/machinery/cryopod/spawn_points = list()
+	/// Remaining places by station job title. Never modify SSjob's limits from a ship console.
+	var/list/job_slots = list()
+	var/joining_allowed = FALSE
+	var/memo = ""
+	var/purchaser_account_id
+	COOLDOWN_DECLARE(job_slot_adjustment_cooldown)
+
+/obj/docking_port/mobile/shiphorizon/proc/available_pod(rank)
+	if(!registered || !joining_allowed || !job_slots[rank] || !SSsupercruise.orbital_shuttles_by_port[src])
+		return null
+	for(var/obj/machinery/cryopod/pod as anything in spawn_points)
+		if(pod.linked_ship == src && pod.ready_to_receive() && (get_area(pod) in shuttle_areas))
+			return pod
+	return null
 
 /obj/docking_port/mobile/shiphorizon/delta
 	name = "Delta-class Frigate"
 	area_type = /area/shuttle/horizon/delta
-	port_direction = 8
-	preferred_direction = 4
+	port_direction = WEST
+	preferred_direction = EAST
+	job_slots = list(
+		JOB_CAPTAIN = 1,
+		JOB_QUARTERMASTER = 1,
+		JOB_MEDICAL_DOCTOR = 1,
+		JOB_STATION_ENGINEER = 1,
+		JOB_SHAFT_MINER = 2,
+		JOB_ASSISTANT = 3,
+	)
 
 /area/shuttle/horizon/delta/airlock/port
 	name = "Port Airlock"
@@ -43,40 +63,7 @@
 
 /datum/map_template/shuttle/horizon/delta
 	name = "Delta-class Frigate"
+	prefix = "_maps/_horizon/shuttle/"
+	port_id = "ship"
 	suffix = "delta"
-	short_name = "Delta-class"
-	part_cost = 3
-
-	job_slots = list(
-		list(
-			name = "Captain",
-			officer = TRUE,
-			outfit = /datum/outfit/job/captain,
-			slots = 1,
-		),
-		list(
-			name = "Quartermaster",
-			outfit = /datum/outfit/job/quartermaster,
-			slots = 1,
-		),
-		list(
-			name = "Medical Doctor",
-			outfit = /datum/outfit/job/doctor,
-			slots = 1,
-		),
-		list(
-			name = "Station Engineer",
-			outfit = /datum/outfit/job/engineer,
-			slots = 1,
-		),
-		list(
-			name = "Shaft Miner",
-			outfit = /datum/outfit/job/miner,
-			slots = 2,
-		),
-		list(
-			name = "Assistant",
-			outfit = /datum/outfit/job/assistant,
-			slots = 3,
-		),
-	)
+	who_can_purchase = null

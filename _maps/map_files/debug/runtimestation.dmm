@@ -1107,6 +1107,33 @@
 /obj/structure/flora/bush/sparsegrass/style_3,
 /turf/open/floor/grass,
 /area/station/commons/storage/primary)
+"Ya" = (
+/obj/machinery/cryopod/hub,
+/obj/structure/cable,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
+"Yb" = (
+/obj/machinery/cryopod/hub,
+/obj/machinery/light/directional/north,
+/obj/structure/cable,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
+"Zh" = (
+/obj/machinery/cryopod/hub,
+/obj/machinery/light/directional/north,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/machinery/camera/autoname/directional/north,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
+"Zi" = (
+/obj/machinery/cryopod/hub,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
 "Za" = (
 /obj/machinery/computer/spaceport,
 /turf/open/floor/iron,
@@ -8717,7 +8744,7 @@ qH
 QV
 bE
 cS
-qv
+Ya
 dJ
 Zc
 dg
@@ -8809,7 +8836,7 @@ tQ
 sN
 Vg
 cS
-rC
+Yb
 dJ
 Zc
 dg
@@ -9177,7 +9204,7 @@ by
 Mg
 by
 by
-pZ
+Zh
 dJ
 Zc
 dg
@@ -9269,7 +9296,7 @@ Zo
 wa
 cJ
 by
-jk
+Zi
 dJ
 Zc
 dg
