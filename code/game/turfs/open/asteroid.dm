@@ -573,6 +573,14 @@ GLOBAL_LIST_EMPTY(dug_up_basalt)
 	initial_gas_mix = OPENTURF_DEFAULT_ATMOS
 	planetary_atmos = FALSE
 
+/turf/open/misc/asteroid/icerock/standard_air
+	floor_variance = 0
+	icon = '_horizon/icons/snow.dmi'
+	icon_state = "icemoon_ground_smooth"
+	base_icon_state = "icemoon_ground_smooth"
+	initial_gas_mix = OPENTURF_DEFAULT_ATMOS
+	planetary_atmos = FALSE
+
 /turf/open/misc/asteroid/moon
 	name = "lunar surface"
 	baseturfs = /turf/open/misc/asteroid/moon

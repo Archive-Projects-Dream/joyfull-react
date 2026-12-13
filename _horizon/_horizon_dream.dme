@@ -19,6 +19,7 @@
 
 // BEGIN_INCLUDE
 #include "code\SSdebugview.dm"
+#include "code\__HELPERS\_maps.dm"
 #include "code\__HELPERS\map_dir_helpers.dm"
 #include "code\__HELPERS\rust_utils.dm"
 #include "code\__HELPERS\size_icons.dm"
@@ -173,6 +174,9 @@
 #include "code\modules\shuttle\engine\fueled_heater.dm"
 #include "code\modules\shuttle\engine\shuttle_engine.dm"
 #include "code\modules\shuttle\stationary_port\stationary_port.dm"
+#include "code\modules\spaceport\hangars.dm"
+#include "code\modules\spaceport\lifts.dm"
+#include "code\modules\spaceport\sales.dm"
 #include "code\modules\visual_changes\debris.dm"
 #include "code\modules\visual_changes\debris_additions.dm"
 #include "code\modules\visual_changes\gun_smoke.dm"

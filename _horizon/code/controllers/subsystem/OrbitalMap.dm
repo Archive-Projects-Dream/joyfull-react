@@ -57,6 +57,7 @@ SUBSYSTEM_DEF(supercruise)
 
 	alpha_system.load_or_generate_planets(rand(5, 8))
 
+	home_station?.setup_spaceport()
 	stations_ready = TRUE
 	for(var/obj/docking_port/mobile/port as anything in pending_shuttle_ports.Copy())
 		if(port.registered)

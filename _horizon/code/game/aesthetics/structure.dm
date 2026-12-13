@@ -3,3 +3,6 @@
 
 /obj/structure/cable
 	plane = ABOVE_FLOOR_PLANE
+
+/obj/structure/flora/grass
+	icon = '_horizon/icons/snowflora.dmi'

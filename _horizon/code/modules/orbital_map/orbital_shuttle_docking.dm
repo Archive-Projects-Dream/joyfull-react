@@ -34,11 +34,16 @@
 	if(!target_station.in_docking_range(src))
 		return "Out of docking range ([target_station.get_docking_range()]km)"
 
-	var/obj/docking_port/stationary/target_dock = target_station.get_available_docking_port(shuttle_port, original_dock)
+	// An on-demand hangar can yield during map loading. Recheck the approach before moving.
+	is_docking = TRUE
+	var/obj/docking_port/stationary/target_dock = target_station.get_available_docking_port(shuttle_port, original_dock, allow_growth = TRUE)
+	if(QDELETED(src) || QDELETED(target_station) || QDELETED(shuttle_port) || is_docked() || !target_station.in_docking_range(src))
+		is_docking = FALSE
+		return "Docking cancelled while preparing a hangar"
 	if(!target_dock)
+		is_docking = FALSE
 		return "No free berth fits this shuttle"
 
-	is_docking = TRUE
 	docking_station = target_station
 	target_station.berth_reservations[target_dock] = src
 

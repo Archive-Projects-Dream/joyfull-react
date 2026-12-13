@@ -1,0 +1,4001 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"ab" = (
+/obj/structure/flora/rock/pile/icy,
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"ac" = (
+/obj/effect/landmark/outpost/hangar_dock,
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"ad" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot/left,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"ae" = (
+/obj/structure/flora/tree/pine,
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"af" = (
+/obj/structure/flora/grass/both,
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"ag" = (
+/obj/structure/flora/grass/green,
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"ah" = (
+/obj/structure/flora/grass/both,
+/obj/structure/flora/grass/both,
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"ai" = (
+/obj/structure/flora/tree/dead,
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"aj" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/white{
+	dir = 8
+	},
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"ak" = (
+/obj/effect/turf_decal/siding/white/corner{
+	dir = 1
+	},
+/turf/open/floor/iron/corner{
+	dir = 1
+	},
+/area/hangar)
+"al" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"am" = (
+/turf/closed/indestructible/reinforced,
+/area/hangar)
+"an" = (
+/turf/open/floor/iron/dark,
+/area/hangar)
+"ao" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 8
+	},
+/turf/open/floor/tram,
+/area/hangar)
+"ap" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 4
+	},
+/turf/open/floor/tram,
+/area/hangar)
+"aq" = (
+/obj/structure/railing{
+	dir = 9;
+	layer = 2.8
+	},
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"ar" = (
+/obj/structure/railing/corner{
+	dir = 1
+	},
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"as" = (
+/turf/closed/indestructible/rock/shale,
+/area/hangar)
+"at" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"au" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"av" = (
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 8
+	},
+/turf/open/floor/tram,
+/area/hangar)
+"aw" = (
+/obj/effect/decal/fakelattice,
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"ay" = (
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 4
+	},
+/turf/open/floor/tram,
+/area/hangar)
+"az" = (
+/obj/effect/spawner/structure/window/reinforced/indestructible,
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"aA" = (
+/obj/machinery/conveyor/auto/outpost,
+/obj/structure/plasticflaps/indestructible,
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aB" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot/left,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aC" = (
+/obj/effect/turf_decal/industrial/traffic{
+	dir = 1
+	},
+/obj/effect/turf_decal/industrial/traffic,
+/obj/machinery/door/poddoor/ert,
+/turf/open/floor/plating,
+/area/hangar)
+"aD" = (
+/obj/effect/turf_decal/siding/white/corner{
+	dir = 8
+	},
+/obj/structure/railing/corner{
+	dir = 8;
+	layer = 4.1
+	},
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"aF" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/greenglow{
+	color = "#808080"
+	},
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aG" = (
+/obj/structure/disposalpipe/segment{
+	dir = 9
+	},
+/turf/open/floor/catwalk_floor/iron,
+/area/hangar)
+"aH" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/glass{
+	dir = 8;
+	color = "#808080"
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aI" = (
+/obj/effect/decal/fakelattice{
+	layer = 2.010
+	},
+/obj/effect/landmark/outpost/elevator{
+	shaft = "1"
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aJ" = (
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aK" = (
+/obj/effect/decal/fakelattice{
+	layer = 2.010
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aL" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 10
+	},
+/obj/structure/railing{
+	layer = 4.1;
+	dir = 10
+	},
+/turf/open/floor/iron/corner{
+	dir = 4
+	},
+/area/hangar)
+"aM" = (
+/obj/machinery/disposal/delivery_chute{
+	dir = 1
+	},
+/obj/structure/disposalpipe/trunk{
+	dir = 8
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aN" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot/left,
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aO" = (
+/obj/machinery/door/airlock/centcom,
+/turf/open/floor/iron/dark,
+/area/hangar)
+"aP" = (
+/obj/machinery/conveyor/auto/outpost{
+	inverted = 1
+	},
+/obj/structure/plasticflaps/indestructible,
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aQ" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/obj/machinery/light/small/directional/east{
+	light_color = "#FF0000";
+	color = "#FF0000"
+	},
+/area/hangar)
+"aR" = (
+/obj/effect/decal/fakelattice,
+/obj/machinery/light/small/directional/east{
+	light_color = "#FF0000";
+	color = "#FF0000"
+	},
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aS" = (
+/turf/open/misc/asteroid/icerock/standard_air,
+/area/hangar)
+"aT" = (
+/turf/open/misc/asteroid/icerock/standard_air,
+/area/hangar)
+"aU" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aV" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aW" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aX" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot/right,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aY" = (
+/obj/effect/turf_decal/arrows{
+	dir = 4
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"aZ" = (
+/obj/machinery/door/airlock/centcom,
+/obj/effect/mapping_helpers/airlock/unres{
+	dir = 1
+	},
+/obj/structure/disposalpipe/segment,
+/obj/structure/fans/tiny/invisible,
+/turf/open/floor/iron/dark,
+/area/hangar)
+"ba" = (
+/obj/effect/turf_decal/siding/white,
+/obj/structure/railing{
+	layer = 4.1
+	},
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"bb" = (
+/obj/effect/turf_decal/siding/white,
+/obj/structure/railing{
+	layer = 4.1
+	},
+/turf/open/floor/iron/half{
+	dir = 2
+	},
+/area/hangar)
+"bc" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot/left,
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bd" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/obj/effect/decal/cleanable/cobweb{
+	color = "#808080";
+	name = "web"
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"be" = (
+/obj/effect/turf_decal/loading_area{
+	dir = 4
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bg" = (
+/obj/structure/chair{
+	dir = 1
+	},
+/obj/effect/turf_decal/siding/white,
+/obj/effect/turf_decal/siding/white{
+	dir = 1
+	},
+/turf/open/floor/iron/small,
+/area/hangar)
+"bh" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot/right,
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bi" = (
+/obj/structure/sign/departments/cargo,
+/turf/closed/indestructible/reinforced,
+/area/hangar)
+"bj" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot/right,
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bk" = (
+/obj/machinery/door/firedoor/border_only{
+	dir = 4
+	},
+/obj/machinery/door/firedoor/border_only{
+	dir = 8
+	},
+/obj/machinery/door/airlock{
+	dir = 4
+	},
+/turf/open/floor/tram,
+/area/hangar)
+"bl" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bm" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bn" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 10
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/dark,
+/area/hangar)
+"bo" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bp" = (
+/obj/effect/turf_decal/siding/white,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/half{
+	dir = 2
+	},
+/area/hangar)
+"bq" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/large,
+/area/hangar)
+"br" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/obj/structure/minecart_rail{
+	layer = 10015
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bs" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 6
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/dark,
+/area/hangar)
+"bt" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/turf/open/floor/iron/large,
+/area/hangar)
+"bu" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 6
+	},
+/obj/structure/railing{
+	layer = 4.1;
+	dir = 6
+	},
+/turf/open/floor/iron/corner{
+	dir = 1
+	},
+/area/hangar)
+"bv" = (
+/obj/structure/chair{
+	dir = 1
+	},
+/obj/effect/turf_decal/siding/white,
+/obj/effect/turf_decal/siding/white{
+	dir = 1
+	},
+/obj/effect/landmark/outpost/elevator_machine{
+	shaft = "1"
+	},
+/obj/machinery/light/small/directional/east{
+	light_color = "#FF0000";
+	pixel_y = -10
+	},
+/obj/machinery/elevator_call_button{
+	dir = 8;
+	pixel_x = 25;
+	pixel_y = 6
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/small,
+/area/hangar)
+"bw" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 10
+	},
+/turf/open/floor/iron/large,
+/area/hangar)
+"bx" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/landmark/outpost/hangar_numbers,
+/turf/open/floor/iron/dark,
+/area/hangar)
+"by" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 9
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/dark,
+/area/hangar)
+"bz" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 5
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/dark,
+/area/hangar)
+"bA" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot/left,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bB" = (
+/obj/machinery/conveyor/auto/outpost{
+	dir = 8
+	},
+/obj/structure/plasticflaps/indestructible,
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bC" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 8
+	},
+/obj/effect/landmark/outpost/shaft_number,
+/turf/open/floor/iron/dark,
+/area/hangar)
+"bD" = (
+/obj/effect/turf_decal/siding/white/corner{
+	dir = 4
+	},
+/obj/structure/railing/corner{
+	dir = 4
+	},
+/obj/effect/turf_decal/arrows{
+	dir = 4
+	},
+/turf/open/floor/iron/corner{
+	dir = 4
+	},
+/area/hangar)
+"bE" = (
+/obj/structure/railing/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/siding/white/corner{
+	dir = 1
+	},
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"bF" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot/right,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bG" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot/left,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bH" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 5
+	},
+/turf/open/floor/iron/large,
+/area/hangar)
+"bI" = (
+/obj/effect/decal/fakelattice,
+/obj/structure/minecart_rail{
+	layer = 10015
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bJ" = (
+/obj/machinery/vending/coffee,
+/obj/effect/decal/cleanable/wrapping,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/iron/small,
+/area/hangar)
+"bK" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/cobweb{
+	color = "#808080";
+	name = "web"
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"bL" = (
+/obj/structure/plasticflaps,
+/obj/machinery/conveyor/auto{
+	dir = 1;
+	id = "outpost3"
+	},
+/obj/structure/fans/tiny/invisible,
+/obj/structure/plasticflaps/indestructible,
+/turf/open/floor/plating,
+/area/hangar)
+"bM" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 10
+	},
+/obj/structure/rack,
+/obj/item/clothing/suit/hooded/wintercoat,
+/obj/item/clothing/suit/hooded/wintercoat,
+/obj/item/clothing/suit/hooded/wintercoat{
+	pixel_y = 3
+	},
+/obj/item/clothing/suit/hooded/wintercoat{
+	pixel_y = 3
+	},
+/obj/item/clothing/suit/hooded/wintercoat{
+	pixel_y = 6
+	},
+/obj/item/clothing/suit/hooded/wintercoat{
+	pixel_y = 6
+	},
+/obj/structure/railing{
+	layer = 4.1;
+	dir = 10
+	},
+/turf/open/floor/iron/large,
+/area/hangar)
+"bN" = (
+/obj/effect/turf_decal/siding/white,
+/obj/structure/railing{
+	layer = 4.1
+	},
+/turf/open/floor/iron/large,
+/area/hangar)
+"bO" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 8
+	},
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"bP" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 6
+	},
+/obj/structure/rack,
+/obj/item/clothing/suit/hooded/wintercoat,
+/obj/item/clothing/suit/hooded/wintercoat,
+/obj/item/clothing/suit/hooded/wintercoat{
+	pixel_y = 3
+	},
+/obj/item/clothing/suit/hooded/wintercoat{
+	pixel_y = 3
+	},
+/obj/item/clothing/suit/hooded/wintercoat{
+	pixel_y = 6
+	},
+/obj/item/clothing/suit/hooded/wintercoat{
+	pixel_y = 6
+	},
+/obj/structure/railing{
+	layer = 4.1;
+	dir = 6
+	},
+/turf/open/floor/iron/large,
+/area/hangar)
+"bQ" = (
+/obj/effect/turf_decal/siding/white/corner,
+/obj/structure/railing/corner,
+/obj/machinery/light/small/directional/east{
+	light_color = "#FF0000";
+	pixel_y = -10
+	},
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"bR" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/white{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/wideplating_new/dark/corner{
+	dir = 4
+	},
+/obj/effect/turf_decal/stripes/red/corner{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"bS" = (
+/obj/effect/turf_decal/siding/wideplating_new/dark{
+	dir = 1
+	},
+/obj/effect/turf_decal/stripes/red/line{
+	dir = 1
+	},
+/turf/open/floor/iron/large,
+/area/hangar)
+"bT" = (
+/obj/structure/railing{
+	dir = 9
+	},
+/obj/effect/turf_decal/siding/white{
+	dir = 9
+	},
+/turf/open/floor/iron/large,
+/area/hangar)
+"bU" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 9
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"bV" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 1
+	},
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"bW" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/catwalk_floor/iron,
+/area/hangar)
+"bX" = (
+/obj/structure/closet/crate/bin,
+/obj/machinery/light/small/directional/east{
+	light_color = "#FF0000";
+	pixel_y = 10
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/newscaster/directional/east,
+/turf/open/floor/iron/small,
+/area/hangar)
+"bY" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 1
+	},
+/obj/effect/turf_decal/arrows{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"bZ" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/ash,
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"ca" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 8
+	},
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/wideplating_new/dark{
+	dir = 4
+	},
+/obj/effect/turf_decal/stripes/red/line{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cb" = (
+/obj/effect/turf_decal/loading_area/red{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/dark/smooth_large,
+/area/hangar)
+"cc" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/siding/wideplating_new/dark{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/red/line{
+	dir = 8
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cd" = (
+/obj/structure/disposalpipe/segment,
+/obj/machinery/light/small/directional/east{
+	light_color = "#FF0000";
+	pixel_y = 10
+	},
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"ce" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/white{
+	dir = 8
+	},
+/obj/structure/sign/warning{
+	pixel_y = 32
+	},
+/obj/effect/turf_decal/siding/wideplating_new/dark{
+	dir = 4
+	},
+/obj/effect/turf_decal/stripes/red/line{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cf" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/stripes/red/full,
+/turf/open/floor/iron/dark/smooth_large,
+/area/hangar)
+"cg" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/closet/crate/trashcart,
+/obj/structure/sign/warning/deathsposal{
+	pixel_y = 32
+	},
+/obj/effect/turf_decal/siding/wideplating_new/dark{
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/red/line{
+	dir = 8
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"ch" = (
+/turf/open/floor/catwalk_floor/iron,
+/area/hangar)
+"ci" = (
+/obj/effect/turf_decal/industrial/traffic{
+	dir = 1
+	},
+/obj/effect/turf_decal/industrial/traffic,
+/obj/machinery/door/poddoor/ert,
+/obj/structure/minecart_rail{
+	layer = 10015
+	},
+/turf/open/floor/plating,
+/area/hangar)
+"cj" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/obj/structure/minecart_rail{
+	layer = 10015
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"ck" = (
+/turf/open/floor/iron/large,
+/area/hangar)
+"cl" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/arrows{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"cm" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/structure/chair{
+	dir = 4
+	},
+/obj/item/cigbutt{
+	pixel_x = 3;
+	pixel_y = 13
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cn" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/obj/machinery/light/small/directional/east{
+	light_color = "#FF0000";
+	color = "#FF0000"
+	},
+/obj/effect/decal/cleanable/blood/oil,
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"co" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 1
+	},
+/turf/open/floor/catwalk_floor/iron,
+/area/hangar)
+"cp" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 8
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cq" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/obj/effect/decal/cleanable/glass{
+	dir = 8;
+	color = "#808080"
+	},
+/obj/structure/minecart_rail{
+	layer = 10015
+	},
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"cr" = (
+/obj/effect/decal/cleanable/blood/splatter/oil,
+/turf/open/floor/iron/large,
+/area/hangar)
+"cs" = (
+/obj/effect/decal/fakelattice,
+/obj/effect/decal/cleanable/dirt{
+	color = "#808080"
+	},
+/obj/effect/decal/cleanable/blood/oil,
+/turf/open/floor/plating/elevatorshaft{
+	planetary_atmos = 1
+	},
+/area/hangar)
+"cv" = (
+/obj/effect/turf_decal/industrial/outline/red,
+/obj/structure/railing/corner{
+	dir = 1
+	},
+/obj/machinery/disposal/bin,
+/obj/structure/disposalpipe/trunk,
+/turf/open/floor/iron/large,
+/area/hangar)
+"cw" = (
+/obj/effect/turf_decal/siding/white/corner{
+	dir = 8
+	},
+/turf/open/floor/iron/corner{
+	dir = 8
+	},
+/area/hangar)
+"cx" = (
+/obj/structure/disposalpipe/segment{
+	dir = 5
+	},
+/turf/open/floor/catwalk_floor/iron,
+/area/hangar)
+"cy" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/railing{
+	dir = 1
+	},
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"cz" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 4
+	},
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cA" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 8
+	},
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"cB" = (
+/turf/open/floor/iron/corner{
+	dir = 4
+	},
+/area/hangar)
+"cC" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 8
+	},
+/obj/effect/turf_decal/arrows{
+	dir = 1
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cD" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/siding/wideplating_new/dark/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/stripes/red/corner{
+	dir = 1
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cE" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/obj/structure/chair{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cF" = (
+/obj/effect/turf_decal/loading_area,
+/turf/open/floor/iron/large,
+/area/hangar)
+"cG" = (
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/misc/asteroid/snow/standard_air{
+	light_color = "#1B1D2E";
+	light_range = 2
+	},
+/area/hangar)
+"cH" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cI" = (
+/obj/effect/turf_decal/arrows,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/iron/large,
+/area/hangar)
+"cJ" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cK" = (
+/obj/effect/turf_decal/siding/white/corner,
+/obj/structure/railing/corner{
+	layer = 4.1
+	},
+/obj/effect/turf_decal/arrows{
+	dir = 4
+	},
+/turf/open/floor/iron/corner,
+/area/hangar)
+"cM" = (
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"cO" = (
+/obj/effect/turf_decal/industrial/traffic{
+	dir = 4
+	},
+/obj/effect/turf_decal/industrial/traffic{
+	dir = 8
+	},
+/obj/machinery/door/airlock{
+	dir = 8
+	},
+/obj/effect/landmark/outpost/elevator_machine,
+/turf/open/floor/plating,
+/area/hangar)
+"cQ" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 1
+	},
+/obj/structure/railing{
+	dir = 1
+	},
+/turf/open/floor/iron/half{
+	dir = 4
+	},
+/area/hangar)
+"cR" = (
+/obj/effect/turf_decal/delivery,
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"cS" = (
+/obj/machinery/conveyor/auto/outpost{
+	dir = 8
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"cT" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 8
+	},
+/obj/effect/turf_decal/arrows{
+	dir = 2
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"cU" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 4
+	},
+/obj/structure/railing{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 1
+	},
+/area/hangar)
+"cV" = (
+/obj/machinery/light/dim/directional/north,
+/obj/machinery/conveyor/auto/outpost{
+	dir = 8
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"cW" = (
+/obj/machinery/conveyor/auto/outpost{
+	dir = 10
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"cX" = (
+/obj/machinery/conveyor/auto{
+	dir = 1;
+	id = "outpost3"
+	},
+/turf/open/floor/plating,
+/area/hangar)
+"cY" = (
+/obj/structure/disposaloutlet{
+	dir = 1
+	},
+/obj/machinery/conveyor/auto{
+	dir = 1;
+	id = "outpost3"
+	},
+/obj/structure/disposalpipe/trunk{
+	dir = 4
+	},
+/turf/open/floor/iron/dark,
+/area/hangar)
+"cZ" = (
+/obj/structure/disposalpipe/segment{
+	dir = 10
+	},
+/obj/structure/railing{
+	dir = 1;
+	layer = 4.1
+	},
+/obj/effect/decal/cleanable/blood/gibs/bubblegum,
+/turf/open/floor/iron/dark,
+/area/hangar)
+"da" = (
+/obj/effect/decal/cleanable/blood/gibs/up,
+/obj/structure/railing{
+	dir = 5
+	},
+/obj/machinery/light/small/directional/south{
+	light_color = "#FF0000";
+	color = "#FF0000"
+	},
+/turf/open/floor/iron/dark,
+/area/hangar)
+"dc" = (
+/obj/structure/disposalpipe/trunk{
+	dir = 4
+	},
+/obj/machinery/conveyor/auto/outpost{
+	dir = 1
+	},
+/obj/structure/disposaloutlet{
+	dir = 1
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"de" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 10
+	},
+/obj/structure/railing{
+	dir = 8
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"df" = (
+/obj/machinery/conveyor/auto{
+	dir = 5;
+	id = "outpost3"
+	},
+/obj/effect/decal/cleanable/blood/gibs/up,
+/turf/open/floor/plating,
+/area/hangar)
+"dg" = (
+/obj/effect/turf_decal/siding/white,
+/turf/open/floor/iron/half{
+	dir = 2
+	},
+/area/hangar)
+"dh" = (
+/obj/effect/turf_decal/siding/white,
+/obj/effect/turf_decal/arrows{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 2
+	},
+/area/hangar)
+"di" = (
+/obj/effect/turf_decal/siding/white,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/arrows{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 2
+	},
+/area/hangar)
+"dj" = (
+/obj/machinery/conveyor/auto{
+	dir = 4;
+	id = "outpost3"
+	},
+/turf/open/floor/plating,
+/area/hangar)
+"dk" = (
+/obj/machinery/conveyor/auto{
+	dir = 4;
+	id = "outpost3"
+	},
+/obj/machinery/recycler/deathtrap{
+	active_power_usage = 1;
+	use_power = 0
+	},
+/turf/open/floor/plating,
+/area/hangar)
+"dn" = (
+/obj/machinery/conveyor/auto/outpost{
+	dir = 8;
+	inverted = 1
+	},
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/hangar)
+"do" = (
+/obj/structure/disposalpipe/segment,
+/turf/open/floor/catwalk_floor/iron,
+/area/hangar)
+"dp" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 9
+	},
+/obj/structure/railing{
+	dir = 9
+	},
+/turf/open/floor/iron/corner{
+	dir = 2
+	},
+/area/hangar)
+"dq" = (
+/obj/machinery/conveyor/auto/outpost,
+/turf/open/floor/plating,
+/area/hangar)
+"ds" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 1
+	},
+/obj/structure/railing{
+	dir = 1
+	},
+/turf/open/floor/iron/half{
+	dir = 2
+	},
+/area/hangar)
+"dt" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 1
+	},
+/turf/open/floor/iron/half{
+	dir = 2
+	},
+/area/hangar)
+"du" = (
+/obj/structure/railing/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/siding/white/corner{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/edge,
+/area/hangar)
+"dv" = (
+/turf/open/floor/iron/half{
+	dir = 2
+	},
+/area/hangar)
+"dw" = (
+/turf/open/floor/iron/corner{
+	dir = 1
+	},
+/area/hangar)
+"dz" = (
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/open/floor/catwalk_floor/iron,
+/area/hangar)
+"dB" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/railing{
+	dir = 1
+	},
+/turf/open/floor/iron/half{
+	dir = 2
+	},
+/area/hangar)
+"dD" = (
+/obj/structure/railing/corner{
+	dir = 1
+	},
+/turf/open/floor/iron/edge,
+/area/hangar)
+"dE" = (
+/turf/open/floor/iron/edge,
+/area/hangar)
+"dF" = (
+/obj/structure/railing/corner{
+	dir = 4
+	},
+/obj/effect/turf_decal/siding/white/corner{
+	dir = 4
+	},
+/turf/open/floor/iron/half{
+	dir = 2
+	},
+/area/hangar)
+"dG" = (
+/obj/effect/turf_decal/siding/white{
+	dir = 5
+	},
+/obj/structure/railing{
+	dir = 5
+	},
+/turf/open/floor/iron/corner{
+	dir = 8
+	},
+/area/hangar)
+"dL" = (
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"ez" = (
+/obj/structure/sign/warning{
+	pixel_y = 32
+	},
+/turf/open/floor/iron/half{
+	dir = 8
+	},
+/area/hangar)
+"jO" = (
+/turf/open/chasm,
+/area/hangar)
+"mE" = (
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/closed/indestructible/reinforced,
+/area/hangar)
+"LA" = (
+/obj/structure/sign/warning/deathsposal,
+/turf/closed/indestructible/reinforced,
+/area/hangar)
+"TY" = (
+/obj/structure/sign/poster/contraband/borg_fancy_2,
+/turf/closed/indestructible/reinforced,
+/area/hangar)
+"VP" = (
+/obj/structure/sign/warning{
+	pixel_y = 5;
+	pixel_x = -10
+	},
+/turf/closed/indestructible/reinforced,
+/area/hangar)
+
+(1,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+"}
+(2,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+"}
+(3,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+aa
+aa
+aa
+aa
+aa
+as
+as
+as
+aS
+aa
+aa
+aa
+aa
+aa
+as
+as
+as
+as
+as
+as
+aS
+aS
+aS
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+"}
+(4,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+af
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+as
+as
+ab
+aa
+aa
+aa
+aa
+as
+as
+as
+as
+as
+as
+as
+as
+as
+"}
+(5,1,1) = {"
+as
+as
+as
+as
+as
+as
+aa
+aa
+aa
+aa
+aa
+af
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+af
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+as
+as
+as
+as
+as
+"}
+(6,1,1) = {"
+as
+as
+as
+as
+as
+aa
+aa
+aa
+aa
+ag
+aa
+aa
+aa
+af
+aa
+aa
+aa
+af
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+ag
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+as
+as
+as
+as
+as
+"}
+(7,1,1) = {"
+as
+as
+as
+as
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+ag
+aa
+aa
+aa
+af
+aa
+aa
+ab
+aa
+af
+aa
+af
+aa
+aa
+aa
+ae
+aa
+aa
+as
+as
+as
+as
+"}
+(8,1,1) = {"
+as
+as
+as
+aa
+aa
+aa
+ae
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+ab
+aa
+aS
+as
+as
+as
+"}
+(9,1,1) = {"
+as
+as
+as
+aa
+af
+aa
+aa
+aa
+aa
+aa
+aa
+af
+aa
+aa
+ag
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+af
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+as
+as
+as
+"}
+(10,1,1) = {"
+as
+as
+aS
+aa
+aa
+aa
+aa
+ag
+aa
+aa
+aa
+aa
+aa
+ab
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+af
+aa
+ag
+aa
+aa
+aa
+aa
+ai
+aa
+aa
+af
+aa
+aa
+aa
+ae
+aa
+aS
+as
+as
+"}
+(11,1,1) = {"
+as
+as
+aS
+aa
+aa
+ae
+aa
+ai
+aa
+aa
+aa
+aa
+ag
+aa
+aa
+aa
+af
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+af
+aa
+aa
+aa
+af
+aa
+aa
+aa
+aa
+af
+aa
+aa
+aS
+as
+as
+"}
+(12,1,1) = {"
+as
+as
+as
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+ag
+aa
+aa
+aa
+af
+aa
+aa
+ab
+aa
+af
+aa
+af
+aa
+aa
+aa
+aa
+af
+aa
+as
+as
+as
+"}
+(13,1,1) = {"
+as
+as
+as
+aa
+af
+aa
+aa
+dp
+bO
+de
+ao
+ao
+av
+av
+av
+ao
+av
+ao
+av
+ao
+av
+ao
+av
+ao
+ao
+av
+av
+ao
+av
+av
+ao
+bU
+bO
+aL
+aa
+aa
+aa
+as
+as
+as
+"}
+(14,1,1) = {"
+as
+as
+as
+aa
+aa
+aa
+aa
+cy
+bt
+ch
+ay
+ay
+ay
+ap
+ay
+ay
+ap
+ay
+ay
+ap
+ay
+ay
+ay
+ay
+ay
+ay
+ay
+ay
+ap
+ay
+ap
+co
+bq
+ba
+aa
+ae
+aa
+as
+as
+as
+"}
+(15,1,1) = {"
+as
+as
+as
+as
+as
+aa
+aa
+ds
+bW
+dg
+bl
+aV
+aV
+bF
+aV
+aV
+aV
+aV
+bF
+aV
+aV
+aV
+bA
+aV
+aV
+aV
+aV
+bA
+aV
+aV
+ac
+bV
+bW
+bb
+aa
+ag
+ab
+am
+am
+am
+"}
+(16,1,1) = {"
+as
+as
+as
+as
+aS
+ag
+aa
+ds
+bW
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+ch
+bb
+aa
+ae
+aa
+am
+an
+am
+"}
+(17,1,1) = {"
+as
+as
+as
+as
+aa
+aa
+af
+dt
+bW
+dh
+bG
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aX
+bY
+bW
+bb
+aa
+aa
+aa
+aO
+an
+am
+"}
+(18,1,1) = {"
+as
+as
+as
+as
+aa
+aa
+aa
+ds
+bW
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+ch
+bp
+aa
+aa
+aa
+am
+am
+am
+"}
+(19,1,1) = {"
+am
+am
+am
+am
+ce
+ca
+bR
+du
+bW
+dg
+bm
+aJ
+aJ
+aN
+aJ
+aJ
+aJ
+aJ
+aN
+aJ
+aJ
+aJ
+bh
+aJ
+aJ
+aJ
+aJ
+bh
+aJ
+aJ
+al
+bV
+bW
+bb
+aa
+aa
+af
+as
+as
+as
+"}
+(20,1,1) = {"
+am
+df
+cX
+bL
+cf
+cb
+bS
+dv
+bW
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+ch
+bb
+aa
+ae
+aa
+as
+as
+as
+"}
+(21,1,1) = {"
+am
+dj
+cY
+am
+cg
+cc
+cD
+dw
+bW
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+bW
+bb
+aa
+aa
+as
+as
+as
+as
+"}
+(22,1,1) = {"
+TY
+dk
+cZ
+aZ
+do
+do
+do
+do
+cx
+dh
+bG
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aX
+bY
+ch
+bb
+aa
+aa
+aT
+as
+as
+as
+"}
+(23,1,1) = {"
+am
+jO
+da
+am
+ez
+dL
+dL
+cB
+dz
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+bW
+bb
+aa
+ae
+as
+as
+as
+as
+"}
+(24,1,1) = {"
+am
+am
+am
+am
+aj
+cA
+aj
+dB
+dz
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+ch
+bb
+ag
+aa
+as
+as
+as
+as
+"}
+(25,1,1) = {"
+as
+as
+as
+ab
+aa
+af
+aa
+ds
+dz
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+bW
+bb
+aa
+af
+as
+as
+as
+as
+"}
+(26,1,1) = {"
+as
+as
+as
+aa
+af
+aa
+aa
+ds
+dz
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+bW
+bb
+aa
+as
+as
+as
+as
+as
+"}
+(27,1,1) = {"
+as
+as
+am
+bi
+cE
+cm
+bZ
+dD
+dz
+dh
+bG
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aX
+cl
+ch
+bb
+ag
+as
+as
+as
+as
+as
+"}
+(28,1,1) = {"
+as
+as
+am
+cR
+cF
+ck
+ck
+dv
+dz
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+bW
+bb
+aa
+as
+as
+as
+as
+as
+"}
+(29,1,1) = {"
+as
+as
+am
+cS
+cI
+ck
+ck
+dv
+dz
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+bW
+bb
+aa
+aa
+as
+as
+as
+as
+"}
+(30,1,1) = {"
+as
+as
+am
+cV
+cI
+cr
+ck
+dv
+dz
+dg
+bm
+aJ
+aJ
+aN
+aJ
+aJ
+aJ
+aJ
+aN
+aJ
+aJ
+aJ
+bh
+aJ
+aJ
+aJ
+aJ
+bh
+aJ
+aJ
+al
+bV
+bW
+bb
+aa
+ae
+aT
+as
+as
+as
+"}
+(31,1,1) = {"
+am
+am
+am
+cS
+cJ
+dL
+dL
+dE
+dz
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+ch
+bb
+aa
+aa
+aT
+as
+as
+as
+"}
+(32,1,1) = {"
+am
+aP
+aA
+cW
+aq
+cG
+bi
+dF
+dz
+di
+bG
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+aJ
+aJ
+aY
+aJ
+aJ
+ad
+bY
+ch
+bb
+aa
+af
+as
+as
+as
+as
+"}
+(33,1,1) = {"
+am
+bB
+am
+am
+ar
+ag
+aa
+ds
+dz
+dg
+bm
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+aJ
+al
+bV
+ch
+bb
+ae
+as
+as
+as
+as
+as
+"}
+(34,1,1) = {"
+am
+dn
+dc
+am
+af
+aa
+aa
+ds
+dz
+dg
+bo
+aW
+aW
+aW
+aW
+aW
+aW
+aW
+bj
+be
+be
+be
+bc
+aW
+aW
+aW
+aW
+aB
+aW
+aW
+aU
+bV
+ch
+bb
+aa
+aa
+as
+as
+as
+as
+"}
+(35,1,1) = {"
+am
+am
+mE
+am
+aa
+ae
+aa
+ds
+dz
+cw
+cp
+cp
+cp
+cT
+cp
+cp
+cp
+cp
+cT
+cp
+cp
+cp
+cC
+cp
+cp
+cp
+cp
+cC
+cp
+cp
+cp
+ak
+ch
+bb
+aa
+ab
+as
+as
+as
+as
+"}
+(36,1,1) = {"
+am
+dq
+aM
+am
+aa
+aa
+aa
+cQ
+bw
+do
+do
+do
+do
+do
+do
+do
+do
+do
+do
+do
+bH
+ch
+bW
+ch
+ch
+ch
+ch
+ch
+ch
+bW
+ch
+ch
+bq
+ba
+aa
+as
+as
+as
+as
+as
+"}
+(37,1,1) = {"
+am
+am
+am
+am
+aa
+af
+aa
+dG
+cU
+cU
+cU
+cH
+cz
+cz
+cz
+cz
+cz
+cz
+cz
+bD
+dz
+cK
+cH
+cz
+cz
+cz
+cz
+cz
+cz
+cH
+cz
+cz
+cz
+bu
+aa
+as
+as
+as
+as
+as
+"}
+(38,1,1) = {"
+as
+as
+as
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+ag
+aa
+aa
+af
+cQ
+dz
+ba
+aa
+aa
+aa
+af
+aa
+aa
+aa
+ag
+aa
+aa
+aa
+ae
+aa
+as
+as
+as
+as
+as
+"}
+(39,1,1) = {"
+as
+as
+as
+aa
+aa
+af
+aa
+ag
+aa
+aa
+aa
+aa
+ae
+af
+aa
+aa
+aa
+ae
+aa
+cQ
+dz
+aD
+bM
+af
+aa
+aa
+aa
+af
+aa
+ae
+aa
+aa
+af
+aa
+aa
+as
+as
+as
+as
+as
+"}
+(40,1,1) = {"
+as
+as
+as
+aa
+ae
+aa
+aa
+ai
+aa
+af
+aa
+ag
+aa
+aa
+aa
+af
+aa
+aa
+bT
+bE
+dz
+cM
+bN
+aa
+aa
+ae
+aa
+af
+aa
+aa
+aa
+aa
+aa
+aa
+aa
+as
+as
+as
+as
+as
+"}
+(41,1,1) = {"
+as
+as
+as
+aa
+aa
+aa
+aa
+aa
+ae
+aa
+aa
+aa
+aa
+aa
+ai
+aa
+aa
+LA
+cv
+cd
+aG
+bQ
+bP
+aa
+aa
+af
+aa
+aa
+aa
+af
+aa
+af
+aa
+aa
+ae
+as
+as
+as
+as
+as
+"}
+(42,1,1) = {"
+as
+as
+as
+aS
+aa
+aa
+ae
+af
+aa
+aa
+aa
+ae
+aa
+aa
+aa
+aa
+as
+am
+VP
+am
+bk
+am
+am
+am
+ab
+aa
+af
+aa
+aa
+aa
+ae
+aa
+aa
+aa
+aa
+as
+as
+as
+as
+as
+"}
+(43,1,1) = {"
+as
+as
+as
+as
+as
+as
+aa
+aa
+aa
+af
+aa
+aa
+af
+aa
+as
+aS
+as
+am
+bJ
+by
+bC
+bn
+bg
+am
+as
+aa
+aa
+aa
+aa
+aa
+aa
+ah
+aa
+as
+as
+as
+as
+as
+as
+as
+"}
+(44,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+ab
+aa
+aa
+af
+aa
+aa
+as
+as
+as
+as
+am
+bX
+bz
+bx
+bs
+bv
+am
+as
+as
+aa
+af
+aa
+af
+aa
+aa
+as
+as
+as
+as
+as
+as
+as
+as
+"}
+(45,1,1) = {"
+am
+am
+am
+am
+am
+am
+am
+am
+az
+az
+az
+az
+am
+am
+am
+am
+am
+am
+am
+cO
+cO
+cO
+am
+am
+am
+am
+am
+az
+az
+az
+az
+am
+am
+am
+am
+am
+am
+am
+am
+am
+"}
+(46,1,1) = {"
+am
+aw
+aw
+aw
+aC
+bK
+at
+at
+au
+au
+aF
+cs
+at
+bd
+au
+aw
+au
+au
+aC
+aK
+aK
+aI
+aC
+bK
+at
+at
+au
+aw
+au
+au
+aF
+au
+at
+bd
+au
+aC
+aw
+au
+at
+am
+"}
+(47,1,1) = {"
+am
+bI
+bI
+bI
+ci
+bI
+br
+br
+br
+cj
+bI
+bI
+br
+cj
+cj
+bI
+cq
+bI
+ci
+aK
+aK
+aK
+ci
+bI
+cj
+cj
+cj
+bI
+cq
+cj
+bI
+bI
+bI
+bI
+cj
+ci
+bI
+bI
+br
+am
+"}
+(48,1,1) = {"
+am
+aw
+aw
+aw
+aC
+aw
+bK
+aw
+aR
+aw
+aw
+au
+at
+at
+aQ
+aw
+aw
+aw
+aC
+aK
+aK
+aK
+aC
+aH
+au
+at
+aw
+aw
+au
+at
+at
+cn
+at
+at
+aH
+aC
+aw
+au
+at
+am
+"}
+(49,1,1) = {"
+am
+am
+am
+am
+am
+as
+as
+as
+am
+as
+as
+as
+as
+as
+am
+as
+as
+as
+am
+am
+am
+am
+am
+as
+as
+as
+as
+as
+as
+as
+as
+am
+as
+as
+as
+am
+am
+am
+am
+am
+"}
+(50,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+"}
+(51,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+"}
+(52,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+"}
+(53,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+"}
+(54,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+"}
+(55,1,1) = {"
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+as
+"}

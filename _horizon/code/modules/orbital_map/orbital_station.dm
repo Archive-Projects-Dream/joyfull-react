@@ -26,6 +26,7 @@
 		station_model = model_override
 
 /datum/orbital_object/station/Destroy()
+	QDEL_NULL(spaceport)
 	if(station_level)
 		qdel(station_level.parent_map_zone)
 		station_level = null
@@ -56,7 +57,11 @@
 	data["station_visual_radius"] = get_visual_radius()
 	data["docking_range"] = get_docking_range()
 	data["occupied"] = is_occupied()
-	data["docking_available"] = !!get_available_docking_port(for_shuttle)
+	if(spaceport && for_shuttle && spaceport.layout_for(for_shuttle.width, for_shuttle.height))
+		// A full port can grow, but polling the HUD must never allocate a map.
+		data["docking_available"] = !spaceport.expanding || !!get_available_docking_port(for_shuttle)
+	else
+		data["docking_available"] = !!get_available_docking_port(for_shuttle)
 	return data
 
 /datum/orbital_object/station/proc/in_docking_range(datum/orbital_object/shuttle/target_shuttle)
@@ -65,18 +70,24 @@
 	return position.DistanceTo(target_shuttle.position) <= get_docking_range()
 
 /datum/orbital_object/station/proc/is_occupied()
-	return length(docking_ports) && !get_available_docking_port()
+	return !spaceport && length(docking_ports) && !get_available_docking_port()
 
 /// Finds a free berth matching the ship's physical footprint, preferring its recorded berth.
-/datum/orbital_object/station/proc/get_available_docking_port(obj/docking_port/mobile/for_shuttle, obj/docking_port/stationary/preferred_berth)
+/datum/orbital_object/station/proc/get_available_docking_port(obj/docking_port/mobile/for_shuttle, obj/docking_port/stationary/preferred_berth, allow_growth = FALSE)
 	if((preferred_berth in docking_ports) && can_use_berth(preferred_berth, for_shuttle))
-		return preferred_berth
+		var/obj/docking_port/stationary/hangar/previous = preferred_berth
+		if(!allow_growth || !istype(previous) || previous.pad_clear())
+			return preferred_berth
+	if(spaceport && for_shuttle && spaceport.layout_for(for_shuttle.width, for_shuttle.height))
+		return spaceport.find_berth(for_shuttle.width, for_shuttle.height, allow_growth)
 	for(var/obj/docking_port/stationary/port as anything in docking_ports)
 		if(can_use_berth(port, for_shuttle))
 			return port
 	return null
 
 /datum/orbital_object/station/proc/can_use_berth(obj/docking_port/stationary/port, obj/docking_port/mobile/for_shuttle)
+	if(spaceport && spaceport.sale_berth == port)
+		return FALSE
 	if(QDELETED(port) || !port.registered || berth_reservations[port] || port.current_docking_ticket || port.get_docked())
 		return FALSE
 	if(!for_shuttle || port.override_can_dock_checks)

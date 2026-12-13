@@ -1198,18 +1198,18 @@
 //TODO: Make new sprites for these. the pallete in the icons are grey, and a white color here still makes them grey
 /obj/structure/flora/rock/icy
 	name = "icy rock"
-	icon_state = "basalt1"
-	color = rgb(204,233,235)
+	icon = '_horizon/icons/rocks.dmi'
+	icon_state = "snowrock_1"
 
 /obj/structure/flora/rock/icy/style_2
-	icon_state = "basalt2"
+	icon_state = "snowrock_2"
 
 /obj/structure/flora/rock/icy/style_3
-	icon_state = "basalt3"
+	icon_state = "snowrock_3"
 
 /obj/structure/flora/rock/icy/style_random/Initialize(mapload)
 	. = ..()
-	icon_state = "basalt[rand(1, 3)]"
+	icon_state = "snowrock_[rand(1, 5)]"
 	update_appearance()
 
 /obj/structure/flora/rock/pile/icy
