@@ -1,37 +1,43 @@
 GLOBAL_LIST_EMPTY(spaceport_cryopods)
 
-/// Only offer ships recruiting for the job the player already selected.
+/// Offer each compatible rank separately, including multiple roles with the same base job.
 /mob/dead/new_player/proc/cryo_destinations(rank)
 	var/list/options = list("Spaceport" = null)
 	var/list/arrivals = GLOB.jobspawn_overrides[rank]
 	if(!length(arrivals) || !istype(arrivals[1], /obj/effect/landmark/outpost/arrival))
 		return options
-	for(var/obj/docking_port/mobile/shiphorizon/ship in SSshuttle.mobile_docking_ports)
-		if(ship.available_pod(rank))
-			var/label = ship.memo ? "[ship.name] - [ship.memo]" : ship.name
-			options[label] = ship
+	for(var/obj/docking_port/mobile/shiphorizon/port in SSsupercruise.orbital_shuttles_by_port)
+		var/datum/orbital_object/shuttle/ship = SSsupercruise.orbital_shuttles_by_port[port]
+		if(!ship.joining_allowed)
+			continue
+		for(var/title in ship.job_slots)
+			var/datum/ship_crew_role/role = ship.job_slots[title]
+			if(role.base_job == rank && role.available_pod())
+				var/label = "[ship.name] - [role.name]"
+				if(ship.memo)
+					label += " - [ship.memo]"
+				options[label] = role
 	return options
 
 /datum/mind
-	/// A ship seat is separate from the station job and follows its holder off the ship.
-	var/datum/weakref/cryo_ship
-	var/cryo_role
+	/// A seat follows its holder even when they depart through another ship's pod.
+	var/datum/ship_crew_role/cryo_role
 
-/obj/docking_port/mobile/shiphorizon/proc/claim_cryo_seat(mob/living/crew, rank)
+/datum/ship_crew_role/proc/claim(mob/living/crew)
 	var/obj/machinery/cryopod/pod = crew.loc
-	if(!istype(pod) || pod.occupant != crew || !(pod in spawn_points) || !crew.mind || crew.mind.cryo_ship || !job_slots[rank])
+	var/datum/orbital_object/shuttle/ship = ship_ref.resolve()
+	if(!ship || !istype(pod) || pod.occupant != crew || pod.linked_ship != ship.shuttle_port)
 		return FALSE
-	job_slots[rank]--
-	crew.mind.cryo_ship = WEAKREF(src)
-	crew.mind.cryo_role = rank
+	if(!slots || crew.mind?.assigned_role?.title != base_job || crew.mind.cryo_role)
+		return FALSE
+	slots--
+	crew.mind.cryo_role = src
 	return TRUE
 
 /datum/mind/proc/release_cryo_seat()
-	var/obj/docking_port/mobile/shiphorizon/ship = cryo_ship?.resolve()
-	if(ship && (cryo_role in ship.job_slots))
-		ship.job_slots[cryo_role] = min(ship.job_slots[cryo_role] + 1, cryo_role == JOB_CAPTAIN ? 1 : 4)
-	cryo_ship = null
-	cryo_role = null
+	if(cryo_role)
+		cryo_role.slots = min(cryo_role.slots + 1, cryo_role.limit)
+		cryo_role = null
 
 /obj/machinery/cryopod
 	name = "cryogenic freezer"
@@ -170,7 +176,7 @@ GLOBAL_LIST_EMPTY(spaceport_cryopods)
 	close_machine(user)
 	if(occupant != user)
 		return
-	RegisterSignal(user, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_INCAPACITATE_CHANGED), PROC_REF(cancel_return))
+	RegisterSignals(user, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_INCAPACITATE_CHANGED), PROC_REF(cancel_return))
 	cycle_timer = addtimer(CALLBACK(src, PROC_REF(finish_return), user, user.mind), 15 SECONDS, TIMER_STOPPABLE)
 	to_chat(user, span_boldwarning("Cryosleep in 15 seconds. Move or resist now to cancel."))
 

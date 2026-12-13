@@ -26,10 +26,14 @@
 /datum/element/hostile_machine/proc/on_z_change(atom/movable/source, turf/old_turf, turf/new_turf, same_z_layer)
 	SIGNAL_HANDLER
 
-	if(same_z_layer)
+	// [HORIZON-EDIT] Transit and hangar levels can share a plane offset but not a physical Z.
+	if(old_turf?.z == new_turf?.z)
 		return
-	remove_from_z(source, old_turf.z)
-	add_to_z(source, new_turf.z)
+	if(old_turf)
+		remove_from_z(source, old_turf.z)
+	if(new_turf)
+		add_to_z(source, new_turf.z)
+	// [/HORIZON-EDIT]
 
 /datum/element/hostile_machine/proc/add_to_z(atom/target, z)
 	if(isnull(z))
@@ -45,7 +49,7 @@
 	if(isnull(z))
 		var/turf/target_turf = get_turf(target)
 		z = target_turf?.z
-	if(!z)
+	if(!z || !GLOB.hostile_machines_by_z[z]) // [HORIZON-EDIT] Already removed or loaded in nullspace.
 		return
 	GLOB.hostile_machines_by_z[z] -= target
 	if(!length(GLOB.hostile_machines_by_z[z]))

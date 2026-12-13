@@ -223,13 +223,13 @@
 	// [HORIZON-ADD] Cryogenic arrivals
 	if(!istext(rank) || !SSjob.get_job(rank))
 		return FALSE
-	var/obj/docking_port/mobile/shiphorizon/selected_ship
+	var/datum/ship_crew_role/selected_role
 	var/list/destinations = cryo_destinations(rank)
 	if(length(destinations) > 1)
 		var/choice = tgui_input_list(src, "Choose where to wake as [rank].", "Cryogenic arrival", destinations)
 		if(!choice || QDELETED(src) || !client || spawning || !SSticker.IsRoundInProgress() || SSlag_switch.measures[DISABLE_NON_OBSJOBS])
 			return FALSE
-		selected_ship = destinations[choice]
+		selected_role = destinations[choice]
 	// [/HORIZON-ADD]
 	// Check that they're picking someone new for new character respawning
 	if(CONFIG_GET(flag/allow_respawn) == RESPAWN_FLAG_NEW_CHARACTER)
@@ -269,8 +269,8 @@
 	var/atom/destination = mind.assigned_role.get_latejoin_spawn_point()
 	// [HORIZON-ADD] Cryogenic arrivals
 	// Recheck after the dialog and normal job checks. An occupied pod must never be overwritten.
-	if(!QDELETED(selected_ship))
-		var/obj/machinery/cryopod/pod = selected_ship.available_pod(rank)
+	if(selected_role)
+		var/obj/machinery/cryopod/pod = selected_role.available_pod()
 		if(pod && istype(destination, /obj/effect/landmark/outpost/arrival))
 			destination = pod
 		else
@@ -282,8 +282,8 @@
 	if(!character)
 		CRASH("Failed to create a character for latejoin.")
 	// [HORIZON-ADD] Cryogenic arrivals
-	if(!QDELETED(selected_ship) && character.loc == destination)
-		selected_ship.claim_cryo_seat(character, rank)
+	if(selected_role && character.loc == destination)
+		selected_role.claim(character)
 	// [/HORIZON-ADD]
 	transfer_character()
 

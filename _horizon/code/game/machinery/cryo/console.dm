@@ -17,11 +17,17 @@
 	icon_state = is_operational ? initial(icon_state) : "cellconsole"
 	return ..()
 
+/obj/machinery/computer/cryopod/proc/connected_ship()
+	if(QDELETED(linked_port) || !linked_port.registered)
+		return null
+	return SSsupercruise.orbital_shuttles_by_port[linked_port]
+
 /obj/machinery/computer/cryopod/proc/can_manage(mob/living/user)
-	if(!istype(user) || !user.Adjacent(src) || user.incapacitated || !is_operational || QDELETED(linked_port))
+	var/datum/orbital_object/shuttle/ship = connected_ship()
+	if(!ship || !istype(user) || !user.Adjacent(src) || user.incapacitated || !is_operational)
 		return FALSE
 	var/obj/item/card/id/card = user.get_idcard(TRUE)
-	return card && ((ACCESS_CAPTAIN in card.access) || (linked_port.purchaser_account_id && card.registered_account?.account_id == linked_port.purchaser_account_id))
+	return card && ((ACCESS_CAPTAIN in card.access) || (ship.purchaser_account_id && card.registered_account?.account_id == ship.purchaser_account_id))
 
 /obj/machinery/computer/cryopod/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -31,13 +37,14 @@
 
 /obj/machinery/computer/cryopod/ui_data(mob/user)
 	var/list/data = list()
-	if(QDELETED(linked_port) || !linked_port.registered)
+	var/datum/orbital_object/shuttle/ship = connected_ship()
+	if(!length(ship?.job_slots))
 		return data
-	data["ship"] = linked_port.name
+	data["ship"] = ship.name
 	data["canManage"] = can_manage(user)
-	data["awakening"] = linked_port.joining_allowed
-	data["cooldown"] = ceil(COOLDOWN_TIMELEFT(linked_port, job_slot_adjustment_cooldown) / 10)
-	data["memo"] = linked_port.memo
+	data["awakening"] = ship.joining_allowed
+	data["cooldown"] = ceil(COOLDOWN_TIMELEFT(ship, job_slot_adjustment_cooldown) / 10)
+	data["memo"] = ship.memo
 	data["pods"] = length(linked_port.spawn_points)
 	var/available = 0
 	for(var/obj/machinery/cryopod/pod as anything in linked_port.spawn_points)
@@ -45,37 +52,43 @@
 			available++
 	data["available"] = available
 	data["jobs"] = list()
-	for(var/title in linked_port.job_slots)
+	for(var/title in ship.job_slots)
+		var/datum/ship_crew_role/role = ship.job_slots[title]
 		data["jobs"] += list(list(
 			"name" = title,
-			"slots" = linked_port.job_slots[title],
-			"locked" = title == JOB_CAPTAIN,
+			"slots" = role.slots,
+			"limit" = role.limit,
+			"locked" = role.officer,
 		))
 	return data
 
 /obj/machinery/computer/cryopod/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
-	if(. || !can_manage(ui.user) || !linked_port.registered)
+	var/datum/orbital_object/shuttle/ship = connected_ship()
+	if(. || !length(ship?.job_slots) || !can_manage(ui.user))
 		return
 	switch(action)
 		if("toggleAwakening")
-			linked_port.joining_allowed = !linked_port.joining_allowed
+			ship.joining_allowed = !ship.joining_allowed
 		if("setMemo")
 			if(!istext(params["newName"]))
 				return FALSE
-			linked_port.memo = trim(copytext_char(params["newName"], 1, 201))
+			ship.memo = trim(copytext_char(params["newName"], 1, 201))
 		if("adjustJobSlot")
-			return linked_port.adjust_cryo_slot(params["toAdjust"], params["delta"])
+			return ship.adjust_cryo_slot(params["toAdjust"], params["delta"])
 		else
 			return FALSE
 	return TRUE
 
-/obj/docking_port/mobile/shiphorizon/proc/adjust_cryo_slot(title, delta)
-	if(!istext(title) || !(title in job_slots) || title == JOB_CAPTAIN || (delta != 1 && delta != -1))
+/datum/orbital_object/shuttle/proc/adjust_cryo_slot(title, delta)
+	if(!istext(title) || !(title in job_slots) || (delta != 1 && delta != -1))
 		return FALSE
-	var/remaining = job_slots[title] + delta
-	if(!ISINRANGE(remaining, 0, 4) || !COOLDOWN_FINISHED(src, job_slot_adjustment_cooldown))
+	var/datum/ship_crew_role/role = job_slots[title]
+	if(role.officer)
 		return FALSE
-	job_slots[title] = remaining
+	var/remaining = role.slots + delta
+	if(!ISINRANGE(remaining, 0, role.limit) || !COOLDOWN_FINISHED(src, job_slot_adjustment_cooldown))
+		return FALSE
+	role.slots = remaining
 	COOLDOWN_START(src, job_slot_adjustment_cooldown, 2 MINUTES)
 	return TRUE

@@ -68,7 +68,7 @@
 			else
 				error = land_at_planet_berth(site)
 	catch(var/exception/landing_exception)
-		log_world("ORBITAL: Landing failed for [name]: [landing_exception]")
+		log_world("ORBITAL: Landing failed for [name]: [landing_exception] ([landing_exception.file]:[landing_exception.line])")
 		error = "Planetary landing failed"
 
 	if(!QDELETED(src))

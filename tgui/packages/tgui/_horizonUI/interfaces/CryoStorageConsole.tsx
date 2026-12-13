@@ -12,7 +12,7 @@ type CryoData = {
   pods: number;
   memo: string;
   cooldown: number;
-  jobs: { name: string; slots: number; locked: BooleanLike }[];
+  jobs: { name: string; slots: number; limit: number; locked: BooleanLike }[];
 };
 
 export function CryoStorageConsole() {
@@ -95,7 +95,7 @@ export function CryoStorageConsole() {
               }
             >
               <Stack vertical>
-                {jobs.map(({ name, slots, locked }) => (
+                {jobs.map(({ name, slots, limit, locked }) => (
                   <Stack key={name} align="center">
                     <Stack.Item grow color={slots ? 'white' : 'label'}>
                       {name}
@@ -115,7 +115,7 @@ export function CryoStorageConsole() {
                       <Button
                         icon="plus"
                         tooltip="Add a position"
-                        disabled={!canManage || !!locked || cooldown > 0 || slots >= 4}
+                        disabled={!canManage || !!locked || cooldown > 0 || slots >= limit}
                         onClick={() => act('adjustJobSlot', { toAdjust: name, delta: 1 })}
                       />
                     </Stack.Item>

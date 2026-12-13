@@ -559,6 +559,8 @@
 	var/first_y = dock_padding + 1
 	var/second_x = first_x + dock_width + dock_padding
 	var/second_y = first_y + dock_height + dock_padding
+	// Reserve a wide berth for frigates before stamping ruins. Keep small maps in bounds.
+	var/wide_dock_width = clamp(planet_size - second_x + 1 - dock_padding, dock_width, 40)
 
 	docks += list(list(
 		"id" = "landing_1",
@@ -574,7 +576,7 @@
 		"id" = "landing_2",
 		"x" = second_x,
 		"y" = first_y,
-		"width" = dock_width,
+		"width" = wide_dock_width,
 		"height" = dock_height,
 		"z" = surface_z,
 		"depth" = 0,

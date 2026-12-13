@@ -97,11 +97,10 @@
 		return "Docking failed. Payment refunded."
 
 	hull.postregister()
-	if(istype(hull, /obj/docking_port/mobile/shiphorizon))
-		var/obj/docking_port/mobile/shiphorizon/ship_with_crew = hull
-		ship_with_crew.purchaser_account_id = account.account_id
 	qdel(staging)
 	SSsupercruise.register_placed_shuttle(hull)
+	var/datum/orbital_object/shuttle/orbital_ship = SSsupercruise.orbital_shuttles_by_port[hull]
+	orbital_ship?.setup_crew(ship, account)
 	hull.linkup(sale_berth)
 	log_econ("[account.account_holder] purchased [hull.name] for [cost] at [sale_berth.name].")
 	return "Purchased [hull.name] for [cost] cr. Collect it at [sale_berth.name]."
