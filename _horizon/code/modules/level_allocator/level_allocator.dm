@@ -67,6 +67,8 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 	// The timer also keeps this out of qdel chains: the scrub deletes atoms, and one of them may be the very
 	// thing whose Destroy ended up here.
 	allocation.released = TRUE
+	if(allocation.planet_state)
+		allocation.set_planet_state(PLANET_STACK_UNLOADING)
 	releasing += allocation
 	addtimer(CALLBACK(src, PROC_REF(finish_release), allocation), 1)
 
@@ -111,6 +113,14 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 			stack_trace("Level root [root.id] got z[level.z_value] after z[root.levels[index - 1].z_value], the stack is not consecutive.")
 			return null
 		root.levels += level
+	if(root.planet_pool)
+		// Reserve all physical Zs first. Preparing blanks yields many times.
+		for(var/datum/space_level/level as anything in root.levels)
+			// Only new, untouched space can be converted without running Destroy.
+			for(var/turf/tile as anything in Z_TURFS(level.z_value))
+				if(tile.type == world.turf && !(tile.flags_1 & INITIALIZED_1))
+					new /turf/planet_placeholder(tile)
+				CHECK_TICK
 	roots += root
 	log_mapping("LEVEL ALLOCATOR: root [root.id] created, depth [root.depth], from z[root.levels[1].z_value].")
 	return root
@@ -119,7 +129,9 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 /datum/level_allocator/proc/finish_release(datum/level_allocation/allocation)
 	var/datum/level_root/root = allocation.root
 	for(var/datum/space_level/level as anything in root.levels)
-		scrub_region(level.z_value, allocation.low_x, allocation.low_y, allocation.high_x, allocation.high_y)
+		scrub_region(level.z_value, allocation.low_x, allocation.low_y, allocation.high_x, allocation.high_y, root.planet_pool)
+	if(root.planet_pool)
+		allocation.set_planet_state(PLANET_STACK_FREE)
 	root.free(allocation.node)
 	releasing -= allocation
 	allocation.root = null
@@ -128,13 +140,22 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 	root.validate()
 #endif
 
-/// Wipes a rectangle of one z-level back to bare space: deletes everything in it except ghosts, and restores the turfs, their areas and their virtual_z.
-/datum/level_allocator/proc/scrub_region(z_value, low_x, low_y, high_x, high_y)
+/// Return one layer to its pool's empty type, preserving ghosts and restoring physical Z IDs.
+/datum/level_allocator/proc/scrub_region(z_value, low_x, low_y, high_x, high_y, planet_pool = FALSE)
 	var/area/space_area = GLOB.areas_by_type[/area/space]
 	var/list/turf/block_turfs = block(locate(low_x, low_y, z_value), locate(high_x, high_y, z_value))
 
 	var/static/list/ignored_atoms = typecacheof(list(/mob/dead))
 	for(var/turf/turf as anything in block_turfs)
+		if(planet_pool)
+			SSair.remove_from_active(turf)
+			SSair.adjacent_rebuild -= turf
+			SSair.high_pressure_delta -= turf
+			SSair.active_super_conductivity -= turf
+			for(var/turf/neighbor as anything in turf.atmos_adjacent_turfs)
+				neighbor?.atmos_adjacent_turfs?.Remove(turf)
+			turf.atmos_adjacent_turfs = null
+			CHECK_TICK
 		for(var/atom/movable/thing as anything in turf.contents)
 			// A thing that is already being deleted is the one whose Destroy led here, deleting it twice crashes.
 			if(ignored_atoms[thing.type] || QDELETED(thing))
@@ -143,8 +164,18 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 			// DO NOT CHECK_TICK HERE. IT CAN CAUSE ITEMS TO GET LEFT BEHIND
 
 	var/list/area/isolated_areas = list()
+	var/list/nav_batch = planet_pool ? list() : null
 	for(var/turf/turf as anything in block_turfs)
-		turf.empty(RESERVED_TURF_TYPE, RESERVED_TURF_TYPE, null, CHANGETURF_IGNORE_AIR|CHANGETURF_DEFER_CHANGE)
+		if(planet_pool)
+			// Destroy the live turf normally, but never initialize space or enqueue
+			// AfterChange, starlight, smoothing or atmospheric work for the blank.
+			if(length(turf.contents))
+				turf.empty(null)
+			if(turf.type != /turf/planet_placeholder)
+				turf.ChangeTurf(/turf/planet_placeholder, /turf/baseturf_bottom, CHANGETURF_IGNORE_AIR|CHANGETURF_DEFER_CHANGE)
+			SSair.adjacent_rebuild -= turf
+		else
+			turf.empty(RESERVED_TURF_TYPE, RESERVED_TURF_TYPE, null, CHANGETURF_IGNORE_AIR|CHANGETURF_DEFER_CHANGE)
 		var/area/old_area = get_area(turf)
 		if(old_area.is_isolated_map_area)
 			isolated_areas[old_area] = TRUE
@@ -152,12 +183,23 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 		turf.change_area(old_area, space_area)
 		// Back to the physical z default, which means "not in a virtual level".
 		turf.virtual_z = turf.z
+		if(planet_pool && SSnavmap.initialized)
+			// The perimeter is still impassable, but the old paths inside must vanish.
+			SSnavmap.publish_nav_cost_flags(turf, NONE)
+			nav_batch += list(turf.x, turf.y, turf.z, NAV_BAKED, NONE)
+			if(length(nav_batch) >= 5000)
+				navmap_pathfinder_bulk_update(nav_batch)
+				nav_batch.Cut()
 		CHECK_TICK
+	if(length(nav_batch))
+		navmap_pathfinder_bulk_update(nav_batch)
 
 	for(var/area/old_area as anything in isolated_areas)
 		if(!old_area.has_contained_turfs())
 			qdel(old_area)
 
+	if(planet_pool)
+		return
 	for(var/turf/turf as anything in block_turfs)
 		turf.AfterChange(CHANGETURF_IGNORE_AIR)
 		// The inside is empty space and needs no smoothing, only the border has to meet its neighbours.
@@ -170,6 +212,8 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 
 /// A stack of consecutive z-levels sharing one footprint, which is carved into rectangles by a cut tree.
 /datum/level_root
+	/// Only generated sites request this trait. Flat and authored maps keep ordinary space.
+	var/planet_pool = FALSE
 	var/id
 	var/static/next_id = 0
 	/// How many z-levels the stack has. Fixed for the whole life of the root.
@@ -185,6 +229,8 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 	id = ++next_id
 	depth = max(1, length(new_level_traits))
 	if(length(new_level_traits))
+		var/list/first_traits = new_level_traits[1]
+		planet_pool = !!first_traits[ZTRAIT_PLANET_POOL]
 		level_traits = list()
 		for(var/list/traits as anything in new_level_traits)
 			level_traits += list(traits.Copy())

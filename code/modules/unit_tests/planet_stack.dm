@@ -1,0 +1,94 @@
+/// A generated stack can be recycled while its neighbour on the same physical Zs stays live.
+/datum/unit_test/planet_stack
+	var/list/datum/map_zone/zones = list()
+	var/datum/map_generator/planet_generator/generator
+
+/datum/unit_test/planet_stack/Destroy()
+	for(var/datum/map_zone/zone as anything in zones)
+		if(!QDELETED(zone))
+			qdel(zone)
+	QDEL_NULL(generator)
+	return ..()
+
+/datum/unit_test/planet_stack/proc/reserve_site()
+	var/list/definitions = list()
+	for(var/i in 1 to 2)
+		definitions += list(list("name" = "Test [i]", "baseturf" = /turf/closed/void))
+	var/datum/map_zone/zone = generator.allocate_planet_stack("Stack test", 5, 5, definitions, generated = TRUE)
+	zones += zone
+	return zone
+
+/datum/unit_test/planet_stack/proc/load_site(datum/map_zone/zone, incomplete = FALSE)
+	var/path = "data/tmp/planet_unit_[world.port]_[zone.id].dmm"
+	var/dmm = "\"a\" = (\n/turf/open/floor/plating,\n/area/planet/rocky)\n"
+	for(var/z_index in 1 to 2)
+		for(var/x_index in 1 to 3)
+			if(incomplete && x_index == 2 && z_index == 2)
+				continue
+			dmm += "([x_index],1,[z_index]) = {\"\na\na\na\n\"}\n"
+	rustg_file_write(dmm, path)
+	return generator.load_planet_file("Test", path, zone, 3)
+
+/datum/unit_test/planet_stack/Run()
+	generator = new
+	var/datum/map_zone/first = reserve_site()
+	TEST_ASSERT_NOTNULL(first, "No first site")
+	var/datum/level_allocation/claim = first.stack_allocation
+	var/datum/virtual_level/top = first.virtual_levels[2]
+	var/turf/origin = top.get_unreserved_bottom_left_turf()
+	TEST_ASSERT_EQUAL(origin.type, /turf/planet_placeholder, "New allocation contained a live tile")
+	TEST_ASSERT(!(origin.flags_1 & INITIALIZED_1), "Unused tile was initialized")
+	TEST_ASSERT(!load_site(first, incomplete = TRUE), "Accepted a missing interior column")
+	TEST_ASSERT_EQUAL(claim.planet_state, PLANET_STACK_RESERVED, "Malformed input started construction")
+	TEST_ASSERT_EQUAL(origin.type, /turf/planet_placeholder, "Malformed input changed the site")
+	var/obj/item/crowbar/obstruction = new(origin)
+	var/accepted_obstruction = claim.prepare_planet(first.virtual_levels)
+	qdel(obstruction)
+	TEST_ASSERT(!accepted_obstruction, "Accepted an occupied site")
+	TEST_ASSERT(load_site(first), "First site failed to load")
+	TEST_ASSERT_EQUAL(claim.planet_state, PLANET_STACK_INITIALIZING, "Loading did not reach initialization")
+	TEST_ASSERT_EQUAL(origin.virtual_z, top.id, "Lost virtual Z")
+	TEST_ASSERT_EQUAL(origin.type, /turf/open/floor/plating, "Wrong terrain type")
+	TEST_ASSERT(origin.flags_1 & INITIALIZED_1, "Missing turf initialization")
+	TEST_ASSERT(origin.lighting_object, "Missing lighting overlay")
+	TEST_ASSERT(origin.nav_pass & NAV_BAKED, "Missing navigation data")
+	TEST_ASSERT(istype(get_step(origin, WEST), /turf/closed/indestructible/edge), "Missing perimeter")
+	TEST_ASSERT(get_step(origin, EAST) in origin.atmos_adjacent_turfs, "Upper layer has no air links")
+	SSair.add_to_active(origin)
+	TEST_ASSERT(!(origin in SSair.active_turfs), "Unfinished tile entered atmos")
+	claim.set_planet_state(PLANET_STACK_ACTIVE)
+	TEST_ASSERT(!GLOB.inactive_planet_levels[top.id], "Hold survived activation")
+	TEST_ASSERT(!claim.prepare_planet(first.virtual_levels), "Allowed overwrite of active site")
+
+	var/datum/map_zone/other = reserve_site()
+	TEST_ASSERT_NOTNULL(other, "No second site")
+	TEST_ASSERT_EQUAL(other.stack_allocation.root, claim.root, "Sites did not share a pool")
+	TEST_ASSERT(load_site(other), "Neighbour did not load")
+	other.stack_allocation.set_planet_state(PLANET_STACK_ACTIVE)
+	var/datum/virtual_level/other_top = other.virtual_levels[2]
+	var/turf/neighbor = other_top.get_unreserved_bottom_left_turf()
+	TEST_ASSERT_NOTEQUAL(neighbor.loc, origin.loc, "Sites share an area")
+	var/other_area = neighbor.loc
+	var/old_id = top.id
+	qdel(first)
+	var/deadline = world.time + 30 SECONDS
+	UNTIL(!claim.node || world.time > deadline)
+	TEST_ASSERT_NULL(claim.node, "Scrub failed to release the allocation")
+	TEST_ASSERT(!GLOB.inactive_planet_levels[old_id], "Hold survived release")
+	TEST_ASSERT_EQUAL(origin.type, /turf/planet_placeholder, "Scrub did not restore a placeholder")
+	TEST_ASSERT_EQUAL(origin.virtual_z, origin.z, "Lost physical Z")
+	TEST_ASSERT(!(origin.flags_1 & INITIALIZED_1), "Blank triggered initialization on release")
+	TEST_ASSERT(!(origin in SSair.active_turfs), "Blank is active in atmos")
+	TEST_ASSERT_NULL(origin.lighting_object, "Blank retained an overlay")
+	TEST_ASSERT(!length(origin.atmos_adjacent_turfs), "Blank retained air links")
+
+	var/datum/map_zone/reused = reserve_site()
+	TEST_ASSERT_NOTNULL(reused, "No recycled site")
+	var/datum/virtual_level/reused_top = reused.virtual_levels[2]
+	TEST_ASSERT_EQUAL(reused_top.get_unreserved_bottom_left_turf(), origin, "Did not reclaim the released rectangle")
+	TEST_ASSERT(load_site(reused), "Recycled site failed to load")
+	reused.stack_allocation.set_planet_state(PLANET_STACK_ACTIVE)
+	TEST_ASSERT_EQUAL(origin.virtual_z, reused_top.id, "Recycled tile kept old ID")
+	TEST_ASSERT_EQUAL(neighbor.virtual_z, other_top.id, "Neighbour lost its virtual Z")
+	TEST_ASSERT_EQUAL(neighbor.loc, other_area, "Neighbour lost its area")
+	TEST_ASSERT_EQUAL(neighbor.type, /turf/open/floor/plating, "Neighbour changed type")

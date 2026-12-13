@@ -166,11 +166,13 @@
  * Arguments:
  * * margin - Number of tiles to reserve on each side (typically 1)
  */
-/datum/virtual_level/proc/reserve_margin(margin)
+/datum/virtual_level/proc/reserve_margin(margin, defer_edges = FALSE)
 	if(reserved_margin)
 		CRASH("Sub Map Zone [name] tried reserving a margin while already reserving one.")
 	reserved_margin = margin
 	mapping_margin = reserved_margin + MAPPING_MARGIN
+	if(defer_edges)
+		return // The planet loader validates the full stack before constructing its perimeter.
 
 	var/perc_margin = margin - 1
 	var/list/x_pos_beginning = list(low_x, low_x, high_x - perc_margin, low_x)  //x values of the lowest-leftest turfs of the respective 4 blocks on each side of zlevel

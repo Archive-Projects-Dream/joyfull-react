@@ -88,6 +88,8 @@
 			generating = FALSE
 			return null
 
+		// Both DLL calls are synchronous. Never add world expansion to an exhausted tick.
+		CHECK_TICK
 		stamp_report = stamp_planet_file(planet_name, base_file_name, planet_size, levels_to_generate, docking_plan)
 		if(!stamp_report)
 			log_world("MAPGEN ERROR: template stamping failed for [planet_name]")
@@ -119,7 +121,8 @@
 			"generate_terrain" = FALSE
 		))
 
-	var/datum/map_zone/mapzone = allocate_planet_stack(planet_name, total_size, total_size, level_definitions)
+	CHECK_TICK
+	var/datum/map_zone/mapzone = allocate_planet_stack(planet_name, total_size, total_size, level_definitions, use_dmm_generation)
 	if(!mapzone)
 		log_world("MAPGEN ERROR: No level space for [planet_name]")
 		if(file_name && fexists(file_name))
@@ -137,7 +140,12 @@
 		return null
 
 	if(use_dmm_generation)
-		if(!load_planet_file(planet_name, file_name, load_turf, planet_size, length(created_levels)))
+		var/loaded = FALSE
+		try
+			loaded = load_planet_file(planet_name, file_name, mapzone, planet_size)
+		catch(var/exception/error)
+			log_world("MAPGEN ERROR: Loading [planet_name] raised [error]")
+		if(!loaded)
 			log_world("MAPGEN ERROR: load_planet_file failed for [planet_name]")
 			abort_planet(mapzone, list(), file_name)
 			return null
@@ -176,24 +184,35 @@
 		abort_planet(mapzone, docking_ports, file_name)
 		return null
 
+	if(use_dmm_generation)
+		mapzone.stack_allocation.set_planet_state(PLANET_STACK_ACTIVE)
 	log_world("MAPGEN: Planet [planet_name] generation complete!")
 	generating = FALSE
 	return list(surface_vlevel, docking_ports, created_levels)
 
 /// Allocates one claim with the same XY footprint across the site's layers.
-/datum/map_generator/planet_generator/proc/allocate_planet_stack(site_name, width, height, list/level_definitions)
+/datum/map_generator/planet_generator/proc/allocate_planet_stack(site_name, width, height, list/level_definitions, generated = FALSE)
 	var/list/level_traits = list()
 	for(var/list/definition as anything in level_definitions)
-		level_traits += list(list(ZTRAIT_MINING = TRUE, ZTRAIT_BASETURF = definition["baseturf"]))
+		var/list/traits = list(ZTRAIT_MINING = TRUE, ZTRAIT_BASETURF = definition["baseturf"])
+		if(generated)
+			traits[ZTRAIT_PLANET_POOL] = TRUE
+		level_traits += list(traits)
 	var/datum/level_allocation/stack = GLOB.level_allocator.allocate(width, height, level_traits)
 	if(!stack)
 		return null
 	var/datum/map_zone/mapzone = SSmapping.create_map_zone("[site_name] Zone")
 	mapzone.stack_allocation = stack
+	if(generated)
+		stack.planet_level_ids = list()
 	for(var/i in 1 to length(level_definitions))
 		var/list/definition = level_definitions[i]
 		var/datum/virtual_level/vlevel = new(definition["name"], stack.get_level_traits(i), mapzone, stack.low_x, stack.low_y, stack.high_x, stack.high_y, stack.get_z(i))
-		vlevel.reserve_margin(1)
+		vlevel.reserve_margin(1, defer_edges = generated)
+		if(generated)
+			stack.planet_level_ids += vlevel.id
+	if(generated)
+		stack.set_planet_state(PLANET_STACK_RESERVED)
 	return mapzone
 
 /// Loads a standalone DMM whose layers define the whole stack for this site.
@@ -255,6 +274,7 @@
 
 	// The native generator opens the file directly and expects its parent directory to exist.
 	rustg_file_write("", file_name)
+	CHECK_TICK
 	log_world("MAPGEN_DMM: Calling rust-g to save base DMM to [file_name]...")
 	var/base_started = REALTIMEOFDAY
 	var/result = rustg_planet_generator_save_dmm(config_json, file_name)
@@ -357,61 +377,69 @@
 	log_world("MAPGEN_STAMP: [placed_count] templates placed; [skipped_count] skipped; [failed_count] placement failures; [total_levels] total levels")
 	return report
 
-/**
- * Loads a file made by generate_planet_file into the world through /datum/map_template
- * and finishes the new turfs: smoothing, atmos and lighting.
- * The file is deleted afterwards, whether or not the load worked.
- */
-/datum/map_generator/planet_generator/proc/load_planet_file(planet_name, file_name, turf/load_turf, expected_size = null, expected_levels = null)
-	log_world("MAPGEN_DMM: Setting up map_template...")
-	var/datum/map_template/planet_site/template = new()
-	template.name = "planet_[planet_name]"
-	template.mappath = file_name
+#define PLANET_DEFAULT_ATMOS "o2=22;n2=82;TEMP=293.15"
 
-	log_world("MAPGEN_DMM: Preloading template size...")
+/// Only the newly reserved procedural stack may use direct construction.
+/datum/map_generator/planet_generator/proc/load_planet_file(planet_name, file_name, datum/map_zone/zone, expected_size)
+	var/datum/level_allocation/stack = zone.stack_allocation
+	var/list/levels = zone.virtual_levels
+	var/expected_levels = length(levels)
 	var/stage_started = REALTIMEOFDAY
-	var/list/local_bounds = template.preload_size(template.mappath, TRUE)
-	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] preload_ds=[REALTIMEOFDAY - stage_started]")
-	if(!local_bounds || (!isnull(expected_size) && (local_bounds[MAP_MINX] != 1 || local_bounds[MAP_MINY] != 1 || local_bounds[MAP_MAXX] != expected_size || local_bounds[MAP_MAXY] != expected_size)) || (!isnull(expected_levels) && (local_bounds[MAP_MINZ] != 1 || local_bounds[MAP_MAXZ] != expected_levels)))
-		log_world("MAPGEN_DMM ERROR: Failed to preload template.")
-		fdel(file_name)
-		return FALSE
-
-	log_world("MAPGEN_DMM: Loading template into world at [load_turf.x],[load_turf.y],[load_turf.z]...")
-	stage_started = REALTIMEOFDAY
-	var/list/bounds = template.load(load_turf, centered = FALSE)
-	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] load_ds=[REALTIMEOFDAY - stage_started]")
+	var/datum/parsed_map/planet_stack/parsed = new(file(file_name))
 	fdel(file_name)
-
-	if(!bounds)
-		log_world("MAPGEN_DMM ERROR: Template.load() failed.")
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] preload_ds=[REALTIMEOFDAY - stage_started]")
+	if(!parsed.valid_shape(expected_size, expected_levels))
 		return FALSE
-	if(!isnull(expected_size) && (bounds[MAP_MINX] != load_turf.x || bounds[MAP_MINY] != load_turf.y || bounds[MAP_MAXX] != load_turf.x + expected_size - 1 || bounds[MAP_MAXY] != load_turf.y + expected_size - 1))
-		log_world("MAPGEN_DMM ERROR: Loaded XY bounds differ from the planet footprint: [json_encode(bounds)]")
+	if(stack.high_x - stack.low_x != expected_size + 1 || stack.high_y - stack.low_y != expected_size + 1)
 		return FALSE
-	if(!isnull(expected_levels) && (bounds[MAP_MINZ] != load_turf.z || bounds[MAP_MAXZ] != load_turf.z + expected_levels - 1))
-		log_world("MAPGEN_DMM ERROR: Loaded Z bounds differ from the allocated stack: [json_encode(bounds)]")
+	var/load_started = REALTIMEOFDAY
+	if(!stack.prepare_planet(levels))
 		return FALSE
 
-	log_world("MAPGEN_DMM: Post-processing turfs (smoothing & atmos)...")
-	var/list/turf/turfs_to_smooth = block(
-		bounds[MAP_MINX], bounds[MAP_MINY], bounds[MAP_MINZ],
-		bounds[MAP_MAXX], bounds[MAP_MAXY], bounds[MAP_MAXZ]
-	)
+	var/min_x = stack.low_x + 1
+	var/min_y = stack.low_y + 1
+	if(!parsed.load_into(stack))
+		return FALSE
+	var/list/bounds = parsed.bounds
+	if(!bounds || bounds[MAP_MINX] != min_x || bounds[MAP_MINY] != min_y || bounds[MAP_MINZ] != stack.low_z || bounds[MAP_MAXX] != stack.high_x - 1 || bounds[MAP_MAXY] != stack.high_y - 1 || bounds[MAP_MAXZ] != stack.get_z(expected_levels))
+		return FALSE
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] placement_ds=[REALTIMEOFDAY - load_started]")
 
+	stack.set_planet_state(PLANET_STACK_INITIALIZING)
 	stage_started = REALTIMEOFDAY
-	smooth_generated_turfs(turfs_to_smooth, load_turf.z)
-	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] smoothing_ds=[REALTIMEOFDAY - stage_started]")
+	var/list/turfs = block(min_x, min_y, stack.low_z, stack.high_x - 1, stack.high_y - 1, stack.get_z(expected_levels))
+	for(var/turf/tile as anything in turfs)
+		// A skipped or missing TGM coordinate must never become a live placeholder.
+		if(tile.type == /turf/planet_placeholder)
+			return FALSE
+		if(isopenturf(tile))
+			var/turf/open/open_tile = tile
+			if(open_tile.planetary_atmos)
+				open_tile.initial_gas_mix = PLANET_DEFAULT_ATMOS
+		CHECK_TICK
+
+	require_area_resort()
+	var/datum/map_template/planet_site/template = new()
+	if(!template.initialize_template_atoms(turfs, budgeted = TRUE))
+		return FALSE
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] initialize_ds=[REALTIMEOFDAY - stage_started]")
 	stage_started = REALTIMEOFDAY
-	override_turf_atmospheres(turfs_to_smooth)
+	// The solid perimeter has no air links. Initialize already queued smoothing
+	// for the final terrain, including the auto turfs that paint the neighbours.
+	for(var/turf/tile as anything in turfs)
+		SSair.adjacent_rebuild -= tile
+		if(isopenturf(tile))
+			tile.immediate_calculate_adjacent_turfs()
+		tile.levelupdate()
+		CHECK_TICK
 	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] atmos_ds=[REALTIMEOFDAY - stage_started]")
-
-	log_world("MAPGEN_DMM: Flushing lighting state for [length(turfs_to_smooth)] turfs...")
 	stage_started = REALTIMEOFDAY
-	SSlighting.update_turfs_now(turfs_to_smooth)
+	stack.bake_planet_navigation(levels)
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] nav_ds=[REALTIMEOFDAY - stage_started]")
+	stage_started = REALTIMEOFDAY
+	SSlighting.update_turfs_now(turfs)
 	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] lighting_ds=[REALTIMEOFDAY - stage_started]")
-
-	log_world("MAPGEN_DMM: Success for [planet_name]")
+	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] load_ds=[REALTIMEOFDAY - load_started]")
 	return TRUE
 
 /**
@@ -837,8 +865,6 @@
 // ATMOSPHERIC PROCESSING
 // ============================================================================
 
-#define PLANET_DEFAULT_ATMOS "o2=22;n2=82;TEMP=293.15"
-
 /datum/map_generator/planet_generator/proc/override_turf_atmospheres(list/turf/turfs_to_process)
 	if(!length(turfs_to_process))
 		return
@@ -855,3 +881,5 @@
 
 		if(target_turf.air)
 			target_turf.air = target_turf.create_gas_mixture()
+
+#undef PLANET_DEFAULT_ATMOS

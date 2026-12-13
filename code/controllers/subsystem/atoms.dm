@@ -48,7 +48,7 @@ SUBSYSTEM_DEF(atoms)
 
 	return SS_INIT_SUCCESS
 
-/datum/controller/subsystem/atoms/proc/InitializeAtoms(list/atoms, list/atoms_to_return)
+/datum/controller/subsystem/atoms/proc/InitializeAtoms(list/atoms, list/atoms_to_return, budgeted = FALSE)
 	if(initialized == INITIALIZATION_INSSATOMS)
 		return
 
@@ -66,14 +66,21 @@ SUBSYSTEM_DEF(atoms)
 	SSicon_smooth.free_deferred(source)
 
 	if(late_loaders.len)
-		for(var/I in 1 to late_loaders.len)
-			var/atom/A = late_loaders[I]
+		// A sky alone can contain thousands of LateInitialize calls. Detach
+		// the queue before yielding so a nested load cannot run it again.
+		var/list/pending = late_loaders
+		if(budgeted)
+			late_loaders = list()
+		for(var/I in 1 to pending.len)
+			if(budgeted)
+				CHECK_TICK
+			var/atom/A = pending[I]
 			//I hate that we need this
 			if(QDELETED(A))
 				continue
 			A.LateInitialize()
-		testing("Late initialized [late_loaders.len] atoms")
-		late_loaders.Cut()
+		testing("Late initialized [pending.len] atoms")
+		pending.Cut()
 
 	if (created_atoms)
 		atoms_to_return += created_atoms

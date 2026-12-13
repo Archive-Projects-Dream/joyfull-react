@@ -103,7 +103,7 @@ SUBSYSTEM_DEF(machines)
 		while(currentrun.len)
 			var/obj/machinery/thing = currentrun[currentrun.len]
 			currentrun.len--
-			if(QDELETED(thing) || thing.process_early(wait * 0.1) == PROCESS_KILL)
+			if(QDELETED(thing) || (!PLANET_LEVEL_HELD(thing.virtual_z()) && thing.process_early(wait * 0.1) == PROCESS_KILL))
 				processing_early -= thing
 				thing?.datum_flags &= ~DF_ISPROCESSING
 			if (MC_TICK_CHECK)
@@ -121,6 +121,11 @@ SUBSYSTEM_DEF(machines)
 			if(QDELETED(apc))
 				processing_apcs -= apc
 				apc.datum_flags &= ~DF_ISPROCESSING
+				continue
+			if(PLANET_LEVEL_HELD(apc.virtual_z()))
+				if(MC_TICK_CHECK)
+					return
+				continue
 			switch(current_part)
 				if(SSMACHINES_APCS_EARLY)
 					apc.early_process(wait * 0.1)
@@ -146,7 +151,7 @@ SUBSYSTEM_DEF(machines)
 		while(currentrun.len)
 			var/obj/machinery/thing = currentrun[currentrun.len]
 			currentrun.len--
-			if(QDELETED(thing) || thing.process(wait * 0.1) == PROCESS_KILL)
+			if(QDELETED(thing) || (!PLANET_LEVEL_HELD(thing.virtual_z()) && thing.process(wait * 0.1) == PROCESS_KILL))
 				processing -= thing
 				thing.datum_flags &= ~DF_ISPROCESSING
 			if (MC_TICK_CHECK)
@@ -161,7 +166,7 @@ SUBSYSTEM_DEF(machines)
 		while(currentrun.len)
 			var/obj/machinery/thing = currentrun[currentrun.len]
 			currentrun.len--
-			if(QDELETED(thing) || thing.process_late(wait * 0.1) == PROCESS_KILL)
+			if(QDELETED(thing) || (!PLANET_LEVEL_HELD(thing.virtual_z()) && thing.process_late(wait * 0.1) == PROCESS_KILL))
 				processing_late -= thing
 				thing.datum_flags &= ~DF_ISPROCESSING
 			if (MC_TICK_CHECK)

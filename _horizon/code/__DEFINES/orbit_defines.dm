@@ -42,6 +42,17 @@
 /// Generated terrain layers, ordered from the dungeon at the bottom to the surface.
 #define PLANET_TERRAIN_Z_LEVELS 4
 
+/// Generated sites share a pool of inert tiles, separate from live template reservations.
+#define ZTRAIT_PLANET_POOL "planet_pool"
+#define PLANET_STACK_FREE "free"
+#define PLANET_STACK_RESERVED "reserved"
+#define PLANET_STACK_LOADING "loading"
+#define PLANET_STACK_INITIALIZING "initializing"
+#define PLANET_STACK_ACTIVE "active"
+#define PLANET_STACK_UNLOADING "unloading"
+/// Most ticks have no pending loads. Avoid a virtual-level lookup in that case.
+#define PLANET_LEVEL_HELD(virtual_id) (length(GLOB.inactive_planet_levels) && GLOB.inactive_planet_levels[virtual_id])
+
 /// Planet view phases on a virtual level, independent of the ship's navigation state.
 #define ORBITAL_VIEW_CRUISE "cruise"
 #define ORBITAL_VIEW_ENTRY "entry"

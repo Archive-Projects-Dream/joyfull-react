@@ -261,11 +261,13 @@ SUBSYSTEM_DEF(air)
 		if(!currT)
 			continue
 
-		currT.immediate_calculate_adjacent_turfs()
-		if(goal == MAKE_ACTIVE)
-			add_to_active(currT)
-		else if(goal == KILL_EXCITED)
-			add_to_active(currT, TRUE)
+		// A planet rebuilds its complete air graph once, after InitializeAtoms.
+		if(!PLANET_LEVEL_HELD(currT.virtual_z))
+			currT.immediate_calculate_adjacent_turfs()
+			if(goal == MAKE_ACTIVE)
+				add_to_active(currT)
+			else if(goal == KILL_EXCITED)
+				add_to_active(currT, TRUE)
 
 		if(init)
 			CHECK_TICK
@@ -329,7 +331,7 @@ SUBSYSTEM_DEF(air)
 		currentrun.len--
 		if(!M)
 			atmos_machinery -= M
-		if(M.process_atmos(wait * 0.1) == PROCESS_KILL)
+		else if(!PLANET_LEVEL_HELD(M.virtual_z()) && M.process_atmos(wait * 0.1) == PROCESS_KILL)
 			stop_processing_machine(M)
 		if(MC_TICK_CHECK)
 			return
@@ -381,7 +383,7 @@ SUBSYSTEM_DEF(air)
 	while(currentrun.len)
 		var/turf/open/T = currentrun[currentrun.len]
 		currentrun.len--
-		if (T)
+		if (T && !PLANET_LEVEL_HELD(T.virtual_z))
 			T.process_cell(fire_count)
 		if (MC_TICK_CHECK)
 			return
@@ -503,6 +505,8 @@ SUBSYSTEM_DEF(air)
 
 ///Adds a turf to active processing, handles duplicates. Call this with blockchanges == TRUE if you want to nuke the assoc excited group
 /datum/controller/subsystem/air/proc/add_to_active(turf/open/activate, blockchanges = FALSE)
+	if(PLANET_LEVEL_HELD(activate.virtual_z))
+		return
 	if(istype(activate) && activate.air)
 		activate.significant_share_ticker = 0
 		if(blockchanges && activate.excited_group) //This is used almost exclusivly for shuttles, so the excited group doesn't stay behind

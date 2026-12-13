@@ -57,17 +57,33 @@
 		stack_trace("[name] template failed to initialize correctly!")
 		return
 
+	var/list/turfs = block(
+		bounds[MAP_MINX], bounds[MAP_MINY], bounds[MAP_MINZ],
+		bounds[MAP_MAXX], bounds[MAP_MAXY], bounds[MAP_MAXZ]
+	)
+	if(!initialize_template_atoms(turfs))
+		return
+
+	//calculate all turfs inside the border
+	var/list/template_and_bordering_turfs = block(
+		bounds[MAP_MINX]-1, bounds[MAP_MINY]-1, bounds[MAP_MINZ],
+		bounds[MAP_MAXX]+1, bounds[MAP_MAXY]+1, bounds[MAP_MAXZ]
+	)
+	for(var/turf/affected_turf as anything in template_and_bordering_turfs)
+		affected_turf.air_update_turf(TRUE, TRUE)
+		affected_turf.levelupdate()
+
+/// Shared initialization order for live templates and isolated, directly constructed stacks.
+/datum/map_template/proc/initialize_template_atoms(list/turfs, budgeted = FALSE)
 	var/list/obj/machinery/atmospherics/atmos_machines = list()
 	var/list/obj/structure/cable/cables = list()
 	var/list/atom/movable/movables = list()
 	var/list/obj/docking_port/stationary/ports = list()
 	var/list/area/areas = list()
 
-	var/list/turfs = block(
-		bounds[MAP_MINX], bounds[MAP_MINY], bounds[MAP_MINZ],
-		bounds[MAP_MAXX], bounds[MAP_MAXY], bounds[MAP_MAXZ]
-	)
 	for(var/turf/current_turf as anything in turfs)
+		if(budgeted)
+			CHECK_TICK
 		var/area/current_turfs_area = current_turf.loc
 		areas |= current_turfs_area
 		if(!SSatoms.initialized)
@@ -90,26 +106,18 @@
 	// BEFORE so... hummm
 	SSmapping.reg_in_areas_in_z(areas)
 	if(!SSatoms.initialized)
-		return
+		return FALSE
 
 	if(returns_created_atoms)
 		LAZYINITLIST(created_atoms)
-	SSatoms.InitializeAtoms(areas + turfs + movables, returns_created_atoms ? created_atoms : null)
-	SSlighting.setup_static_lighting_if_needed(turfs)
+	SSatoms.InitializeAtoms(areas + turfs + movables, returns_created_atoms ? created_atoms : null, budgeted)
+	SSlighting.setup_static_lighting_if_needed(turfs, budgeted)
 
 	// NOTE, now that Initialize and LateInitialize run correctly, do we really
 	// need these two below?
 	SSmachines.setup_template_powernets(cables)
 	SSair.setup_template_machinery(atmos_machines)
-
-	//calculate all turfs inside the border
-	var/list/template_and_bordering_turfs = block(
-		bounds[MAP_MINX]-1, bounds[MAP_MINY]-1, bounds[MAP_MINZ],
-		bounds[MAP_MAXX]+1, bounds[MAP_MAXY]+1, bounds[MAP_MAXZ]
-	)
-	for(var/turf/affected_turf as anything in template_and_bordering_turfs)
-		affected_turf.air_update_turf(TRUE, TRUE)
-		affected_turf.levelupdate()
+	return TRUE
 
 /datum/map_template/proc/load_new_z(secret = FALSE)
 	// Create a new map zone and virtual level for this template

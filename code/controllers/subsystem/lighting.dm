@@ -139,8 +139,10 @@ SUBSYSTEM_DEF(lighting)
 
 /// Takes a list of turfs in, and sets up static lighting for them as needed.
 /// Exactly what it says on the tin.
-/datum/controller/subsystem/lighting/proc/setup_static_lighting_if_needed(list/turfs)
+/datum/controller/subsystem/lighting/proc/setup_static_lighting_if_needed(list/turfs, budgeted = FALSE)
 	for(var/turf/unlit as anything in turfs)
+		if(budgeted)
+			CHECK_TICK
 		if(unlit.space_lit)
 			continue
 		var/area/loc_area = unlit.loc
@@ -157,6 +159,7 @@ SUBSYSTEM_DEF(lighting)
 /datum/controller/subsystem/lighting/proc/update_turfs_now(list/turfs)
 	var/list/sources = list()
 	for(var/turf/lit_turf in turfs)
+		CHECK_TICK
 		var/list/turf_sources = lit_turf.light_sources
 		if(length(turf_sources))
 			sources |= turf_sources
