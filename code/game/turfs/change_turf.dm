@@ -116,6 +116,18 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	for(var/datum/callback/callback as anything in post_change_callbacks)
 		callback.InvokeAsync(new_turf)
 
+	// Released planet coordinates retain only corners shared with neighbours.
+	// Destroy and change callbacks still run, but the old site's construction
+	// history, weak references, lighting and baseturfs must not follow it.
+	if(path == /turf/planet_placeholder)
+		new_turf.lighting_corner_NE = old_lighting_corner_NE
+		new_turf.lighting_corner_SE = old_lighting_corner_SE
+		new_turf.lighting_corner_SW = old_lighting_corner_SW
+		new_turf.lighting_corner_NW = old_lighting_corner_NW
+		if(old_lighting_object)
+			qdel(old_lighting_object, force = TRUE)
+		return new_turf
+
 	if(new_baseturfs)
 		new_turf.baseturfs = baseturfs_string_list(new_baseturfs, new_turf)
 	else

@@ -1,3 +1,4 @@
+/// Virtual level ID -> current non-active stack state.
 GLOBAL_ALIST_EMPTY(inactive_planet_levels)
 
 /// Inert storage for unclaimed coordinates in the procedural planet pool.
@@ -14,6 +15,10 @@ GLOBAL_ALIST_EMPTY(inactive_planet_levels)
 /turf/planet_placeholder/New()
 	SHOULD_CALL_PARENT(FALSE)
 	virtual_z = z
+
+/// No area lighting or navigation updates while the slot has no terrain.
+/turf/planet_placeholder/on_change_area(area/old_area, area/new_area)
+	return
 
 /// Lighting corners belong to coordinates and can also belong to an adjacent site.
 /// Keep those references and the virtual level across direct construction.
@@ -82,7 +87,7 @@ GLOBAL_ALIST_EMPTY(inactive_planet_levels)
 		if(new_state == PLANET_STACK_ACTIVE || new_state == PLANET_STACK_FREE)
 			GLOB.inactive_planet_levels.Remove(level_id)
 		else
-			GLOB.inactive_planet_levels[level_id] = TRUE
+			GLOB.inactive_planet_levels[level_id] = new_state
 
 /// The site is a full rectangle, with a one-tile closed perimeter on every Z.
 /// Validate the whole destination before replacing even the first tile.
@@ -103,13 +108,16 @@ GLOBAL_ALIST_EMPTY(inactive_planet_levels)
 					return FALSE
 			CHECK_TICK
 	set_planet_state(PLANET_STACK_LOADING)
+	var/area/space_area = GLOB.areas_by_type[/area/space]
 	for(var/datum/virtual_level/level as anything in levels)
 		var/z_index = level.z_value
 		var/list/border = block(low_x, low_y, z_index, high_x, low_y, z_index)
 		border += block(low_x, high_y, z_index, high_x, high_y, z_index)
 		border += block(low_x, low_y + 1, z_index, low_x, high_y - 1, z_index)
 		border += block(high_x, low_y + 1, z_index, high_x, high_y - 1, z_index)
+		LISTASSERTLEN(space_area.turfs_by_zlevel, z_index, list())
 		for(var/turf/planet_placeholder/slot as anything in border)
+			space_area.turfs_by_zlevel[z_index] += slot
 			slot.materialize(/turf/closed/indestructible/edge)
 			CHECK_TICK
 	return TRUE

@@ -281,16 +281,18 @@ GLOBAL_LIST_EMPTY(station_turfs)
 	user.Move_Pulled(src)
 
 /// Call to move a turf from its current area to a new one
-/turf/proc/change_area(area/old_area, area/new_area)
+/// Unallocated coordinates keep a physical area without being listed as playable turfs.
+/turf/proc/change_area(area/old_area, area/new_area, register_turf = TRUE)
 	//don't waste our time
 	if(old_area == new_area)
 		return
 
 	//move the turf
 	LISTASSERTLEN(old_area.turfs_to_uncontain_by_zlevel, z, list())
-	LISTASSERTLEN(new_area.turfs_by_zlevel, z, list())
 	old_area.turfs_to_uncontain_by_zlevel[z] += src
-	new_area.turfs_by_zlevel[z] += src
+	if(register_turf)
+		LISTASSERTLEN(new_area.turfs_by_zlevel, z, list())
+		new_area.turfs_by_zlevel[z] += src
 	new_area.contents += src
 	SEND_SIGNAL(src, COMSIG_TURF_AREA_CHANGED, old_area)
 	SEND_SIGNAL(new_area, COMSIG_AREA_TURF_ADDED, src, old_area)

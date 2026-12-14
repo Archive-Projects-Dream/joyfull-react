@@ -231,7 +231,9 @@ GLOBAL_LIST_EMPTY(pillars_by_z)
 			// We use our z here to ensure the pillar is actually on our level
 			var/datum/z_pillar/z_boss = request_z_pillar(partner.x, partner.y, our_turf.z)
 			z_boss.hide_turf(partner, our_turf)
-			if(partner == below_turf)
+			// A whole site is being removed top-down. Drop every display
+			// reference, but don't create a new holder on a released slot.
+			if(partner == below_turf && GLOB.inactive_planet_levels[our_turf.virtual_z] != PLANET_STACK_UNLOADING)
 				z_boss.parent_cleared(below_turf, our_turf)
 	else
 		our_turf.underlays -= get_baseturf_underlay(our_turf)

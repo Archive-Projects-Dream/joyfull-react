@@ -29,12 +29,25 @@
 	overlays.Cut()
 	icon_state = "blank"
 
+	// Ordinary opaque walls share four immutable frames. Glass diagonals
+	// depend on the neighbouring masks and are still rendered individually.
+	var/static/list/opaque_shapes = list()
+	var/key
+	if(!length(diag_connections) && icon == /atom/movable/atom_shadow/wall::icon)
+		key = "[GET_TURF_PLANE_OFFSET(src)]-[shadow_connections.Join()]"
+		var/list/frames = opaque_shapes[key]
+		if(frames)
+			overlays += frames
+			return
+
 	var/static/list/corner_dirs = list(NORTHWEST, SOUTHEAST, NORTHEAST, SOUTHWEST)
 	for(var/i in 1 to 4)
 		var/frame = 1<<(i-1)
 		overlays += get_wall_object(icon, "wall[shadow_connections[i]]", frame, plane = ATOMS_FOV_SHADOWS_PLANE, offset_spokesman = src)
 		if(corner_dirs[i] in diag_connections) // the glass diagonal: a wall2 pipe on top of the base corner
 			overlays += get_wall_object(icon, "wall2", frame, plane = ATOMS_FOV_SHADOWS_PLANE, offset_spokesman = src)
+	if(key)
+		opaque_shapes[key] = overlays.Copy()
 
 /atom/movable/atom_shadow/wall/proc/update_diagonals()
 	if(!isturf(loc))

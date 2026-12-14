@@ -104,7 +104,9 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 /datum/level_allocator/proc/create_root(list/level_traits)
 	var/datum/level_root/root = new(level_traits)
 	for(var/index in 1 to root.depth)
-		var/datum/space_level/level = SSmapping.add_new_zlevel(root.get_level_name(index), root.get_level_traits(index))
+		// Blanks have a BYOND loc but never enter /area/space's gameplay index.
+		// The perimeter and the map reader register only the tiles actually used.
+		var/datum/space_level/level = SSmapping.add_new_zlevel(root.get_level_name(index), root.get_level_traits(index), contain_turfs = !root.planet_pool)
 		if(!level)
 			stack_trace("Level root [root.id] could not create z-level [index] of [root.depth].")
 			return null
@@ -128,7 +130,10 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 /// Scrubs what an allocation left behind, then returns its space to the root.
 /datum/level_allocator/proc/finish_release(datum/level_allocation/allocation)
 	var/datum/level_root/root = allocation.root
-	for(var/datum/space_level/level as anything in root.levels)
+	// Remove transparent sky before the terrain it displays. Otherwise every
+	// change below it rebuilds a neighbourhood that's about to disappear.
+	for(var/index in 1 to root.depth)
+		var/datum/space_level/level = root.levels[root.planet_pool ? root.depth - index + 1 : index]
 		scrub_region(level.z_value, allocation.low_x, allocation.low_y, allocation.high_x, allocation.high_y, root.planet_pool)
 	if(root.planet_pool)
 		allocation.set_planet_state(PLANET_STACK_FREE)
@@ -160,7 +165,8 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 			// A thing that is already being deleted is the one whose Destroy led here, deleting it twice crashes.
 			if(ignored_atoms[thing.type] || QDELETED(thing))
 				continue
-			qdel(thing)
+			// Lighting objects refuse ordinary deletion while still attached.
+			qdel(thing, force = planet_pool && thing == turf.lighting_object)
 			// DO NOT CHECK_TICK HERE. IT CAN CAUSE ITEMS TO GET LEFT BEHIND
 
 	var/list/area/isolated_areas = list()
@@ -170,17 +176,22 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 			// Destroy the live turf normally, but never initialize space or enqueue
 			// AfterChange, starlight, smoothing or atmospheric work for the blank.
 			if(length(turf.contents))
-				turf.empty(null)
+				// null selects empty()'s default turf, creating live space first.
+				turf.empty(FALSE)
 			if(turf.type != /turf/planet_placeholder)
-				turf.ChangeTurf(/turf/planet_placeholder, /turf/baseturf_bottom, CHANGETURF_IGNORE_AIR|CHANGETURF_DEFER_CHANGE)
+				turf.ChangeTurf(/turf/planet_placeholder, null, CHANGETURF_IGNORE_AIR|CHANGETURF_DEFER_CHANGE|CHANGETURF_NO_AREA_CHANGE)
 			SSair.adjacent_rebuild -= turf
 		else
 			turf.empty(RESERVED_TURF_TYPE, RESERVED_TURF_TYPE, null, CHANGETURF_IGNORE_AIR|CHANGETURF_DEFER_CHANGE)
 		var/area/old_area = get_area(turf)
 		if(old_area.is_isolated_map_area)
 			isolated_areas[old_area] = TRUE
-		space_area.contents += turf
-		turf.change_area(old_area, space_area)
+		if(planet_pool && old_area == space_area)
+			// A perimeter tile or explicit space model already has the right loc.
+			if(length(space_area.turfs_by_zlevel) >= z_value)
+				space_area.turfs_by_zlevel[z_value]?.Remove(turf)
+		else
+			turf.change_area(old_area, space_area, register_turf = !planet_pool)
 		// Back to the physical z default, which means "not in a virtual level".
 		turf.virtual_z = turf.z
 		if(planet_pool && SSnavmap.initialized)

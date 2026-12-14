@@ -133,8 +133,25 @@
 
 	overlays.Cut()
 	icon_state = "blank"
+	// The two sprites contain eight directional quarters, identical for all
+	// rocks of this shape on the same planes. Cache only fixed icon resources.
+	var/static/list/sprites_by_icon = list()
+	var/list/shapes
+	var/key
+	if(icon && icon == initial(icon))
+		shapes = sprites_by_icon[icon]
+		if(!shapes)
+			shapes = list()
+			sprites_by_icon[icon] = shapes
+		key = "[GET_TURF_PLANE_OFFSET(src)]-[diagonal]-[wall_connections.Join()]"
+		var/list/sprites = shapes[key]
+		if(sprites)
+			overlays += sprites
+			return
 	overlays += build_wall_sprite(WALL_PLANE)
 	overlays += build_wall_sprite(ABOVE_GAME_PLANE)
+	if(shapes)
+		shapes[key] = overlays.Copy()
 
 /// Every transparent corner shows a 16x16 piece of the diagonal neighbour's floor, or space if that neighbour is not a floor
 /turf/closed/proc/update_wall_underlay()

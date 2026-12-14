@@ -21,11 +21,15 @@
 /datum/unit_test/planet_stack/proc/load_site(datum/map_zone/zone, incomplete = FALSE)
 	var/path = "data/tmp/planet_unit_[world.port]_[zone.id].dmm"
 	var/dmm = "\"a\" = (\n/turf/open/floor/plating,\n/area/planet/rocky)\n"
+	dmm += "\"b\" = (\n/turf/closed/mineral/iron/ice,\n/area/planet/rocky)\n"
+	dmm += "\"c\" = (\n/turf/open/openspace/planet_sky,\n/area/planet/sky)\n"
 	for(var/z_index in 1 to 2)
 		for(var/x_index in 1 to 3)
 			if(incomplete && x_index == 2 && z_index == 2)
 				continue
-			dmm += "([x_index],1,[z_index]) = {\"\na\na\na\n\"}\n"
+			var/north = x_index == 3 ? "b" : "a"
+			var/middle = (x_index == 2 && z_index == 2) ? "c" : "a"
+			dmm += "([x_index],1,[z_index]) = {\"\n[north]\n[middle]\na\n\"}\n"
 	rustg_file_write(dmm, path)
 	return generator.load_planet_file("Test", path, zone, 3)
 
@@ -36,7 +40,10 @@
 	var/datum/level_allocation/claim = first.stack_allocation
 	var/datum/virtual_level/top = first.virtual_levels[2]
 	var/turf/origin = top.get_unreserved_bottom_left_turf()
+	var/area/space_area = GLOB.areas_by_type[/area/space]
+	var/turf/border = get_step(origin, WEST)
 	TEST_ASSERT_EQUAL(origin.type, /turf/planet_placeholder, "New allocation contained a live tile")
+	TEST_ASSERT(!(origin in space_area.get_turfs_by_zlevel(origin.z)), "Blank registered as playable space")
 	TEST_ASSERT(!(origin.flags_1 & INITIALIZED_1), "Unused tile was initialized")
 	TEST_ASSERT(!load_site(first, incomplete = TRUE), "Accepted a missing interior column")
 	TEST_ASSERT_EQUAL(claim.planet_state, PLANET_STACK_RESERVED, "Malformed input started construction")
@@ -52,7 +59,24 @@
 	TEST_ASSERT(origin.flags_1 & INITIALIZED_1, "Missing turf initialization")
 	TEST_ASSERT(origin.lighting_object, "Missing lighting overlay")
 	TEST_ASSERT(origin.nav_pass & NAV_BAKED, "Missing navigation data")
-	TEST_ASSERT(istype(get_step(origin, WEST), /turf/closed/indestructible/edge), "Missing perimeter")
+	TEST_ASSERT(istype(border, /turf/closed/indestructible/edge), "Missing perimeter")
+	TEST_ASSERT(border in space_area.get_turfs_by_zlevel(origin.z), "Live perimeter missing from area index")
+	var/area/first_area = origin.loc
+	TEST_ASSERT(origin in first_area.get_turfs_by_zlevel(origin.z), "Live floor missing from area index")
+	var/turf/sky = get_step(origin, NORTHEAST)
+	TEST_ASSERT(GET_TURF_BELOW(sky) in sky.vis_contents, "Sky does not display terrain")
+	var/turf/closed/mineral/rock = get_step(sky, NORTHEAST)
+	for(var/turf/closed/mineral/tile as anything in list(rock, GET_TURF_BELOW(rock)))
+		TEST_ASSERT(istype(tile), "Missing mineral")
+		tile.smooth_icon()
+		tile.smooth_icon() // Same shape, now served from the cache.
+		TEST_ASSERT_EQUAL(length(tile.overlays), 2, "Mineral lost a sprite")
+		TEST_ASSERT_EQUAL(length(tile.shadow.overlays), 4, "Mineral lost a shadow corner")
+		for(var/mutable_appearance/frame as anything in tile.shadow.overlays)
+			TEST_ASSERT_EQUAL(frame.plane, MUTATE_PLANE(ATOMS_FOV_SHADOWS_PLANE, tile), "Shadow used another Z's plane")
+		var/mutable_appearance/sprite = tile.overlays[1]
+		var/mutable_appearance/quarter = sprite.overlays[1]
+		TEST_ASSERT_EQUAL(quarter.plane, MUTATE_PLANE(WALL_PLANE, tile), "Rock used another Z's plane")
 	TEST_ASSERT(get_step(origin, EAST) in origin.atmos_adjacent_turfs, "Upper layer has no air links")
 	SSair.add_to_active(origin)
 	TEST_ASSERT(!(origin in SSair.active_turfs), "Unfinished tile entered atmos")
@@ -70,6 +94,8 @@
 	TEST_ASSERT_NOTEQUAL(neighbor.loc, origin.loc, "Sites share an area")
 	var/other_area = neighbor.loc
 	var/old_id = top.id
+	origin.rcd_memory = RCD_MEMORY_WALL
+	origin.blueprint_data = list(image(origin.icon))
 	qdel(first)
 	var/deadline = world.time + 30 SECONDS
 	UNTIL(!claim.node || world.time > deadline)
@@ -80,7 +106,15 @@
 	TEST_ASSERT(!(origin.flags_1 & INITIALIZED_1), "Blank triggered initialization on release")
 	TEST_ASSERT(!(origin in SSair.active_turfs), "Blank is active in atmos")
 	TEST_ASSERT_NULL(origin.lighting_object, "Blank retained an overlay")
+	TEST_ASSERT_NULL(origin.rcd_memory, "Blank retained construction history")
+	TEST_ASSERT_NULL(origin.blueprint_data, "Blank retained blueprints")
+	TEST_ASSERT(!length(origin.overlays), "Blank retained area lighting")
 	TEST_ASSERT(!length(origin.atmos_adjacent_turfs), "Blank retained air links")
+	TEST_ASSERT(!length(origin.contents), "Blank retained movable atoms")
+	TEST_ASSERT(!length(sky.vis_contents) && !length(sky.contents), "Released sky still displays terrain")
+	TEST_ASSERT(!(origin in space_area.get_turfs_by_zlevel(origin.z)), "Released floor registered as space")
+	TEST_ASSERT(!(border in space_area.get_turfs_by_zlevel(origin.z)), "Released perimeter stayed indexed")
+	TEST_ASSERT(get_step(neighbor, WEST) in space_area.get_turfs_by_zlevel(origin.z), "Lost neighbour's perimeter")
 
 	var/datum/map_zone/reused = reserve_site()
 	TEST_ASSERT_NOTNULL(reused, "No recycled site")

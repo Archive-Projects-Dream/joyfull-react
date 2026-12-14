@@ -931,10 +931,12 @@ GLOBAL_LIST_EMPTY(map_model_default)
 			loaded_areas[area_type] = area_instance
 
 		if(!new_z)
-			old_area = crds.loc
-			LISTASSERTLEN(old_area.turfs_to_uncontain_by_zlevel, crds.z, list())
+			// Planet pool slots have a loc, but no previous area index entry.
+			if(!istype(crds, /turf/planet_placeholder))
+				old_area = crds.loc
+				LISTASSERTLEN(old_area.turfs_to_uncontain_by_zlevel, crds.z, list())
+				old_area.turfs_to_uncontain_by_zlevel[crds.z] += crds
 			LISTASSERTLEN(area_instance.turfs_by_zlevel, crds.z, list())
-			old_area.turfs_to_uncontain_by_zlevel[crds.z] += crds
 			area_instance.turfs_by_zlevel[crds.z] += crds
 		area_instance.contents.Add(crds)
 		if(!isnull(old_area) && !old_area.has_contained_turfs())
