@@ -23,15 +23,34 @@
 	var/dmm = "\"a\" = (\n/turf/open/floor/plating,\n/area/planet/rocky)\n"
 	dmm += "\"b\" = (\n/turf/closed/mineral/iron/ice,\n/area/planet/rocky)\n"
 	dmm += "\"c\" = (\n/turf/open/openspace/planet_sky,\n/area/planet/sky)\n"
+	dmm += "\"d\" = (\n/turf/closed/mineral/random/jungle,\n/area/planet/jungle)\n"
 	for(var/z_index in 1 to 2)
 		for(var/x_index in 1 to 3)
 			if(incomplete && x_index == 2 && z_index == 2)
 				continue
 			var/north = x_index == 3 ? "b" : "a"
 			var/middle = (x_index == 2 && z_index == 2) ? "c" : "a"
-			dmm += "([x_index],1,[z_index]) = {\"\n[north]\n[middle]\na\n\"}\n"
+			var/south = x_index == 3 ? "d" : "a"
+			dmm += "([x_index],1,[z_index]) = {\"\n[north]\n[middle]\n[south]\n\"}\n"
 	rustg_file_write(dmm, path)
 	return generator.load_planet_file("Test", path, zone, 3)
+
+/// Inspect the actual turf, including overlays installed outside update_icon().
+/datum/unit_test/planet_stack/proc/check_mineral_sprites(turf/closed/mineral/tile, atlas)
+	tile.smooth_icon()
+	tile.smooth_icon() // Same shape, now served from the cache.
+	var/list/planes = list(MUTATE_PLANE(WALL_PLANE, tile), MUTATE_PLANE(ABOVE_GAME_PLANE, tile))
+	for(var/mutable_appearance/sprite as anything in tile.overlays)
+		if(sprite.plane == MUTATE_PLANE(LIGHTING_PLANE, tile))
+			continue
+		TEST_ASSERT_NOTEQUAL(sprite.icon, 'icons/turf/mining.dmi', "Default rock underneath [tile.type]")
+		TEST_ASSERT_EQUAL(length(sprite.overlays), 4, "Expected four atlas quarters on [tile.type]")
+		var/mutable_appearance/first = sprite.overlays[1]
+		TEST_ASSERT(planes.Remove(first.plane), "Duplicate or misplaced mineral sprite on [tile.type]")
+		for(var/mutable_appearance/quarter as anything in sprite.overlays)
+			TEST_ASSERT_EQUAL(quarter.icon, atlas, "Unexpected rock atlas on [tile.type]")
+			TEST_ASSERT_EQUAL(quarter.plane, first.plane, "Mixed planes in one mineral sprite")
+	TEST_ASSERT(!length(planes), "Missing mineral sprite on [tile.type]")
 
 /datum/unit_test/planet_stack/Run()
 	generator = new
@@ -75,16 +94,14 @@
 		TEST_ASSERT_EQUAL(effect.debris, DEBRIS_SNOW, "Ice lost its material-specific particles")
 		tile.ensure_debris_element()
 		TEST_ASSERT_EQUAL(tile._listen_lookup?[COMSIG_ATOM_PROJECTILE_IMPACT], effect, "Duplicate debris listeners")
-		tile.smooth_icon()
-		tile.smooth_icon() // Same shape, now served from the cache.
-		TEST_ASSERT_EQUAL(length(tile.managed_overlays), 2, "Mineral lost a sprite")
+		check_mineral_sprites(tile, '_horizon/icons/turf/walls/rock/ice_rock.dmi')
 		TEST_ASSERT_EQUAL(length(tile.shadow.overlays), 4, "Mineral lost a shadow corner")
 		for(var/mutable_appearance/frame as anything in tile.shadow.overlays)
 			TEST_ASSERT_EQUAL(frame.plane, MUTATE_PLANE(ATOMS_FOV_SHADOWS_PLANE, tile), "Shadow used another Z's plane")
-		var/mutable_appearance/sprite = tile.managed_overlays[1]
-		TEST_ASSERT(sprite in tile.overlays, "Mineral sprite missing from turf")
-		var/mutable_appearance/quarter = sprite.overlays[1]
-		TEST_ASSERT_EQUAL(quarter.plane, MUTATE_PLANE(WALL_PLANE, tile), "Rock used another Z's plane")
+	var/turf/closed/mineral/random/jungle/jungle = get_step(sky, SOUTHEAST)
+	for(var/turf/closed/mineral/random/jungle/tile as anything in list(jungle, GET_TURF_BELOW(jungle)))
+		TEST_ASSERT(istype(tile), "Missing jungle rock")
+		check_mineral_sprites(tile, '_horizon/icons/turf/walls/rock/jungle_rock.dmi')
 	TEST_ASSERT(get_step(origin, EAST) in origin.atmos_adjacent_turfs, "Upper layer has no air links")
 	SSair.add_to_active(origin)
 	TEST_ASSERT(!(origin in SSair.active_turfs), "Unfinished tile entered atmos")

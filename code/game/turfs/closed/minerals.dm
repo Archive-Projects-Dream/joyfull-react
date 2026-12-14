@@ -39,10 +39,6 @@
 	/// Wall plane overlay icon state
 	var/wall_icon_state = "rock"
 
-/turf/closed/mineral/Initialize(mapload)
-	. = ..()
-	add_large_wall_overlay('icons/turf/mining.dmi', wall_icon_state)
-
 // Inlined version of the bump click element. way faster this way, the element's nice but it's too much overhead
 /turf/closed/mineral/Bumped(atom/movable/bumped_atom)
 	. = ..()

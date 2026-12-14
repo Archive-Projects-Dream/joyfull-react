@@ -238,10 +238,6 @@ INITIALIZE_IMMEDIATE(/turf/closed/indestructible/splashscreen)
 	/// Wall plane overlay icon state
 	var/wall_icon_state = "rock"
 
-/turf/closed/indestructible/rock/Initialize(mapload)
-	. = ..()
-	add_large_wall_overlay('icons/turf/mining.dmi', wall_icon_state)
-
 /turf/closed/indestructible/rock/snow
 	name = "mountain bedrock"
 	icon = MAP_SWITCH('icons/turf/walls/mountain_wall.dmi', 'icons/turf/mining.dmi')
