@@ -119,22 +119,34 @@
 		shadow.update_diagonals() // the diagonals are the only math the shadow owns
 		shadow.update_icon()
 
-/turf/closed/update_icon()
-	if(!special_icon)
-		return ..()
+/turf/closed/update_icon_state()
+	. = ..()
+	if(special_icon)
+		icon_state = "blank"
 
-	overlays.Cut()
-	icon_state = "blank"
-	overlays += build_wall_sprite(WALL_PLANE)
+/// Let update_icon replace only the wall sprite. Area lighting owns its own overlays.
+/turf/closed/update_overlays()
+	. = ..()
+	if(special_icon)
+		var/list/sprites = get_wall_sprites()
+		. += new /mutable_appearance(sprites[1])
 
 /turf/closed/mineral/update_icon()
 	if(!special_icon)
 		return ..()
 
-	overlays.Cut()
 	icon_state = "blank"
-	// The two sprites contain eight directional quarters, identical for all
-	// rocks of this shape on the same planes. Cache only fixed icon resources.
+	var/list/sprites = get_wall_sprites(include_upper = TRUE)
+	if(managed_overlays == sprites)
+		return
+	if(managed_overlays)
+		overlays -= managed_overlays
+	managed_overlays = sprites
+	overlays += sprites
+
+/// Share immutable appearances for identical shapes. Keep the four directional
+/// quarters from the DMI, and never cache a turf's lighting or other overlays.
+/turf/closed/proc/get_wall_sprites(include_upper = FALSE)
 	var/static/list/sprites_by_icon = list()
 	var/list/shapes
 	var/key
@@ -143,15 +155,16 @@
 		if(!shapes)
 			shapes = list()
 			sprites_by_icon[icon] = shapes
-		key = "[GET_TURF_PLANE_OFFSET(src)]-[diagonal]-[wall_connections.Join()]"
-		var/list/sprites = shapes[key]
-		if(sprites)
-			overlays += sprites
-			return
-	overlays += build_wall_sprite(WALL_PLANE)
-	overlays += build_wall_sprite(ABOVE_GAME_PLANE)
+		key = "[GET_TURF_PLANE_OFFSET(src)]-[include_upper]-[diagonal]-[wall_connections.Join()]"
+		if(shapes[key])
+			return shapes[key]
+	var/mutable_appearance/wall = build_wall_sprite(WALL_PLANE)
+	. = list(wall.appearance)
+	if(include_upper)
+		var/mutable_appearance/upper = build_wall_sprite(ABOVE_GAME_PLANE)
+		. += upper.appearance
 	if(shapes)
-		shapes[key] = overlays.Copy()
+		shapes[key] = .
 
 /// Every transparent corner shows a 16x16 piece of the diagonal neighbour's floor, or space if that neighbour is not a floor
 /turf/closed/proc/update_wall_underlay()

@@ -254,6 +254,11 @@
 		var/turf/oldT = old_turfs[i]
 		var/turf/newT = new_turfs[i]
 		newT.lateShuttleMove(oldT)
+		// [HORIZON] The whole footprint and its old terrain are now in place.
+		if(istype(oldT.loc, /area/planet))
+			oldT.refresh_planet_edge_lights()
+		if(istype(underlying_areas_by_turf[newT], /area/planet))
+			newT.refresh_planet_edge_lights()
 
 	for(var/i in 1 to moved_atoms.len)
 		CHECK_TICK

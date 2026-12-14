@@ -90,3 +90,28 @@
 
 /area/planet/cave/wasteland
 	name = "Wasteland Planet Cave"
+
+/// Only the boundary of the moved footprint can gain or lose an exposed edge.
+/turf/proc/refresh_planet_edge_lights()
+	if(lighting_object?.light || istype(loc, /area/planet))
+		lighting_object?.update_planet_edge_light()
+	for(var/direction in GLOB.cardinals)
+		var/turf/outside = get_step(src, direction)
+		if(istype(outside?.loc, /area/planet) && outside.virtual_z == virtual_z)
+			outside.lighting_object?.update_planet_edge_light()
+
+/// Area light stops at the hull. Like starlight, let the open tiles just outside
+/// it illuminate shared corners through SSlighting. The lighting object stays
+/// at its coordinate and leaves the terrain's own light source untouched.
+/atom/movable/lighting_object/proc/update_planet_edge_light()
+	var/area/planet/surface = affected_turf.loc
+	if(istype(surface) && surface.area_has_base_lighting && isopenturf(affected_turf) && !IS_OPAQUE_TURF(affected_turf))
+		for(var/direction in GLOB.cardinals)
+			var/turf/neighbor = get_step(affected_turf, direction)
+			if(!istype(neighbor?.loc, /area/shuttle) || neighbor.virtual_z != affected_turf.virtual_z || !isshuttleturf(neighbor))
+				continue
+			if(!light)
+				set_light(l_range = 2, l_power = surface.base_lighting_alpha / 255, l_color = surface.base_lighting_color)
+			return
+	if(light)
+		set_light(l_range = 0)

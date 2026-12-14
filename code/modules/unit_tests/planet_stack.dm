@@ -77,11 +77,12 @@
 		TEST_ASSERT_EQUAL(tile._listen_lookup?[COMSIG_ATOM_PROJECTILE_IMPACT], effect, "Duplicate debris listeners")
 		tile.smooth_icon()
 		tile.smooth_icon() // Same shape, now served from the cache.
-		TEST_ASSERT_EQUAL(length(tile.overlays), 2, "Mineral lost a sprite")
+		TEST_ASSERT_EQUAL(length(tile.managed_overlays), 2, "Mineral lost a sprite")
 		TEST_ASSERT_EQUAL(length(tile.shadow.overlays), 4, "Mineral lost a shadow corner")
 		for(var/mutable_appearance/frame as anything in tile.shadow.overlays)
 			TEST_ASSERT_EQUAL(frame.plane, MUTATE_PLANE(ATOMS_FOV_SHADOWS_PLANE, tile), "Shadow used another Z's plane")
-		var/mutable_appearance/sprite = tile.overlays[1]
+		var/mutable_appearance/sprite = tile.managed_overlays[1]
+		TEST_ASSERT(sprite in tile.overlays, "Mineral sprite missing from turf")
 		var/mutable_appearance/quarter = sprite.overlays[1]
 		TEST_ASSERT_EQUAL(quarter.plane, MUTATE_PLANE(WALL_PLANE, tile), "Rock used another Z's plane")
 	TEST_ASSERT(get_step(origin, EAST) in origin.atmos_adjacent_turfs, "Upper layer has no air links")
@@ -133,3 +134,92 @@
 	TEST_ASSERT_EQUAL(neighbor.virtual_z, other_top.id, "Neighbour lost its virtual Z")
 	TEST_ASSERT_EQUAL(neighbor.loc, other_area, "Neighbour lost its area")
 	TEST_ASSERT_EQUAL(neighbor.type, /turf/open/floor/plating, "Neighbour changed type")
+
+/// The Delta's stern alternates titanium walls and exposed engine plating.
+/datum/unit_test/planet_stack/hull_lighting/Run()
+	generator = new
+	var/datum/map_zone/zone = reserve_site()
+	TEST_ASSERT(zone && load_site(zone), "Could not load the landing site")
+	zone.stack_allocation.set_planet_state(PLANET_STACK_ACTIVE)
+	var/datum/virtual_level/top = zone.virtual_levels[2]
+	var/turf/berth = top.get_unreserved_bottom_left_turf()
+	var/turf/adjacent = get_step(berth, EAST)
+	var/turf/outside = get_step(GET_TURF_BELOW(berth), NORTH)
+	var/turf/landing = get_step(outside, NORTH)
+	var/turf/deck = get_step(landing, EAST)
+	var/area/surface = landing.loc
+	// Shelter the berth. At the destination only the south edge faces the surface.
+	for(var/turf/side as anything in list(get_step(berth, NORTH), get_step(adjacent, NORTH), get_step(adjacent, EAST)))
+		side.ChangeTurf(/turf/closed/wall)
+
+	var/obj/docking_port/stationary/home = new(berth)
+	var/obj/docking_port/stationary/destination = new(landing)
+	var/area/shuttle/cabin = new(null, TRUE)
+	var/obj/docking_port/mobile/ship = new(berth, list(cabin))
+	ship.width = 2
+	ship.height = 1
+	ship.register()
+	for(var/turf/tile as anything in list(berth, adjacent))
+		ship.underlying_areas_by_turf[tile] = tile.loc
+		tile.change_area(tile.loc, cabin)
+		var/list/layers = list()
+		layers += tile.baseturfs
+		layers += tile.type
+		layers += /turf/baseturf_skipover/shuttle
+		tile.ChangeTurf(tile == berth ? /turf/closed/wall/mineral/titanium : /turf/open/floor/plating, layers)
+
+	var/landed = ship.initiate_docking(destination, force = TRUE)
+	check_lighting(landing, deck, outside)
+	var/departed = ship.initiate_docking(home, force = TRUE)
+	SSlighting.update_turfs_now(list(landing, deck, outside, get_step(outside, EAST), berth, adjacent))
+	for(var/turf/tile as anything in ship.underlying_areas_by_turf)
+		tile.change_area(cabin, ship.underlying_areas_by_turf[tile])
+	qdel(ship, force = TRUE)
+	qdel(home, force = TRUE)
+	qdel(destination, force = TRUE)
+	qdel(cabin)
+	TEST_ASSERT_EQUAL(landed, DOCKING_SUCCESS, "Failed to land")
+	TEST_ASSERT_EQUAL(departed, DOCKING_SUCCESS, "Failed to take off")
+	TEST_ASSERT_EQUAL(landing.loc, surface, "Lost the surface area on departure")
+	TEST_ASSERT_EQUAL(berth.type, /turf/closed/wall/mineral/titanium, "Hull failed to return")
+	TEST_ASSERT_EQUAL(berth.get_static_lumcount(), 0, "Sheltered hull retained surface light")
+	TEST_ASSERT_EQUAL(landing.get_static_lumcount(), 0, "Landing site retained edge light")
+
+	// A wall built on the surface itself must retain the area's own overlay.
+	var/turf/closed/wall/hull = landing.ChangeTurf(/turf/closed/wall/mineral/titanium)
+	var/mutable_appearance/ambient = surface.lighting_effects[GET_TURF_PLANE_OFFSET(landing) + 1]
+	TEST_ASSERT(ambient.appearance in landing.overlays, "Missing planet lighting before smoothing")
+	hull.smooth_icon()
+	var/list/first_shape = hull.get_wall_sprites()
+	var/overlay_count = length(hull.overlays)
+	hull.smooth_icon()
+	TEST_ASSERT_EQUAL(hull.get_wall_sprites(), first_shape, "Identical wall shape missed the cache")
+	deck.ChangeTurf(hull.type)
+	hull.smooth_icon()
+	TEST_ASSERT(!(first_shape[1] in hull.overlays), "Wall retained the previous shape after joining a neighbour")
+	TEST_ASSERT_EQUAL(length(hull.overlays), overlay_count, "Wall gained an extra overlay on a shape change")
+	TEST_ASSERT(ambient.appearance in landing.overlays, "Wall smoothing removed the area's lighting")
+
+/datum/unit_test/planet_stack/hull_lighting/proc/check_lighting(turf/landing, turf/deck, turf/outside)
+	var/list/tiles = list(landing, deck, outside, get_step(outside, EAST))
+	SSlighting.update_turfs_now(tiles)
+	landing.smooth_icon()
+	landing.smooth_icon()
+	TEST_ASSERT(istype(landing, /turf/closed/wall/mineral/titanium), "Missing hull")
+	TEST_ASSERT_EQUAL(deck.loc, landing.loc, "Engine plating did not move with the hull")
+	for(var/turf/tile as anything in list(landing, deck))
+		var/atom/movable/lighting_object/light = tile.lighting_object
+		TEST_ASSERT_EQUAL(light.plane, MUTATE_PLANE(LIGHTING_PLANE, tile), "Light on wrong plane")
+		// SSlighting's color matrix stores SW, SE, NW and NE in successive rows.
+		TEST_ASSERT(islist(light.color) && light.color[1] > light.color[9], "Expected south-to-north light gradient on [tile.type]")
+		for(var/mutable_appearance/frame as anything in tile.overlays)
+			TEST_ASSERT_NOTEQUAL(frame.plane, light.plane, "A full-tile overlay masks the corner lighting")
+
+	var/list/before = landing.lighting_object.color
+	deck.set_light(l_range = 3, l_power = 1, l_color = COLOR_RED)
+	SSlighting.update_turfs_now(tiles)
+	var/list/lit = landing.lighting_object.color
+	deck.set_light(l_range = 0)
+	SSlighting.update_turfs_now(tiles)
+	TEST_ASSERT(lit[13] > before[13] && lit[13] > lit[14], "Red deck light did not reach the wall's NE corner")
+	TEST_ASSERT_EQUAL(landing.lighting_object.color[13], before[13], "Ship light persisted after switch-off")
