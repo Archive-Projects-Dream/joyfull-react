@@ -367,7 +367,11 @@
 		impact_x = entry_x + movement_vector?.pixel_x * rand(0, ICON_SIZE_X / 2)
 		impact_y = entry_y + movement_vector?.pixel_y * rand(0, ICON_SIZE_Y / 2)
 
-	SEND_SIGNAL(target, COMSIG_ATOM_PROJECTILE_IMPACT, src, impact_x, impact_y) // [HORIZON-ADD] Ballistic_Impact
+	// [HORIZON-ADD] Attach deferred mineral visuals before the first impact signal.
+	if(istype(target, /turf/closed/mineral))
+		var/turf/closed/mineral/rock = target
+		rock.ensure_debris_element()
+	SEND_SIGNAL(target, COMSIG_ATOM_PROJECTILE_IMPACT, src, impact_x, impact_y)
 
 	if(isturf(target) && hitsound_wall)
 		playsound(src, hitsound_wall, clamp(vol_by_damage() + (suppressed ? 0 : 20), 0, 100), TRUE, -1)

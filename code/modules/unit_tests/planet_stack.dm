@@ -68,6 +68,13 @@
 	var/turf/closed/mineral/rock = get_step(sky, NORTHEAST)
 	for(var/turf/closed/mineral/tile as anything in list(rock, GET_TURF_BELOW(rock)))
 		TEST_ASSERT(istype(tile), "Missing mineral")
+		TEST_ASSERT(tile.debris_pending && !tile._listen_lookup?[COMSIG_ATOM_PROJECTILE_IMPACT], "Unused rock registered particle effects")
+		tile.ensure_debris_element()
+		var/datum/element/debris/effect = tile._listen_lookup?[COMSIG_ATOM_PROJECTILE_IMPACT]
+		TEST_ASSERT(istype(effect), "Missing first-use debris effect")
+		TEST_ASSERT_EQUAL(effect.debris, DEBRIS_SNOW, "Ice lost its material-specific particles")
+		tile.ensure_debris_element()
+		TEST_ASSERT_EQUAL(tile._listen_lookup?[COMSIG_ATOM_PROJECTILE_IMPACT], effect, "Duplicate debris listeners")
 		tile.smooth_icon()
 		tile.smooth_icon() // Same shape, now served from the cache.
 		TEST_ASSERT_EQUAL(length(tile.overlays), 2, "Mineral lost a sprite")

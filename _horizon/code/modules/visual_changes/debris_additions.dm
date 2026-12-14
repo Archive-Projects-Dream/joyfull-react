@@ -97,6 +97,22 @@
 // MARK: WALLS
 /turf/closed/Initialize(mapload)
 	. = ..()
+	// Most rocks on a generated planet will never display impact particles.
+	// Keep their material-specific setup until the first effect is needed.
+	if(istype(src, /turf/closed/mineral) && GLOB.inactive_planet_levels[virtual_z] == PLANET_STACK_INITIALIZING)
+		var/turf/closed/mineral/rock = src
+		rock.debris_pending = TRUE
+		return
+	add_debris_element()
+
+/turf/closed/mineral
+	/// Only set during procedural planet construction.
+	var/debris_pending = FALSE
+
+/turf/closed/mineral/proc/ensure_debris_element()
+	if(!debris_pending)
+		return
+	debris_pending = FALSE
 	add_debris_element()
 
 /turf/closed/wall/add_debris_element()
