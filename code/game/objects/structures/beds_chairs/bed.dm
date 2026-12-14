@@ -112,6 +112,17 @@
 	deconstruct(disassembled = TRUE)
 	return TRUE
 
+/obj/structure/bed/poor
+	name = "кровать"
+	desc = "Матрас на стержневом каркасе кровати."
+	icon_state = "poor"
+	icon = '_horizon/icons/obj/structures/bomj.dmi'
+
+/obj/structure/bed/poor/matraz
+	name = "Матрас"
+	desc = "Странные пятна и неприятных запах."
+	icon_state = "matraz"
+
 /// Medical beds
 /obj/structure/bed/medical
 	name = "medical bed"
@@ -402,3 +413,9 @@
 	if(target == goldilocks)
 		target.pixel_y -= 6
 		goldilocks = null
+
+/obj/structure/bed/double/poor
+	name = "шикокая кровать"
+	desc = "Матрас на стержневом каркасе кровати. Широкий для упитанных."
+	icon_state = "poor-double"
+	icon = '_horizon/icons/obj/structures/bomj.dmi'
