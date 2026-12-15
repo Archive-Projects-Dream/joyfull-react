@@ -30,7 +30,7 @@ export const EnginePanel = (props) => {
       ) : (
         <Flex justify="space-between" align="center" mb={1}>
           <Flex align="center">
-            <Box fontSize="0.8em" color="#88ddff" letterSpacing="2px" bold>
+            <Box fontSize="0.8em" color="#88ddff" style={{ letterSpacing: '2px' }} bold>
               ENGINE CONTROL
             </Box>
           </Flex>

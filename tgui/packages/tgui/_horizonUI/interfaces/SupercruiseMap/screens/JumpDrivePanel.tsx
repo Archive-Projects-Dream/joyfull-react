@@ -21,7 +21,7 @@ export const JumpDrivePanel = (props) => {
   return (
     <Box style={holoPanelStyle}>
       <Flex justify="space-between" align="center" mb={1}>
-        <Box fontSize="0.7em" color="#bb86fc" letterSpacing="2px">JUMP DRIVE</Box>
+        <Box fontSize="0.7em" color="#bb86fc" style={{ letterSpacing: '2px' }}>JUMP DRIVE</Box>
         <Box fontSize="0.75em" color="label" fontFamily="monospace">
           {currentSystemName}
         </Box>

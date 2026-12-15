@@ -110,7 +110,7 @@ export const FlightControls = (props) => {
       <Flex direction="column" align="center" gap={1}>
         {/* --- ЕДИНЫЙ БЛОК УПРАВЛЕНИЯ (D-PAD + ТЯГА) --- */}
         <Flex direction="column" align="center" gap={2}>
-          <Box fontSize="0.7em" color={activeKeys['shift'] ? '#bb86fc' : '#8fa0c4'} mb={0.5} letterSpacing="2px">{activeKeys['shift'] ? 'RCS MODE' : 'FLIGHT CONTROL'}</Box>
+          <Box fontSize="0.7em" color={activeKeys['shift'] ? '#bb86fc' : '#8fa0c4'} mb={0.5} style={{ letterSpacing: '2px' }}>{activeKeys['shift'] ? 'RCS MODE' : 'FLIGHT CONTROL'}</Box>
 
           {/* Ряд 1: [-], [W], [+] */}
           <Flex gap={2} align="center">
@@ -166,7 +166,7 @@ export const FlightControls = (props) => {
         {/* --- ШКАЛА ТЯГИ --- */}
         <Box width="100%" mt={1}>
           <Flex justify="space-between" mb={0.5}>
-            <Box fontSize="0.7em" color="#8fa0c4" letterSpacing="2px">THRUST</Box>
+            <Box fontSize="0.7em" color="#8fa0c4" style={{ letterSpacing: '2px' }}>THRUST</Box>
             <Box fontSize="0.8em" color={getThrustColor(shuttleThrust)} bold>
               {shuttleThrust.toFixed(0)}%
             </Box>

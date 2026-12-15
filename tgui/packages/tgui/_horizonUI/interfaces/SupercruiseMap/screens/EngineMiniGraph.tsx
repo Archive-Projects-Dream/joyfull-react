@@ -1,9 +1,25 @@
-export const EngineMiniGraph = (props) => {
+import type { CSSProperties } from 'react';
+
+type EngineGraphEntry = {
+  name: string;
+  enabled: boolean;
+  connected: boolean;
+  fuel: number;
+  maxFuel: number;
+};
+
+type EngineMiniGraphProps = {
+  engineInfo?: EngineGraphEntry[];
+  onTogglePanel: () => void;
+  panelOpen: boolean;
+};
+
+export const EngineMiniGraph = (props: EngineMiniGraphProps) => {
   const { engineInfo = [], onTogglePanel, panelOpen } = props;
 
   // Разбиваем движки на колонки по 12 штук
-  const chunkArray = (arr, size) => {
-    const result = [];
+  const chunkArray = <T,>(arr: T[], size: number): T[][] => {
+    const result: T[][] = [];
     for (let i = 0; i < arr.length; i += size) {
       result.push(arr.slice(i, i + size));
     }
@@ -88,7 +104,7 @@ export const EngineMiniGraph = (props) => {
       }}>
         <div className="engine-icon-container" style={{ width: '32px', height: '32px' }}>
           <div className="engine-icon-base" />
-          <div className="engine-icon-overlay" style={{ '--icon-color': iconColor }} />
+          <div className="engine-icon-overlay" style={{ '--icon-color': iconColor } as CSSProperties} />
         </div>
       </div>
     </div>
