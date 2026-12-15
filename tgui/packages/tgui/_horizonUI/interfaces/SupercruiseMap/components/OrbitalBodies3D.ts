@@ -99,65 +99,160 @@ const drawWrappedBlotch = (
 // Sun
 // ---------------------------------------------------------------------------
 
-const makeSunSurfaceTexture = (color: THREE.Color, seed: number, overlay: boolean) => {
-  const canvas = makeCanvas();
-  const ctx = canvas.getContext('2d');
-  const rng = makeRng(seed);
-  if (ctx) {
-    const base = color.clone().lerp(new THREE.Color('#ffb226'), overlay ? 0.1 : 0.55);
-    const baseStyle = base.getStyle();
-    if (!overlay) {
-      ctx.fillStyle = baseStyle;
-      ctx.fillRect(0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-    }
-    const count = overlay ? 40 : 80;
-    for (let i = 0; i < count; i++) {
-      const x = rng() * TEXTURE_WIDTH;
-      const y = rng() * TEXTURE_HEIGHT;
-      const radius = 8 + rng() * (overlay ? 40 : 34);
-      const roll = rng();
-      let inner: string;
-      let outer: string;
-      if (overlay) {
-        // The additive layer only carries bright granules.
-        inner = cssA('#fffbe8', 0.55 + rng() * 0.3);
-        outer = cssA('#fffbe8', 0);
-      } else if (roll > 0.62) {
-        inner = cssA('#fff9e0', 0.95);
-        outer = cssA('#fff9e0', 0);
-      } else if (roll > 0.3) {
-        inner = cssA(baseStyle, 0.6);
-        outer = cssA(baseStyle, 0);
-      } else {
-        // Sunspot-ish darker cells. High contrast survives the bloom blur.
-        inner = cssA('#6e2305', 0.7);
-        outer = cssA('#6e2305', 0);
-      }
-      drawWrappedBlotch(ctx, x, y, radius, null, inner, outer);
-    }
-  }
-  return canvasTexture(canvas);
-};
+// One vertex program shared by the photosphere and the corona shell:
+// object-space position for a stable noise domain, view-space normal and
+// position for the limb math.
+const SUN_VERTEX = /* glsl */ `
+varying vec3 vObjPos;
+varying vec3 vNormalView;
+varying vec3 vViewPos;
 
-const makeCoronaSprite = (radius: number, color: THREE.Color) => {
+void main() {
+  vObjPos = normalize(position);
+  vNormalView = normalize(normalMatrix * normal);
+  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  vViewPos = mvPosition.xyz;
+  gl_Position = projectionMatrix * mvPosition;
+}
+`;
+
+// Photosphere: animated fBm value noise (two coupled layers plus a slow
+// per-octave domain swirl, in the spirit of the well-known shader suns),
+// sunspots from the deep tail of the cell field, and limb darkening. The
+// output is authored to sit under the bloom threshold almost everywhere,
+// so the star reads correctly with the bloom pass disabled: the glow is
+// carried by the corona shell and the halo sprite, not by post-processing.
+const SUN_SURFACE_FRAGMENT = /* glsl */ `
+uniform float uTime;
+uniform int uOctaves;
+uniform vec3 uBase;
+uniform vec3 uEmber;
+uniform vec3 uHighlight;
+
+varying vec3 vObjPos;
+varying vec3 vNormalView;
+varying vec3 vViewPos;
+
+float hash3(vec3 p) {
+  return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453123);
+}
+
+float vnoise(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  vec3 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(
+      mix(hash3(i), hash3(i + vec3(1.0, 0.0, 0.0)), u.x),
+      mix(hash3(i + vec3(0.0, 1.0, 0.0)), hash3(i + vec3(1.0, 1.0, 0.0)), u.x),
+      u.y),
+    mix(
+      mix(hash3(i + vec3(0.0, 0.0, 1.0)), hash3(i + vec3(1.0, 0.0, 1.0)), u.x),
+      mix(hash3(i + vec3(0.0, 1.0, 1.0)), hash3(i + vec3(1.0, 1.0, 1.0)), u.x),
+      u.y),
+    u.z);
+}
+
+float fbm(vec3 p) {
+  float value = 0.0;
+  float amplitude = 0.52;
+  // Per-octave swirl: the domain slowly rotates, so the pattern boils
+  // instead of sliding in a straight line.
+  float ax = uTime * 0.0045;
+  float ay = uTime * 0.0012;
+  float az = uTime * 0.0026;
+  mat3 twist = mat3(
+    1.0, 0.0, 0.0,
+    0.0, cos(ax), -sin(ax),
+    0.0, sin(ax), cos(ax)
+  ) * mat3(
+    cos(ay), 0.0, sin(ay),
+    0.0, 1.0, 0.0,
+    -sin(ay), 0.0, cos(ay)
+  ) * mat3(
+    cos(az), -sin(az), 0.0,
+    sin(az), cos(az), 0.0,
+    0.0, 0.0, 1.0
+  );
+  for (int i = 0; i < 4; ++i) {
+    if (i >= uOctaves) break;
+    value += amplitude * vnoise(p);
+    p = twist * p * 2.03;
+    amplitude *= 0.55;
+  }
+  return value;
+}
+
+void main() {
+  // Large convection cells: the slow layer that also decides the sunspots.
+  float cells = fbm(vObjPos * 2.2 + vec3(0.0, uTime * 0.016, 0.0));
+  // Granulation warped by the cells: the layer that reads as the boiling
+  // surface.
+  float grain = fbm(vObjPos * 5.6 + cells * 1.9 + vec3(uTime * 0.021, 0.0, -uTime * 0.013));
+
+  float heat = smoothstep(0.16, 0.74, grain);
+  vec3 color = mix(uEmber, uBase, heat);
+  float flare = smoothstep(0.60, 0.90, grain);
+  color = mix(color, uHighlight, flare * 0.85);
+
+  // Sunspots: the rare deep valleys of the cell field; dark regions that
+  // evolve over tens of seconds instead of popping.
+  float spot = 1.0 - smoothstep(0.16, 0.30, cells);
+  color = mix(color, uEmber * 0.5, spot * 0.8);
+
+  // Limb darkening: dimmer and redder towards the edge, like a real
+  // photosphere, and never a flat white disc.
+  float facing = clamp(dot(normalize(vNormalView), normalize(-vViewPos)), 0.0, 1.0);
+  float rim = 1.0 - facing;
+  color *= 1.0 - 0.40 * rim * rim;
+  color = mix(color, color * vec3(1.07, 0.63, 0.42), rim * 0.5);
+
+  gl_FragColor = vec4(color, 1.0);
+}
+`;
+
+// Corona: a thin BackSide shell hugging the limb, additive so it reads as
+// light. It only shades the few pixels of the annulus outside the
+// photosphere silhouette, so it stays cheap at any zoom level.
+const SUN_CORONA_FRAGMENT = /* glsl */ `
+uniform float uTime;
+uniform vec3 uColor;
+
+varying vec3 vNormalView;
+varying vec3 vViewPos;
+
+void main() {
+  // BackSide draws the far hemisphere: its outward normals point away from
+  // the camera, so -dot(...) is 0 at the outer silhouette and about 0.5
+  // where the ring meets the photosphere edge. Brightest at the limb,
+  // fading outward.
+  float facing = clamp(-dot(normalize(vNormalView), normalize(-vViewPos)), 0.0, 1.0);
+  float ring = pow(facing, 1.45);
+  // A slow shimmer travelling around the edge instead of a uniform pulse.
+  ring *= 0.82 + 0.18 * sin(uTime * 0.55 + facing * 14.0);
+  gl_FragColor = vec4(uColor * ring * 0.62, 1.0);
+}
+`;
+
+// The soft halo: one additive sprite, bounded at about 3.6 photosphere
+// radii, so the star still reads as a glowing point at system scale
+// without veiling half the map. The core stays clear for the shell ring
+// and the disc itself.
+const makeSunHaloSprite = (radius: number, tint: THREE.Color) => {
   const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
-  const tint = color.clone().lerp(new THREE.Color('#ffd58a'), 0.6).getStyle();
+  const style = tint.getStyle();
   if (ctx) {
     const half = size / 2;
     const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
-    // The sprite's inner ~15% covers the photosphere itself: keep it clear so
-    // the sphere texture reads through, and let the glow hug the limb like a
-    // real corona instead of veiling the disc.
-    gradient.addColorStop(0, cssA(tint, 0));
-    gradient.addColorStop(0.14, cssA(tint, 0));
-    gradient.addColorStop(0.18, cssA('#fff6d8', 0.5));
-    gradient.addColorStop(0.3, cssA(tint, 0.3));
-    gradient.addColorStop(0.55, cssA(tint, 0.12));
-    gradient.addColorStop(0.8, cssA(tint, 0.04));
-    gradient.addColorStop(1, cssA(tint, 0));
+    gradient.addColorStop(0, cssA(style, 0));
+    gradient.addColorStop(0.24, cssA(style, 0));
+    gradient.addColorStop(0.32, cssA(style, 0.34));
+    gradient.addColorStop(0.5, cssA(style, 0.18));
+    gradient.addColorStop(0.75, cssA(style, 0.07));
+    gradient.addColorStop(1, cssA(style, 0));
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, size, size);
   }
@@ -172,45 +267,101 @@ const makeCoronaSprite = (radius: number, color: THREE.Color) => {
       blending: THREE.AdditiveBlending,
     }),
   );
-  const glow = radius * 7;
-  sprite.scale.set(glow, glow, 1);
+  const halo = radius * 3.6;
+  sprite.scale.set(halo, halo, 1);
   return sprite;
 };
 
-/// A boiling sun: two counter-rotating noise spheres plus a breathing
-/// corona. toneMapped:false keeps the disk hot enough to feed the bloom pass.
+/// A living sun: an animated fBm shader photosphere with sunspots and limb
+/// darkening, a thin corona shell at the limb and a bounded soft halo. The
+/// look is self-contained: it does not lean on the bloom pass, and all
+/// three parts ride the existing renderer and scene graph. update() doubles
+/// as a small performance governor: sustained slow frames step the noise
+/// octave budget down (4 -> 3 -> 2) and drop the corona shell at the bottom
+/// tier, so the star degrades gracefully on weak GPUs instead of stuttering.
 export const makeSunVisual = (radius: number, color: THREE.Color): OrbitalBodyVisual => {
   const group = new THREE.Group();
+  const base = color.clone();
+  const ember = base.clone().lerp(new THREE.Color('#401002'), 0.78);
+  const highlight = base.clone().lerp(new THREE.Color('#ffeec6'), 0.7);
+  const haloTint = base.clone().lerp(new THREE.Color('#ffe3ad'), 0.55);
+
+  // Shared uniform objects: one write per frame updates every program.
+  const uTime = { value: 0 };
+  const uOctaves = { value: 4 };
+
   const surface = new THREE.Mesh(
     getUnitSphereGeometry(),
-    new THREE.MeshBasicMaterial({
-      map: makeSunSurfaceTexture(color, 0x5eed1, false),
-      toneMapped: false,
+    new THREE.ShaderMaterial({
+      uniforms: {
+        uTime,
+        uOctaves,
+        uBase: { value: base },
+        uEmber: { value: ember },
+        uHighlight: { value: highlight },
+      },
+      vertexShader: SUN_VERTEX,
+      fragmentShader: SUN_SURFACE_FRAGMENT,
     }),
   );
   surface.scale.setScalar(radius);
-  const overlay = new THREE.Mesh(
+
+  const shell = new THREE.Mesh(
     getUnitSphereGeometry(),
-    new THREE.MeshBasicMaterial({
-      map: makeSunSurfaceTexture(color, 0x1c3b7, true),
+    new THREE.ShaderMaterial({
+      uniforms: { uTime, uColor: { value: haloTint } },
+      vertexShader: SUN_VERTEX,
+      fragmentShader: SUN_CORONA_FRAGMENT,
       transparent: true,
-      opacity: 0.45,
-      blending: THREE.AdditiveBlending,
       depthWrite: false,
-      toneMapped: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
     }),
   );
-  overlay.scale.setScalar(radius * 1.02);
-  const corona = makeCoronaSprite(radius, color);
-  group.add(surface, overlay, corona);
-  const baseGlow = corona.scale.x;
+  shell.scale.setScalar(radius * 1.16);
+
+  const halo = makeSunHaloSprite(radius, haloTint);
+  group.add(surface, shell, halo);
+  const baseHalo = halo.scale.x;
+
+  // --- performance governor state ---
+  let lastClock: number | undefined;
+  let frameAvg = 16.7;
+  let slowFrames = 0;
+  let holdUntil = 0;
+  let octaves = 4;
+
   return {
     group,
-    update: (elapsed: number) => {
-      surface.rotation.y = elapsed * 0.02;
-      overlay.rotation.y = -elapsed * 0.014;
-      const pulse = 1 + Math.sin(elapsed * 1.6) * 0.035;
-      corona.scale.set(baseGlow * pulse, baseGlow * pulse, 1);
+    update: (clock: number) => {
+      uTime.value = clock;
+      // Gentle breathing, slower and calmer than the old flutter.
+      const breathe = 1 + Math.sin(clock * 0.35) * 0.02;
+      halo.scale.set(baseHalo * breathe, baseHalo * breathe, 1);
+
+      if (lastClock === undefined) {
+        lastClock = clock;
+        return;
+      }
+      // The scene clock is clamped at 50 ms per frame on the outside; cap
+      // harder here so a single stall cannot skew the average.
+      const frameMs = Math.min(Math.max(clock - lastClock, 0) * 1000, 66);
+      lastClock = clock;
+      if (frameMs <= 2) return;
+      frameAvg += (frameMs - frameAvg) * 0.08;
+      if (clock < holdUntil) return;
+      if (frameAvg > 28) {
+        slowFrames++;
+        if (slowFrames > 120) {
+          slowFrames = 0;
+          octaves = Math.max(2, octaves - 1);
+          uOctaves.value = octaves;
+          shell.visible = octaves > 2;
+          holdUntil = clock + 3;
+        }
+      } else if (frameAvg < 22) {
+        slowFrames = 0;
+      }
     },
   };
 };
