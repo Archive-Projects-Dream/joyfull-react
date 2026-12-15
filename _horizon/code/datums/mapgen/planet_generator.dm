@@ -420,12 +420,13 @@
 
 	require_area_resort()
 	var/datum/map_template/planet_site/template = new()
-	if(!template.initialize_template_atoms(turfs, budgeted = TRUE))
+	// The perimeter isolates this stack. Finish its wall and terrain sprites
+	// before the landing camera or the shuttle can see the site.
+	if(!template.initialize_template_atoms(turfs, budgeted = TRUE, finish_smoothing = TRUE))
 		return FALSE
 	log_world("MAPGEN_TIME [planet_name] seed=[dmm_seed] initialize_ds=[REALTIMEOFDAY - stage_started]")
 	stage_started = REALTIMEOFDAY
-	// The solid perimeter has no air links. Initialize already queued smoothing
-	// for the final terrain, including the auto turfs that paint the neighbours.
+	// The solid perimeter has no air links.
 	for(var/turf/tile as anything in turfs)
 		SSair.adjacent_rebuild -= tile
 		if(isopenturf(tile))

@@ -37,11 +37,18 @@
 
 /// Inspect the actual turf, including overlays installed outside update_icon().
 /datum/unit_test/planet_stack/proc/check_mineral_sprites(turf/closed/mineral/tile, atlas)
-	tile.smooth_icon()
+	// Inspect the result of loading before doing anything that could repair it.
+	TEST_ASSERT(!(tile.smoothing_flags & SMOOTH_QUEUED), "Unfinished mineral on [COORD(tile)]")
+	check_mineral_layers(tile, atlas)
 	tile.smooth_icon() // Same shape, now served from the cache.
+	check_mineral_layers(tile, atlas)
+
+/datum/unit_test/planet_stack/proc/check_mineral_layers(turf/closed/mineral/tile, atlas)
 	var/list/planes = list(MUTATE_PLANE(WALL_PLANE, tile), MUTATE_PLANE(ABOVE_GAME_PLANE, tile))
+	var/lights = 0
 	for(var/mutable_appearance/sprite as anything in tile.overlays)
 		if(sprite.plane == MUTATE_PLANE(LIGHTING_PLANE, tile))
+			lights++
 			continue
 		TEST_ASSERT_NOTEQUAL(sprite.icon, 'icons/turf/mining.dmi', "Default rock underneath [tile.type]")
 		TEST_ASSERT_EQUAL(length(sprite.overlays), 4, "Expected four atlas quarters on [tile.type]")
@@ -51,6 +58,8 @@
 			TEST_ASSERT_EQUAL(quarter.icon, atlas, "Unexpected rock atlas on [tile.type]")
 			TEST_ASSERT_EQUAL(quarter.plane, first.plane, "Mixed planes in one mineral sprite")
 	TEST_ASSERT(!length(planes), "Missing mineral sprite on [tile.type]")
+	// Offset zero uses an area overlay. Deeper levels use one overlay per turf.
+	TEST_ASSERT_EQUAL(lights, !!GET_TURF_PLANE_OFFSET(tile), "Wrong ambient light count on [tile.type]")
 
 /datum/unit_test/planet_stack/Run()
 	generator = new
@@ -79,6 +88,11 @@
 	TEST_ASSERT(origin.lighting_object, "Missing lighting overlay")
 	TEST_ASSERT(origin.nav_pass & NAV_BAKED, "Missing navigation data")
 	TEST_ASSERT(istype(border, /turf/closed/indestructible/edge), "Missing perimeter")
+	var/turf/closed/indestructible/edge/south = get_step(origin, SOUTH)
+	TEST_ASSERT(istype(south), "Missing south perimeter")
+	TEST_ASSERT(!(south.smoothing_flags & USES_SMOOTHING), "Boundary queued as a wall")
+	south.update_appearance()
+	TEST_ASSERT_EQUAL(south.icon_state, "black", "Boundary lost its sprite")
 	TEST_ASSERT(border in space_area.get_turfs_by_zlevel(origin.z), "Live perimeter missing from area index")
 	var/area/first_area = origin.loc
 	TEST_ASSERT(origin in first_area.get_turfs_by_zlevel(origin.z), "Live floor missing from area index")
@@ -152,6 +166,23 @@
 	TEST_ASSERT_EQUAL(neighbor.loc, other_area, "Neighbour lost its area")
 	TEST_ASSERT_EQUAL(neighbor.type, /turf/open/floor/plating, "Neighbour changed type")
 
+/// Model a HUD opened before the stack was allocated, independent of station depth.
+/datum/unit_test/planet_stack/proc/prepare_pilot(mob/pilot)
+	var/datum/hud/hud = new(pilot)
+	pilot.hud_used = hud
+	var/datum/plane_master_group/group = hud.get_plane_group(PLANE_GROUP_MAIN)
+	group.hide_hud()
+	QDEL_LIST_ASSOC_VAL(group.plane_masters)
+	group.build_plane_masters(0, 0)
+	group.set_perspective(pilot)
+	var/atom/movable/screen/plane_master/original = hud.get_plane_master(ATOMS_FOV_SHADOWS_PLANE)
+	group.on_plane_increase(SSmapping, 0, SSmapping.max_plane_offset)
+	TEST_ASSERT_EQUAL(hud.get_plane_master(ATOMS_FOV_SHADOWS_PLANE), original, "Replaced the existing shadow plane")
+	for(var/offset in 1 to SSmapping.max_plane_offset)
+		TEST_ASSERT(pilot.screens["lighting_backdrop_lit_[group.key]#[offset]"], "Missing lighting before landing on offset [offset]")
+		var/atom/movable/screen/plane_master/mask = hud.get_plane_master(GET_NEW_PLANE(ATOMS_FOV_SHADOWS_PLANE, offset))
+		TEST_ASSERT(mask?.critical & PLANE_CRITICAL_DISPLAY, "Culling exposes raw shadows at offset [offset]")
+
 /// The Delta's stern alternates titanium walls and exposed engine plating.
 /datum/unit_test/planet_stack/hull_lighting/Run()
 	generator = new
@@ -185,7 +216,13 @@
 		layers += /turf/baseturf_skipover/shuttle
 		tile.ChangeTurf(tile == berth ? /turf/closed/wall/mineral/titanium : /turf/open/floor/plating, layers)
 
+	var/mob/living/carbon/human/consistent/pilot = allocate(__IMPLIED_TYPE__, adjacent)
+	prepare_pilot(pilot)
+	var/datum/plane_master_group/group = pilot.hud_used.get_plane_group(PLANE_GROUP_MAIN)
 	var/landed = ship.initiate_docking(destination, force = TRUE)
+	var/landed_on_deck = get_turf(pilot) == deck && group.active_offset == GET_TURF_PLANE_OFFSET(deck)
+	var/atom/movable/screen/plane_master/hub = pilot.hud_used.get_plane_master(MUTATE_PLANE(RENDER_PLANE_MASKED_WORLD, deck))
+	var/mask_applied = !!hub?.get_filter("wall_fov_mask")
 	check_lighting(landing, deck, outside)
 	var/departed = ship.initiate_docking(home, force = TRUE)
 	SSlighting.update_turfs_now(list(landing, deck, outside, get_step(outside, EAST), berth, adjacent))
@@ -197,6 +234,8 @@
 	qdel(cabin)
 	TEST_ASSERT_EQUAL(landed, DOCKING_SUCCESS, "Failed to land")
 	TEST_ASSERT_EQUAL(departed, DOCKING_SUCCESS, "Failed to take off")
+	TEST_ASSERT(landed_on_deck && mask_applied, "Pilot lost the deck or its wall mask on landing")
+	TEST_ASSERT(get_turf(pilot) == adjacent && group.active_offset == GET_TURF_PLANE_OFFSET(adjacent), "Pilot HUD did not follow takeoff")
 	TEST_ASSERT_EQUAL(landing.loc, surface, "Lost the surface area on departure")
 	TEST_ASSERT_EQUAL(berth.type, /turf/closed/wall/mineral/titanium, "Hull failed to return")
 	TEST_ASSERT_EQUAL(berth.get_static_lumcount(), 0, "Sheltered hull retained surface light")

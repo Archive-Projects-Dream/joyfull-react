@@ -103,6 +103,9 @@ GLOBAL_DATUM_INIT(level_allocator, /datum/level_allocator, new)
 /// Creates a root for the given traits out of brand new consecutive z-levels. May sleep.
 /datum/level_allocator/proc/create_root(list/level_traits)
 	var/datum/level_root/root = new(level_traits)
+	// The whole connected stack is known up front. Grow each HUD once, before
+	// add_new_zlevel yields between physical levels. Reused roots need no work.
+	SSmapping.ensure_plane_offset(root.depth - 1)
 	for(var/index in 1 to root.depth)
 		// Blanks have a BYOND loc but never enter /area/space's gameplay index.
 		// The perimeter and the map reader register only the tiles actually used.

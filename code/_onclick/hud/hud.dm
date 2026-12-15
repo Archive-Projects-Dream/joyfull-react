@@ -281,13 +281,6 @@ GLOBAL_LIST_INIT(available_progbar_icons, list(
 	SIGNAL_HANDLER
 	for(var/i in old_max_offset + 1 to new_max_offset)
 		register_reuse(GLOB.starlight_objects[i + 1])
-	build_plane_groups(old_max_offset + 1, new_max_offset)
-
-/// Creates the required plane masters to fill out new z layers (because each "level" of multiz gets its own plane master set)
-/datum/hud/proc/build_plane_groups(starting_offset, ending_offset)
-	for(var/group_key, _group in master_groups)
-		var/datum/plane_master_group/group = _group
-		group.build_plane_masters(starting_offset, ending_offset)
 
 /// Returns the plane master that matches the input plane from the passed in group
 /datum/hud/proc/get_plane_master(plane, group_key = PLANE_GROUP_MAIN) as /atom/movable/screen/plane_master

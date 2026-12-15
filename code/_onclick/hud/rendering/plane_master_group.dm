@@ -29,6 +29,11 @@
 	src.key = key
 	src.map = map
 	build_plane_masters(0, SSmapping.max_plane_offset)
+	RegisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE, PROC_REF(on_plane_increase))
+
+/datum/plane_master_group/proc/on_plane_increase(datum/source, old_max, new_max)
+	SIGNAL_HANDLER
+	build_plane_masters(old_max + 1, new_max)
 
 /datum/plane_master_group/Destroy()
 	set_hud(null)
@@ -49,7 +54,6 @@
 	if(new_hud)
 		our_hud.master_groups[key] = src
 		show_hud()
-		refresh_planes_offset()
 	SEND_SIGNAL(src, COMSIG_PLANE_GROUP_HUD_CHANGED, old_hud, our_hud)
 	return TRUE
 
@@ -60,9 +64,6 @@
 		return
 
 	set_hud(viewing_hud)
-	our_hud.master_groups[key] = src
-	show_hud()
-	refresh_planes_offset()
 
 /// Well, refresh our group, mostly useful for plane specific updates
 /datum/plane_master_group/proc/refresh_hud()
@@ -73,8 +74,6 @@
 /datum/plane_master_group/proc/rebuild_hud()
 	hide_hud()
 	rebuild_plane_masters()
-	show_hud()
-	refresh_planes_offset()
 
 /// Regenerate our plane masters, this is useful if we don't have a mob but still want to rebuild. Such in the case of changing the screen_loc of relays
 /datum/plane_master_group/proc/rebuild_plane_masters()
@@ -86,9 +85,12 @@
 		var/atom/movable/screen/plane_master/plane = _plane
 		plane.hide_from(our_hud.mymob)
 
-/datum/plane_master_group/proc/show_hud()
-	for(var/thing, plane in plane_masters)
+/// Apply the same display and depth rules on first attachment and on runtime growth.
+/datum/plane_master_group/proc/show_hud(alist/planes = plane_masters)
+	for(var/thing, plane in planes)
 		show_plane(plane)
+	if(our_hud)
+		build_planes_offset(active_offset, planes)
 
 /datum/plane_master_group/proc/set_perspective(atom/new_perspective)
 	var/atom/old_perspective = perspective
@@ -132,6 +134,7 @@
 
 /// Actually generate our plane masters, in some offset range (where offset is the z layers to render to, because each "layer" in a multiz stack gets its own plane master cube)
 /datum/plane_master_group/proc/build_plane_masters(starting_offset, ending_offset)
+	var/alist/added = our_hud ? alist() : null
 	for(var/atom/movable/screen/plane_master/mytype as anything in get_plane_types())
 		for(var/plane_offset in starting_offset to ending_offset)
 			if(plane_offset != 0 && (mytype::offsetting_flags & BLOCKS_PLANE_OFFSETTING))
@@ -139,6 +142,12 @@
 			var/atom/movable/screen/plane_master/instance = new mytype(null, null, src, plane_offset)
 			plane_masters[instance.plane] = instance
 			prep_plane_instance(instance)
+			if(added)
+				added[instance.plane] = instance
+
+	// show_to() can access other masters at the same depth, e.g. the emissive plate.
+	if(added)
+		show_hud(added)
 
 /// Similarly, exists so subtypes can do unique behavior to planes on creation
 /datum/plane_master_group/proc/prep_plane_instance(atom/movable/screen/plane_master/instance)
@@ -155,7 +164,7 @@
 // It would be nice to setup parallaxing for stairs and things when doing this
 // So they look nicer. if you can't it's all good, if you think you can sanely look at monster/ella's work
 // It's hard, and potentially expensive. be careful
-/datum/plane_master_group/proc/build_planes_offset(new_offset)
+/datum/plane_master_group/proc/build_planes_offset(new_offset, alist/planes = plane_masters)
 	// Check if this feature is disabled for the client, in which case don't use scale.
 	// [HORIZON-EDIT] Shadow-Render
 	var/mob/our_mob = our_hud?.mymob
@@ -210,7 +219,7 @@
 	// So we can talk in 1 -> max_offset * 2 + 1, rather then -max_offset -> max_offset
 	var/offset_offset = SSmapping.max_plane_offset + 1
 
-	for(var/plane_key, _plane in plane_masters)
+	for(var/plane_key, _plane in planes)
 		var/atom/movable/screen/plane_master/plane = _plane
 		if(plane.offsetting_flags & BLOCKS_PLANE_OFFSETTING)
 			if(plane.offsetting_flags & OFFSET_RELAYS_MATCH_HIGHEST)

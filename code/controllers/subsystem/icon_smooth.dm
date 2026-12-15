@@ -44,14 +44,7 @@ SUBSYSTEM_DEF(icon_smooth)
 /datum/controller/subsystem/icon_smooth/Initialize()
 	var/list/queue = smooth_queue
 	smooth_queue = list()
-
-	while(length(queue))
-		var/atom/smoothing_atom = queue[length(queue)]
-		queue.len--
-		if(QDELETED(smoothing_atom) || !(smoothing_atom.smoothing_flags & SMOOTH_QUEUED) || !smoothing_atom.z)
-			continue
-		smoothing_atom.smooth_icon()
-		CHECK_TICK
+	smooth_batch(queue)
 
 	queue = blueprint_queue
 	blueprint_queue = null
@@ -64,10 +57,24 @@ SUBSYSTEM_DEF(icon_smooth)
 
 	return SS_INIT_SUCCESS
 
+/// Finish a fully initialized map's own queue without draining other maps' work.
+/datum/controller/subsystem/icon_smooth/proc/smooth_batch(list/queue)
+	while(length(queue))
+		var/atom/smoothing_atom = queue[length(queue)]
+		queue.len--
+		if(QDELETED(smoothing_atom) || !(smoothing_atom.smoothing_flags & SMOOTH_QUEUED) || !smoothing_atom.z)
+			continue
+		smoothing_atom.smooth_icon()
+		CHECK_TICK
+
+/// Detach the tickets collected by one InitializeAtoms call.
+/datum/controller/subsystem/icon_smooth/proc/take_deferred(source)
+	. = deferred_by_source[source]
+	deferred_by_source -= source
+
 /// Releases a pool of delayed smooth attempts from a particular source, or holds it while anything else is loading
 /datum/controller/subsystem/icon_smooth/proc/free_deferred(source_to_free)
-	var/list/pool = deferred_by_source[source_to_free]
-	deferred_by_source -= source_to_free
+	var/list/pool = take_deferred(source_to_free)
 	if(!pool)
 		return
 	// a map that loads inside another one can finish first, while the outer map around it still isn't initialized

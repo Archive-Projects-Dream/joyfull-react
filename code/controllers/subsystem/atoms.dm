@@ -48,7 +48,7 @@ SUBSYSTEM_DEF(atoms)
 
 	return SS_INIT_SUCCESS
 
-/datum/controller/subsystem/atoms/proc/InitializeAtoms(list/atoms, list/atoms_to_return, budgeted = FALSE)
+/datum/controller/subsystem/atoms/proc/InitializeAtoms(list/atoms, list/atoms_to_return, budgeted = FALSE, finish_smoothing = FALSE)
 	if(initialized == INITIALIZATION_INSSATOMS)
 		return
 
@@ -63,7 +63,11 @@ SUBSYSTEM_DEF(atoms)
 	CreateAtoms(atoms, atoms_to_return, source)
 	active_initializations--
 	clear_tracked_initalize(source)
-	SSicon_smooth.free_deferred(source)
+	var/list/smoothing_batch
+	if(finish_smoothing)
+		smoothing_batch = SSicon_smooth.take_deferred(source)
+	else
+		SSicon_smooth.free_deferred(source)
 
 	if(late_loaders.len)
 		// A sky alone can contain thousands of LateInitialize calls. Detach
@@ -91,6 +95,9 @@ SUBSYSTEM_DEF(atoms)
 
 	testing("[queued_deletions.len] atoms were queued for deletion.")
 	queued_deletions.Cut()
+
+	if(length(smoothing_batch))
+		SSicon_smooth.smooth_batch(smoothing_batch)
 
 	#ifdef PROFILE_MAPLOAD_INIT_ATOM
 	rustg_file_write(json_encode(mapload_init_times), "[GLOB.log_directory]/init_times.json")

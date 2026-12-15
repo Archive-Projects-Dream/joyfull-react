@@ -846,11 +846,15 @@ ADMIN_VERB(load_away_mission, R_FUN, "Load Away Mission", "Load a specific away 
 		z_level_to_lowest_plane_offset[level_to_update.z_value] = plane_offset
 		z_level_to_stack[level_to_update.z_value] = z_stack
 
-	var/old_max = max_plane_offset
-	max_plane_offset = max(max_plane_offset, plane_offset)
-	if(max_plane_offset == old_max)
+	ensure_plane_offset(plane_offset)
+
+/// Grow the render tables before observers are told about a new stack depth.
+/datum/controller/subsystem/mapping/proc/ensure_plane_offset(plane_offset)
+	if(plane_offset <= max_plane_offset)
 		return
 
+	var/old_max = max_plane_offset
+	max_plane_offset = plane_offset
 	generate_offset_lists(old_max + 1, max_plane_offset)
 	SEND_SIGNAL(src, COMSIG_PLANE_OFFSET_INCREASE, old_max, max_plane_offset)
 	// Sanity check

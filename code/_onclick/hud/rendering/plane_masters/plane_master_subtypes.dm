@@ -736,6 +736,8 @@
 	plane = ATOMS_FOV_SHADOWS_PLANE
 	render_target = ATOMS_FOV_SHADOWS_RENDER_TARGET
 	render_relay_planes = list()
+	// Keep raw shadow sprites off the screen even when depth culling drops the filters.
+	critical = PLANE_CRITICAL_DISPLAY
 
 /atom/movable/screen/plane_master/wall_fov/plane0
 	name = "Wall Fov - plane0"

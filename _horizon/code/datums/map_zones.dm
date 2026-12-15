@@ -564,6 +564,9 @@
 	desc = null
 	icon = 'icons/turf/space.dmi'
 	icon_state = "black"
+	// The solid map boundary has no wall atlas or connector mask.
+	special_icon = FALSE
+	smoothing_flags = NONE
 	layer = SPACE_LAYER
 	plane = FLOOR_PLANE
 	rad_insulation = RAD_FULL_INSULATION

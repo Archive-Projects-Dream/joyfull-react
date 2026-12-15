@@ -74,7 +74,7 @@
 		affected_turf.levelupdate()
 
 /// Shared initialization order for live templates and isolated, directly constructed stacks.
-/datum/map_template/proc/initialize_template_atoms(list/turfs, budgeted = FALSE)
+/datum/map_template/proc/initialize_template_atoms(list/turfs, budgeted = FALSE, finish_smoothing = FALSE)
 	var/list/obj/machinery/atmospherics/atmos_machines = list()
 	var/list/obj/structure/cable/cables = list()
 	var/list/atom/movable/movables = list()
@@ -110,7 +110,7 @@
 
 	if(returns_created_atoms)
 		LAZYINITLIST(created_atoms)
-	SSatoms.InitializeAtoms(areas + turfs + movables, returns_created_atoms ? created_atoms : null, budgeted)
+	SSatoms.InitializeAtoms(areas + turfs + movables, returns_created_atoms ? created_atoms : null, budgeted, finish_smoothing)
 	SSlighting.setup_static_lighting_if_needed(turfs, budgeted)
 
 	// NOTE, now that Initialize and LateInitialize run correctly, do we really
