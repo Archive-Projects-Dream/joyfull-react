@@ -1,4 +1,25 @@
+// Technical display face for the orbital HUD. Rajdhani (OFL) is bundled so
+// every client renders the same readouts; Bahnschrift covers Windows if the
+// webfont has not loaded yet.
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('./assets/fonts/Rajdhani-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('./assets/fonts/Rajdhani-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 .theme-Orbital_Map {
+  font-family: 'Rajdhani', 'Bahnschrift', 'Segoe UI', sans-serif;
+
   .Window__contentPadding {
     margin: 0rem;
     height: 100%;

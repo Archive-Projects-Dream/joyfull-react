@@ -1,10 +1,18 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import corvetteModelUrl from '../../../../../../../_horizon/assets/orbital/horizon_corvette.glb';
 import { drawSphereCompass } from './CanvasHUD';
-import { makeStarSprites } from './OrbitalBodySprites';
-import { makeOrbitalPlanet, makePlanetGeometry } from './OrbitalPlanet';
+import {
+  isSharedGeometry,
+  makePlanetVisual,
+  makeSunVisual,
+  type OrbitalBodyVisual,
+  seedFromString,
+} from './OrbitalBodies3D';
 import { loadStationTemplate, makeStationFallback } from './OrbitalStation';
 import type { MapObject } from '../types';
 
@@ -86,7 +94,7 @@ type OrbitalEntry = {
   selectedRing: THREE.Mesh;
   label: THREE.Sprite;
   labelRadius: number;
-  planet?: ReturnType<typeof makeOrbitalPlanet>;
+  body?: OrbitalBodyVisual;
   orbitCenterId?: string;
   contactMarker?: THREE.Sprite;
   flame?: THREE.Mesh;
@@ -94,7 +102,9 @@ type OrbitalEntry = {
   modelLoaded?: boolean;
   orbit?: THREE.Line;
   trail?: THREE.Line;
+  trailBuffer?: Float32Array;
   lastTrailIndex?: number;
+  labelText?: string;
 };
 
 const byondToThree = (x: number, y: number, z: number) =>
@@ -122,22 +132,36 @@ const fallbackColor = (mode: string) => {
   }
 };
 
-const makeLabel = (label: string, tint: string) => {
+const LABEL_FONT = '22px Rajdhani, "Segoe UI", Arial, sans-serif';
+// letterSpacing exists on modern Chromium canvases; the cast keeps older
+// TypeScript lib.dom definitions happy.
+const setCanvasTracking = (context: CanvasRenderingContext2D, tracking: string) => {
+  (context as unknown as { letterSpacing: string }).letterSpacing = tracking;
+};
+
+const makeLabelTexture = (label: string, tint: string) => {
   const canvas = document.createElement('canvas');
   canvas.height = 28;
-  const font = '22px "Segoe UI", Arial, sans-serif';
   const text = label.length > 34 ? label.slice(0, 33) + '…' : label;
   const context = canvas.getContext('2d');
   if (context) {
-    context.font = font;
+    context.font = LABEL_FONT;
+    // Wide tracking reads as "technical readout".
+    setCanvasTracking(context, '1.5px');
     canvas.width = Math.ceil(context.measureText(text).width) + 4;
-    context.font = font;
+    context.font = LABEL_FONT;
+    setCanvasTracking(context, '1.5px');
     context.textBaseline = 'middle';
     context.fillStyle = tint;
     context.fillText(text, 2, canvas.height / 2);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+};
+
+const makeLabel = (label: string, tint: string) => {
+  const texture = makeLabelTexture(label, tint);
   const material = new THREE.SpriteMaterial({
     map: texture,
     transparent: true,
@@ -147,6 +171,16 @@ const makeLabel = (label: string, tint: string) => {
   const sprite = new THREE.Sprite(material);
   sprite.renderOrder = 20;
   return sprite;
+};
+
+// Re-uses the sprite but swaps the texture, so renamed objects get a fresh
+// readout without rebuilding the label mesh.
+const refreshLabelTexture = (sprite: THREE.Sprite, label: string, tint: string) => {
+  const material = sprite.material as THREE.SpriteMaterial;
+  const next = makeLabelTexture(label, tint);
+  material.map?.dispose();
+  material.map = next;
+  material.needsUpdate = true;
 };
 
 const makeContactMarker = () => {
@@ -254,27 +288,35 @@ const loadShuttleTemplate = () => {
   return shuttleTemplatePromise;
 };
 
-const makeObjectModel = (object: MapObject, planetGeometry: THREE.SphereGeometry) => {
+const labelTintFor = (object: MapObject) =>
+  new THREE.Color(object.supercruise_color || fallbackColor(object.render_mode))
+    .lerp(new THREE.Color('#d1cde0'), 0.28)
+    .getStyle();
+
+const makeObjectModel = (object: MapObject) => {
   const color = new THREE.Color(object.supercruise_color || fallbackColor(object.render_mode));
   const group = new THREE.Group();
   let flame: THREE.Mesh | undefined;
   let modelRoot: THREE.Group | undefined;
   let stationRoot: THREE.Group | undefined;
-  let planet: ReturnType<typeof makeOrbitalPlanet> | undefined;
+  let body: OrbitalBodyVisual | undefined;
   let radius = Math.max(object.radius || 5, 2);
 
   const isStar = object.render_mode === 'star' || object.render_mode === 'sun';
   if (isStar) {
     radius = Math.max(radius, 12);
-    const { core, glow } = makeStarSprites(radius, object.star_class);
-    core.userData.orbitalId = object.id;
-    group.add(core, glow);
-    const light = new THREE.PointLight(color, 2.2, 1800, 1.35);
+    body = makeSunVisual(radius, color);
+    group.add(body.group);
+    // Physical light units (three r155+): a point light at ~1000 units needs
+    // an intensity on the order of distance squared to read at all, so the
+    // star carries candela-scale intensity and no cutoff. This makes it the
+    // dominant key light and gives every planet a real day/night terminator.
+    const light = new THREE.PointLight(color, 3.0e6, 0, 2);
     light.position.set(0, 0, 0);
     group.add(light);
   } else if (object.render_mode === 'planet') {
-    planet = makeOrbitalPlanet(object, radius, color, planetGeometry);
-    group.add(planet.mesh);
+    body = makePlanetVisual(radius, color, seedFromString(object.id));
+    group.add(body.group);
   } else if (object.render_mode === 'station') {
     radius = Math.max(radius, object.station_visual_radius || 12);
     stationRoot = new THREE.Group();
@@ -304,7 +346,7 @@ const makeObjectModel = (object: MapObject, planetGeometry: THREE.SphereGeometry
   }
 
   const isStation = object.render_mode === 'station';
-  const ringRadius = radius * (isStation || isStar || planet ? 1.14 : 1.55);
+  const ringRadius = radius * (isStation || isStar || body ? 1.14 : 1.55);
   const ringWidth = isStation ? 0.55 : THREE.MathUtils.clamp(radius * 0.035, 0.35, 0.95);
   const selectedRing = new THREE.Mesh(
     new THREE.TorusGeometry(ringRadius, ringWidth, 8, 64),
@@ -319,7 +361,7 @@ const makeObjectModel = (object: MapObject, planetGeometry: THREE.SphereGeometry
   selectedRing.visible = false;
   group.add(selectedRing);
 
-  const labelTint = color.clone().lerp(new THREE.Color('#d1cde0'), 0.28).getStyle();
+  const labelTint = labelTintFor(object);
   const label = makeLabel(object.name || 'Unknown contact', labelTint);
   group.add(label);
   const contactMarker = object.render_mode === 'shuttle' ? makeContactMarker() : undefined;
@@ -334,7 +376,7 @@ const makeObjectModel = (object: MapObject, planetGeometry: THREE.SphereGeometry
   });
 
   const labelRadius = modelRoot ? SHIP_DISPLAY_LENGTH * group.scale.x / 2 : radius;
-  return { group, selectedRing, label, labelRadius, planet, contactMarker, flame, modelRoot, stationRoot };
+  return { group, selectedRing, label, labelRadius, body, contactMarker, flame, modelRoot, stationRoot };
 };
 
 const makeOrbit = (object: MapObject) => {
@@ -365,10 +407,10 @@ const makeOrbit = (object: MapObject) => {
   return new THREE.Line(geometry, material);
 };
 
-const disposeObject = (object: THREE.Object3D, sharedGeometry?: THREE.BufferGeometry) => {
+const disposeObject = (object: THREE.Object3D) => {
   object.traverse((child) => {
     const mesh = child as THREE.Mesh;
-    if (mesh.geometry && mesh.geometry !== sharedGeometry) {
+    if (mesh.geometry && !isSharedGeometry(mesh.geometry)) {
       mesh.geometry.dispose();
     }
     const material = mesh.material;
@@ -393,6 +435,21 @@ function cloneOrbitalModel(template: THREE.Group, id: string) {
     child.material = Array.isArray(child.material)
       ? child.material.map((material) => material.clone())
       : child.material.clone();
+    // material.clone() shares texture references with the template.
+    // Clone them too, or disposing a window would kill the shared
+    // texture and the next mount would render a black model.
+    for (const material of Array.isArray(child.material)
+      ? child.material
+      : [child.material]) {
+      for (const key of Object.keys(material)) {
+        const value = (material as unknown as Record<string, unknown>)[key];
+        if (value instanceof THREE.Texture) {
+          const texture = value.clone();
+          texture.needsUpdate = true;
+          (material as unknown as Record<string, unknown>)[key] = texture;
+        }
+      }
+    }
     child.userData.orbitalId = id;
   });
   return model;
@@ -458,29 +515,79 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(SPACE_COLOR);
     scene.fog = new THREE.FogExp2(SPACE_COLOR, 0.00013);
-    const planetGeometry = makePlanetGeometry();
 
     const camera = new THREE.PerspectiveCamera(
       48,
       Math.max(host.clientWidth, 1) / Math.max(host.clientHeight, 1),
-      0.1,
+      2,
       50000,
     );
     camera.up.set(0, 1, 0);
 
-    scene.add(new THREE.HemisphereLight(0xdceeff, 0x6e879e, 1.35));
-    const keyLight = new THREE.DirectionalLight(0xe1efff, 1.8);
+    // Bloom is what sells the look: engines, stars and markers bleed light
+    // into the frame. Modest strength keeps the HUD readable.
+    const composer = new EffectComposer(renderer);
+    composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(Math.max(host.clientWidth, 1), Math.max(host.clientHeight, 1)),
+      0.4,
+      0.5,
+      0.78,
+    );
+    composer.addPass(bloomPass);
+
+    // Low ambient: the star's own point light must dominate the planets'
+    // day side or the terminator washes out and every world reads flat. The
+    // fill directionals are kept dim so they do not relight the night side.
+    scene.add(new THREE.HemisphereLight(0xdceeff, 0x6e879e, 0.3));
+    const keyLight = new THREE.DirectionalLight(0xe1efff, 0.35);
     keyLight.position.set(-220, 320, 180);
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0x236b91, 0.55);
+    const rimLight = new THREE.DirectionalLight(0x236b91, 0.3);
     rimLight.position.set(180, 90, -260);
     scene.add(rimLight);
 
-    const grid = new THREE.GridHelper(1600, 32, 0x626282, 0x535370);
-    const gridMaterial = grid.material as THREE.Material;
-    gridMaterial.transparent = true;
-    gridMaterial.opacity = 0.12;
-    gridMaterial.depthWrite = false;
+    // Homeworld-style reference: thin range rings with radial spokes, not a
+    // square grid. Rebuilt around the camera focus when a target is active.
+    const grid = new THREE.Group();
+    {
+      const ringMaterial = new THREE.LineBasicMaterial({
+        color: 0x46627d,
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false,
+      });
+      const spokeMaterial = new THREE.LineBasicMaterial({
+        color: 0x3b526a,
+        transparent: true,
+        opacity: 0.1,
+        depthWrite: false,
+      });
+      for (const ringRadius of [400, 800, 1200, 1600]) {
+        const ringPoints: THREE.Vector3[] = [];
+        for (let i = 0; i <= 96; i++) {
+          const angle = (i / 96) * Math.PI * 2;
+          ringPoints.push(
+            new THREE.Vector3(Math.cos(angle) * ringRadius, 0, Math.sin(angle) * ringRadius),
+          );
+        }
+        grid.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(ringPoints),
+          ringMaterial,
+        ));
+      }
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        grid.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(0, 0, 0),
+            new THREE.Vector3(Math.cos(angle) * 1600, 0, Math.sin(angle) * 1600),
+          ]),
+          spokeMaterial,
+        ));
+      }
+    }
     grid.visible = false;
     scene.add(grid);
 
@@ -520,7 +627,53 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     stars.renderOrder = -1;
     scene.add(stars);
 
+    // A sparse layer of bright stars gives the skybox depth; the dense layer
+    // above stays dim on purpose.
+    const brightStarCount = 24;
+    const brightStarPositions = new Float32Array(brightStarCount * 3);
+    const brightStarColors = new Float32Array(brightStarCount * 3);
+    for (let i = 0; i < brightStarCount; i++) {
+      const radius = 9000;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      brightStarPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      brightStarPositions[i * 3 + 1] = radius * Math.cos(phi);
+      brightStarPositions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+      const tint = new THREE.Color(i % 5 === 0 ? '#ffe6c8' : '#ffffff');
+      brightStarColors[i * 3] = tint.r;
+      brightStarColors[i * 3 + 1] = tint.g;
+      brightStarColors[i * 3 + 2] = tint.b;
+    }
+    const brightStarsGeometry = new THREE.BufferGeometry();
+    brightStarsGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(brightStarPositions, 3),
+    );
+    brightStarsGeometry.setAttribute(
+      'color',
+      new THREE.BufferAttribute(brightStarColors, 3),
+    );
+    const brightStars = new THREE.Points(
+      brightStarsGeometry,
+      new THREE.PointsMaterial({
+        size: 2.8,
+        sizeAttenuation: false,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        fog: false,
+        toneMapped: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    brightStars.renderOrder = -1;
+    scene.add(brightStars);
+
     const entries = new Map<string, OrbitalEntry>();
+    // Rebuilt when the contact set changes, so pointer picking does not
+    // allocate a fresh array on every mouse move.
+    let pickTargets: THREE.Object3D[] = [];
     let loadedShuttleTemplate: THREE.Group | null = null;
     let sceneDisposed = false;
 
@@ -584,8 +737,6 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     const targetFocus = new THREE.Vector3();
     const cameraSpace = new THREE.Vector3();
     const screenPosition = new THREE.Vector3();
-    const fallbackLightDirection = new THREE.Vector3(-0.5, 0.8, 0.5);
-    let primaryStar: OrbitalEntry | undefined;
     const yawAxis = new THREE.Vector3(0, 1, 0);
     const pitchAxis = new THREE.Vector3(0, 0, 1);
     const pitchRotation = new THREE.Quaternion();
@@ -663,7 +814,15 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     let animationFrame = 0;
     let lastFrameTime = performance.now();
     let lastUpdateIndex = -1;
+    // Wall clock for body animation (sun boil, planet spin). Absolute, so the
+    // rotation survives delta clamping on laggy frames.
+    let bodyClock = 0;
     let lastSceneData: ThreeOrbitalSceneProps | undefined;
+    let panelBoundsCache: {
+      left: ReturnType<typeof panelBounds>;
+      right: ReturnType<typeof panelBounds>;
+    } | null = null;
+    let panelBoundsTime = 0;
     let previousPointer: {
       button: number;
       x: number;
@@ -686,8 +845,7 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     const pickObject = (event: PointerEvent | MouseEvent) => {
       getPointerNdc(event);
       raycaster.setFromCamera(pointer, camera);
-      const candidates = Array.from(entries.values()).map((entry) => entry.group);
-      const intersections = raycaster.intersectObjects(candidates, true);
+      const intersections = raycaster.intersectObjects(pickTargets, true);
       for (const hit of intersections) {
         const id = hit.object.userData.orbitalId;
         if (!id) continue;
@@ -714,34 +872,57 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     const pointOnPlane = (event: PointerEvent | MouseEvent, byondZ: number) =>
       pointOnPlaneAt(event.clientX, event.clientY, byondZ);
 
+    // The DM caps position_history at 150 flat entries (50 points); the
+    // buffer is sized once and refilled in place, because the old
+    // dispose-and-recreate-per-tick path churned geometry 5x a second.
+    const MAX_TRAIL_POINTS = 64;
+
     const updateTrail = (entry: OrbitalEntry, positions?: number[]) => {
-      if (!positions || positions.length < 6) {
+      const pointCount = positions ? Math.floor(positions.length / 3) : 0;
+      if (pointCount < 2) {
         if (entry.trail) {
-          scene.remove(entry.trail);
-          disposeObject(entry.trail);
-          entry.trail = undefined;
+          entry.trail.visible = false;
         }
         return;
       }
-      const points: THREE.Vector3[] = [];
-      for (let i = 0; i + 2 < positions.length; i += 3) {
-        points.push(byondToThree(positions[i], positions[i + 1], positions[i + 2]));
+      if (!entry.trail) {
+        const buffer = new Float32Array(MAX_TRAIL_POINTS * 3);
+        const geometry = new THREE.BufferGeometry();
+        const attribute = new THREE.BufferAttribute(buffer, 3);
+        attribute.setUsage(THREE.DynamicDrawUsage);
+        geometry.setAttribute('position', attribute);
+        geometry.setDrawRange(0, 0);
+        const line = new THREE.Line(
+          geometry,
+          new THREE.LineBasicMaterial({
+            color: 0x9be8d7,
+            transparent: true,
+            opacity: 0.48,
+            depthWrite: false,
+          }),
+        );
+        // The line is rewritten every frame; a stale bounding sphere would
+        // cull it.
+        line.frustumCulled = false;
+        entry.trail = line;
+        entry.trailBuffer = buffer;
+        scene.add(line);
       }
-      const geometry = new THREE.BufferGeometry().setFromPoints(points);
-      if (entry.trail) {
-        scene.remove(entry.trail);
-        disposeObject(entry.trail);
+      const buffer = entry.trailBuffer as Float32Array;
+      const count = Math.min(pointCount, MAX_TRAIL_POINTS);
+      // Keep the newest points when the server sends more than we can draw.
+      const firstIndex = pointCount - count;
+      for (let i = 0; i < count; i++) {
+        const source = (firstIndex + i) * 3;
+        const point = byondToThree(positions![source], positions![source + 1], positions![source + 2]);
+        buffer[i * 3] = point.x;
+        buffer[i * 3 + 1] = point.y;
+        buffer[i * 3 + 2] = point.z;
       }
-      entry.trail = new THREE.Line(
-        geometry,
-        new THREE.LineBasicMaterial({
-          color: 0x9be8d7,
-          transparent: true,
-          opacity: 0.48,
-          depthWrite: false,
-        }),
-      );
-      scene.add(entry.trail);
+      const geometry = entry.trail.geometry;
+      (geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+      geometry.setDrawRange(0, count);
+      entry.trail.visible = true;
     };
 
     const reconcileObjects = (data: ThreeOrbitalSceneProps) => {
@@ -758,11 +939,11 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
             scene.remove(entry.group);
             if (entry.orbit) scene.remove(entry.orbit);
             if (entry.trail) scene.remove(entry.trail);
-            disposeObject(entry.group, planetGeometry);
+            disposeObject(entry.group);
             if (entry.orbit) disposeObject(entry.orbit);
             if (entry.trail) disposeObject(entry.trail);
           }
-          const model = makeObjectModel(object, planetGeometry);
+          const model = makeObjectModel(object);
           entry = {
             id: object.id,
             type: object.render_mode,
@@ -771,11 +952,12 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
             selectedRing: model.selectedRing,
             label: model.label,
             labelRadius: model.labelRadius,
-            planet: model.planet,
+            body: model.body,
             contactMarker: model.contactMarker,
             flame: model.flame,
             modelRoot: model.modelRoot,
             modelLoaded: false,
+            labelText: object.name || 'Unknown contact',
           };
           entry.group.position.copy(entry.targetPosition);
           const orbit = makeOrbit(object);
@@ -806,6 +988,11 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         entry.targetPosition.copy(
           byondToThree(object.position_x, object.position_y, object.position_z),
         );
+        const labelText = object.name || 'Unknown contact';
+        if (entry.labelText !== labelText) {
+          refreshLabelTexture(entry.label, labelText, labelTintFor(object));
+          entry.labelText = labelText;
+        }
         if (entry.type === 'shuttle') {
           entry.group.quaternion
             .setFromAxisAngle(yawAxis, THREE.MathUtils.degToRad(object.heading || 0))
@@ -840,12 +1027,12 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         scene.remove(entry.group);
         if (entry.orbit) scene.remove(entry.orbit);
         if (entry.trail) scene.remove(entry.trail);
-        disposeObject(entry.group, planetGeometry);
+        disposeObject(entry.group);
         if (entry.orbit) disposeObject(entry.orbit);
         if (entry.trail) disposeObject(entry.trail);
         entries.delete(id);
       }
-      primaryStar = Array.from(entries.values()).find(({ type }) => type === 'star' || type === 'sun');
+      pickTargets = Array.from(entries.values()).map((entry) => entry.group);
 
       const path = data.ourObject?.predicted_path;
       if (data.update_index !== lastUpdateIndex) {
@@ -885,6 +1072,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         targetMarker.visible = false;
       }
       grid.visible = targetMarker.visible;
+      if (grid.visible) {
+        grid.position.copy(targetMarker.position);
+      }
     };
 
     const animate = (now: number) => {
@@ -904,9 +1094,11 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       }
       const movementBlend = 1 - Math.exp(-elapsed * 8);
       currentFocus.lerp(targetFocus, movementBlend);
+      bodyClock += elapsed;
 
       for (const entry of entries.values()) {
         entry.group.position.lerp(entry.targetPosition, movementBlend);
+        entry.body?.update(bodyClock);
       }
 
       const shipEntry = data.ourObject ? entries.get(data.ourObject.id) : undefined;
@@ -951,11 +1143,21 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       camera.lookAt(currentFocus);
       camera.updateMatrixWorld();
       stars.position.copy(camera.position);
+      brightStars.position.copy(camera.position);
 
       const width = host.clientWidth;
       const height = host.clientHeight;
-      const leftPanel = panelBounds(data.leftPanelRef?.current);
-      const rightPanel = panelBounds(data.rightPanelRef?.current);
+      // Reading offsetLeft/offsetTop forces a synchronous layout; doing it
+      // every frame for both HUD panels caused layout thrashing, so the
+      // bounds are refreshed at 4 Hz instead.
+      if (!panelBoundsCache || now - panelBoundsTime > 250) {
+        panelBoundsTime = now;
+        panelBoundsCache = {
+          left: panelBounds(data.leftPanelRef?.current),
+          right: panelBounds(data.rightPanelRef?.current),
+        };
+      }
+      const { left: leftPanel, right: rightPanel } = panelBoundsCache;
       const projectionScale = Math.max(height * camera.projectionMatrix.elements[5] / 2, 1);
       const labels: {
         sprite: THREE.Sprite;
@@ -985,18 +1187,6 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         }
         entry.selectedRing.visible = highlighted && visibleDepth && !contactMarker?.visible;
         (entry.selectedRing.material as THREE.MeshBasicMaterial).color.set(selected ? '#ffc66d' : '#71e5ff');
-
-        // The atmosphere can fill the view even with the planet centre behind the eye.
-        if (entry.planet) {
-          const center = (entry.orbitCenterId && entries.get(entry.orbitCenterId)) || primaryStar;
-          const { lightDirection } = entry.planet;
-          if (center && !center.group.position.equals(entry.group.position)) {
-            lightDirection.subVectors(center.group.position, entry.group.position);
-          } else {
-            lightDirection.copy(fallbackLightDirection);
-          }
-          lightDirection.transformDirection(camera.matrixWorldInverse);
-        }
 
         const { label } = entry;
         label.visible = false;
@@ -1044,7 +1234,7 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         targetMarker.scale.setScalar(pulse);
       }
 
-      renderer.render(scene, camera);
+      composer.render();
       animationFrame = window.requestAnimationFrame(animate);
     };
 
@@ -1059,6 +1249,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       camera.aspect = host.clientWidth / host.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(host.clientWidth, host.clientHeight);
+      composer.setSize(host.clientWidth, host.clientHeight);
+      // Panel layout may shift with the window; drop the cached bounds.
+      panelBoundsCache = null;
     };
     resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(host);
@@ -1202,9 +1395,13 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       renderer.domElement.removeEventListener('dblclick', handleDoubleClick);
       renderer.domElement.removeEventListener('wheel', handleWheel);
       renderer.domElement.removeEventListener('contextmenu', handleContextMenu);
-      disposeObject(scene, planetGeometry);
-      planetGeometry.dispose();
+      disposeObject(scene);
+      // Release the GL context too: dispose() alone leaves it to the GC, and
+      // reopening the console repeatedly can exhaust the browser's context
+      // limit (~16), killing WebGL for the whole client.
+      composer.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     };
   }, []);
