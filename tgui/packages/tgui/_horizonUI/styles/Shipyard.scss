@@ -1,0 +1,477 @@
+// The shipyard terminal (ported from Voidcrew's LobbyTerminal TERM_CSS + MOTION_CSS,
+// on the VCR OSD Mono face /tg/ ships).
+@font-face {
+  font-family: 'VCR';
+  src: url('./assets/fonts/VCR_OSD_Mono.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.shipyard-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.shipyard-root .lt-tui {
+  inset: 0;
+}
+
+// ---------------------------------------------------------------------------
+// The glass (TERM_CSS)
+// ---------------------------------------------------------------------------
+
+.lt-crt {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #1a0a30, #05010b 85%);
+}
+.lt-nebula {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 40% 45% at 92% 94%,
+      rgba(255, 80, 210, 0.06),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 45% at 30% 20%,
+      rgba(90, 60, 255, 0.16),
+      transparent 70%
+    );
+}
+.lt-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lt-stars i {
+  position: absolute;
+  background: #a88fe0;
+}
+.lt-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.18) 0 1px,
+    transparent 1px 3px
+  );
+}
+.lt-vign {
+  position: absolute;
+  inset: 0;
+  z-index: 23;
+  pointer-events: none;
+  box-shadow: inset 0 0 calc(var(--s) * 26px) #000;
+}
+.lt-tui {
+  --lt-fg: #dfc4ff;
+  --lt-ph: var(--lt-fg);
+  --lt-dim: #8f6fc8;
+  --lt-faint: #4d3a73;
+  --lt-wht: #ffffff;
+  --lt-acc: #ff66d6;
+  --lt-amb: #ffc41f;
+  --lt-red: #ff5f6f;
+  --lt-bar: #7b2fbf;
+  --lt-ink: #1a0420;
+  --lt-bg: #0f0620;
+  --lt-edge: rgba(223, 196, 255, 0.34);
+  --lt-edge-dead: #2c2142;
+  --lt-panel: rgba(30, 12, 58, 0.72);
+  --lt-panel-alt: rgba(44, 20, 82, 0.6);
+  --lt-panel-foc: rgba(70, 34, 120, 0.85);
+  --lt-key: rgba(223, 196, 255, 0.07);
+  --lt-cap: rgba(223, 196, 255, 0.16);
+  --lt-field: rgba(223, 196, 255, 0.1);
+  --lt-menu: rgba(8, 3, 16, 0.62);
+  --lt-box: rgba(8, 3, 16, 0.4);
+  --lt-glow-foc: 0 0 calc(var(--s) * 6px) rgba(190, 140, 255, 0.35);
+  position: absolute;
+  z-index: 5;
+  font-family: 'VCR', 'Consolas', monospace;
+  color: var(--lt-fg);
+  white-space: pre;
+  text-shadow: 0 0 4px rgba(190, 140, 255, 0.75);
+  user-select: none;
+}
+.lt-tui span {
+  position: absolute;
+  z-index: 2;
+}
+.lt-tui span.lt-in {
+  position: static;
+}
+.lt-tui .lt-region {
+  position: absolute;
+}
+.lt-tui .dim {
+  color: var(--lt-dim);
+  text-shadow: 0 0 3px rgba(143, 111, 200, 0.5);
+}
+.lt-tui .faint {
+  color: var(--lt-faint);
+  text-shadow: none;
+}
+.lt-tui .wht {
+  color: var(--lt-wht);
+  text-shadow: 0 0 5px #a070ff;
+}
+.lt-tui .acc {
+  color: var(--lt-acc);
+  text-shadow: 0 0 8px rgba(255, 102, 214, 0.7);
+}
+.lt-tui .amb {
+  color: var(--lt-amb);
+  text-shadow: 0 0 4px rgba(255, 196, 31, 0.55);
+}
+.lt-tui .red {
+  color: var(--lt-red);
+  text-shadow: none;
+}
+.lt-tui .inv {
+  background: var(--lt-fg);
+  color: var(--lt-ink);
+  text-shadow: none;
+}
+.lt-tui .invx {
+  background: var(--lt-acc);
+  color: var(--lt-ink);
+  text-shadow: none;
+}
+.lt-tui .inva {
+  background: var(--lt-amb);
+  color: var(--lt-ink);
+  text-shadow: none;
+}
+.lt-tui .ink {
+  color: var(--lt-ink);
+  text-shadow: none;
+}
+.lt-tui .nog {
+  text-shadow: none;
+}
+.lt-tui .lt-big {
+  white-space: pre;
+}
+.lt-tui .lt-band,
+.lt-tui .lt-slab,
+.lt-tui .lt-boxs,
+.lt-tui .lt-rule,
+.lt-tui .lt-box {
+  position: absolute;
+  box-sizing: border-box;
+  z-index: 1;
+}
+.lt-tui .lt-band-bar {
+  background: var(--lt-bar);
+}
+.lt-tui .lt-band-accent {
+  background: var(--lt-acc);
+}
+.lt-tui .lt-band-fg {
+  background: var(--lt-fg);
+}
+.lt-tui .lt-band-panel {
+  background: var(--lt-panel);
+}
+.lt-tui .lt-band-field {
+  background: var(--lt-field);
+}
+.lt-tui .lt-band-field.is-dead {
+  background: rgba(223, 196, 255, 0.05);
+}
+.lt-tui .lt-band-warn {
+  background: rgba(255, 196, 31, 0.1);
+  border-left-style: solid;
+  border-color: var(--lt-amb);
+}
+.lt-tui .lt-band-bad {
+  background: var(--lt-red);
+}
+.lt-tui .lt-band-bg {
+  background: var(--lt-bg);
+}
+.lt-tui .lt-slab {
+  border-style: solid;
+  border-color: var(--lt-edge);
+  background: var(--lt-panel);
+}
+.lt-tui .lt-slab-row.is-alt {
+  background: var(--lt-panel-alt);
+}
+.lt-tui .lt-slab.is-foc {
+  border-color: var(--lt-fg);
+  background: var(--lt-panel-foc);
+  box-shadow: var(--lt-glow-foc);
+}
+.lt-tui .lt-slab.is-dead {
+  border-color: var(--lt-edge-dead);
+  background: rgba(30, 12, 58, 0.36);
+}
+.lt-tui .lt-slab.is-dead.is-foc {
+  border-color: var(--lt-fg);
+  box-shadow: var(--lt-glow-foc);
+}
+.lt-tui .lt-slab.is-on {
+  border-left-color: var(--lt-acc);
+}
+.lt-tui .lt-slab.is-on.is-foc {
+  border-left-color: var(--lt-acc);
+}
+.lt-tui .lt-hit {
+  position: absolute;
+  z-index: 4;
+  cursor: pointer;
+}
+.lt-tui .lt-k {
+  position: absolute;
+  box-sizing: border-box;
+  z-index: 5;
+  cursor: pointer;
+  border-style: solid;
+  border-color: var(--lt-edge);
+}
+.lt-tui .lt-k span {
+  z-index: auto;
+}
+.lt-tui .lt-k-box {
+  background: var(--lt-key);
+}
+.lt-tui .lt-k-big {
+  background: var(--lt-key);
+  border-color: var(--lt-fg);
+  color: var(--lt-wht);
+  text-shadow: 0 0 5px #a070ff;
+}
+.lt-tui .lt-k-plain {
+  color: var(--lt-dim);
+  text-shadow: 0 0 3px rgba(143, 111, 200, 0.5);
+}
+.lt-tui .lt-k-cap {
+  background: var(--lt-cap);
+  color: var(--lt-wht);
+  text-shadow: 0 0 5px #a070ff;
+}
+.lt-tui .lt-k.is-lit {
+  background: var(--lt-dim);
+  border-color: var(--lt-dim);
+  color: var(--lt-ink);
+  text-shadow: none;
+}
+.lt-tui .lt-k.is-foc {
+  background: var(--lt-fg);
+  border-color: var(--lt-fg);
+  color: var(--lt-ink);
+  text-shadow: none;
+}
+.lt-tui .lt-k.is-foc {
+  box-shadow: var(--lt-glow-foc);
+}
+.lt-tui .lt-k.is-on {
+  background: var(--lt-acc);
+  border-color: var(--lt-acc);
+  color: var(--lt-ink);
+  text-shadow: none;
+}
+.lt-tui .lt-k.is-on.is-foc {
+  border-color: var(--lt-fg);
+}
+.lt-tui
+  .lt-k.is-foc
+  span,
+  .lt-tui
+  .lt-k.is-lit
+  span,
+  .lt-tui
+  .lt-k.is-on
+  span {
+  color: inherit;
+  text-shadow: none;
+}
+.lt-tui .lt-k.is-dead {
+  color: var(--lt-faint);
+  border-color: var(--lt-edge-dead);
+  text-shadow: none;
+  cursor: default;
+}
+.lt-tui .lt-boxs {
+  border-style: solid;
+  border-color: var(--lt-edge);
+}
+.lt-tui .lt-boxs.is-bright {
+  border-color: var(--lt-fg);
+}
+.lt-tui .lt-boxs-box {
+  background: var(--lt-box);
+}
+.lt-tui .lt-boxs-menu {
+  background: var(--lt-menu);
+}
+.lt-tui .lt-boxs-bg {
+  background: var(--lt-bg);
+}
+.lt-tui .lt-rule {
+  background: var(--lt-edge);
+}
+.lt-tui .lt-pager {
+  cursor: pointer;
+  z-index: 5;
+}
+.lt-tui .lt-box {
+  border-style: solid;
+  border-color: var(--lt-edge);
+}
+.lt-tui .lt-box.dimb {
+  border-color: var(--lt-edge-dead);
+}
+.lt-vscreen {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #07030d;
+  border: 1px solid #3a2466;
+  outline: 3px solid #0c0616;
+  outline-offset: 0;
+  box-shadow:
+    0 0 0 4px #3a2466,
+    inset 0 0 18px rgba(0, 0, 0, 0.9),
+    inset 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+.lt-vscan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.1) 0 1px,
+      transparent 1px 3px
+    ),
+    radial-gradient(
+      ellipse at 30% 15%,
+      rgba(223, 196, 255, 0.04),
+      transparent 45%
+    );
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.75);
+}
+.lt-tui .lt-vmark {
+  z-index: 3;
+}
+
+// ---------------------------------------------------------------------------
+// Motion (MOTION_CSS, trimmed to the wipe, the flash and the pulse)
+// ---------------------------------------------------------------------------
+
+.lt-wipe {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 6;
+}
+.lt-wipe-c {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--lt-bg, #0f0620);
+  border: 0 solid var(--lt-fg, #dfc4ff);
+  animation-fill-mode: forwards;
+}
+.lt-wipe-c.is-down {
+  border-top-width: var(--lw, 2px);
+  animation-name: lt-wipe-down;
+  box-shadow: 0 calc(var(--lw, 2px) * -1) calc(var(--lw, 2px) * 3)
+    rgba(190, 140, 255, 0.55);
+}
+.lt-wipe-c.is-up {
+  border-bottom-width: var(--lw, 2px);
+  animation-name: lt-wipe-up;
+  box-shadow: 0 var(--lw, 2px) calc(var(--lw, 2px) * 3)
+    rgba(190, 140, 255, 0.55);
+}
+.lt-wipe-c.is-screen {
+  animation-duration: 160ms;
+  animation-timing-function: steps(8, end);
+}
+.lt-wipe-c.is-page {
+  animation-duration: 100ms;
+  animation-timing-function: steps(5, end);
+}
+.lt-wipe-c.is-draw {
+  border-top-width: 0;
+  border-left-width: var(--lw, 2px);
+  box-shadow: none;
+  animation: lt-wipe-right 120ms steps(6, end) forwards;
+}
+@keyframes lt-wipe-down {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes lt-wipe-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes lt-wipe-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.lt-flashbar {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  background: #fff;
+  animation: lt-flashbar 200ms steps(2, end) forwards;
+}
+@keyframes lt-flashbar {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.lt-tui [data-pulse='w'] {
+  animation: lt-pulse-w 200ms steps(1, end);
+}
+@keyframes lt-pulse-w {
+  from,
+  to {
+    color: #fff;
+    text-shadow: 0 0 6px #fff;
+  }
+}
+.lt-tui [data-pulse='inva'] {
+  animation: lt-pulse-inva 240ms steps(1, end);
+}
+@keyframes lt-pulse-inva {
+  from,
+  to {
+    background: var(--lt-amb);
+    color: var(--lt-ink);
+    text-shadow: none;
+  }
+}

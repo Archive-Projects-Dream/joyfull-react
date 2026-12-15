@@ -41,6 +41,7 @@
 	port_id = "ship"
 	suffix = "box"
 	who_can_purchase = null
+	short_name = "BOX"
 	description = "A small flying hospital. Three cryopods, a fully stocked medbay and \
 		enough bunks for a relief crew."
 	job_slots = list(
@@ -123,6 +124,7 @@
 	port_id = "ship"
 	suffix = "kilo"
 	who_can_purchase = null
+	short_name = "KILO"
 	description = "A frontier mining barge built around an east-side cargo hold and an \
 		external dock prep strip. Helm, engine column, SMES bay and cryopods are all \
 		permanent, so the bare hull flies as bought."
@@ -195,6 +197,7 @@
 	port_id = "ship"
 	suffix = "meta"
 	who_can_purchase = null
+	short_name = "META"
 	description = "A full-sized freighter with a kitchen, dormitories and a proper \
 		medical corner. Room for a large crew and their cargo."
 	job_slots = list(
@@ -262,6 +265,7 @@
 	port_id = "ship"
 	suffix = "honk"
 	who_can_purchase = null
+	short_name = "HONK"
 	description = "A banana-yellow pleasure cruiser. Contains a bridge, a bar, a \
 		medbay and one (1) funnier-than-average supermatter engine."
 	job_slots = list(
@@ -306,6 +310,7 @@
 	port_id = "ship"
 	suffix = "pubby"
 	who_can_purchase = null
+	short_name = "PUBBY"
 	description = "A compact multi-role hull with a wide cargo bay and a roomy \
 		bridge. A dependable first ship for a small crew."
 	job_slots = list(
@@ -378,6 +383,7 @@
 	port_id = "ship"
 	suffix = "dwayne"
 	who_can_purchase = null
+	short_name = "DWAYNE"
 	description = "A rock-solid long range transporter. The cargo hold, the medbay and \
 		the crew commons are all sized for the long haul."
 	job_slots = list(
