@@ -1,4 +1,5 @@
 @use 'sass:meta';
+@use 'sector_map';
 
 @include meta.load-css('~tgui/styles/reset');
 @include meta.load-css('~tgui-core/styles/base.scss');

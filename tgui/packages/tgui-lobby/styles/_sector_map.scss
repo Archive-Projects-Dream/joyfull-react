@@ -1,0 +1,168 @@
+// Sector Deployment — lobby orbital view.
+// The scene mounts into .sectorMap__canvas and needs the same host rules the
+// flight console scene relies on; the compass is irrelevant in the lobby.
+
+.sectorMap {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  background: #04040d;
+}
+
+.sectorMap__canvas {
+  position: relative;
+  flex-grow: 1;
+  overflow: hidden;
+}
+
+.sectorMap__canvas .orbital-three-host {
+  position: absolute;
+  inset: 0;
+}
+
+.sectorMap__canvas .orbital-three-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  touch-action: none;
+}
+
+.sectorMap__canvas .orbital-three-compass {
+  display: none;
+}
+
+.sectorMap__header {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.sectorMap__header .Button {
+  pointer-events: auto;
+}
+
+.sectorMap__system {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: #cfe5ff;
+  background: rgba(8, 12, 26, 0.72);
+  border: 1px solid rgba(120, 185, 232, 0.28);
+  border-radius: 4px;
+}
+
+.sectorMap__hint {
+  position: absolute;
+  z-index: 5;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 14px;
+  font-size: 11px;
+  color: rgba(207, 229, 255, 0.75);
+  background: rgba(8, 12, 26, 0.6);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.sectorMap__side {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 10px;
+  background: rgba(8, 12, 26, 0.92);
+  border-left: 1px solid rgba(120, 185, 232, 0.25);
+}
+
+.sectorMap__side-title {
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #cfe5ff;
+  padding: 4px 2px;
+}
+
+.sectorMap__stations {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.sectorMap__station {
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 3px solid rgba(120, 185, 232, 0.55);
+  border-radius: 4px;
+}
+
+.sectorMap__station--picked {
+  border-left-color: #ffc66d;
+}
+
+.sectorMap__station--chosen {
+  border-color: rgba(96, 220, 130, 0.6);
+}
+
+.sectorMap__station-name {
+  font-size: 14px;
+  color: #eaf3ff;
+}
+
+.sectorMap__station-faction {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 16px;
+  vertical-align: middle;
+  color: #ffd9a8;
+  background: rgba(255, 200, 100, 0.12);
+  border: 1px solid rgba(255, 200, 100, 0.3);
+  border-radius: 3px;
+}
+
+.sectorMap__station-tags {
+  margin: 4px 0 6px;
+}
+
+.sectorMap__tag {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9fb6cc;
+}
+
+.sectorMap__tag--spawn {
+  color: #8ce8a4;
+}
+
+.sectorMap__inspect {
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+}
+
+.sectorMap__chosen {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  font-size: 12px;
+  color: #8ce8a4;
+  background: rgba(60, 200, 100, 0.08);
+  border: 1px solid rgba(96, 220, 130, 0.35);
+  border-radius: 4px;
+}

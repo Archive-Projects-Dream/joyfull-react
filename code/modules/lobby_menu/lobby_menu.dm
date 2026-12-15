@@ -204,6 +204,10 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 		to_chat(client, span_notice("An admin has made the lobby background transparent. You can now see the map behind the lobby menu. You can disable this in your game preferences."))
 
 /datum/lobby_menu/process(seconds_per_tick)
+	// [HORIZON-ADD] Sector Deployment: live orbital feed for the open sector view.
+	if(orbital_subscribed)
+		send_update(get_lobby_map_data())
+	// [/HORIZON-ADD]
 	send_update(list(
 		"countdown" = get_countdown_text(),
 		"playerCount" = length(GLOB.clients),
@@ -324,6 +328,7 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 		"canPoll" = !is_guest_key(client?.key) && SSdbcore.Connect(),
 		"transparent" = is_lobby_transparent(),
 		"characterName" = get_character_name(),
+		"spawnPointId" = get_selected_spawn_point(),
 		"preferenceIssues" = get_preference_issues(),
 		"backgroundUrl" = get_lobby_background_url(),
 		"videoUrl" = get_lobby_video_url(),
@@ -445,6 +450,17 @@ ADMIN_VERB(toggle_lobby_transparency, R_ADMIN, "Toggle Lobby Transparency", "Tog
 				GLOB.latejoin_menu.fallback_ui(player)
 			else
 				GLOB.latejoin_menu.ui_interact(player)
+		// [HORIZON-ADD] Sector Deployment: orbital feed and spawn selection.
+		if("map_subscribe")
+			orbital_subscribed = !!payload["on"]
+			if(orbital_subscribed)
+				send_update(get_lobby_map_data())
+		if("select_spawn")
+			var/datum/orbital_object/station/station = valid_spawn_point(payload["id"])
+			if(station)
+				player.spawn_point_id = station.unique_id
+				send_update(list("spawnPointId" = player.spawn_point_id))
+		// [/HORIZON-ADD]
 		if("observe")
 			player.make_me_an_observer()
 		if("character_setup")

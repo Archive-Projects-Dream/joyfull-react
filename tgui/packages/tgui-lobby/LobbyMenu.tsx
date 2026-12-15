@@ -18,6 +18,8 @@ import {
   setSoundsEnabled,
 } from './audio';
 import { updateScaling } from './scaling';
+import { LobbySectorMap } from './LobbySectorMap';
+import type { MapObject } from 'tgui/_horizonUI/interfaces/SupercruiseMap/types';
 
 export type ServerState = {
   gamePhase: 'startup' | 'pregame' | 'setting_up' | 'playing' | 'postgame';
@@ -44,6 +46,11 @@ export type ServerState = {
   videoUrl: string | null;
   previewUrls: Record<string, string> | null;
   returning?: boolean;
+  // Sector Deployment: sanitized orbital feed for the lobby sector view.
+  mapObjects?: MapObject[];
+  systemName?: string;
+  mapSequence?: number;
+  spawnPointId?: string | null;
 };
 
 type LobbyTheme = 'orange' | 'green' | 'blue' | 'red';
@@ -96,6 +103,7 @@ export function LobbyMenu() {
   const [returnBoot, setReturnBoot] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [userSwapped, setUserSwapped] = useState(false);
+  const [sectorOpen, setSectorOpen] = useState(false);
 
   useLayoutEffect(() => {
     updateScaling();
@@ -406,6 +414,17 @@ export function LobbyMenu() {
               </LobbyButton>
 
               <LobbyButton
+                delay={typingDelay(3.5)}
+                icon="sun"
+                onClick={() => {
+                  playSelectSound();
+                  setSectorOpen(true);
+                }}
+              >
+                Sector Map
+              </LobbyButton>
+
+              <LobbyButton
                 delay={typingDelay(4)}
                 icon="list-ul"
                 onClick={() => sendAction('changelog')}
@@ -498,6 +517,16 @@ export function LobbyMenu() {
             <div className="brandWatermark__sub">Beyond the station</div>
           </div>
         </div>
+      )}
+
+      {sectorOpen && (
+        <LobbySectorMap
+          mapObjects={ss.mapObjects}
+          mapSequence={ss.mapSequence}
+          systemName={ss.systemName}
+          selectedSpawnId={ss.spawnPointId}
+          onClose={() => setSectorOpen(false)}
+        />
       )}
 
       <LobbySettings

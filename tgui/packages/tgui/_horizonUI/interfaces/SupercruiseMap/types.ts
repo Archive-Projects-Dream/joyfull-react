@@ -34,6 +34,9 @@ export interface MapObject {
   docking_range?: number;
   docking_available?: boolean;
   station_model?: StationModel;
+  // Sector Deployment: lobby-only station markers.
+  spawn_point?: boolean;
+  faction?: string;
   station_visual_radius?: number;
   is_docked?: boolean;
   occupied?: boolean;

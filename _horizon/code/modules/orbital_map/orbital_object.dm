@@ -24,6 +24,9 @@
 	var/render_mode = RENDER_MODE_DEFAULT
 	/// Color for rendering
 	var/supercruise_color = "#c17a23"
+
+	/// Hidden objects never reach client-side maps such as the lobby.
+	var/hidden = FALSE
 	/// The star system this object belongs to
 	var/datum/overmap_star_system/star_system = null
 

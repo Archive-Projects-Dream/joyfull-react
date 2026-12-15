@@ -272,7 +272,9 @@
 	SSblackbox.record_feedback("tally", "latejoin_time", 1, latejoin_period)
 	mind.late_joiner = TRUE
 	// [HORIZON-EDIT] Cryogenic arrivals
-	var/atom/destination = ship_pod || mind.assigned_role.get_latejoin_spawn_point()
+	// [HORIZON-EDIT] Sector Deployment: honor the lobby spawn selection.
+	var/atom/destination = ship_pod || spawn_arrival_for(rank) || mind.assigned_role.get_latejoin_spawn_point()
+	// [/HORIZON-EDIT]
 	// [/HORIZON-EDIT]
 	if(!destination)
 		CRASH("Failed to find a latejoin spawn point.")

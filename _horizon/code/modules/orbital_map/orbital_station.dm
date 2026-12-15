@@ -18,6 +18,11 @@
 	/// Berths reserved while a physical shuttle move is in progress.
 	var/list/datum/orbital_object/shuttle/berth_reservations = list()
 
+	/// Faction affiliation shown on the lobby sector map when set.
+	var/faction
+	/// Spawn point stations are offered as deployment targets in the lobby.
+	var/spawn_point = FALSE
+
 /datum/orbital_object/station/New(x_pos = 0, y_pos = 0, z_pos = 0, name_override, datum/overmap_star_system/spawn_system = null, model_override = null)
 	. = ..(x_pos, y_pos, z_pos, spawn_system)
 	if(name_override)
@@ -44,6 +49,14 @@
 		if("radar")
 			return max(radius, 30)
 	return max(radius, 31)
+
+/// Sanitized station data for the lobby sector view.
+/datum/orbital_object/station/proc/get_lobby_map_data()
+	var/list/data = get_map_data(null)
+	data["spawn_point"] = spawn_point
+	if(faction)
+		data["faction"] = faction
+	return data
 
 /// The approach reaches past the visual hull instead of using the station's center.
 /datum/orbital_object/station/proc/get_docking_range()

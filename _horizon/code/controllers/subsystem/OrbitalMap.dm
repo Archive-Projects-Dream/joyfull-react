@@ -38,6 +38,10 @@ SUBSYSTEM_DEF(supercruise)
 
 	var/datum/map_template/orbital_service/outpost = new(null, null, TRUE)
 	home_station = load_persistent_station(outpost, 365, -70, 70, "Test Station Alpha", sol_system, "horizon")
+	// [HORIZON-ADD] Sector Deployment: the home station is a public spawn point.
+	home_station.spawn_point = TRUE
+	home_station.faction = "Nanotrasen"
+	// [/HORIZON-ADD]
 	for(var/obj/docking_port/stationary/port as anything in SSshuttle.stationary_docking_ports)
 		if(is_station_level(port.z) && (istype(port, /obj/docking_port/stationary/mining_home) || istype(port, /obj/docking_port/stationary/laborcamp_home)))
 			home_station?.add_docking_port(port)
