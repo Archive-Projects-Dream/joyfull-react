@@ -6,6 +6,10 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 
 /// Makes a list of jobs and pushes them to a DM list selector. Just in case someone did a special kind of fucky-wucky with TGUI.
 /datum/latejoin_menu/proc/fallback_ui(mob/dead/new_player/user)
+	// [HORIZON-ADD] Spaceport arrivals
+	if(uses_outpost(JOB_ASSISTANT) && fallback_destination(user))
+		return
+	// [/HORIZON-ADD]
 	var/list/jobs = list()
 	for(var/datum/job/job as anything in SSjob.joinable_occupations)
 		jobs += job.title
@@ -31,7 +35,9 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 			user.jobs_menu_mounted = FALSE
 			addtimer(CALLBACK(src, PROC_REF(scream_at_player), user), 5 SECONDS)
 
-		ui = new(user, src, "JobSelection", "Latejoin Menu")
+		// [HORIZON-EDIT] Spaceport arrivals
+		ui = new(user, src, uses_outpost(JOB_ASSISTANT) ? "DockTerminal" : "JobSelection", "Latejoin Menu")
+		// [/HORIZON-EDIT]
 		ui.open()
 
 /datum/latejoin_menu/proc/scream_at_player(mob/dead/new_player/player)
@@ -40,6 +46,9 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 
 /datum/latejoin_menu/ui_data(mob/user)
 	var/mob/dead/new_player/owner = user
+	// [HORIZON-ADD] Spaceport arrivals
+	var/list/eligible_jobs = list()
+	// [/HORIZON-ADD]
 	var/list/departments = list()
 	var/list/data = list(
 		"disable_jobs_for_non_observers" = SSlag_switch.measures[DISABLE_NON_OBSJOBS],
@@ -83,6 +92,10 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 				if (job_datum.job_flags & JOB_HIDE_WHEN_EMPTY)
 					continue
 				job_data["unavailable_reason"] = get_job_unavailable_error_message(job_availability, job_datum.title)
+			// [HORIZON-ADD] Spaceport arrivals
+			else
+				eligible_jobs[job_datum.title] = TRUE
+			// [/HORIZON-ADD]
 
 			if(job_datum.total_positions < 0)
 				department_data["open_slots"] = "∞"
@@ -93,6 +106,15 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 
 			department_jobs[job_datum.title] = job_data
 
+	// [HORIZON-ADD] Spaceport arrivals
+	if(uses_outpost(JOB_ASSISTANT))
+		var/datum/spaceport/port = SSsupercruise.home_station.spaceport
+		data["outpost"] = port.host.name
+		data["outpost_job"] = JOB_ASSISTANT
+		data["outpost_open"] = !!eligible_jobs[JOB_ASSISTANT]
+		data["ships"] = recruiting_ships(eligible_jobs)
+		data["docks"] = port.dock_data()
+	// [/HORIZON-ADD]
 	return data
 
 /datum/latejoin_menu/ui_static_data(mob/user)
@@ -137,7 +159,20 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 	switch(action)
 		if("ui_mounted_with_no_bluescreen")
 			owner.jobs_menu_mounted = TRUE
-		if("select_job")
+		// [HORIZON-EDIT] Use the same round, lag and queue checks for all routes.
+		if("select_job", "join_ship", "join_outpost")
+			var/datum/ship_crew_role/selected_role
+			if(action == "join_ship")
+				selected_role = resolve_crew_role(params["ship"], params["role"])
+				if(!selected_role)
+					tgui_alert(owner, "The ship, role or cryopod is no longer available.", "Crew roster changed")
+					return TRUE
+				params["job"] = selected_role.base_job
+			else if(action == "join_outpost")
+				if(!uses_outpost(JOB_ASSISTANT))
+					return TRUE
+				params["job"] = JOB_ASSISTANT
+			// [/HORIZON-EDIT]
 			if(params["job"] == "Random")
 				var/job = get_random_job(owner)
 				if(!job)
@@ -168,7 +203,10 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 					return TRUE
 
 			// SAFETY: AttemptLateSpawn has it's own sanity checks. This is perfectly safe.
-			owner.AttemptLateSpawn(params["job"])
+			// [HORIZON-EDIT] Spaceport arrivals
+			owner.AttemptLateSpawn(params["job"], selected_role)
+			return TRUE
+			// [/HORIZON-EDIT]
 		if("viewpoll")
 			var/datum/poll_question/poll = locate(params["viewpoll"]) in GLOB.polls
 			if(!poll)

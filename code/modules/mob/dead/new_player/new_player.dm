@@ -219,18 +219,11 @@
 		return JOB_UNAVAILABLE_GENERIC
 	return JOB_AVAILABLE
 
-/mob/dead/new_player/proc/AttemptLateSpawn(rank)
-	// [HORIZON-ADD] Cryogenic arrivals
-	if(!istext(rank) || !SSjob.get_job(rank))
+// [HORIZON-EDIT] Cryogenic arrivals
+/mob/dead/new_player/proc/AttemptLateSpawn(rank, datum/ship_crew_role/selected_role)
+	if(!client || client.interviewee || spawning || !istext(rank) || !SSjob.get_job(rank))
 		return FALSE
-	var/datum/ship_crew_role/selected_role
-	var/list/destinations = cryo_destinations(rank)
-	if(length(destinations) > 1)
-		var/choice = tgui_input_list(src, "Choose where to wake as [rank].", "Cryogenic arrival", destinations)
-		if(!choice || QDELETED(src) || !client || spawning || !SSticker.IsRoundInProgress() || SSlag_switch.measures[DISABLE_NON_OBSJOBS])
-			return FALSE
-		selected_role = destinations[choice]
-	// [/HORIZON-ADD]
+	// [/HORIZON-EDIT]
 	// Check that they're picking someone new for new character respawning
 	if(CONFIG_GET(flag/allow_respawn) == RESPAWN_FLAG_NEW_CHARACTER)
 		if(client?.is_localhost())
@@ -240,7 +233,9 @@
 			tgui_alert(usr, "You already have played this character in this round!")
 			return FALSE
 
-	var/error = IsJobUnavailable(rank)
+	// [HORIZON-EDIT] Apply the same restrictions as the vacancy list.
+	var/error = IsJobUnavailable(rank, latejoin = TRUE)
+	// [/HORIZON-EDIT]
 	if(error != JOB_AVAILABLE)
 		tgui_alert(usr, get_job_unavailable_error_message(error, rank))
 		return FALSE
@@ -253,6 +248,16 @@
 		if(CONFIG_GET(flag/arrivals_shuttle_require_undocked))
 			SSshuttle.arrivals.RequireUndocked(src)
 
+	// [HORIZON-ADD] Recheck after possible waits and before consuming a job or queue position.
+	if(!client || spawning || !SSticker.IsRoundInProgress() || SSlag_switch.measures[DISABLE_NON_OBSJOBS])
+		return FALSE
+	var/obj/machinery/cryopod/ship_pod
+	if(selected_role)
+		ship_pod = selected_role.available_pod()
+		if(!ship_pod || selected_role.base_job != rank || !GLOB.latejoin_menu.uses_outpost(rank))
+			tgui_alert(src, "The ship, role or cryopod is no longer available.", "Crew roster changed")
+			return FALSE
+	// [/HORIZON-ADD]
 	//Remove the player from the join queue if he was in one and reset the timer
 	SSticker.queued_players -= src
 	SSticker.queue_delay = 4
@@ -266,16 +271,9 @@
 	var/latejoin_period = CEILING(STATION_TIME_PASSED() / (5 MINUTES), 5)
 	SSblackbox.record_feedback("tally", "latejoin_time", 1, latejoin_period)
 	mind.late_joiner = TRUE
-	var/atom/destination = mind.assigned_role.get_latejoin_spawn_point()
-	// [HORIZON-ADD] Cryogenic arrivals
-	// Recheck after the dialog and normal job checks. An occupied pod must never be overwritten.
-	if(selected_role)
-		var/obj/machinery/cryopod/pod = selected_role.available_pod()
-		if(pod && istype(destination, /obj/effect/landmark/outpost/arrival))
-			destination = pod
-		else
-			to_chat(src, span_warning("Ship arrival unavailable. Using your normal arrival point."))
-	// [/HORIZON-ADD]
+	// [HORIZON-EDIT] Cryogenic arrivals
+	var/atom/destination = ship_pod || mind.assigned_role.get_latejoin_spawn_point()
+	// [/HORIZON-EDIT]
 	if(!destination)
 		CRASH("Failed to find a latejoin spawn point.")
 	var/mob/living/character = create_character(destination, forced_slot = client.prefs.default_slot)

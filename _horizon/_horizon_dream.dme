@@ -177,6 +177,8 @@
 #include "code\modules\shuttle\engine\fueled_heater.dm"
 #include "code\modules\shuttle\engine\shuttle_engine.dm"
 #include "code\modules\shuttle\stationary_port\stationary_port.dm"
+#include "code\modules\spaceport\arrivals.dm"
+#include "code\modules\spaceport\fittings.dm"
 #include "code\modules\spaceport\hangars.dm"
 #include "code\modules\spaceport\lifts.dm"
 #include "code\modules\spaceport\sales.dm"
