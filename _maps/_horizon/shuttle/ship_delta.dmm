@@ -135,26 +135,16 @@
 /turf/open/floor/iron,
 /area/shuttle/horizon/delta/cargo)
 "bY" = (
-/obj/structure/chair{
-	dir = 8
-	},
+/obj/modular_map_root/ship_upgrade/delta_cargo,
 /turf/open/floor/iron,
 /area/shuttle/horizon/delta/cargo)
 "ca" = (
 /obj/effect/turf_decal/box/corners{
 	dir = 8
 	},
-/obj/structure/closet/crate,
-/obj/item/pickaxe/emergency,
-/obj/item/pickaxe/emergency,
-/obj/item/mining_scanner,
-/obj/item/circuitboard/machine/ore_redemption,
 /turf/open/floor/iron/dark,
 /area/shuttle/horizon/delta/cargo)
 "cb" = (
-/obj/structure/closet/crate{
-	icon_state = "crateopen"
-	},
 /obj/effect/spawner/random/maintenance/three,
 /turf/open/floor/iron/dark,
 /area/shuttle/horizon/delta/cargo)
@@ -649,25 +639,8 @@
 /obj/structure/cable,
 /turf/open/floor/iron,
 /area/shuttle/horizon/delta/cargo)
-"eK" = (
-/obj/effect/turf_decal/box/corners{
-	dir = 8
-	},
-/obj/item/circuitboard/machine/experimentor,
-/obj/item/circuitboard/computer/rdconsole,
-/obj/structure/closet/crate/science,
-/turf/open/floor/iron/dark,
-/area/shuttle/horizon/delta/cargo)
 "eL" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
-/turf/open/floor/iron/dark,
-/area/shuttle/horizon/delta/cargo)
-"eM" = (
-/obj/effect/spawner/random/maintenance/three,
-/obj/item/storage/box/monkeycubes,
-/obj/structure/closet/crate{
-	icon_state = "crateopen"
-	},
 /turf/open/floor/iron/dark,
 /area/shuttle/horizon/delta/cargo)
 "eN" = (
@@ -786,11 +759,6 @@
 /turf/open/floor/plating,
 /area/shuttle/horizon/delta/airlock/starboard)
 "fe" = (
-/obj/structure/table,
-/obj/item/screwdriver{
-	pixel_y = 8
-	},
-/obj/machinery/cell_charger,
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/machinery/light/directional/west,
 /turf/open/floor/iron,
@@ -829,14 +797,6 @@
 /turf/open/floor/iron/dark,
 /area/shuttle/horizon/delta/cargo)
 "fj" = (
-/obj/item/clothing/suit/hooded/wintercoat/science,
-/obj/item/clothing/suit/hooded/wintercoat/science,
-/obj/item/clothing/accessory/armband/science,
-/obj/item/clothing/accessory/armband/science,
-/obj/item/clothing/glasses/science,
-/obj/item/clothing/glasses/science,
-/obj/item/clothing/glasses/science,
-/obj/item/slime_scanner,
 /obj/structure/closet,
 /turf/open/floor/iron/dark,
 /area/shuttle/horizon/delta/cargo)
@@ -1356,31 +1316,12 @@
 /turf/open/floor/plating,
 /area/shuttle/horizon/delta/airlock/port)
 "gp" = (
-/obj/structure/table,
-/obj/machinery/microwave,
+/obj/modular_map_root/ship_upgrade/delta_cafe,
 /obj/effect/turf_decal/tile/bar/diagonal_centre,
 /obj/machinery/light/directional/west,
 /turf/open/floor/iron,
 /area/shuttle/horizon/delta/cafe)
-"gq" = (
-/obj/structure/table,
-/obj/item/plate{
-	pixel_x = 12
-	},
-/obj/item/kitchen/fork{
-	pixel_x = 12;
-	pixel_y = 3
-	},
-/obj/item/storage/box/donkpockets{
-	pixel_x = -8;
-	pixel_y = 4
-	},
-/obj/effect/turf_decal/tile/bar/diagonal_centre,
-/turf/open/floor/iron,
-/area/shuttle/horizon/delta/cafe)
 "gr" = (
-/obj/structure/table,
-/obj/item/storage/fancy/donut_box,
 /obj/effect/turf_decal/tile/bar/diagonal_centre,
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/machinery/airalarm/directional/south,
@@ -1388,33 +1329,14 @@
 /area/shuttle/horizon/delta/cafe)
 "gs" = (
 /obj/machinery/light/directional/south,
-/obj/structure/closet/secure_closet/freezer{
-	locked = 0;
-	name = "fridge"
-	},
-/obj/item/food/sandwich,
-/obj/item/food/sausage,
-/obj/item/reagent_containers/cup/glass/bottle/beer{
-	pixel_x = -3;
-	pixel_y = 3
-	},
-/obj/item/reagent_containers/cup/glass/bottle/beer,
 /obj/effect/turf_decal/tile/bar/diagonal_centre,
 /turf/open/floor/iron,
 /area/shuttle/horizon/delta/cafe)
 "gt" = (
 /obj/structure/extinguisher_cabinet/directional/south,
-/obj/item/kirbyplants/random,
 /turf/open/floor/iron/dark,
 /area/shuttle/horizon/delta/cafe)
 "gu" = (
-/turf/open/floor/iron/dark,
-/area/shuttle/horizon/delta/cafe)
-"gv" = (
-/obj/structure/rack,
-/obj/item/crowbar,
-/obj/item/wrench,
-/obj/item/multitool,
 /turf/open/floor/iron/dark,
 /area/shuttle/horizon/delta/cafe)
 "gw" = (
@@ -1544,18 +1466,11 @@
 /turf/open/floor/iron/dark,
 /area/shuttle/horizon/delta/airlock/port)
 "gH" = (
-/obj/structure/chair,
 /obj/effect/turf_decal/tile/bar/diagonal_centre,
 /obj/machinery/firealarm/directional/west,
 /turf/open/floor/iron,
 /area/shuttle/horizon/delta/cafe)
-"gI" = (
-/obj/structure/chair,
-/obj/effect/turf_decal/tile/bar/diagonal_centre,
-/turf/open/floor/iron,
-/area/shuttle/horizon/delta/cafe)
 "gJ" = (
-/obj/structure/chair,
 /obj/effect/turf_decal/tile/bar/diagonal_centre,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 1
@@ -1888,55 +1803,13 @@
 /turf/open/floor/iron,
 /area/shuttle/horizon/delta/cafe)
 "hD" = (
-/obj/structure/closet/crate,
-/obj/item/reagent_containers/cup/glass/waterbottle/large{
-	pixel_x = -3;
-	pixel_y = 3
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = -3;
-	pixel_y = 3
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle,
-/obj/item/reagent_containers/cup/glass/waterbottle/large,
-/obj/item/reagent_containers/cup/glass/waterbottle{
-	pixel_x = 3;
-	pixel_y = -3
-	},
-/obj/item/reagent_containers/cup/glass/waterbottle/large{
-	pixel_x = 3;
-	pixel_y = -3
-	},
 /obj/effect/turf_decal/box/white,
 /turf/open/floor/iron,
 /area/shuttle/horizon/delta/cafe)
 "hE" = (
 /obj/machinery/light/directional/north,
-/obj/structure/closet/crate,
-/obj/item/food/candy{
-	pixel_x = -3;
-	pixel_y = 1
-	},
-/obj/item/food/candy,
-/obj/item/food/candy{
-	pixel_x = 3;
-	pixel_y = -1
-	},
-/obj/item/food/cookie{
-	pixel_x = -2;
-	pixel_y = -2
-	},
-/obj/item/food/cookie{
-	pixel_x = -5;
-	pixel_y = -5
-	},
-/obj/item/food/chocolatebar,
 /obj/effect/turf_decal/box/white,
 /turf/open/floor/iron,
-/area/shuttle/horizon/delta/cafe)
-"hF" = (
-/obj/item/kirbyplants/organic/plant1,
-/turf/open/floor/iron/dark,
 /area/shuttle/horizon/delta/cafe)
 "hG" = (
 /obj/effect/decal/cleanable/cobweb/cobweb2,
@@ -2360,15 +2233,15 @@ hK
 gK
 gK
 ha
-gI
-gq
+gK
+gK
 gh
 aa
 aa
 aa
 bd
 ac
-eK
+ca
 es
 dC
 ca
@@ -2406,7 +2279,7 @@ aa
 aa
 aY
 fh
-eM
+cb
 dx
 dF
 ci
@@ -2414,7 +2287,7 @@ aY
 "}
 (24,1,1) = {"
 gg
-hF
+gu
 gu
 gu
 gu
@@ -2456,7 +2329,7 @@ hG
 gg
 hb
 gg
-gv
+gu
 gg
 aa
 aa

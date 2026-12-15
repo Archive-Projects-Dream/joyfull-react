@@ -1,0 +1,107 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"j" = (
+/obj/modular_map_connector/ship_upgrade,
+/obj/structure/chair{
+	dir = 8
+	},
+/turf/open/floor/wood,
+/area/template_noop)
+"k" = (
+/obj/structure/closet/crate,
+/obj/item/pickaxe/emergency,
+/obj/item/pickaxe/emergency,
+/obj/item/mining_scanner,
+/obj/item/circuitboard/machine/ore_redemption,
+/turf/open/floor/wood,
+/area/template_noop)
+"l" = (
+/obj/structure/closet/crate{
+	icon_state = "crateopen"
+	},
+/turf/open/floor/wood,
+/area/template_noop)
+"m" = (
+/turf/open/floor/wood,
+/area/template_noop)
+"n" = (
+/turf/open/floor/iron/dark,
+/area/template_noop)
+"o" = (
+/obj/structure/rack,
+/obj/item/pickaxe,
+/obj/item/pickaxe,
+/turf/open/floor/wood,
+/area/template_noop)
+"p" = (
+/obj/structure/table,
+/obj/item/mining_scanner,
+/obj/item/storage/bag/ore,
+/obj/item/storage/bag/ore,
+/turf/open/floor/wood,
+/area/template_noop)
+"q" = (
+/obj/structure/closet/crate,
+/turf/open/floor/wood,
+/area/template_noop)
+"r" = (
+/obj/structure/table,
+/obj/item/screwdriver{
+	pixel_y = 8
+	},
+/obj/machinery/cell_charger,
+/turf/open/floor/wood,
+/area/template_noop)
+"s" = (
+/obj/structure/closet/emcloset,
+/turf/open/floor/wood,
+/area/template_noop)
+
+(1,1,1) = {"
+r
+m
+n
+m
+j
+"}
+(2,1,1) = {"
+m
+o
+n
+m
+k
+"}
+(3,1,1) = {"
+m
+m
+n
+m
+l
+"}
+(4,1,1) = {"
+m
+p
+n
+m
+m
+"}
+(5,1,1) = {"
+m
+m
+n
+m
+m
+"}
+(6,1,1) = {"
+s
+q
+n
+m
+m
+"}
+(7,1,1) = {"
+m
+m
+n
+m
+m
+"}

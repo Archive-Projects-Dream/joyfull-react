@@ -1,0 +1,238 @@
+.Spaceport {
+  --ink: #e0eeef;
+  --dim: #94aebc;
+  --rule: #325061;
+  --signal: #75e3cd;
+  --amber: #ffcd72;
+  --paper: #0c1922;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: #07121b;
+  color: var(--ink);
+  font: 14px/1.35 "Segoe UI", sans-serif;
+  overflow: auto;
+
+  header, nav, &__row, &__line, &__switch, &__primary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  header, &__label, &__status, nav, &__primary {
+    font: bold 12px/1.4 Consolas, monospace;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+
+  header {
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: linear-gradient(110deg, #193445, #10232e 65%);
+    border-top: 2px solid var(--signal);
+  }
+
+  &__brand {
+    font-size: 15px;
+    i { color: var(--signal); }
+    span { color: var(--dim); }
+  }
+
+  &__status, &__label { color: var(--signal); }
+  &__end { margin-left: auto; }
+  nav {
+    padding: 0 9px;
+    border-bottom: 1px solid var(--rule);
+    gap: 2px;
+    button {
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      padding: 10px 14px;
+      background: transparent;
+      color: var(--dim);
+    }
+    button[aria-pressed='true'] {
+      box-shadow: inset 0 -2px var(--amber);
+    }
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(245px, 36%) minmax(0, 1fr);
+    flex: 1;
+    min-height: 340px;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  aside, section {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    min-width: 0;
+    min-height: 0;
+    padding: 14px;
+    gap: 10px;
+    overflow: auto;
+  }
+
+  &__scroll {
+    flex: 1;
+    overflow: auto;
+    min-height: 70px;
+  }
+
+  h2 {
+    font-size: 21px;
+    line-height: 1.2;
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+
+  small, p {
+    color: var(--dim);
+    font-size: 13px;
+    line-height: 1.4;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__welcome {
+    padding: 38px;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 85% 130%, #183b4e, transparent 61%),
+      var(--paper);
+    p { max-width: 40ch; font-size: 15px; }
+    h2 { font-size: 26px; }
+  }
+
+  &__memo {
+    max-height: 4.3em;
+    overflow: auto;
+    white-space: pre-line;
+  }
+
+  &__warning {
+    padding: 6px 12px;
+    background: #472f20;
+    color: var(--amber);
+  }
+
+  button {
+    background: #152938;
+    border: 0;
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    &[aria-pressed='true'] {
+      background: #283944;
+      color: var(--amber);
+      box-shadow: inset 3px 0 var(--amber);
+    }
+    &:hover:not(:disabled), &:focus-visible {
+      background: #29485a;
+      color: white;
+      outline: 1px solid var(--signal);
+      outline-offset: -1px;
+    }
+    &:disabled { cursor: default; opacity: 0.48; }
+  }
+
+  &__row, &__line, &__dock, &__option {
+    width: 100%;
+    margin-bottom: 4px;
+    padding: 10px 11px;
+    overflow-wrap: anywhere;
+    span {
+      margin-left: auto;
+      color: var(--amber);
+      font: bold 13px Consolas, monospace;
+    }
+    > i { color: var(--dim); width: 16px; }
+  }
+
+  &__row, &__line {
+    padding: 7px 10px;
+    span { white-space: nowrap; }
+  }
+
+  .Spaceport__row[aria-pressed='true'] > i { color: var(--amber); }
+  &__line { border-bottom: 1px solid var(--rule); }
+  &__line small, footer .Spaceport__row i { margin-left: auto; }
+  &__switch {
+    gap: 4px;
+    button { flex: 1; padding: 8px; text-align: center; }
+  }
+
+  &__option {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  &__dock {
+    display: grid;
+    gap: 6px;
+    align-items: center;
+    grid-template-columns: 20px 1fr auto;
+    border-bottom: 1px solid var(--rule);
+    span { grid-column: 2 / 4; margin: 0; }
+  }
+
+  button.Spaceport__primary {
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+    padding: 12px 8px;
+    font: bold 13px Consolas, monospace;
+    color: #141c1f;
+    background: var(--amber);
+    &:hover:not(:disabled), &:focus-visible {
+      background: #ffe2a8;
+      color: #10191c;
+    }
+  }
+
+  footer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    p { padding-bottom: 4px; }
+    .Spaceport__row { margin: 0; padding: 8px 10px; }
+  }
+
+  &__blueprint {
+    flex: 1;
+    min-height: 225px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #091722;
+    background-image:
+      linear-gradient(#16415244 1px, transparent 1px),
+      linear-gradient(90deg, #16415244 1px, transparent 1px);
+    background-size: 20px 20px;
+    svg { display: block; width: 100%; height: 100%; }
+  }
+
+  button.Spaceport__room {
+    position: absolute;
+    padding: 0;
+    outline: 1px dashed var(--signal);
+    background: #75e3cd18;
+    &[aria-pressed='true'] {
+      outline: 2px solid var(--amber);
+      box-shadow: none;
+      background: #ffcd7226;
+    }
+    &:hover:not(:disabled), &:focus-visible {
+      background: #75e3cd42;
+    }
+  }
+}

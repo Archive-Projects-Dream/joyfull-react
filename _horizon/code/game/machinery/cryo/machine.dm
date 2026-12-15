@@ -1,24 +1,5 @@
 GLOBAL_LIST_EMPTY(spaceport_cryopods)
 
-/// Offer each compatible rank separately, including multiple roles with the same base job.
-/mob/dead/new_player/proc/cryo_destinations(rank)
-	var/list/options = list("Spaceport" = null)
-	var/list/arrivals = GLOB.jobspawn_overrides[rank]
-	if(!length(arrivals) || !istype(arrivals[1], /obj/effect/landmark/outpost/arrival))
-		return options
-	for(var/obj/docking_port/mobile/shiphorizon/port in SSsupercruise.orbital_shuttles_by_port)
-		var/datum/orbital_object/shuttle/ship = SSsupercruise.orbital_shuttles_by_port[port]
-		if(!ship.joining_allowed)
-			continue
-		for(var/title in ship.job_slots)
-			var/datum/ship_crew_role/role = ship.job_slots[title]
-			if(role.base_job == rank && role.available_pod())
-				var/label = "[ship.name] - [role.name]"
-				if(ship.memo)
-					label += " - [ship.memo]"
-				options[label] = role
-	return options
-
 /datum/mind
 	/// A seat follows its holder even when they depart through another ship's pod.
 	var/datum/ship_crew_role/cryo_role

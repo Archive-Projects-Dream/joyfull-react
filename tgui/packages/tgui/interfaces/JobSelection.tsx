@@ -201,6 +201,13 @@ export function JobSelection(props) {
           title={
             <>
               {shuttle_status && <NoticeBox info>{shuttle_status}</NoticeBox>}
+              {/* [HORIZON-ADD] Return to ship selection on outpost maps */}
+              {props.onBack && (
+                <Button icon="chevron-left" onClick={props.onBack}>
+                  Dock terminal
+                </Button>
+              )}
+              {/* [/HORIZON-ADD] */}
               <Box as="span" color="label">
                 It is currently {round_duration} into the shift.
               </Box>

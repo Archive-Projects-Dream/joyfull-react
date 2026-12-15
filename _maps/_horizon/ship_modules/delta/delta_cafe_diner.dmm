@@ -1,0 +1,163 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"a" = (
+/obj/modular_map_connector/ship_upgrade,
+/obj/structure/table,
+/obj/machinery/microwave,
+/turf/template_noop,
+/area/template_noop)
+"b" = (
+/obj/structure/chair,
+/turf/template_noop,
+/area/template_noop)
+"c" = (
+/turf/template_noop,
+/area/template_noop)
+"d" = (
+/obj/structure/table,
+/obj/item/plate{
+	pixel_x = 12
+	},
+/obj/item/kitchen/fork{
+	pixel_x = 12;
+	pixel_y = 3
+	},
+/obj/item/storage/box/donkpockets{
+	pixel_x = -8;
+	pixel_y = 4
+	},
+/turf/template_noop,
+/area/template_noop)
+"e" = (
+/obj/structure/table,
+/obj/item/storage/fancy/donut_box,
+/turf/template_noop,
+/area/template_noop)
+"f" = (
+/obj/structure/closet/crate,
+/obj/item/reagent_containers/cup/glass/waterbottle/large{
+	pixel_x = -3;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = -3;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle,
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = 3;
+	pixel_y = -3
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle/large{
+	pixel_x = 3;
+	pixel_y = -3
+	},
+/turf/template_noop,
+/area/template_noop)
+"g" = (
+/obj/structure/closet/secure_closet/freezer{
+	locked = 0;
+	name = "fridge"
+	},
+/obj/item/food/sandwich,
+/obj/item/food/sausage,
+/obj/item/reagent_containers/cup/glass/bottle/beer{
+	pixel_x = -3;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/cup/glass/bottle/beer,
+/turf/template_noop,
+/area/template_noop)
+"h" = (
+/obj/structure/closet/crate,
+/obj/item/food/candy{
+	pixel_x = -3;
+	pixel_y = 1
+	},
+/obj/item/food/candy,
+/obj/item/food/candy{
+	pixel_x = 3;
+	pixel_y = -1
+	},
+/obj/item/food/cookie{
+	pixel_x = -2;
+	pixel_y = -2
+	},
+/obj/item/food/cookie{
+	pixel_x = -5;
+	pixel_y = -5
+	},
+/obj/item/food/chocolatebar,
+/turf/template_noop,
+/area/template_noop)
+"i" = (
+/obj/item/kirbyplants/random,
+/turf/template_noop,
+/area/template_noop)
+"j" = (
+/obj/item/kirbyplants/organic/plant1,
+/turf/template_noop,
+/area/template_noop)
+"k" = (
+/obj/structure/rack,
+/obj/item/crowbar,
+/obj/item/wrench,
+/obj/item/multitool,
+/turf/template_noop,
+/area/template_noop)
+
+(1,1,1) = {"
+c
+c
+c
+b
+a
+"}
+
+(2,1,1) = {"
+c
+c
+c
+b
+d
+"}
+
+(3,1,1) = {"
+f
+c
+c
+b
+e
+"}
+
+(4,1,1) = {"
+h
+c
+c
+c
+g
+"}
+
+(5,1,1) = {"
+j
+c
+c
+c
+i
+"}
+
+(6,1,1) = {"
+c
+c
+c
+c
+c
+"}
+
+(7,1,1) = {"
+c
+c
+c
+c
+k
+"}

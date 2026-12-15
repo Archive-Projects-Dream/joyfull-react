@@ -1,0 +1,160 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"l" = (
+/obj/modular_map_connector/ship_upgrade,
+/obj/structure/table,
+/obj/machinery/microwave,
+/turf/open/floor/iron/dark,
+/area/template_noop)
+"m" = (
+/obj/structure/table,
+/obj/item/plate{
+	pixel_x = 12
+	},
+/obj/item/kitchen/fork{
+	pixel_x = 12;
+	pixel_y = 3
+	},
+/obj/item/storage/box/donkpockets{
+	pixel_x = -8;
+	pixel_y = 4
+	},
+/turf/open/floor/iron/dark,
+/area/template_noop)
+"n" = (
+/obj/structure/table,
+/obj/item/storage/fancy/donut_box,
+/turf/open/floor/iron/dark,
+/area/template_noop)
+"o" = (
+/obj/structure/closet/secure_closet/freezer{
+	locked = 0;
+	name = "fridge"
+	},
+/obj/item/food/sandwich,
+/obj/item/food/sausage,
+/obj/item/reagent_containers/cup/glass/bottle/beer{
+	pixel_x = -3;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/cup/glass/bottle/beer,
+/turf/open/floor/wood,
+/area/template_noop)
+"p" = (
+/turf/open/floor/wood,
+/area/template_noop)
+"q" = (
+/obj/structure/rack,
+/obj/item/crowbar,
+/obj/item/wrench,
+/obj/item/multitool,
+/turf/open/floor/wood,
+/area/template_noop)
+"r" = (
+/turf/open/floor/iron/dark,
+/area/template_noop)
+"s" = (
+/obj/structure/chair,
+/turf/open/floor/iron/dark,
+/area/template_noop)
+"t" = (
+/obj/structure/closet,
+/turf/open/floor/wood,
+/area/template_noop)
+"u" = (
+/obj/structure/bed,
+/turf/open/floor/wood,
+/area/template_noop)
+"v" = (
+/obj/structure/closet/crate,
+/obj/item/reagent_containers/cup/glass/waterbottle/large{
+	pixel_x = -3;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = -3;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle,
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
+/obj/item/reagent_containers/cup/glass/waterbottle{
+	pixel_x = 3;
+	pixel_y = -3
+	},
+/obj/item/reagent_containers/cup/glass/waterbottle/large{
+	pixel_x = 3;
+	pixel_y = -3
+	},
+/turf/open/floor/iron/dark,
+/area/template_noop)
+"w" = (
+/obj/structure/closet/crate,
+/obj/item/food/candy{
+	pixel_x = -3;
+	pixel_y = 1
+	},
+/obj/item/food/candy,
+/obj/item/food/candy{
+	pixel_x = 3;
+	pixel_y = -1
+	},
+/obj/item/food/cookie{
+	pixel_x = -2;
+	pixel_y = -2
+	},
+/obj/item/food/cookie{
+	pixel_x = -5;
+	pixel_y = -5
+	},
+/obj/item/food/chocolatebar,
+/turf/open/floor/wood,
+/area/template_noop)
+
+(1,1,1) = {"
+r
+r
+r
+r
+l
+"}
+(2,1,1) = {"
+r
+r
+r
+s
+m
+"}
+(3,1,1) = {"
+v
+r
+r
+s
+n
+"}
+(4,1,1) = {"
+w
+p
+p
+p
+o
+"}
+(5,1,1) = {"
+p
+u
+p
+p
+p
+"}
+(6,1,1) = {"
+p
+u
+p
+t
+p
+"}
+(7,1,1) = {"
+p
+p
+p
+p
+q
+"}

@@ -140,6 +140,8 @@
 	var/obj/docking_port/mobile/shiphorizon/port = ship?.shuttle_port
 	if(!slots || !istype(port) || !port.registered || !ship.joining_allowed || ship.is_docking)
 		return null
+	if(SSsupercruise.orbital_shuttles_by_port[port] != ship || ship.job_slots[name] != src)
+		return null
 	for(var/obj/machinery/cryopod/pod as anything in port.spawn_points)
 		if(pod.linked_ship == port && pod.ready_to_receive() && (get_area(pod) in port.shuttle_areas))
 			return pod

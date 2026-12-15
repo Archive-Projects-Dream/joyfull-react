@@ -91,9 +91,12 @@
 	host = null
 	return ..()
 
+/datum/map_template/orbital_service/hangar/proc/fits(ship_width, ship_height)
+	return max(ship_width, ship_height) <= pad_width && min(ship_width, ship_height) <= pad_height
+
 /datum/spaceport/proc/layout_for(ship_width, ship_height)
 	for(var/datum/map_template/orbital_service/hangar/layout as anything in templates)
-		if(max(ship_width, ship_height) <= layout.pad_width && min(ship_width, ship_height) <= layout.pad_height)
+		if(layout.fits(ship_width, ship_height))
 			return layout
 	return null
 

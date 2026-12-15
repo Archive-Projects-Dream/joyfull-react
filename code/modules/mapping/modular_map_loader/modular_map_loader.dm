@@ -10,6 +10,9 @@
 	var/config_file = null
 	/// Key used to look up the appropriate map paths in the associated .toml file
 	var/key = null
+	// [HORIZON-ADD] Ship modules are selected by their parent template after the hull is placed.
+	var/load_on_initialize = TRUE
+	// [/HORIZON-ADD]
 
 INITIALIZE_IMMEDIATE(/obj/modular_map_root)
 
@@ -19,7 +22,10 @@ INITIALIZE_IMMEDIATE(/obj/modular_map_root)
 	#ifdef NAVMAP_BAKE_GENERATION
 	return
 	#endif
-	INVOKE_ASYNC(src, PROC_REF(load_map))
+	// [HORIZON-EDIT] Allow the parent template to supply the module.
+	if(load_on_initialize)
+		INVOKE_ASYNC(src, PROC_REF(load_map))
+	// [/HORIZON-EDIT]
 
 /// Randonly selects a map file from the TOML config specified in config_file, loads it, then deletes itself.
 /obj/modular_map_root/proc/load_map()
@@ -52,9 +58,13 @@ INITIALIZE_IMMEDIATE(/obj/modular_map_root)
 	if(!mapfile)
 		return
 
-	mappath = mapfile
-
-	preload_size(mappath) // We need to run this here as the map path has been null until now
+	// [HORIZON-EDIT] Reuse the exact map validated by the parent template.
+	if(!cached_map || mappath != mapfile)
+		mappath = mapfile
+		cached_map = null
+		if(!preload_size(mappath))
+			return
+	// [/HORIZON-EDIT]
 
 	T = locate(T.x - x_offset, T.y - y_offset, T.z)
 	. = ..()
@@ -65,6 +75,11 @@ INITIALIZE_IMMEDIATE(/obj/modular_map_root)
 		return
 
 	var/list/offset = discover_offset(/obj/modular_map_connector)
+	// [HORIZON-ADD] Invalid modules must fail before placement.
+	if(!offset)
+		cached_map = null
+		return null
+	// [/HORIZON-ADD]
 
 	x_offset = offset[1] - 1
 	y_offset = offset[2] - 1
