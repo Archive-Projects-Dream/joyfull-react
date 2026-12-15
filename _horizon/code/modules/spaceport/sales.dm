@@ -84,6 +84,12 @@
 		"mining_box" = 2 * PAYCHECK_CREW,
 		"mining_large" = 4 * PAYCHECK_CREW,
 		"ship_delta" = 5 * PAYCHECK_CREW,
+		"ship_honk" = 3 * PAYCHECK_CREW,
+		"ship_box" = 4 * PAYCHECK_CREW,
+		"ship_pubby" = 4 * PAYCHECK_CREW,
+		"ship_dwayne" = 5 * PAYCHECK_CREW,
+		"ship_kilo" = 6 * PAYCHECK_CREW,
+		"ship_meta" = 6 * PAYCHECK_CREW,
 	)
 	var/processing_sale = FALSE
 
@@ -144,7 +150,8 @@
 	hull.shuttle_id = "spaceport_[serial]"
 	hull.name = "[ship.name] #[serial]"
 	ship.post_load(hull)
-	if(QDELETED(account) || QDELETED(sale_berth) || sale_berth.get_docked() || !sale_berth.pad_clear() || !account.adjust_money(-cost, "Spaceport purchase: [hull.name]"))
+	// A null account is a dock terminal claim: the ship is handed out for free.
+	if(QDELETED(sale_berth) || sale_berth.get_docked() || !sale_berth.pad_clear() || (account && (QDELETED(account) || !account.adjust_money(-cost, "Spaceport purchase: [hull.name]"))))
 		hull.jumpToNullSpace()
 		qdel(staging)
 		return "Could not complete purchase. No charge."
@@ -165,5 +172,7 @@
 	var/datum/orbital_object/shuttle/orbital_ship = SSsupercruise.orbital_shuttles_by_port[hull]
 	orbital_ship?.setup_crew(ship, account)
 	hull.linkup(sale_berth)
-	log_econ("[account.account_holder] purchased [hull.name] for [cost] at [sale_berth.name].")
-	return "Purchased [hull.name] for [cost] cr. Collect it at [sale_berth.name]."
+	if(account)
+		log_econ("[account.account_holder] purchased [hull.name] for [cost] at [sale_berth.name].")
+		return "Purchased [hull.name] for [cost] cr. Collect it at [sale_berth.name]."
+	return "[hull.name] is waiting at [sale_berth.name]."

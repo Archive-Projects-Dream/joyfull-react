@@ -182,6 +182,8 @@
 #include "code\modules\spaceport\hangars.dm"
 #include "code\modules\spaceport\lifts.dm"
 #include "code\modules\spaceport\sales.dm"
+#include "code\modules\spaceport\ship_catalog.dm"
+#include "code\modules\spaceport\claims.dm"
 #include "code\modules\visual_changes\debris.dm"
 #include "code\modules\visual_changes\debris_additions.dm"
 #include "code\modules\visual_changes\gun_smoke.dm"
