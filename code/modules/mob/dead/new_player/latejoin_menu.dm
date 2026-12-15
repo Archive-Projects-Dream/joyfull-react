@@ -113,6 +113,7 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 		data["outpost_job"] = JOB_ASSISTANT
 		data["outpost_open"] = !!eligible_jobs[JOB_ASSISTANT]
 		data["ships"] = recruiting_ships(eligible_jobs)
+		data["claimable"] = claimable_ships(owner)
 		data["docks"] = port.dock_data()
 	// [/HORIZON-ADD]
 	return data
@@ -207,6 +208,38 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 			owner.AttemptLateSpawn(params["job"], selected_role)
 			return TRUE
 			// [/HORIZON-EDIT]
+		// [HORIZON-ADD] Dock terminal ship claims (Shiptest-style join flow).
+		if("claim_ship")
+			if(!uses_outpost(JOB_ASSISTANT))
+				return TRUE
+			if(!SSticker?.IsRoundInProgress())
+				tgui_alert(owner, "The round is either not ready, or has already finished...", "Oh No!")
+				return TRUE
+			if(SSlag_switch.measures[DISABLE_NON_OBSJOBS])
+				tgui_alert(owner, "There is an administrative lock on entering the game for non-observers!", "Oh No!")
+				return TRUE
+			var/model = params["model"]
+			var/datum/spaceport/port = SSsupercruise.home_station?.spaceport
+			var/datum/map_template/shuttle/horizon/ship = istext(model) ? SSmapping.shuttle_templates[model] : null
+			if(!port || !istype(ship) || !length(ship.job_slots))
+				return TRUE
+			if(port.claimed[owner.ckey])
+				tgui_alert(owner, "You already took a ship this round. Join a crew below instead.", "Dock terminal")
+				return TRUE
+			to_chat(owner, span_notice("Your [ship.name] is being prepared. Please be patient!"))
+			var/datum/orbital_object/shuttle/orbital_ship = port.claim(owner.ckey, model)
+			if(!orbital_ship?.job_slots)
+				tgui_alert(owner, "No hangar is free for the [ship.name] right now. Try again shortly.", "Dock terminal")
+				return TRUE
+			// Join as the first crew role whose base station job is open for us.
+			for(var/title in orbital_ship.job_slots)
+				var/datum/ship_crew_role/role = orbital_ship.job_slots[title]
+				if(owner.IsJobUnavailable(role.base_job, latejoin = TRUE) != JOB_AVAILABLE)
+					continue
+				owner.AttemptLateSpawn(role.base_job, role)
+				return TRUE
+			tgui_alert(owner, "The [ship.name] was delivered to its hangar, but no crew role is open for you. Open the flight console inside to recruit.", "Dock terminal")
+		// [/HORIZON-ADD]
 		if("viewpoll")
 			var/datum/poll_question/poll = locate(params["viewpoll"]) in GLOB.polls
 			if(!poll)
