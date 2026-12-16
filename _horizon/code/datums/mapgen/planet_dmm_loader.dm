@@ -126,6 +126,10 @@
 		"Beach" = /datum/map_generator/planet_generator/beach,
 		"Grassland" = /datum/map_generator/planet_generator/grassland,
 		"Wasteland" = /datum/map_generator/planet_generator/wasteland,
+		"Moon" = /datum/map_generator/planet_generator/moon,
+		"Shrouded" = /datum/map_generator/planet_generator/shrouded,
+		"Water" = /datum/map_generator/planet_generator/waterplanet,
+		"Asteroid" = /datum/map_generator/planet_generator/asteroid,
 	)
 
 	var/choice = input(src, "Выберите тип планеты:", "Debug Planet Gen") as null|anything in planet_types

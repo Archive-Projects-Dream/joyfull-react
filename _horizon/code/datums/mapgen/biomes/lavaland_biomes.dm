@@ -137,9 +137,9 @@
 /datum/biome/cave/lavaland
 	open_turf_type = /turf/open/misc/asteroid/basalt/lava_land_surface
 	closed_turf_type = /turf/closed/mineral/random/volcanic
-	fauna_density = 4
+	fauna_density = 3
 	flora_density = 2
-	feature_density = 1
+	feature_density = 2
 	fauna_types = list(
 		/mob/living/basic/mining/goliath = 50,
 		/mob/living/basic/mining/watcher = 40,
@@ -158,6 +158,8 @@
 		/obj/structure/flora/ash/tall_shroom = 2,
 	)
 	feature_types = list(
+		/obj/structure/elite_tumor = 1,
+		/obj/structure/geyser/random = 7,
 	)
 
 /// Lavaland cave - obsidian floor

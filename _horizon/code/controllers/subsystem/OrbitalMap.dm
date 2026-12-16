@@ -35,7 +35,6 @@ SUBSYSTEM_DEF(supercruise)
 /datum/controller/subsystem/supercruise/Initialize()
 	// Create the first star system (Sol System)
 	var/datum/overmap_star_system/sol_system = new("sol_system", "Sol System", "The home system of humanity.")
-
 	var/datum/map_template/orbital_service/outpost = new(null, null, TRUE)
 	home_station = load_persistent_station(outpost, 365, -70, 70, "Test Station Alpha", sol_system, "horizon")
 	for(var/obj/docking_port/stationary/port as anything in SSshuttle.stationary_docking_ports)
