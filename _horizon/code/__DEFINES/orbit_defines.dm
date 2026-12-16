@@ -42,6 +42,9 @@
 /// Generated terrain layers, ordered from the dungeon at the bottom to the surface.
 #define PLANET_TERRAIN_Z_LEVELS 4
 
+/// Side of the world from the very start, in turfs. The world is square, and every z-level shares this size.
+#define WORLD_BASE_SIDE 500
+
 /// Generated sites share a pool of inert tiles, separate from live template reservations.
 #define ZTRAIT_PLANET_POOL "planet_pool"
 #define PLANET_STACK_FREE "free"
