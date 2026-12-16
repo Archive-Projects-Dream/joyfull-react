@@ -526,9 +526,7 @@
 		"width" = width,
 		"height" = height,
 		"seed" = noise_seed,
-		// Rust already limits this threshold to below the surface. Its noise is 0..1,
-		// so disabling the cutoff gives every underground tile the cave biomes and CA layout.
-		"mountain_height" = -1,
+		"mountain_height" = mountain_height,
 		"perlin_zoom" = perlin_zoom,
 		"ca_closed_chance" = initial_closed_chance,
 		"ca_iterations" = smoothing_iterations,

@@ -7,7 +7,7 @@
 	underground_ruin_files = list("_maps/RandomRuins/IceRuins/icemoon_underground_library.dmm")
 	primary_area_type = /area/planet/ice
 	cave_area_type = /area/planet/cave/ice
-	mountain_height = 0.75
+	mountain_height = 0.45
 
 	biome_table = list(
 		BIOME_COLDEST = list(

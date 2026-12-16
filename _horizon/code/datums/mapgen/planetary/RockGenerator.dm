@@ -6,7 +6,7 @@
 	surface_ruin_files = list("_maps/RandomRuins/SpaceRuins/abandonedzoo.dmm")
 	primary_area_type = /area/planet/rocky
 	cave_area_type = /area/planet/cave/rocky
-	mountain_height = 0.80
+	mountain_height = 0.45
 
 	biome_table = list(
 		BIOME_COLDEST = list(
