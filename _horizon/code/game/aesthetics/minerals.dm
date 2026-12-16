@@ -1,3 +1,6 @@
+/turf/closed/mineral
+	icon_state = "wall"
+
 /turf/closed/mineral/random
 	icon = '_horizon/icons/turf/walls/rock/generic_rock.dmi'
 	transform = TRANSLATE_MATRIX(-4, -4)
