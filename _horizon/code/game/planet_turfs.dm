@@ -235,7 +235,7 @@
 	baseturfs = /turf/open/misc/asteroid/whitesands/dried
 	icon_state = "dried_up"
 	base_icon_state = "dried_up"
-	footstep = FOOTSTEP_ASTEROID
+	//footstep = FOOTSTEP_ASTEROID
 
 /// Purple grass - the whitesands flora strips.
 /turf/open/misc/asteroid/whitesands/grass
