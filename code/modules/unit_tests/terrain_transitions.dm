@@ -16,8 +16,11 @@
 	var/icon/edge = material.masked_sprite("sand_1", NORTH)
 	TEST_ASSERT_EQUAL(edge.Width(), 32, "Unexpected transition width")
 	TEST_ASSERT_EQUAL(edge.Height(), 32, "Unexpected transition height")
-	TEST_ASSERT(!edge.GetPixel(16, 1), "North transition must be transparent at south edge")
-	TEST_ASSERT_EQUAL(edge.GetPixel(16, 32), base.GetPixel(16, 32), "Mask changed an opaque source pixel")
+	var/list/edge_states = icon_states(edge)
+	var/list/base_states = icon_states(base)
+	TEST_ASSERT_EQUAL(length(edge_states), 1, "Transition should contain a single frame state")
+	TEST_ASSERT(!edge.GetPixel(16, 1, edge_states[1]), "North transition must be transparent at south edge")
+	TEST_ASSERT_EQUAL(edge.GetPixel(16, 32, edge_states[1]), base.GetPixel(16, 32, base_states[1]), "Mask changed an opaque source pixel")
 	TEST_ASSERT_EQUAL(edge, material.masked_sprite("sand_1", NORTH), "Sprite was not reused")
 	qdel(material)
 

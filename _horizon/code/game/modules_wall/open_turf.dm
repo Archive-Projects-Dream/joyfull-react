@@ -107,7 +107,8 @@
 	var/icon/transition = masked_sprite(state, shape)
 	var/mutable_appearance/frill/edge = new
 	edge.icon = transition
-	edge.icon_state = state
+	var/list/sprite_states = icon_states(transition)
+	edge.icon_state = sprite_states[1]
 	edge.dir = SOUTH
 	edge.plane = target_plane
 	// Equal-priority donors use a deterministic material order. Never cross
@@ -125,10 +126,7 @@
 /// One mask per donor material/depth/texture, even at mixed-material junctions.
 /turf/open/proc/rebuild_edges()
 	SSicon_smooth.terrain_rebuilds++
-	var/list/masks
-	var/list/materials
-	var/list/states
-	var/list/priorities
+	var/list/donors
 	for(var/direction in GLOB.alldirs)
 		var/turf/open/neighbor = get_step(src, direction)
 		if(!istype(neighbor) || !neighbor.icon_prefix || !neighbor.layers_over(src))
@@ -138,22 +136,20 @@
 			continue
 		var/state = material.texture_state(neighbor)
 		var/key = "[material.id]|[neighbor.bleed_layer]|[state]"
-		if(!masks)
-			masks = list()
-			materials = list()
-			states = list()
-			priorities = list()
-		if(!masks[key])
-			materials[key] = material
-			states[key] = state
-			priorities[key] = neighbor.bleed_layer
-		masks[key] = masks[key] | terrain_transition_bit(direction)
+		if(!donors)
+			donors = list()
+		var/list/donor = donors[key]
+		if(!donor)
+			donor = list(material, state, neighbor.bleed_layer, 0)
+			donors[key] = donor
+		donor[4] |= terrain_transition_bit(direction)
 
 	var/list/new_overlays
-	for(var/key in masks)
-		var/datum/terrain_transition_material/material = materials[key]
-		var/shape = terrain_transition_shape(masks[key])
-		LAZYADD(new_overlays, material.edge_appearance(states[key], shape, plane, layer, priorities[key]))
+	for(var/key in donors)
+		var/list/donor = donors[key]
+		var/datum/terrain_transition_material/material = donor[1]
+		var/shape = terrain_transition_shape(donor[4])
+		LAZYADD(new_overlays, material.edge_appearance(donor[2], shape, plane, layer, donor[3]))
 
 	if(length(edge_overlays) == length(new_overlays))
 		var/unchanged = TRUE
