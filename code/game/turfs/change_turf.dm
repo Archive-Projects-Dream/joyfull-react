@@ -73,7 +73,11 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 		return src
 
 	if(flags & CHANGETURF_SKIP)
-		return new path(src)
+		var/previous_type = type
+		var/turf/replacement = new path(src)
+		if(ispath(previous_type, /turf/open/auto_turf))
+			replacement.invalidate_terrain_transitions(previous_type)
+		return replacement
 
 	var/old_lighting_object = lighting_object
 	var/old_lighting_corner_NE = lighting_corner_NE
@@ -202,6 +206,8 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	if(flags_1 & INITIALIZED_1)
 		QUEUE_SMOOTH_NEIGHBORS(src)
 		QUEUE_SMOOTH(src)
+
+	new_turf.invalidate_terrain_transitions(old_type)
 
 	// we need to update gravity for any mob on a tile that is being created or destroyed
 	for(var/mob/living/target in new_turf.contents)

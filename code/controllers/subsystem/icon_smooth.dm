@@ -14,6 +14,12 @@ SUBSYSTEM_DEF(icon_smooth)
 	var/list/deferred_by_source = list()
 	/// atoms from loads that finished while another load was still going, they wait here until nothing is loading
 	var/list/held_pools
+	/// Deduplicated plain receivers, processed after normal smoothing.
+	var/list/terrain_transition_queue = list()
+	var/terrain_rebuilds = 0
+	var/terrain_sprite_builds = 0
+	var/terrain_cache_hits = 0
+	var/terrain_overlay_changes = 0
 
 /datum/controller/subsystem/icon_smooth/fire()
 	// nothing's loading anymore, so everything next to the held atoms is initialized
@@ -34,11 +40,20 @@ SUBSYSTEM_DEF(icon_smooth)
 		if (MC_TICK_CHECK)
 			return
 
+	if(!SSatoms.initializing_something() && !Master.map_loading)
+		while(length(terrain_transition_queue))
+			var/turf/open/target = terrain_transition_queue[length(terrain_transition_queue)]
+			terrain_transition_queue.len--
+			if(istype(target) && !QDELETED(target) && (target.flags_1 & INITIALIZED_1) && !istype(target, /turf/open/auto_turf))
+				target.rebuild_edges()
+			if(MC_TICK_CHECK)
+				return
+
 	if (!length(smooth_queue_cache))
 		if (deferred.len)
 			smooth_queue = deferred
 			deferred = smooth_queue_cache
-		else if (!held_pools)
+		else if (!held_pools && !length(terrain_transition_queue))
 			can_fire = FALSE
 
 /datum/controller/subsystem/icon_smooth/Initialize()
@@ -52,6 +67,15 @@ SUBSYSTEM_DEF(icon_smooth)
 			continue
 		smoothing_atom.smooth_icon()
 		CHECK_TICK
+
+	// The entire initial map now exists. Paint each plain receiver only once.
+	while(length(terrain_transition_queue))
+		var/turf/open/target = terrain_transition_queue[length(terrain_transition_queue)]
+		terrain_transition_queue.len--
+		if(istype(target) && !QDELETED(target) && (target.flags_1 & INITIALIZED_1) && !istype(target, /turf/open/auto_turf))
+			target.rebuild_edges()
+		CHECK_TICK
+	log_world("TERRAIN_TRANSITIONS initial_rebuilds=[terrain_rebuilds] unique_sprites=[terrain_sprite_builds] cache_hits=[terrain_cache_hits] overlay_changes=[terrain_overlay_changes]")
 
 	queue = blueprint_queue
 	blueprint_queue = null
@@ -100,3 +124,8 @@ SUBSYSTEM_DEF(icon_smooth)
 		blueprint_queue -= thing
 	deferred -= thing
 	LAZYREMOVE(held_pools, thing)
+
+/// Keep plain receiver tickets separate from the TG smoothing flags.
+/datum/controller/subsystem/icon_smooth/proc/queue_terrain_transition(turf/open/target)
+	terrain_transition_queue[target] = TRUE
+	can_fire = TRUE

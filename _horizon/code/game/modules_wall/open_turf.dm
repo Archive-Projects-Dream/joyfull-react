@@ -1,93 +1,199 @@
+// Factorio-inspired receiver-side transitions.
+// Material texture and transition shape are separate resources. BYOND has no
+// general tile shader API, so the first use of a pair builds a masked icon;
+// all subsequent uses share the immutable appearance.
+
 /turf/open
 	var/icon_prefix
 	var/bleed_layer = 0
+	/// Only overlays owned by this renderer.
 	var/list/edge_overlays
 
-/*
- * Edge building is push-based now: only auto turfs (sand, snow) carry the
- * SSicon_smooth ticket, and their smooth_icon() rebuilds their own edges and
- * pushes a rebuild onto the floors around them. A plain floor no longer
- * eagerly rebuilds (plus refreshes all eight neighbours) on every single
- * Initialize - at mapload the queue drains exactly once per auto turf, after
- * the whole map exists.
- *
- * /turf/open/Initialize is gone entirely: /turf/Initialize queues the auto
- * turfs through their smoothing_flags. AfterChange below is the runtime
- * counterpart - it runs on whatever turf just replaced the old one, rebuilds
- * its own edges and heals the plain floors around it (they carry no ticket,
- * so nobody else would tell them the old turf is gone).
- */
+/// Static material registry. Depth remains a property of the physical turf.
+/datum/terrain_transition_material
+	var/id
+	var/source_icon
+	var/prefix
+	var/max_depth = 1
+	/// A small, finite set of masked sprites, independent of world coordinates.
+	var/list/sprites = list()
+	var/list/appearances = list()
 
-// Runs after ChangeTurf replaced us. Auto turfs return early - their queue
-// drain (smooth_icon) covers them and pushes for them.
-/turf/open/AfterChange(flags, oldType)
-	. = ..()
-	if(istype(src, /turf/open/auto_turf))
-		return
-	rebuild_edges()
-	update_neighbors()
+/datum/terrain_transition_material/sand
+	id = 1
+	source_icon = '_horizon/icons/turf/open/auto_sand.dmi'
+	prefix = "sand"
+
+/datum/terrain_transition_material/varadero
+	id = 2
+	source_icon = '_horizon/icons/turf/open/auto_sand.dmi'
+	prefix = "varadero"
+
+/datum/terrain_transition_material/snow
+	id = 3
+	source_icon = '_horizon/icons/turf/open/snow2.dmi'
+	prefix = "snow"
+	max_depth = 4
+
+/proc/terrain_transition_material_for(turf/open/source)
+	var/static/list/registry = list(
+		"sand" = new /datum/terrain_transition_material/sand,
+		"varadero" = new /datum/terrain_transition_material/varadero,
+		"snow" = new /datum/terrain_transition_material/snow,
+	)
+	var/datum/terrain_transition_material/material = registry[source.icon_prefix]
+	if(!material || material.source_icon != source.icon || source.bleed_layer < 1 || source.bleed_layer > material.max_depth || source.bleed_layer != round(source.bleed_layer))
+		return null
+	return material
+
+/// Select the same source texture as the donor's base, without copying its
+/// coordinate-specific direction. The initial renderer deliberately uses one
+/// phase per material/depth; large tiled textures can be added independently.
+/datum/terrain_transition_material/proc/texture_state(turf/open/source)
+	if(id == 1 && source.bleed_layer == 1 && source.icon_state == "sand_1_1")
+		return "sand_1_1"
+	return "[prefix]_[source.bleed_layer]"
+
+/proc/terrain_transition_bit(direction)
+	switch(direction)
+		if(NORTHEAST)
+			return NORTHEAST_JUNCTION
+		if(SOUTHEAST)
+			return SOUTHEAST_JUNCTION
+		if(SOUTHWEST)
+			return SOUTHWEST_JUNCTION
+		if(NORTHWEST)
+			return NORTHWEST_JUNCTION
+	return direction
+
+/// Receiver masks differ from TG's connected-floor masks. A donor side
+/// already covers the adjacent donor corners; diagonal-only contacts survive.
+/proc/terrain_transition_shape(mask)
+	var/static/list/lut
+	if(!lut)
+		lut = new /list(256)
+		for(var/raw in 0 to 255)
+			var/shape = raw
+			if(shape & NORTH)
+				shape &= ~(NORTHEAST_JUNCTION | NORTHWEST_JUNCTION)
+			if(shape & SOUTH)
+				shape &= ~(SOUTHEAST_JUNCTION | SOUTHWEST_JUNCTION)
+			if(shape & EAST)
+				shape &= ~(NORTHEAST_JUNCTION | SOUTHEAST_JUNCTION)
+			if(shape & WEST)
+				shape &= ~(NORTHWEST_JUNCTION | SOUTHWEST_JUNCTION)
+			lut[raw + 1] = shape
+	return lut[mask + 1]
+
+/// Build only the combinations actually encountered. No per-tile icon work.
+/// Use the existing project's AddAlphaMask helper, not a filter on every tile.
+/datum/terrain_transition_material/proc/masked_sprite(state, shape)
+	var/key = "[state]|[shape]"
+	var/icon/transition = sprites[key]
+	if(transition)
+		return transition
+	transition = icon(source_icon, state, SOUTH, 1)
+	var/icon/mask = icon('_horizon/icons/turf/open/terrain_transition_masks.dmi', "mask_[shape]", SOUTH, 1)
+	transition.AddAlphaMask(mask)
+	sprites[key] = transition
+	SSicon_smooth.terrain_sprite_builds++
+	return transition
+
+/datum/terrain_transition_material/proc/edge_appearance(state, shape, target_plane, target_layer, priority)
+	var/key = "[state]|[shape]|[target_plane]|[num2text(target_layer, 20)]|[priority]"
+	if(appearances[key])
+		SSicon_smooth.terrain_cache_hits++
+		return appearances[key]
+	var/icon/transition = masked_sprite(state, shape)
+	var/mutable_appearance/frill/edge = new
+	edge.icon = transition
+	edge.icon_state = state
+	edge.dir = SOUTH
+	edge.plane = target_plane
+	// Equal-priority donors use a deterministic material order. Never cross
+	// the receiver's plane; existing Multi-Z plane offsets stay authoritative.
+	edge.layer = target_layer + 0.001 + priority * 0.001 + id * 0.00001
+	edge.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	. = edge.appearance
+	appearances[key] = .
 
 /turf/open/proc/layers_over(turf/open/other_turf)
-	if(istype(other_turf, /turf/open))
-		var/turf/open/other_auto_turf = other_turf
-		return bleed_layer > other_auto_turf.bleed_layer
-	return (bleed_layer > 0) // assume all non auto turfs have a bleed layer of 0
+	if(istype(other_turf))
+		return bleed_layer > other_turf.bleed_layer
+	return bleed_layer > 0
 
+/// One mask per donor material/depth/texture, even at mixed-material junctions.
 /turf/open/proc/rebuild_edges()
-	var/list/new_overlays = list()
-	var/alist/auto_turf_dirs = alist()
-	for(var/turf/open/auto_neighbor in orange(1, src))
-		if(!auto_neighbor.layers_over(src))
+	SSicon_smooth.terrain_rebuilds++
+	var/list/masks
+	var/list/materials
+	var/list/states
+	var/list/priorities
+	for(var/direction in GLOB.alldirs)
+		var/turf/open/neighbor = get_step(src, direction)
+		if(!istype(neighbor) || !neighbor.icon_prefix || !neighbor.layers_over(src))
 			continue
-		auto_turf_dirs[get_dir(src, auto_neighbor)] = auto_neighbor
+		var/datum/terrain_transition_material/material = terrain_transition_material_for(neighbor)
+		if(!material)
+			continue
+		var/state = material.texture_state(neighbor)
+		var/key = "[material.id]|[neighbor.bleed_layer]|[state]"
+		if(!masks)
+			masks = list()
+			materials = list()
+			states = list()
+			priorities = list()
+		if(!masks[key])
+			materials[key] = material
+			states[key] = state
+			priorities[key] = neighbor.bleed_layer
+		masks[key] = masks[key] | terrain_transition_bit(direction)
 
-	if(length(auto_turf_dirs))
-		var/list/handled_dirs = list()
-		var/list/unhandled_dirs = list()
-		for(var/direction in GLOB.diagonals)
-			var/x_dir = direction & (direction-1)
-			var/y_dir = direction - x_dir
+	var/list/new_overlays
+	for(var/key in masks)
+		var/datum/terrain_transition_material/material = materials[key]
+		var/shape = terrain_transition_shape(masks[key])
+		LAZYADD(new_overlays, material.edge_appearance(states[key], shape, plane, layer, priorities[key]))
 
-			if(!(direction in auto_turf_dirs))
-				unhandled_dirs |= x_dir
-				unhandled_dirs |= y_dir
-				continue
-
-			var/turf/open/auto_turf/xy_turf = auto_turf_dirs[direction]
-			if((x_dir in auto_turf_dirs) && (y_dir in auto_turf_dirs))
-				var/turf/open/auto_turf/x_turf = auto_turf_dirs[x_dir]
-				var/turf/open/auto_turf/y_turf = auto_turf_dirs[y_dir]
-
-				if(x_turf.icon_prefix == y_turf.icon_prefix && x_turf.icon_prefix == xy_turf.icon_prefix)
-					var/special_icon_state = "[xy_turf.icon_prefix]_innercorner"
-					new_overlays += get_wall_object(xy_turf.icon, special_icon_state, dir = REVERSE_DIR(direction), plane = plane, layer = layer + 0.001 + xy_turf.bleed_layer * 0.001)
-					handled_dirs += x_dir
-					handled_dirs += y_dir
-					continue
-
-			var/special_icon_state = "[xy_turf.icon_prefix]_outercorner"
-			new_overlays += get_wall_object(xy_turf.icon, special_icon_state, dir = REVERSE_DIR(direction), plane = plane, layer = layer + 0.001 + xy_turf.bleed_layer * 0.001)
-			unhandled_dirs |= x_dir
-			unhandled_dirs |= y_dir
-
-		for(var/direction in unhandled_dirs)
-			if((direction in auto_turf_dirs) && !(direction in handled_dirs))
-				var/turf/open/turf = auto_turf_dirs[direction]
-				var/special_icon_state = "[turf.icon_prefix]_[pick("innercorner", "outercorner")]" // 2 different variations
-				new_overlays += get_wall_object(turf.icon, special_icon_state, dir = REVERSE_DIR(direction), plane = plane, layer = layer + 0.001 + turf.bleed_layer * 0.001)
-
-	if(edge_overlays)
-		overlays -= edge_overlays
+	if(length(edge_overlays) == length(new_overlays))
+		var/unchanged = TRUE
+		for(var/i in 1 to length(new_overlays))
+			if(edge_overlays[i] != new_overlays[i])
+				unchanged = FALSE
+				break
+		if(unchanged)
+			return
+	if(length(edge_overlays))
+		cut_overlay(edge_overlays)
 	edge_overlays = new_overlays
-	add_overlay(edge_overlays)
+	if(length(edge_overlays))
+		add_overlay(edge_overlays)
+	SSicon_smooth.terrain_overlay_changes++
 
+/// Auto turfs are already in the normal smoothing queue. Only the plain
+/// receivers need tickets in the deduplicated second pass.
 /turf/open/proc/update_neighbors()
 	for(var/direction in GLOB.alldirs)
-		var/turf/open/T = get_step(src, direction)
-		if(istype(T) && !istype(T, /turf/open/auto_turf))
-			T.rebuild_edges()
+		var/turf/open/neighbor = get_step(src, direction)
+		if(istype(neighbor) && !istype(neighbor, /turf/open/auto_turf) && (length(neighbor.edge_overlays) || (icon_prefix && bleed_layer > neighbor.bleed_layer)))
+			SSicon_smooth.queue_terrain_transition(neighbor)
 
-// MARK: AUTO-TURF (Snad/Snow)
+/// A ChangeTurf can remove the donor entirely (including replacement by a wall).
+/// Queue after construction rather than rebuilding from an incomplete map.
+/turf/proc/invalidate_terrain_transitions(old_type)
+	if(ispath(old_type, /turf/open/auto_turf))
+		for(var/direction in GLOB.alldirs)
+			var/turf/open/neighbor = get_step(src, direction)
+			if(!istype(neighbor))
+				continue
+			if(istype(neighbor, /turf/open/auto_turf))
+				QUEUE_SMOOTH(neighbor)
+			else if(length(neighbor.edge_overlays))
+				SSicon_smooth.queue_terrain_transition(neighbor)
+	if(isopenturf(src) && !istype(src, /turf/open/auto_turf))
+		SSicon_smooth.queue_terrain_transition(src)
+
+// MARK: AUTO-TURF (Sand/Snow)
 /turf/open/auto_turf
 	name = "auto-sand"
 	icon = '_horizon/icons/turf/open/auto_sand.dmi'
@@ -101,15 +207,14 @@
 	smoothing_groups = null
 	canSmoothWith = null
 
-// The one place edges are (re)built from, queue-drained: our own edges plus
-// a direct push to the unflagged plain neighbours that bleed onto us or we
-// bleed onto them.
+// Normal smoothing queue owns auto-turfs. Plain receivers are deferred.
 /turf/open/auto_turf/smooth_icon()
 	smoothing_flags &= ~SMOOTH_QUEUED
 	rebuild_edges()
 	update_neighbors()
 
 /turf/open/auto_turf/update_icon()
+	var/previous_state = icon_state
 	. = ..()
 	if(variant && (bleed_layer == initial(bleed_layer)))
 		icon_state = "[icon_prefix]_[bleed_layer]_[variant]"
@@ -133,6 +238,10 @@
 		name = variant_prefix_name + " " + name_to_set
 	else
 		name = name_to_set
+	if(previous_state != icon_state && (flags_1 & INITIALIZED_1))
+		QUEUE_SMOOTH(src)
+		QUEUE_SMOOTH_NEIGHBORS(src)
+		update_neighbors()
 
 /turf/open/auto_turf/setDir()
 	SHOULD_CALL_PARENT(FALSE)
