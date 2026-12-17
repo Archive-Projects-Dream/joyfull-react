@@ -1,58 +1,44 @@
-// Factorio-inspired receiver-side transitions.
-// Material texture and transition shape are separate resources. BYOND has no
-// general tile shader API, so the first use of a pair builds a masked icon;
-// all subsequent uses share the immutable appearance.
-
+// Receiver-side terrain transitions. All appearances stay within a single turf.
 /turf/open
 	var/icon_prefix
 	var/bleed_layer = 0
 	/// Only overlays owned by this renderer.
 	var/list/edge_overlays
 
-/// Static material registry. Depth remains a property of the physical turf.
+/// One shared definition per logical material, including depth and rocky variants.
 /datum/terrain_transition_material
 	var/id
+	var/priority
+	var/draw_order
 	var/source_icon
-	var/prefix
-	var/max_depth = 1
-	/// A small, finite set of masked sprites, independent of world coordinates.
+	var/mask_profile
+	var/list/masks_to
+	var/list/world_states
 	var/list/sprites = list()
 	var/list/appearances = list()
 
-/datum/terrain_transition_material/sand
-	id = 1
-	source_icon = '_horizon/icons/turf/open/auto_sand.dmi'
-	prefix = "sand"
+/datum/terrain_transition_material/New(material_id, visual_priority, legacy_icon, profile = "mask", list/receiver_masks)
+	. = ..()
+	id = material_id
+	priority = visual_priority
+	mask_profile = profile
+	masks_to = receiver_masks
+	if(legacy_icon)
+		source_icon = legacy_icon
+		return
+	source_icon = '_horizon/icons/turf/open/terrain_textures.dmi'
+	world_states = new /list(64)
+	for(var/phase in 0 to 63)
+		world_states[phase + 1] = "[id]@[phase]"
 
-/datum/terrain_transition_material/varadero
-	id = 2
-	source_icon = '_horizon/icons/turf/open/auto_sand.dmi'
-	prefix = "varadero"
+/// The base and every incoming texture sample the same destination coordinate.
+/datum/terrain_transition_material/proc/state_at(world_x, world_y)
+	if(!world_states)
+		return id
+	return world_states[1 + ((world_x - 1) & 7) + (((world_y - 1) & 7) << 3)]
 
-/datum/terrain_transition_material/snow
-	id = 3
-	source_icon = '_horizon/icons/turf/open/snow2.dmi'
-	prefix = "snow"
-	max_depth = 4
-
-/proc/terrain_transition_material_for(turf/open/source)
-	var/static/list/registry = list(
-		"sand" = new /datum/terrain_transition_material/sand,
-		"varadero" = new /datum/terrain_transition_material/varadero,
-		"snow" = new /datum/terrain_transition_material/snow,
-	)
-	var/datum/terrain_transition_material/material = registry[source.icon_prefix]
-	if(!material || material.source_icon != source.icon || source.bleed_layer < 1 || source.bleed_layer > material.max_depth || source.bleed_layer != round(source.bleed_layer))
-		return null
-	return material
-
-/// Select the same source texture as the donor's base, without copying its
-/// coordinate-specific direction. The initial renderer deliberately uses one
-/// phase per material/depth; large tiled textures can be added independently.
-/datum/terrain_transition_material/proc/texture_state(turf/open/source)
-	if(id == 1 && source.bleed_layer == 1 && source.icon_state == "sand_1_1")
-		return "sand_1_1"
-	return "[prefix]_[source.bleed_layer]"
+/datum/terrain_transition_material/proc/profile_for(receiver_id)
+	return masks_to?[receiver_id] || mask_profile
 
 /proc/terrain_transition_bit(direction)
 	switch(direction)
@@ -85,71 +71,65 @@
 			lut[raw + 1] = shape
 	return lut[mask + 1]
 
-/// Build only the combinations actually encountered. No per-tile icon work.
-/// Use the existing project's AddAlphaMask helper, not a filter on every tile.
-/datum/terrain_transition_material/proc/masked_sprite(state, shape)
-	var/key = "[state]|[shape]"
+/// A phase is part of the state. Only build encountered state/profile/shape triples.
+/datum/terrain_transition_material/proc/masked_sprite(state, shape, profile)
+	var/key = "[state]|[profile]|[shape]"
 	var/icon/transition = sprites[key]
 	if(transition)
 		return transition
 	transition = icon(source_icon, state, SOUTH, 1)
-	var/icon/mask = icon('_horizon/icons/turf/open/terrain_transition_masks.dmi', "mask_[shape]", SOUTH, 1)
+	var/icon/mask = icon('_horizon/icons/turf/open/terrain_transition_masks.dmi', "[profile]_[shape]", SOUTH, 1)
 	transition.AddAlphaMask(mask)
 	sprites[key] = transition
 	SSicon_smooth.terrain_sprite_builds++
 	return transition
 
-/datum/terrain_transition_material/proc/edge_appearance(state, shape, target_plane, target_layer, priority)
-	var/key = "[state]|[shape]|[target_plane]|[num2text(target_layer, 20)]|[priority]"
+/datum/terrain_transition_material/proc/edge_appearance(turf/open/target, receiver_id, shape)
+	var/state = state_at(target.x, target.y)
+	var/profile = profile_for(receiver_id)
+	var/key = "[state]|[profile]|[shape]|[target.plane]|[num2text(target.layer, 20)]"
 	if(appearances[key])
 		SSicon_smooth.terrain_cache_hits++
 		return appearances[key]
-	var/icon/transition = masked_sprite(state, shape)
+	var/icon/transition = masked_sprite(state, shape, profile)
 	var/mutable_appearance/frill/edge = new
 	edge.icon = transition
 	var/list/sprite_states = icon_states(transition)
 	edge.icon_state = sprite_states[1]
 	edge.dir = SOUTH
-	edge.plane = target_plane
-	// Equal-priority donors use a deterministic material order. Never cross
-	// the receiver's plane; existing Multi-Z plane offsets stay authoritative.
-	edge.layer = target_layer + 0.001 + priority * 0.001 + id * 0.00001
+	edge.plane = target.plane
+	edge.layer = target.layer + 0.001 + priority * 0.001 + draw_order * 0.00001
 	edge.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	. = edge.appearance
 	appearances[key] = .
 
-/turf/open/proc/layers_over(turf/open/other_turf)
-	if(istype(other_turf))
-		return bleed_layer > other_turf.bleed_layer
-	return bleed_layer > 0
-
-/// One mask per donor material/depth/texture, even at mixed-material junctions.
+/// Group on the logical material, never on a neighbour's phase-specific icon_state.
 /turf/open/proc/rebuild_edges()
 	SSicon_smooth.terrain_rebuilds++
+	var/datum/terrain_transition_material/receiver
+	if(istype(src, /turf/open/auto_turf))
+		var/turf/open/auto_turf/terrain = src
+		receiver = terrain.terrain_surface
+	var/receiver_id = receiver ? receiver.id : "plain"
+	var/receiver_priority = receiver ? receiver.priority : bleed_layer
 	var/list/donors
 	for(var/direction in GLOB.alldirs)
-		var/turf/open/neighbor = get_step(src, direction)
-		if(!istype(neighbor) || !neighbor.icon_prefix || !neighbor.layers_over(src))
+		var/turf/open/auto_turf/neighbor = get_step(src, direction)
+		if(!istype(neighbor))
 			continue
-		var/datum/terrain_transition_material/material = terrain_transition_material_for(neighbor)
-		if(!material)
+		var/datum/terrain_transition_material/material = neighbor.terrain_surface
+		if(!material || material == receiver || material.priority < receiver_priority)
 			continue
-		var/state = material.texture_state(neighbor)
-		var/key = "[material.id]|[neighbor.bleed_layer]|[state]"
+		if(material.priority == receiver_priority && (!receiver || material.draw_order <= receiver.draw_order || !material.masks_to?[receiver_id]))
+			continue
 		if(!donors)
 			donors = list()
-		var/list/donor = donors[key]
-		if(!donor)
-			donor = list(material, state, neighbor.bleed_layer, 0)
-			donors[key] = donor
-		donor[4] |= terrain_transition_bit(direction)
+		donors[material] = donors[material] | terrain_transition_bit(direction)
 
 	var/list/new_overlays
-	for(var/key in donors)
-		var/list/donor = donors[key]
-		var/datum/terrain_transition_material/material = donor[1]
-		var/shape = terrain_transition_shape(donor[4])
-		LAZYADD(new_overlays, material.edge_appearance(donor[2], shape, plane, layer, donor[3]))
+	for(var/datum/terrain_transition_material/material as anything in donors)
+		var/shape = terrain_transition_shape(donors[material])
+		LAZYADD(new_overlays, material.edge_appearance(src, receiver_id, shape))
 
 	if(length(edge_overlays) == length(new_overlays))
 		var/unchanged = TRUE
@@ -168,10 +148,10 @@
 
 /// Auto turfs are already in the normal smoothing queue. Only the plain
 /// receivers need tickets in the deduplicated second pass.
-/turf/open/proc/update_neighbors()
+/turf/open/auto_turf/proc/update_neighbors()
 	for(var/direction in GLOB.alldirs)
 		var/turf/open/neighbor = get_step(src, direction)
-		if(istype(neighbor) && !istype(neighbor, /turf/open/auto_turf) && (length(neighbor.edge_overlays) || (icon_prefix && bleed_layer > neighbor.bleed_layer)))
+		if(istype(neighbor) && !istype(neighbor, /turf/open/auto_turf) && (length(neighbor.edge_overlays) || (terrain_surface && terrain_surface.priority > neighbor.bleed_layer)))
 			SSicon_smooth.queue_terrain_transition(neighbor)
 
 /// A ChangeTurf can remove the donor entirely (including replacement by a wall).
@@ -203,19 +183,56 @@
 	smoothing_groups = null
 	canSmoothWith = null
 
-// Normal smoothing queue owns auto-turfs. Plain receivers are deferred.
+	/// Optional map/runtime visual override. Null follows the physical turf's legacy state.
+	var/terrain_material_id
+	var/datum/terrain_transition_material/terrain_surface
+
+/turf/open/auto_turf/Initialize(mapload)
+	. = ..()
+	refresh_terrain_surface()
+
+/turf/open/auto_turf/proc/refresh_terrain_surface()
+	var/list/catalog = terrain_material_catalog()
+	var/default_id = "[icon_prefix]_[bleed_layer]"
+	if(variant && bleed_layer == initial(bleed_layer))
+		default_id += "_[variant]"
+	terrain_surface = catalog[terrain_material_id] || catalog[default_id]
+	if(!terrain_surface)
+		icon = initial(icon)
+		icon_state = default_id
+		return
+	icon = terrain_surface.source_icon
+	icon_state = terrain_surface.state_at(x, y)
+	if(terrain_surface.world_states)
+		dir = SOUTH
+
+/// Pass null to resume following the physical turf. Reject unknown overrides atomically.
+/turf/open/auto_turf/proc/set_terrain_material(material_id)
+	var/list/catalog = terrain_material_catalog()
+	if(!isnull(material_id) && (!istext(material_id) || !catalog[material_id]))
+		return FALSE
+	if(terrain_material_id != material_id)
+		terrain_material_id = material_id
+		update_icon()
+	return TRUE
+
+/// copyTurf copies the source icon_state verbatim. Re-anchor it at the destination.
+/turf/open/auto_turf/copyTurf(turf/copy_to_turf, copy_air = FALSE, flags = null)
+	. = ..()
+	if(istype(copy_to_turf, /turf/open/auto_turf))
+		var/turf/open/auto_turf/target = copy_to_turf
+		target.terrain_material_id = terrain_material_id
+		target.update_icon()
+
 /turf/open/auto_turf/smooth_icon()
 	smoothing_flags &= ~SMOOTH_QUEUED
 	rebuild_edges()
 	update_neighbors()
 
 /turf/open/auto_turf/update_icon()
-	var/previous_state = icon_state
+	var/datum/terrain_transition_material/previous_surface = terrain_surface
 	. = ..()
-	if(variant && (bleed_layer == initial(bleed_layer)))
-		icon_state = "[icon_prefix]_[bleed_layer]_[variant]"
-	else
-		icon_state = "[icon_prefix]_[bleed_layer]"
+	refresh_terrain_surface()
 
 	var/name_to_set
 	switch(bleed_layer)
@@ -234,11 +251,11 @@
 		name = variant_prefix_name + " " + name_to_set
 	else
 		name = name_to_set
-	if(previous_state != icon_state && (flags_1 & INITIALIZED_1))
+	if(previous_surface != terrain_surface && (flags_1 & INITIALIZED_1))
 		QUEUE_SMOOTH(src)
 		QUEUE_SMOOTH_NEIGHBORS(src)
 		update_neighbors()
 
 /turf/open/auto_turf/setDir()
 	SHOULD_CALL_PARENT(FALSE)
-	dir = pick(NORTH,SOUTH,EAST,WEST,NORTHEAST,NORTHWEST,SOUTHEAST,SOUTHWEST)
+	dir = terrain_surface?.world_states ? SOUTH : pick(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST)

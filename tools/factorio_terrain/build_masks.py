@@ -1,8 +1,15 @@
-"""Generate the shared 32x32 receiver alpha masks (no external dependencies)."""
+"""Generate receiver alpha masks. Optional hand-drawn 32px masks override a shape."""
 import math
-import struct
-import zlib
-from pathlib import Path
+
+from build_textures import DEST, HERE, TILE, Dmi, Image
+
+# Width at the tile boundary, feather radius, displacement, grain.
+PROFILES = {
+    "mask": None,  # Preserve the original shared shapes.
+    "sand": (10, 4.5, 2.0, 1.8),
+    "snow": (8, 1.0, 1.5, 1.0),
+    "snow_sand": (7, 1.3, 2.0, 3.2),
+}
 
 
 def canonical(mask):
@@ -12,12 +19,19 @@ def canonical(mask):
     return mask
 
 
-def width(t):
-    return 8 + min(t, 31 - t) // 4
+def alpha(mask, x, y, profile=None):
+    if profile:
+        radius, feather, amplitude, grain = profile
 
+        def width(t):
+            return radius + amplitude * math.sin(math.pi * t / 31) * (1 + 0.6 * math.sin(0.5 * t))
+    else:
+        radius, feather = 8, 1
 
-def alpha(mask, x, y):
-    values = [-100]
+        def width(t):
+            return 8 + min(t, 31 - t) // 4
+
+    distances = [-100]
     for bit, distance in (
         (1, width(x) - y),
         (2, width(x) - (31 - y)),
@@ -25,38 +39,45 @@ def alpha(mask, x, y):
         (8, width(y) - x),
     ):
         if mask & bit:
-            values.append(distance)
+            distances.append(distance)
     for bit, cx, cy in ((16, 31, 0), (32, 31, 31), (64, 0, 31), (128, 0, 0)):
         if mask & bit:
-            values.append(8 - math.hypot(x - cx, y - cy))
-    return max(0, min(255, math.floor((max(values) + 1) * 127.5 + 0.5)))
+            distances.append(radius - math.hypot(x - cx, y - cy))
+    distance = max(distances)
+    if profile:
+        # Keep identical endpoints where a side continues as a diagonal on the next tile.
+        fade = min(1.0, min(x, y, 31 - x, 31 - y) / 3)
+        noise = ((x * 379 + y * 541 + x * y * 131) % 257) / 128 - 1
+        distance += fade * grain * (noise + 0.38 * math.sin(x * 0.6 + y * 0.5))
+    return max(0, min(255, math.floor((1 + distance / feather) * 127.5 + 0.5)))
 
 
-def chunk(name, data):
-    return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+def build_mask(name, shape, profile):
+    custom = HERE / "masks" / name / f"{shape}.png"
+    if custom.is_file():
+        with Image.open(custom) as raw:
+            if raw.size != (TILE, TILE) or raw.mode not in ("L", "RGBA", "LA"):
+                raise ValueError(f"{custom}: expected a 32x32 grayscale or alpha image")
+            channel = raw.copy() if raw.mode == "L" else raw.getchannel("A")
+    else:
+        channel = Image.new("L", (TILE, TILE))
+        channel.putdata([alpha(shape, x, y, profile) for y in range(TILE) for x in range(TILE)])
+    if bool(channel.getbbox()) != bool(shape):
+        raise ValueError(f"{name}/{shape}: only shape 0 should be empty")
+    image = Image.new("RGBA", (TILE, TILE), "white")
+    image.putalpha(channel)
+    return image
 
 
 def main():
     shapes = sorted({canonical(mask) for mask in range(256)})
     assert len(shapes) == 47
-    cols = 8
-    w, h = cols * 32, ((len(shapes) + cols - 1) // cols) * 32
-    stride = w * 4 + 1
-    raw = bytearray(h * stride)
-    for i, mask in enumerate(shapes):
-        for y in range(32):
-            for x in range(32):
-                start = (i // cols * 32 + y) * stride + 1 + (i % cols * 32 + x) * 4
-                raw[start:start + 4] = bytes((255, 255, 255, alpha(mask, x, y)))
-    desc = "# BEGIN DMI\nversion = 4.0\n\twidth = 32\n\theight = 32\n"
-    desc += "".join(f'state = "mask_{m}"\n\tdirs = 1\n\tframes = 1\n' for m in shapes)
-    desc += "# END DMI\n"
-    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
-    data += chunk(b"zTXt", b"Description\x00\x00" + zlib.compress(desc.encode(), 0))
-    data += chunk(b"IDAT", zlib.compress(raw, 0)) + chunk(b"IEND", b"")
-    dest = Path(__file__).resolve().parents[2] / "_horizon/icons/turf/open/terrain_transition_masks.dmi"
-    dest.write_bytes(data)
-    print(f"{len(shapes)} states, {w}x{h}: {dest}")
+    atlas = Dmi(TILE, TILE)
+    for name, profile in PROFILES.items():
+        for shape in shapes:
+            atlas.state(f"{name}_{shape}").frame(build_mask(name, shape, profile))
+    atlas.to_file(DEST / "terrain_transition_masks.dmi")
+    print(f"Packed {len(atlas.states)} masks across {len(PROFILES)} profiles")
 
 
 if __name__ == "__main__":
