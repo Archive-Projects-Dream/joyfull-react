@@ -15,6 +15,9 @@
 		ui = new(user, src, "Shipyard", name)
 		ui.open()
 
+/obj/machinery/computer/spaceport/ui_assets(mob/user)
+	return list(get_asset_datum(/datum/asset/simple/horizon_ship_previews))
+
 /obj/machinery/computer/spaceport/ui_static_data(mob/user)
 	var/datum/spaceport/port = SSsupercruise.home_station?.spaceport
 	if(!port)

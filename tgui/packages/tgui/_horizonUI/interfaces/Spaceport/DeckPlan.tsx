@@ -1,9 +1,13 @@
+import { useEffect, useState } from 'react';
+import { resolveAsset } from '../../../assets';
+
 type Module = {
   id: string;
   name: string;
   description: string;
   jobs: string[];
   deck: string[];
+  preview?: string | null;
 };
 
 export type Slot = {
@@ -21,6 +25,7 @@ export type Hull = {
   height: number;
   cost: number;
   deck: string[];
+  preview?: string | null;
   sections: Slot[];
 };
 
@@ -30,6 +35,41 @@ export function selectedRoom(slot: Slot, fittings: Fittings) {
   return (
     slot.options.find((item) => item.id === fittings[slot.id]) ||
     slot.options[0]
+  );
+}
+
+// TGUI asset mappings may arrive after the initial UI data. Give them time to load.
+function PreviewImage(props: { name: string; onUnavailable: () => void }) {
+  const { name, onUnavailable } = props;
+  const [attempt, setAttempt] = useState(0);
+  const [waiting, setWaiting] = useState(false);
+
+  useEffect(() => {
+    if (!waiting) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setAttempt((previous) => previous + 1);
+      setWaiting(false);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [waiting]);
+
+  return (
+    <img
+      key={attempt}
+      src={resolveAsset(name)}
+      alt=""
+      aria-hidden="true"
+      onLoad={() => setWaiting(false)}
+      onError={() => {
+        if (attempt < 20) {
+          setWaiting(true);
+        } else {
+          onUnavailable();
+        }
+      }}
+    />
   );
 }
 
@@ -99,20 +139,45 @@ export function DeckPlan(props: {
   onPick: (id: string) => void;
 }) {
   const { hull, fittings, active, onPick } = props;
-  const scale = Math.min(440 / hull.width, 237 / hull.height, 26);
+  const rooms = hull.sections.map((slot) => ({
+    slot,
+    room: selectedRoom(slot, fittings),
+  }));
+  const previewKey = JSON.stringify([
+    hull.preview,
+    ...rooms.map(({ room }) => room.preview),
+  ]);
+  const [failedPreview, setFailedPreview] = useState<string>();
+  const rendered =
+    !!hull.preview &&
+    rooms.every(({ room }) => !!room.preview) &&
+    failedPreview !== previewKey;
+  const onUnavailable = () => setFailedPreview(previewKey);
+  // [HORIZON-EDIT] spaceport-ui
+  const aspect = hull.width / hull.height;
+  // [/HORIZON-EDIT]
   return (
     <div className="Spaceport__blueprint">
       <div
         style={{
           position: 'relative',
-          width: hull.width * scale,
+          // [HORIZON-EDIT] spaceport-ui
+          width: `min(calc(100cqw - 16px), calc((100cqh - 12px) * ${aspect}), ${hull.width * 32}px)`,
           maxWidth: '100%',
-          aspectRatio: hull.width / hull.height,
+          aspectRatio: aspect,
+          // [/HORIZON-EDIT]
         }}
       >
-        <DeckTiles rows={hull.deck} />
-        {hull.sections.map((slot) => {
-          const room = selectedRoom(slot, fittings);
+        {rendered && hull.preview ? (
+          <PreviewImage
+            key={hull.preview}
+            name={hull.preview}
+            onUnavailable={onUnavailable}
+          />
+        ) : (
+          <DeckTiles rows={hull.deck} />
+        )}
+        {rooms.map(({ slot, room }) => {
           return (
             <button
               key={slot.id}
@@ -128,7 +193,22 @@ export function DeckPlan(props: {
                 height: `${(room.deck.length / hull.height) * 100}%`,
               }}
             >
-              <DeckTiles rows={room.deck} />
+              {rendered && room.preview ? (
+                <PreviewImage
+                  key={room.preview}
+                  name={room.preview}
+                  onUnavailable={onUnavailable}
+                />
+              ) : (
+                <DeckTiles rows={room.deck} />
+              )}
+              {/* [HORIZON-EDIT] spaceport-ui */}
+              {slot.id === active && (
+                <span className="Spaceport__room-label" aria-hidden="true">
+                  {slot.name}
+                </span>
+              )}
+              {/* [/HORIZON-EDIT] */}
             </button>
           );
         })}

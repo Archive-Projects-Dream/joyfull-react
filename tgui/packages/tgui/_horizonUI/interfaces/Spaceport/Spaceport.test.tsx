@@ -18,7 +18,9 @@ it('offers the outpost directly and clears the role when changing ships', () => 
       { id: 'b', name: 'Beta', roles: [role] },
     ],
   });
-  render(<DockTerminal />);
+  // [HORIZON-EDIT] spaceport-ui
+  const view = render(<DockTerminal />);
+  // [/HORIZON-EDIT]
   expect(screen.getByText('Join outpost').hasAttribute('disabled')).toBe(false);
   expect(screen.queryByText('Deckhand')).toBeNull();
   fireEvent.click(screen.getByText('Alpha'));
@@ -26,6 +28,20 @@ it('offers the outpost directly and clears the role when changing ships', () => 
   expect(screen.getByText('Board as Deckhand')).toBeDefined();
   fireEvent.click(screen.getByText('Beta'));
   expect(screen.getByText('Board vessel').hasAttribute('disabled')).toBe(true);
+  // [HORIZON-EDIT] spaceport-ui
+  fireEvent.click(screen.getByRole('button', { name: /Outpost Assistant/ }));
+  expect(
+    screen.getByRole('button', { name: 'Join outpost' }).hasAttribute('disabled'),
+  ).toBe(false);
+  store.set(gameDataAtom, {
+    ...store.get(gameDataAtom),
+    disable_jobs_for_non_observers: 1,
+  });
+  view.rerender(<DockTerminal />);
+  expect(
+    screen.getByRole('button', { name: 'Join outpost' }).hasAttribute('disabled'),
+  ).toBe(true);
+  // [/HORIZON-EDIT]
 });
 
 it('uses the selected room for the deck and blocks payment if the dock fills up', () => {
@@ -47,6 +63,7 @@ it('uses the selected room for the deck and blocks payment if the dock fills up'
         height: 17,
         cost: 250,
         deck: ['...'],
+        preview: 'ship-preview-delta.png',
         sections: [
           {
             id: 'delta_cafe',
@@ -54,12 +71,19 @@ it('uses the selected room for the deck and blocks payment if the dock fills up'
             x: 0,
             y: 0,
             options: [
-              { id: 'diner', name: 'Diner', jobs: [], deck: ['T'] },
+              {
+                id: 'diner',
+                name: 'Diner',
+                jobs: [],
+                deck: ['T'],
+                preview: 'ship-preview-diner.png',
+              },
               {
                 id: 'greenhouse',
                 name: 'Greenhouse',
                 jobs: ['Botanist +1'],
                 deck: ['G'],
+                preview: 'ship-preview-greenhouse.png',
               },
             ],
           },
@@ -69,22 +93,86 @@ it('uses the selected room for the deck and blocks payment if the dock fills up'
   };
   store.set(gameDataAtom, order);
   const view = render(<Shipyard />);
+  expect(
+    view.container.querySelector('img[src="ship-preview-delta.png"]'),
+  ).not.toBeNull();
+  expect(
+    screen.getByTitle('Port wing · Diner').querySelector('img')?.getAttribute('src'),
+  ).toBe('ship-preview-diner.png');
   fireEvent.click(screen.getByTitle('Port wing · Diner'));
   fireEvent.click(screen.getByText('Greenhouse'));
   expect(screen.getByTitle('Port wing · Greenhouse')).toBeDefined();
-  fireEvent.click(screen.getByText('Select dock'));
-  expect(screen.getByText('Hangar 1').closest('button')?.disabled).toBe(true);
-  fireEvent.click(screen.getByText('Hangar 2'));
-  fireEvent.click(screen.getByText('Review bill'));
-  expect(screen.getByText('Purchase · 250 cr').hasAttribute('disabled')).toBe(
-    false,
-  );
+  expect(
+    screen.getByTitle('Port wing · Greenhouse').querySelector('img')?.getAttribute('src'),
+  ).toBe('ship-preview-greenhouse.png');
+  store.set(gameDataAtom, {
+    ...order,
+    models: [{ ...order.models[0], preview: null }],
+  });
+  view.rerender(<Shipyard />);
+  expect(view.container.querySelector('img')).toBeNull();
+  expect(screen.getByTitle('Port wing · Greenhouse').querySelector('svg')).not.toBeNull();
+  store.set(gameDataAtom, order);
+  view.rerender(<Shipyard />);
+  // [HORIZON-EDIT] spaceport-ui
+  const delivery = screen.getByRole('combobox', { name: 'Delivery hangar' });
+  const purchase = screen.getByRole('button', { name: 'Purchase ship' });
+  expect(
+    screen.getByRole('option', { name: /Hangar 1/ }).hasAttribute('disabled'),
+  ).toBe(true);
+  fireEvent.change(delivery, { target: { value: 'large' } });
+  expect(purchase.hasAttribute('disabled')).toBe(false);
   store.set(gameDataAtom, {
     ...order,
     docks: [{ ...berth, available: false }],
   });
   view.rerender(<Shipyard />);
+  expect(screen.getByText('Select another hangar')).toBeDefined();
+  expect(purchase.hasAttribute('disabled')).toBe(true);
+  store.set(gameDataAtom, { ...order, docks: [] });
+  view.rerender(<Shipyard />);
   expect(
-    screen.getByText('Select another hangar').hasAttribute('disabled'),
-  ).toBe(true);
+    screen.getByRole('option', { name: 'Hangar unavailable' }),
+  ).toBeDefined();
+  expect(purchase.hasAttribute('disabled')).toBe(true);
+  fireEvent.change(delivery, { target: { value: '' } });
+  expect(purchase.hasAttribute('disabled')).toBe(false);
+  store.set(gameDataAtom, { ...order, balance: null });
+  view.rerender(<Shipyard />);
+  expect(screen.getByText('Linked ID required')).toBeDefined();
+  expect(purchase.hasAttribute('disabled')).toBe(true);
+  store.set(gameDataAtom, { ...order, balance: 0 });
+  view.rerender(<Shipyard />);
+  expect(screen.getByText('Insufficient funds')).toBeDefined();
+  expect(purchase.hasAttribute('disabled')).toBe(true);
+  store.set(gameDataAtom, { ...order, busy: 1 });
+  view.rerender(<Shipyard />);
+  expect(screen.getByText('Port busy')).toBeDefined();
+  expect(purchase.hasAttribute('disabled')).toBe(true);
+
+  const box = {
+    id: 'mining_box',
+    name: 'Box',
+    width: 5,
+    height: 7,
+    cost: 100,
+    deck: ['.'],
+    sections: [],
+    preview: 'ship-preview-box.png',
+  };
+  store.set(gameDataAtom, { ...order, models: [...order.models, box] });
+  view.rerender(<Shipyard />);
+  fireEvent.change(delivery, { target: { value: 'large' } });
+  fireEvent.click(screen.getByRole('button', { name: /Box/ }));
+  expect(screen.getByText('Fixed layout')).toBeDefined();
+  expect(
+    (
+      screen.getByRole('combobox', {
+        name: 'Delivery hangar',
+      }) as HTMLSelectElement
+    ).value,
+  ).toBe('');
+  fireEvent.click(screen.getByRole('button', { name: /Delta/ }));
+  expect(screen.getByTitle('Port wing · Diner')).toBeDefined();
+  // [/HORIZON-EDIT]
 });

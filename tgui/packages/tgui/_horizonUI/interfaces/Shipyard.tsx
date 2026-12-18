@@ -1,5 +1,5 @@
+// [HORIZON-EDIT] spaceport-ui
 import { useState } from 'react';
-import { Icon } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../../backend';
 import {
@@ -8,7 +8,7 @@ import {
   type Hull,
   selectedRoom,
 } from './Spaceport/DeckPlan';
-import { type Dock, DockList, fitsDock, Terminal } from './Spaceport/Terminal';
+import { type Dock, fitsDock, Terminal } from './Spaceport/Terminal';
 
 type Data = {
   models: Hull[];
@@ -17,244 +17,205 @@ type Data = {
   balance: number | null;
 };
 
-const steps = ['Hull', 'Fit', 'Dock', 'Bill'];
-
 export function Shipyard() {
-  const { data, act } = useBackend<Data>();
-  const { models = [], balance, busy, docks = [] } = data;
+  const { data } = useBackend<Data>();
+  const { models = [], balance } = data;
   const [model, setModel] = useState('');
-  const [page, setPage] = useState('Hull');
-  const [slotId, setSlot] = useState('');
-  const [fittings, setFittings] = useState<Fittings>({});
-  const [dockId, setDock] = useState('');
   const hull = models.find((item) => item.id === model) || models[0];
-  const slot =
-    hull?.sections.find((item) => item.id === slotId) || hull?.sections[0];
-  const dock = docks.find((item) => item.id === dockId);
-  const dockBlocked = dockId && (!dock?.available || !fitsDock(hull, dock));
-  const restriction = busy
-    ? 'Port busy'
-    : balance == null
-      ? 'Present linked ID'
-      : dockBlocked
-        ? 'Select another hangar'
-        : balance < hull?.cost
-          ? 'Insufficient funds'
-          : '';
-
-  function editRoom(id: string) {
-    setSlot(id);
-    setPage('Fit');
-  }
 
   return (
     <Terminal
       title="Shipyard"
-      status={balance == null ? 'ID required' : `Account · ${balance} cr`}
-      tabs={steps.map((step, index) => (
-        <button
-          key={step}
-          disabled={!hull || (step === 'Fit' && !slot)}
-          aria-pressed={page === step}
-          onClick={() => setPage(step)}
-        >
-          0{index + 1} / {step}
-        </button>
-      ))}
+      status={
+        balance == null ? (
+          'ID required'
+        ) : (
+          <>
+            Account <strong>{balance} cr</strong>
+          </>
+        )
+      }
     >
-      {!hull ? (
-        <p>No hulls available.</p>
+      {hull ? (
+        <ShipyardOrder key={hull.id} hull={hull} onPickModel={setModel} />
       ) : (
-        <main>
-          <aside>
-            {page === 'Hull' && (
-              <>
-                <div className="Spaceport__label">Available hulls</div>
-                <div className="Spaceport__scroll">
-                  {models.map((item) => (
-                    <button
-                      className="Spaceport__row"
-                      key={item.id}
-                      aria-pressed={item === hull}
-                      onClick={() => {
-                        if (item !== hull) {
-                          setModel(item.id);
-                          setFittings({});
-                          setDock('');
-                          setSlot('');
-                        }
-                      }}
-                    >
-                      <strong>{item.name}</strong>
-                      <span>{item.cost} cr</span>
-                    </button>
-                  ))}
-                </div>
-                <small>
-                  {slot
-                    ? 'Select a highlighted room on the deck to change it.'
-                    : 'Fixed deck layout.'}
-                </small>
-              </>
-            )}
-            {page === 'Fit' && slot && (
-              <>
-                <div className="Spaceport__label">Room selection</div>
-                <div className="Spaceport__switch">
-                  {hull.sections.map((item) => (
-                    <button
-                      key={item.id}
-                      aria-pressed={item === slot}
-                      onClick={() => editRoom(item.id)}
-                    >
-                      {item.name}
-                    </button>
-                  ))}
-                </div>
-                <div className="Spaceport__scroll">
-                  {slot.options.map((room) => (
-                    <button
-                      className="Spaceport__option"
-                      aria-pressed={selectedRoom(slot, fittings) === room}
-                      key={room.id}
-                      onClick={() =>
-                        setFittings({ ...fittings, [slot.id]: room.id })
-                      }
-                    >
-                      <strong>{room.name}</strong>
-                      <small>{room.description}</small>
-                      {room.jobs.length > 0 && (
-                        <span>{room.jobs.join(' · ')}</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            {page === 'Dock' && (
-              <>
-                <div className="Spaceport__label">Delivery hangar</div>
-                <button
-                  className="Spaceport__option"
-                  aria-pressed={!dockId}
-                  onClick={() => setDock('')}
-                >
-                  <strong>Automatic assignment</strong>
-                  <small>Reserve a suitable hangar or open a new one.</small>
-                </button>
-                <DockList
-                  docks={docks}
-                  hull={hull}
-                  selected={dockId}
-                  onPick={setDock}
-                />
-              </>
-            )}
-            {page === 'Bill' && (
-              <>
-                <div className="Spaceport__label">Order summary</div>
-                <div className="Spaceport__scroll">
-                  <div className="Spaceport__line">
-                    <strong>{hull.name}</strong>
-                    <span>{hull.cost} cr</span>
-                  </div>
-                  {hull.sections.map((item) => {
-                    const room = selectedRoom(item, fittings);
-                    return (
-                      <div key={item.id} className="Spaceport__line">
-                        {room.name}
-                        <small>Included</small>
-                      </div>
-                    );
-                  })}
-                  <div className="Spaceport__line">
-                    {dockId ? dock?.name || 'Unavailable' : 'Automatic hangar'}
-                  </div>
-                  <div className="Spaceport__line">
-                    Total<span>{hull.cost} cr</span>
-                  </div>
-                  {balance != null && balance >= hull.cost && (
-                    <small>
-                      Balance after order · {balance - hull.cost} cr
-                    </small>
-                  )}
-                </div>
-                <small>
-                  Collect your ship via the assigned lift. Open recruitment at
-                  its cryo console.
-                </small>
-              </>
-            )}
-            {dockBlocked && (
-              <div className="Spaceport__warning">
-                Hangar unavailable. Choose a new dock.
-              </div>
-            )}
-            {page === 'Bill' ? (
-              <button
-                className="Spaceport__primary"
-                disabled={!!restriction}
-                onClick={() =>
-                  act('purchase', {
-                    model: hull.id,
-                    fittings,
-                    dock: dockId || null,
-                  })
-                }
-              >
-                {restriction || `Purchase · ${hull.cost} cr`}
-              </button>
-            ) : (
-              <button
-                className="Spaceport__primary"
-                disabled={!!dockBlocked && page === 'Dock'}
-                onClick={() =>
-                  setPage(
-                    page === 'Hull' && slot
-                      ? 'Fit'
-                      : page === 'Dock'
-                        ? 'Bill'
-                        : 'Dock',
-                  )
-                }
-              >
-                {page === 'Hull' && slot
-                  ? 'Configure rooms'
-                  : page === 'Dock'
-                    ? 'Review bill'
-                    : 'Select dock'}
-                <Icon name="chevron-right" />
-              </button>
-            )}
-          </aside>
-          <section>
-            <div className="Spaceport__label">
-              Deck plan · {hull.width} × {hull.height}
-            </div>
-            <h2>{hull.name}</h2>
-            <DeckPlan
-              hull={hull}
-              fittings={fittings}
-              active={page === 'Fit' ? slot?.id : undefined}
-              onPick={editRoom}
-            />
-            <footer>
-              {hull.sections.map((item) => (
-                <button
-                  key={item.id}
-                  className="Spaceport__row"
-                  onClick={() => editRoom(item.id)}
-                  aria-pressed={page === 'Fit' && slot === item}
-                >
-                  <small>{item.name}</small>
-                  <strong>{selectedRoom(item, fittings).name}</strong>
-                  <Icon name="chevron-right" />
-                </button>
-              ))}
-            </footer>
-          </section>
-        </main>
+        <div className="Spaceport__empty">No hulls available.</div>
       )}
     </Terminal>
   );
 }
+
+function ShipyardOrder(props: {
+  hull: Hull;
+  onPickModel: (id: string) => void;
+}) {
+  const { hull, onPickModel } = props;
+  const { data, act } = useBackend<Data>();
+  const { models = [], balance, busy, docks = [] } = data;
+  const [slotId, setSlot] = useState('');
+  const [fittings, setFittings] = useState<Fittings>({});
+  const [dockId, setDock] = useState('');
+  const slot =
+    hull.sections.find((item) => item.id === slotId) || hull.sections[0];
+  const room = slot && selectedRoom(slot, fittings);
+  const dock = docks.find((item) => item.id === dockId);
+  const dockBlocked = !!dockId && (!dock?.available || !fitsDock(hull, dock));
+  const restriction = busy
+    ? 'Port busy'
+    : balance == null
+      ? 'Linked ID required'
+      : dockBlocked
+        ? 'Select another hangar'
+        : balance < hull.cost
+          ? 'Insufficient funds'
+          : '';
+
+  return (
+    <>
+      <main className="Spaceport__layout Spaceport__layout--shipyard">
+        <aside className="Spaceport__sidebar">
+          <div className="Spaceport__label">Available vessels</div>
+          <div className="Spaceport__scroll">
+            {models.map((item) => (
+              <button
+                className="Spaceport__row Spaceport__vessel"
+                type="button"
+                key={item.id}
+                aria-pressed={item.id === hull.id}
+                onClick={() => onPickModel(item.id)}
+              >
+                <strong>{item.name}</strong>
+                <small>
+                  {item.width} × {item.height} · {item.cost} cr
+                </small>
+              </button>
+            ))}
+          </div>
+          <div className="Spaceport__delivery">
+            <label className="Spaceport__label" htmlFor="shipyard-delivery">
+              Delivery hangar
+            </label>
+            <select
+              id="shipyard-delivery"
+              value={dockId}
+              onChange={(event) => setDock(event.target.value)}
+            >
+              <option value="">Automatic assignment</option>
+              {dockId && !dock && (
+                <option value={dockId} disabled>
+                  Hangar unavailable
+                </option>
+              )}
+              {docks.map((item) => {
+                const fits = fitsDock(hull, item);
+                let note = '';
+                if (!item.available) {
+                  note = item.ship ? ' · Occupied' : ' · Reserved';
+                } else if (!fits) {
+                  note = ' · Too small';
+                }
+                return (
+                  <option
+                    key={item.id}
+                    value={item.id}
+                    disabled={!item.available || !fits}
+                  >
+                    {item.name} · {item.width}×{item.height}
+                    {note}
+                  </option>
+                );
+              })}
+            </select>
+            <small>Collect your ship via the assigned lift.</small>
+          </div>
+        </aside>
+        <section className="Spaceport__content Spaceport__hull">
+          <div className="Spaceport__heading">
+            <h2>{hull.name}</h2>
+            <small>{hull.width} × {hull.height}</small>
+          </div>
+          <DeckPlan
+            hull={hull}
+            fittings={fittings}
+            active={slot?.id}
+            onPick={setSlot}
+          />
+          {slot && room ? (
+            <div className="Spaceport__fittings">
+              <div className="Spaceport__rooms">
+                {hull.sections.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="Spaceport__room-tab"
+                    onClick={() => setSlot(item.id)}
+                    aria-pressed={slot.id === item.id}
+                  >
+                    <small>{item.name}</small>
+                    <strong>{selectedRoom(item, fittings).name}</strong>
+                  </button>
+                ))}
+              </div>
+              <div className="Spaceport__variants">
+                {slot.options.map((option) => (
+                  <button
+                    type="button"
+                    key={option.id}
+                    aria-pressed={room.id === option.id}
+                    title={[option.description, ...option.jobs]
+                      .filter(Boolean)
+                      .join('\n')}
+                    onClick={() =>
+                      setFittings({ ...fittings, [slot.id]: option.id })
+                    }
+                  >
+                    {option.name}
+                  </button>
+                ))}
+              </div>
+              <small className="Spaceport__fitting-note">
+                {room.description}
+                {room.jobs.length > 0 && (
+                  <span>{room.jobs.join(' · ')}</span>
+                )}
+              </small>
+            </div>
+          ) : (
+            <small>Fixed layout</small>
+          )}
+        </section>
+      </main>
+      <footer className="Spaceport__footer">
+        <div className="Spaceport__summary">
+          <small>Total</small>
+          <strong>{hull.cost} cr</strong>
+          {balance != null && balance >= hull.cost && (
+            <small>After purchase {balance - hull.cost} cr</small>
+          )}
+        </div>
+        <div className="Spaceport__action">
+          {!!restriction && (
+            <small className="Spaceport__notice" role="status">
+              {restriction}
+            </small>
+          )}
+          <button
+            type="button"
+            className="Spaceport__primary"
+            disabled={!!restriction}
+            onClick={() =>
+              act('purchase', {
+                model: hull.id,
+                fittings,
+                dock: dockId || null,
+              })
+            }
+          >
+            Purchase ship <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </footer>
+    </>
+  );
+}
+// [/HORIZON-EDIT]

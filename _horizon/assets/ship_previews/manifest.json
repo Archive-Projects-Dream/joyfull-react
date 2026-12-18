@@ -1,0 +1,56 @@
+{
+  "_maps/_horizon/ship_modules/delta/delta_cafe_bunks.dmm": {
+    "png": "ship-preview-delta_cafe_bunks-06c0592cafe8.png",
+    "width": 7,
+    "height": 5,
+    "source_md5": "fe6befebf2db9988e44d2841922f74bb"
+  },
+  "_maps/_horizon/ship_modules/delta/delta_cafe_diner.dmm": {
+    "png": "ship-preview-delta_cafe_diner-67be590f588d.png",
+    "width": 7,
+    "height": 5,
+    "source_md5": "5efc4d58ec84f16231053acede72e3ea"
+  },
+  "_maps/_horizon/ship_modules/delta/delta_cafe_greenhouse.dmm": {
+    "png": "ship-preview-delta_cafe_greenhouse-ee5fab68e9c0.png",
+    "width": 7,
+    "height": 5,
+    "source_md5": "ef1cc4ca869d81de1431da95725fc3de"
+  },
+  "_maps/_horizon/ship_modules/delta/delta_cargo_mining.dmm": {
+    "png": "ship-preview-delta_cargo_mining-6a5bb3a5302b.png",
+    "width": 7,
+    "height": 5,
+    "source_md5": "8bb0d435ea21b10fccc44562016c7e4b"
+  },
+  "_maps/_horizon/ship_modules/delta/delta_cargo_repair.dmm": {
+    "png": "ship-preview-delta_cargo_repair-5251fa0d6672.png",
+    "width": 7,
+    "height": 5,
+    "source_md5": "4951e7622c032948ee835a0fa9fa67a9"
+  },
+  "_maps/_horizon/ship_modules/delta/delta_cargo_salvage.dmm": {
+    "png": "ship-preview-delta_cargo_salvage-930a5406a4a4.png",
+    "width": 7,
+    "height": 5,
+    "source_md5": "f5302ecf30b9038ade33fe1835e92ad8"
+  },
+  "_maps/_horizon/shuttle/ship_delta.dmm": {
+    "png": "ship-preview-ship_delta-4948cd5867ed.png",
+    "width": 28,
+    "height": 17,
+    "source_md5": "8a6aa98a5e6346612358fde38daf1487"
+  },
+  "_maps/shuttles/mining/mining_box.dmm": {
+    "png": "ship-preview-mining_box-9256cda35ab7.png",
+    "width": 5,
+    "height": 7,
+    "source_md5": "b24be6b29de54635a2b1f8510ada187a"
+  },
+  "_maps/shuttles/mining/mining_large.dmm": {
+    "png": "ship-preview-mining_large-2c7ccb1ed586.png",
+    "width": 7,
+    "height": 10,
+    "source_md5": "98cd58eb6d94da1b22aa590713e91e72"
+  }
+}

@@ -1,6 +1,7 @@
+// [HORIZON-EDIT] spaceport-ui
 import type { ReactNode } from 'react';
-import { Icon } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
+// [/HORIZON-EDIT]
 import { Window } from '../../../layouts';
 import '../../styles/Spaceport.scss';
 
@@ -15,8 +16,10 @@ export type Dock = {
 
 export function Terminal(props: {
   title: string;
-  status: string;
-  tabs: ReactNode;
+  // [HORIZON-EDIT] spaceport-ui
+  status: ReactNode;
+  tabs?: ReactNode;
+  // [/HORIZON-EDIT]
   children: ReactNode;
 }) {
   return (
@@ -25,12 +28,16 @@ export function Terminal(props: {
         <div className="Spaceport">
           <header>
             <div className="Spaceport__brand">
-              <Icon name="satellite-dish" /> Horizon
-              <span> / {props.title}</span>
+              {/* [HORIZON-EDIT] spaceport-ui */}
+              <b aria-hidden="true">=][=</b> Horizon
+              <span aria-hidden="true">/</span> {props.title}
+              {/* [/HORIZON-EDIT] */}
             </div>
             <span className="Spaceport__status">{props.status}</span>
           </header>
-          <nav>{props.tabs}</nav>
+          {/* [HORIZON-EDIT] spaceport-ui */}
+          {props.tabs && <nav>{props.tabs}</nav>}
+          {/* [/HORIZON-EDIT] */}
           {props.children}
         </div>
       </Window.Content>
@@ -38,50 +45,25 @@ export function Terminal(props: {
   );
 }
 
-export function DockList(props: {
-  docks: Dock[];
-  hull?: { width: number; height: number };
-  selected?: string;
-  onPick?: (id: string) => void;
-}) {
-  const { docks, hull, selected, onPick } = props;
+// [HORIZON-EDIT] spaceport-ui
+export function DockList(props: { docks: Dock[] }) {
+  const { docks } = props;
   return (
     <div className="Spaceport__scroll">
-      {docks.map((dock) => {
-        const fits = !hull || fitsDock(hull, dock);
-        const label =
-          dock.ship ||
-          (!dock.available ? 'Reserved' : fits ? 'Free' : 'Too small');
-        const row = (
-          <>
-            <Icon name="warehouse" />
-            <strong>{dock.name}</strong>
-            <small>
-              {dock.width} × {dock.height}
-            </small>
-            <span>{label}</span>
-          </>
-        );
-        return onPick ? (
-          <button
-            key={dock.id}
-            className="Spaceport__dock"
-            disabled={!dock.available || !fits}
-            aria-pressed={selected === dock.id}
-            onClick={() => onPick(dock.id)}
-          >
-            {row}
-          </button>
-        ) : (
-          <div className="Spaceport__dock" key={dock.id}>
-            {row}
-          </div>
-        );
-      })}
-      {!docks.length && <p>No hangars assigned.</p>}
+      {docks.map((dock) => (
+        <div className="Spaceport__dock" key={dock.id}>
+          <strong>{dock.name}</strong>
+          <small>
+            {dock.width} × {dock.height}
+          </small>
+          <span>{dock.ship || (dock.available ? 'Free' : 'Reserved')}</span>
+        </div>
+      ))}
+      {!docks.length && <small>No hangars assigned.</small>}
     </div>
   );
 }
+// [/HORIZON-EDIT]
 
 export function fitsDock(hull: { width: number; height: number }, dock: Dock) {
   return (

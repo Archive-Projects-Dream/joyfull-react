@@ -136,11 +136,12 @@
 			y--
 	return offset
 
-/// The terminal receives IDs and schematics, never map paths.
+/// Send real preview assets and a schematic fallback, without exposing map paths.
 /datum/map_template/shuttle/proc/shipyard_data()
 	var/datum/map_template/plan = new(mappath, name, TRUE)
 	if(!plan.cached_map)
 		return null
+	var/datum/asset/simple/horizon_ship_previews/previews = get_asset_datum(/datum/asset/simple/horizon_ship_previews)
 	var/list/sections = list()
 	for(var/id in compartments)
 		var/list/options = compartments[id]
@@ -160,7 +161,7 @@
 				jobs += "[title] +[module.jobs[title]["slots"]]"
 			choices += list(list(
 				"id" = key, "name" = module.name, "description" = module.description,
-				"jobs" = jobs, "deck" = room.deck_preview(),
+				"jobs" = jobs, "deck" = room.deck_preview(), "preview" = previews.preview_for(room),
 			))
 		sections += list(list(
 			"id" = id, "name" = initial(root.name), "options" = choices,
@@ -168,7 +169,7 @@
 		))
 	return list(
 		"id" = shuttle_id, "name" = name, "width" = width, "height" = height,
-		"sections" = sections, "deck" = plan.deck_preview(),
+		"sections" = sections, "deck" = plan.deck_preview(), "preview" = previews.preview_for(plan),
 	)
 
 /// First match wins, even when a lower-priority object appears first in the map cell.
