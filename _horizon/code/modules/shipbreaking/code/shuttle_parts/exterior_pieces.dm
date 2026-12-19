@@ -1,12 +1,34 @@
 /obj/structure/shuttle_decoration/rcs
 	name = "reaction control thruster"
-	desc = "A small cold gas thruster used to orient the ship in place while in space."
+	desc = "A maneuvering thruster supplied with water by a fluid duct behind the nozzle."
 	icon_state = "rcs"
 	custom_materials = list(
 		/datum/material/iron = SHEET_MATERIAL_AMOUNT * 1.5,
 		/datum/material/plastic = HALF_SHEET_MATERIAL_AMOUNT,
 		/datum/material/titanium = HALF_SHEET_MATERIAL_AMOUNT,
 	)
+
+/obj/structure/shuttle_decoration/rcs/Initialize(mapload)
+	. = ..()
+	create_reagents(MACHINE_REAGENT_TRANSFER, NO_REACT)
+	AddComponent(/datum/component/plumbing/orbital_rcs)
+
+/obj/structure/shuttle_decoration/rcs/proc/face_outward(direction)
+	setDir(direction)
+	SET_BASE_PIXEL(5 * ((dir == EAST) - (dir == WEST)), 5 * ((dir == NORTH) - (dir == SOUTH)))
+
+/obj/structure/shuttle_decoration/rcs/wrench_act(mob/living/user, obj/item/tool)
+	if(anchored || !iswallturf(loc))
+		return ..()
+	// The generic wrench action rejects dense turfs when fastening.
+	var/turf/closed/wall/wall = loc
+	if(!tool.use_tool(src, user, unfasten_time, volume = 50))
+		return ITEM_INTERACT_BLOCKING
+	if(anchored || loc != wall || !iswallturf(wall) || wall.has_hull_module())
+		return ITEM_INTERACT_BLOCKING
+	face_outward(dir)
+	set_anchored(TRUE)
+	return ITEM_INTERACT_SUCCESS
 
 MAPPING_DIRECTIONAL_HELPERS(/obj/structure/shuttle_decoration/rcs, 5)
 

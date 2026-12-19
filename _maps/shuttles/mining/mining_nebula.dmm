@@ -32,6 +32,10 @@
 /obj/machinery/power/shuttle_engine/propulsion,
 /turf/open/floor/plating,
 /area/shuttle/mining/large)
+"h" = (
+/obj/structure/shuttle_decoration/rcs/directional/east,
+/turf/closed/wall/mineral/titanium,
+/area/shuttle/mining/large)
 "i" = (
 /obj/structure/sign/warning/vacuum/external/directional/east,
 /obj/structure/cable,
@@ -79,6 +83,7 @@
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
 	},
+/obj/machinery/plumbing/input/rcs/directional/north,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining/large)
 "p" = (
@@ -89,6 +94,7 @@
 /obj/structure/cable,
 /obj/structure/railing,
 /obj/effect/mapping_helpers/apc/cell_10k,
+/obj/machinery/duct,
 /turf/open/floor/iron/textured_large,
 /area/shuttle/mining/large)
 "r" = (
@@ -107,6 +113,7 @@
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
 	},
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining/large)
 "t" = (
@@ -128,6 +135,17 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/general/hidden,
 /obj/effect/mapping_helpers/airlock/cyclelink_helper,
 /turf/open/floor/plating,
+/area/shuttle/mining/large)
+"w" = (
+/obj/structure/cable,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 4
+	},
+/obj/machinery/duct,
+/turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining/large)
 "x" = (
 /obj/machinery/door/airlock/external/ruin{
@@ -251,6 +269,7 @@
 /obj/machinery/airalarm/directional/west,
 /obj/machinery/light/small/directional/north,
 /obj/structure/railing,
+/obj/machinery/duct,
 /turf/open/floor/iron/textured_large,
 /area/shuttle/mining/large)
 "O" = (
@@ -276,6 +295,10 @@
 	},
 /turf/open/floor/grass,
 /area/shuttle/mining/large)
+"Q" = (
+/obj/structure/shuttle_decoration/rcs/directional/west,
+/turf/closed/wall/mineral/titanium,
+/area/shuttle/mining/large)
 "R" = (
 /obj/structure/rack,
 /obj/effect/turf_decal/stripes/line{
@@ -293,6 +316,7 @@
 	dir = 1
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/general/hidden,
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining/large)
 "T" = (
@@ -365,7 +389,7 @@ M
 M
 I
 I
-I
+Q
 M
 O
 e
@@ -413,7 +437,7 @@ d
 r
 y
 T
-D
+w
 D
 M
 I
@@ -437,7 +461,7 @@ M
 M
 I
 I
-I
+h
 M
 H
 e

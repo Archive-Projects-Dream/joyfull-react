@@ -5,15 +5,23 @@
 	var/full_power_seconds = 0
 	var/installed_pods = 1
 
-/datum/orbital_object/shuttle/flight_probe/get_rcs_module_count()
+/datum/orbital_object/shuttle/flight_probe/get_rcs_module_count(list/ready)
 	return installed_pods
+
+/// The separate hardware fixtures exercise nozzle allocation. Keep this
+/// ideal actuator for the original navigation and timestep comparisons.
+/datum/orbital_object/shuttle/flight_probe/fire_rcs(dt, datum/orbital_vector/turn, datum/orbital_vector/translation)
+	if(turn)
+		angular_velocity.AddSelf(turn)
+	if(translation)
+		velocity.AddSelf(translation)
 
 /datum/orbital_object/shuttle/flight_probe/get_ship_turf_count()
 	return 100
 
 /datum/orbital_object/shuttle/flight_probe/get_engine_thrust(power_percent = 100, burn_seconds = 0)
 	full_power_seconds += burn_seconds * power_percent / 100
-	return list(4, 4 * power_percent / 100)
+	return list(4, 4 * power_percent / 100, 0, 0)
 
 /// Mirror the console's setTargetCoords and setAutopilotMode for a point.
 /datum/orbital_flight_baseline/proc/set_course(datum/orbital_object/shuttle/ship, x, y, z)

@@ -13,78 +13,52 @@
 /// Cap on the RCS authority multiplier from hull RCS pods.
 #define ORBITAL_RCS_MODULE_MAX 2
 
-/**
- * Returns the turf count of the ship, which is its mass for the engines.
- * Falls back to counting the shuttle areas when the shuttle port has no count.
- */
+/// Mass and the center of mass come from the same occupied footprint.
 /datum/orbital_object/shuttle/proc/get_ship_turf_count()
-	if(!shuttle_port)
-		return 0
-	if(shuttle_port.turf_count)
-		return shuttle_port.turf_count
-	if(world.time < turf_count_cache_expires)
-		return turf_count_cache
-	turf_count_cache = 0
-	for(var/area/shuttle_area as anything in shuttle_port.shuttle_areas)
-		turf_count_cache += length(shuttle_area.get_turfs_from_all_zlevels())
-	turf_count_cache_expires = world.time + 30 SECONDS
-	return turf_count_cache
-
-/// Area membership follows shuttle construction and moves. Read attachment live,
-/// so cutting the last pod removes authority on the very next physics step.
-/datum/orbital_object/shuttle/proc/get_rcs_module_count()
-	if(!shuttle_port)
-		return 0
-	var/count = 0
-	for(var/area/hull as anything in shuttle_port.shuttle_areas)
-		for(var/obj/structure/hull_module/rcs/pod as anything in hull.orbital_rcs_pods)
-			if(!QDELETED(pod) && pod.anchored && iswallturf(pod.loc) && get_area(pod) == hull)
-				count++
-	return count
+	return get_hull_geometry()?.mass || 0
 
 /datum/orbital_object/shuttle/proc/get_rcs_module_scale()
 	var/count = get_rcs_module_count()
 	return count ? min(1 + count * ORBITAL_RCS_MODULE_BONUS, ORBITAL_RCS_MODULE_MAX) : 0
 
-/**
- * Returns the thrust of the shuttle engines as list(full thrust, produced thrust).
- * Ship engines burn their fuel or power for burn_seconds at power_percent; pass 0
- * to only read the values. Only welded engines count. Ship engines also need to be
- * enabled and to have power or a heater. Other engines give their whole thrust.
- */
+/// A read-only sample unless burn_seconds is positive. Components are
+/// installed power, forward force, port force and yaw moment in hull axes.
 /datum/orbital_object/shuttle/proc/get_engine_thrust(power_percent = 100, burn_seconds = 0)
 	var/full_thrust = 0
-	var/produced_thrust = 0
+	var/forward = 0
+	var/port_force = 0
+	var/moment = 0
+	var/datum/orbital_hull/hull = get_hull_geometry()
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in shuttle_port?.engine_list)
-		if(QDELETED(engine) || !engine.is_welded())
+		if(QDELETED(engine) || !engine.is_welded() || engine.engine_power <= 0)
 			continue
-		if(!istype(engine, /obj/machinery/power/shuttle_engine/ship))
-			full_thrust += engine.engine_power
-			produced_thrust += engine.engine_power * power_percent / 100
+		var/exhaust = engine.orbital_exhaust()
+		if(!hull.clear_exhaust(shuttle_port, engine, exhaust))
 			continue
-		var/obj/machinery/power/shuttle_engine/ship/ship_engine = engine
-		ship_engine.update_engine()
-		if(!ship_engine.enabled || !ship_engine.thruster_active)
-			continue
-		full_thrust += ship_engine.engine_power
-		if(burn_seconds > 0)
-			produced_thrust += ship_engine.burn_engine(power_percent * burn_seconds) / burn_seconds
-		else
-			produced_thrust += ship_engine.engine_power * power_percent / 100
-	return list(full_thrust, produced_thrust)
+		var/output = engine.engine_power * power_percent / 100
+		if(istype(engine, /obj/machinery/power/shuttle_engine/ship))
+			var/obj/machinery/power/shuttle_engine/ship/ship_engine = engine
+			if(!ship_engine.enabled || !ship_engine.update_engine())
+				continue
+			if(burn_seconds > 0)
+				output = ship_engine.burn_engine(power_percent * burn_seconds) / burn_seconds
+		full_thrust += engine.engine_power
+		var/datum/orbital_vector/force = hull.reaction(exhaust).ScaleSelf(output)
+		forward += force.x
+		port_force += force.y
+		moment += hull.arm(engine).Cross(force).z
+	return list(full_thrust, forward, port_force, moment)
 
-/**
- * Returns the acceleration the engines give the ship at power_percent, 0 without
- * working engines. Uses the same thrust to turf count ratio as custom shuttles,
- * so a bigger ship needs more engines. Burns fuel for burn_seconds; pass 0 to read.
- */
-/datum/orbital_object/shuttle/proc/get_thrust_acceleration(power_percent = 100, burn_seconds = 0)
-	var/list/engine_thrust = get_engine_thrust(power_percent, burn_seconds)
-	var/full_thrust = engine_thrust[1]
+/datum/orbital_object/shuttle/proc/engine_acceleration_factor(full_thrust)
 	if(full_thrust <= 0)
 		return 0
 	var/thrust_ratio = full_thrust * CUSTOM_ENGINE_POWER_MULTIPLIER / (get_ship_turf_count() + CUSTOM_ENGINE_POWER_TURF_COUNT_OFFSET)
-	return acceleration * (1 - NUM_E ** -thrust_ratio) * (engine_thrust[2] / full_thrust)
+	return acceleration * (1 - NUM_E ** -thrust_ratio) / full_thrust
+
+/// Guidance can rely only on the component pushing along the bow.
+/datum/orbital_object/shuttle/proc/get_thrust_acceleration(power_percent = 100)
+	var/list/sample = get_engine_thrust(power_percent)
+	return max(0, sample[2]) * engine_acceleration_factor(sample[1])
 
 /// Largest nonnegative impulse along a unit direction within the speed sphere.
 /// Above the limit preserve existing momentum and still allow counterthrust.
@@ -93,37 +67,48 @@
 	var/headroom = max(0, limit * limit - current.Dot(current))
 	return max(0, sqrt(along * along + headroom) - along)
 
-/// Steering requests can withhold ignition, never redirect the main engine.
+/// Plan from the unburned resultant. Recompute both impulse and torque
+/// after fuel and power delivery, since either side may run short.
 /datum/orbital_object/shuttle/proc/apply_main_thrust(seconds_per_tick)
 	thrust.Set()
 	applied_power = 0
 	if(thrust_power <= 0 || seconds_per_tick <= 0)
 		return
-	var/datum/orbital_vector/nose = attitude.forward
-	if(steering_target && nose.Dot(steering_target) < cos(1))
+	var/list/plan = get_engine_thrust()
+	if(!plan[1])
 		return
+	var/datum/orbital_vector/local = new(plan[2], plan[3], 0)
+	var/strength = local.Length()
 	var/power = thrust_power
-	var/room = available_delta_v(velocity, nose, max_speed)
-	if(room <= 0)
-		return
-	if(room < acceleration * seconds_per_tick)
-		var/available = get_thrust_acceleration()
-		if(available <= 0)
+	if(strength)
+		var/datum/orbital_vector/direction = attitude.to_world(local).ScaleSelf(1 / strength)
+		if(steering_target && direction.Dot(steering_target) < cos(1))
 			return
-		power = min(power, 100 * room / (available * seconds_per_tick))
-	var/effective = get_thrust_acceleration(power, seconds_per_tick)
-	if(effective <= 0)
+		var/room = available_delta_v(velocity, direction, max_speed)
+		power = min(power, 100 * room / (strength * engine_acceleration_factor(plan[1]) * seconds_per_tick))
+	else if(steering_target || !plan[4])
 		return
-	applied_power = power
-	thrust.Set(nose.x, nose.y, nose.z)
-	velocity.AddSelf(nose.Scale(min(room, effective * seconds_per_tick)))
+	if(power <= 0)
+		return
+	var/list/burn = get_engine_thrust(power, seconds_per_tick)
+	var/factor = engine_acceleration_factor(burn[1]) * seconds_per_tick
+	if(burn[4])
+		angular_velocity.z += burn[4] * factor * (180 / PI) / get_hull_geometry().inertia
+	local.Set(burn[2], burn[3], 0)
+	strength = local.Length()
+	if(!strength)
+		return
+	var/datum/orbital_vector/actual = attitude.to_world(local).ScaleSelf(1 / strength)
+	applied_power = min(power, 100 * strength / burn[1])
+	thrust.Set(actual.x, actual.y, actual.z)
+	velocity.AddSelf(actual.ScaleSelf(min(strength * factor, available_delta_v(velocity, actual, max_speed))))
 
 /**
  * Acceleration available for braking, ou/s^2. Reads the engines without
  * burning fuel, so it is safe to call from guidance and from the UI.
  */
 /datum/orbital_object/shuttle/proc/get_braking_acceleration()
-	return get_thrust_acceleration(100, 0)
+	return get_thrust_acceleration()
 
 /**
  * Distance needed to come to a stop from speed, ou, including the safety
@@ -177,26 +162,29 @@
 
 /// RCS mode controls translation. Rotation uses the same physical pods even
 /// when the pilot has not selected a translation mode.
-/datum/orbital_object/shuttle/proc/apply_rcs_thrust(seconds_per_tick, rcs_scale)
+/datum/orbital_object/shuttle/proc/request_translation(seconds_per_tick, rcs_scale)
 	var/vertical = altitude_impulse
 	altitude_impulse = 0
 	if(!rcs_scale)
 		return
 	var/datum/orbital_vector/command
 	var/impulse
+	var/full_acceleration = acceleration * ORBITAL_RCS_HOLD_ACCEL_SCALE * rcs_scale
 	if(autopilot_mode == AUTOPILOT_HOLD && hold_correction)
 		command = hold_correction.Copy()
-		impulse = min(command.Length(), acceleration * ORBITAL_RCS_HOLD_ACCEL_SCALE * rcs_scale) * seconds_per_tick
+		impulse = min(command.Length(), full_acceleration) * seconds_per_tick
 	else if(vertical)
 		command = new(0, 0, vertical > 0 ? 1 : -1)
-		impulse = min(abs(vertical), acceleration * ORBITAL_RCS_ACCEL_SCALE * rcs_scale * seconds_per_tick)
+		full_acceleration = acceleration * ORBITAL_RCS_ACCEL_SCALE * rcs_scale
+		impulse = min(abs(vertical), full_acceleration * seconds_per_tick)
 	else if(rcs_power <= 0 || rcs_mode == RCS_OFF)
 		return
 	else if(rcs_mode == RCS_TRANSLATE)
 		command = attitude.forward.Scale(rcs_strafe.z)
 		command.AddSelf(attitude.port.Scale(-rcs_strafe.x))
 		command.AddSelf(attitude.up.Scale(rcs_strafe.y))
-		impulse = (rcs_power / 10) * acceleration * ORBITAL_RCS_ACCEL_SCALE * rcs_scale * seconds_per_tick
+		full_acceleration = acceleration * ORBITAL_RCS_ACCEL_SCALE * rcs_scale
+		impulse = (rcs_power / 10) * full_acceleration * seconds_per_tick
 	else if(rcs_mode == RCS_HOLD_POS && target_object_id)
 		var/datum/orbital_object/target = SSsupercruise.find_object(target_object_id, star_system)
 		if(!target)
@@ -205,13 +193,15 @@
 		var/error = command.Length()
 		if(error <= 0.2)
 			return
-		impulse = min(error, acceleration * ORBITAL_RCS_HOLD_ACCEL_SCALE * rcs_scale * seconds_per_tick)
+		impulse = min(error, full_acceleration * seconds_per_tick)
 	else
 		return
 	var/magnitude = command.Length()
 	if(magnitude > 0.001)
 		command.ScaleSelf(1 / magnitude)
-		velocity.AddSelf(command.ScaleSelf(min(impulse, available_delta_v(velocity, command, max_speed))))
+		impulse = min(impulse, available_delta_v(velocity, command, max_speed))
+		if(impulse > 0)
+			return command.ScaleSelf(impulse)
 
 /// Manual throttle follows the moving hull. It never requests a new attitude.
 /datum/orbital_object/shuttle/proc/set_throttle(power)

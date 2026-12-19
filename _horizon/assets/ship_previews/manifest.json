@@ -39,18 +39,18 @@
     "png": "ship-preview-ship_delta-4948cd5867ed.png",
     "width": 28,
     "height": 17,
-    "source_md5": "8a6aa98a5e6346612358fde38daf1487"
+    "source_md5": "76b0a3d119537ba46e965a24f796d3a4"
   },
   "_maps/shuttles/mining/mining_box.dmm": {
     "png": "ship-preview-mining_box-9256cda35ab7.png",
     "width": 5,
     "height": 7,
-    "source_md5": "b24be6b29de54635a2b1f8510ada187a"
+    "source_md5": "976775299cb7ca1ac15bbef27e5431cb"
   },
   "_maps/shuttles/mining/mining_large.dmm": {
     "png": "ship-preview-mining_large-2c7ccb1ed586.png",
     "width": 7,
     "height": 10,
-    "source_md5": "98cd58eb6d94da1b22aa590713e91e72"
+    "source_md5": "3f8f77c5a5b2d00506f1515552d41f29"
   }
 }

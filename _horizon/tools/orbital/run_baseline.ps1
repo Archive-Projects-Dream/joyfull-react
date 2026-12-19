@@ -26,6 +26,16 @@ try {
 #define CBT
 #define ORBITAL_FLIGHT_BASELINE
 #include "tgstation.dme"
+#include "_maps/shuttles/mining/mining_box.dmm"
+#include "_maps/shuttles/mining/mining_common_meta.dmm"
+#include "_maps/shuttles/mining/mining_common_northstar.dmm"
+#include "_maps/shuttles/mining/mining_delta.dmm"
+#include "_maps/shuttles/mining/mining_freight.dmm"
+#include "_maps/shuttles/mining/mining_kilo.dmm"
+#include "_maps/shuttles/mining/mining_large.dmm"
+#include "_maps/shuttles/mining/mining_nebula.dmm"
+#include "_maps/shuttles/mining/mining_northstar.dmm"
+#include "_maps/_horizon/shuttle/ship_delta.dmm"
 /world/New()
     spawn(1200)
         shutdown()

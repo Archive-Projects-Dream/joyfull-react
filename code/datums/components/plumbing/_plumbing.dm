@@ -203,6 +203,13 @@
 /datum/component/plumbing/proc/on_parent_dir_change(atom/movable/parent_obj, old_dir, new_dir)
 	SIGNAL_HANDLER
 
+	// [HORIZON-EDIT] Orbital_Map
+	// remove_plumber needs the old inlet/outlet masks. Initialize handles its
+	// own first connection after checking for overlapping plumbing.
+	var/reconnect = old_dir != NONE && active()
+	if(reconnect && length(ducts))
+		disable()
+	// [/HORIZON-EDIT]
 	demand_connects = initial(demand_connects)
 	supply_connects = initial(supply_connects)
 	if(new_dir != SOUTH)
@@ -218,9 +225,11 @@
 		supply_connects = new_supply_connects
 	parent_obj.update_appearance(UPDATE_OVERLAYS)
 
-	if(length(ducts))
-		disable()
+	// [HORIZON-EDIT] Orbital_Map
+	// A newly installed nozzle can start out facing away from its first duct.
+	if(reconnect)
 		enable()
+	// [/HORIZON-EDIT]
 
 /datum/component/plumbing/proc/change_ducting_layer(obj/source, obj/changer, new_layer = DUCT_LAYER_DEFAULT)
 	SIGNAL_HANDLER

@@ -1,35 +1,142 @@
 #ifdef ORBITAL_FLIGHT_BASELINE
-/// The test world contains the compiled CentCom map, but does not run the
-/// round initializer. Use a wall there to exercise the actual pod lifecycle.
+/// The runner compiles each flight template on a separate z-level. Initialize
+/// only its real RCS hardware and port areas, without starting a round.
 /datum/orbital_flight_baseline/proc/test_pod(datum/overmap_star_system/system)
-	var/turf/closed/wall/wall = locate(/turf/closed/wall) in world
-	check("fixture has a hull wall", !!wall)
-	if(!wall)
-		return
-	var/area/hull = get_area(wall)
-	var/obj/docking_port/mobile/port = new()
-	port.shuttle_id = "flight_pod_test"
-	port.register()
-	port.shuttle_areas[hull] = TRUE
-	var/datum/orbital_object/shuttle/ship = new(0, 0, 0, system)
-	ship.shuttle_port = port
-	var/obj/structure/hull_module/rcs/pod = new(wall)
-	if(!(pod.flags_1 & INITIALIZED_1))
-		pod.Initialize(FALSE)
-	check("mounted pod grants torque", ship.get_rcs_module_count() == 1)
+	var/list/models = list(
+		"mining_box",
+		"mining_common_meta",
+		"mining_common_northstar",
+		"mining_delta",
+		"mining_freight",
+		"mining_kilo",
+		"mining_large",
+		"mining_nebula",
+		"mining_northstar",
+		"ship_delta",
+	)
+	for(var/i in 1 to length(models))
+		var/level = world.maxz - length(models) + i
+		var/model = models[i]
+		var/list/tiles = block(locate(1, 1, level), locate(28, 17, level))
+		var/obj/docking_port/mobile/port
+		var/list/pods = list()
+		var/list/tanks = list()
+		var/list/pipes = list()
+		for(var/turf/tile as anything in tiles)
+			for(var/obj/fixture in tile)
+				if(istype(fixture, /obj/docking_port/mobile))
+					port = fixture
+				else if(istype(fixture, /obj/structure/shuttle_decoration/rcs))
+					pods += fixture
+				else if(istype(fixture, /obj/machinery/plumbing/input/rcs))
+					tanks += fixture
+				else if(istype(fixture, /obj/machinery/duct))
+					pipes += fixture
+
+		var/expected = model == "ship_delta" ? 4 : 2
+		check("[model] mapped hardware", port && length(pods) == expected && length(tanks) == expected / 2 && length(pipes))
+		if(!port || !length(pods) || !length(tanks) || !length(pipes))
+			continue
+		for(var/turf/tile as anything in tiles)
+			var/area/hull = get_area(tile)
+			if(istype(hull, port.area_type))
+				port.shuttle_areas[hull] = TRUE
+		for(var/obj/fixture as anything in pods + pipes + tanks)
+			if(!(fixture.flags_1 & INITIALIZED_1))
+				fixture.Initialize(TRUE)
+		for(var/obj/machinery/machine as anything in pipes + tanks)
+			machine.LateInitialize()
+		var/datum/orbital_object/shuttle/ship = new(0, 0, 0, system)
+		ship.shuttle_port = port
+		var/obj/machinery/plumbing/input/rcs/tank = tanks[1]
+		var/obj/structure/shuttle_decoration/rcs/pod = pods[1]
+		var/dt = ORBITAL_PHYSICS_STEP
+		check("[model] water reaches all jets", ship.get_rcs_module_count() == expected)
+		ship.process(dt)
+		check("[model] idle and queries consume nothing", tank.reagents.total_volume == tank.buffer)
+		ship.toggle_rotate_left(TRUE)
+		ship.process(dt)
+		var/rate = ship.angular_velocity.z
+		check("[model] wet jets produce torque", rate > 0 && abs(tank.buffer - tank.reagents.total_volume - 2 * dt) < 0.001)
+		pod.set_anchored(FALSE)
+		check("[model] unbolted jet offline", ship.get_rcs_module_count() == expected - 1)
+		pod.set_anchored(TRUE)
+		check("[model] reattached jet online", ship.get_rcs_module_count() == expected)
+		var/output_dir = tank.dir
+		tank.setDir(REVERSE_DIR(output_dir))
+		check("[model] turning tank away disconnects its pair", ship.get_rcs_module_count() == expected - 2)
+		tank.setDir(output_dir)
+		check("[model] turning tank back reconnects its pair", ship.get_rcs_module_count() == expected)
+		tank.reagents.clear_reagents()
+		check("[model] empty tank isolates its pair", ship.get_rcs_module_count() == expected - 2)
+		if(expected == 2)
+			test_water_loss(ship, tank, pod, rate, model)
+		else
+			ship.process(dt)
+			check("[model] second circuit still turns", ship.angular_velocity.z > rate)
+		for(var/obj/fixture as anything in pods + pipes + tanks)
+			if(!QDELETED(fixture))
+				qdel(fixture)
+		var/remaining = 0
+		for(var/area/hull as anything in port.shuttle_areas)
+			remaining += length(hull.orbital_rcs_pods)
+		check("[model] cleanup removes authority", !ship.get_rcs_module_count() && !remaining)
+		ship.shuttle_port = null
+		qdel(ship)
+
+/datum/orbital_flight_baseline/proc/test_water_loss(datum/orbital_object/shuttle/ship, obj/machinery/plumbing/input/rcs/tank, obj/structure/shuttle_decoration/rcs/pod, rate, model)
+	var/dt = ORBITAL_PHYSICS_STEP
+	var/old_heading = ship.heading
+	ship.set_sas_mode(SAS_HOLD)
+	ship.process(dt)
+	check("[model] dry SAS coasts", ship.angular_velocity.z == rate && ship.heading != old_heading)
+	check("[model] dry altitude change blocked", !!ship.adjust_altitude(10))
+	tank.reagents.add_reagent(/datum/reagent/fuel, 10)
+	check("[model] fuel cannot replace water", !ship.get_rcs_module_count())
+	tank.reagents.add_reagent(/datum/reagent/water, 10)
+	ship.rcs_mode = RCS_TRANSLATE
+	ship.rcs_strafe.Set(1, 0, 0)
+	ship.rcs_power = 10
+	ship.process(dt)
+	check("[model] refilled jets translate on water only", ship.velocity.Length() > 0 && tank.reagents.get_reagent_amount(/datum/reagent/fuel) == 10 && tank.reagents.get_reagent_amount(/datum/reagent/water) < 10)
+	check("[model] refilled SAS brakes", ship.angular_velocity.z < rate)
+	tank.reagents.clear_reagents()
+	tank.reagents.add_reagent(/datum/reagent/water, dt / 2)
+	ship.set_sas_mode(SAS_OFF)
 	ship.toggle_rotate_left(TRUE)
-	ship.step_attitude(ORBITAL_PHYSICS_STEP, ship.get_rcs_module_scale())
-	var/rate = ship.angular_velocity.z
-	pod.set_anchored(FALSE)
-	check("unbolted pod loses torque", !ship.get_rcs_module_count())
-	pod.set_anchored(TRUE)
-	check("reattached pod restores torque", ship.get_rcs_module_count() == 1)
+	var/datum/orbital_vector/drift = ship.velocity.Copy()
+	var/before_rate = ship.angular_velocity.z
+	ship.process(dt)
+	check("[model] final half pulse scales torque", abs(ship.angular_velocity.z - before_rate - 1.25 * ship.angular_acceleration * dt / 2) < 0.001)
+	check("[model] rotation and translation cannot double spend", !ship.velocity.DistanceTo(drift) && !ship.get_rcs_module_count())
+	tank.reagents.add_reagent(/datum/reagent/water, 5)
+	var/turf/wall = get_turf(pod)
+	var/nozzle_dir = pod.dir
 	qdel(pod)
-	ship.step_attitude(ORBITAL_PHYSICS_STEP, ship.get_rcs_module_scale())
-	check("last pod removed mid-turn", !ship.get_rcs_module_count() && rate > 0 && ship.angular_velocity.z == rate && !length(hull.orbital_rcs_pods))
-	ship.shuttle_port = null
-	qdel(port, force = TRUE)
-	qdel(ship)
+	check("[model] removed jet offline", ship.get_rcs_module_count() == 1)
+	var/obj/structure/hull_module/rcs/kit = new(wall)
+	if(!(kit.flags_1 & INITIALIZED_1))
+		kit.Initialize(FALSE)
+	// A real wall module is initialized before the installer picks its facing.
+	kit.setDir(REVERSE_DIR(nozzle_dir))
+	check("[model] reversed jet gets no water", ship.get_rcs_module_count() == 1)
+	kit.setDir(nozzle_dir)
+	check("[model] shipyard replacement on same feed", ship.get_rcs_module_count() == 2)
+	var/obj/machinery/duct/feed = locate() in get_step(tank, tank.dir)
+	check("[model] tank has physical feed", !!feed)
+	if(feed)
+		var/turf/line = get_turf(feed)
+		qdel(feed)
+		before_rate = ship.angular_velocity.z
+		ship.process(dt)
+		check("[model] cut line stops both jets", !ship.get_rcs_module_count() && !ship.velocity.DistanceTo(drift) && ship.angular_velocity.z == before_rate)
+		feed = new(line)
+		if(!(feed.flags_1 & INITIALIZED_1))
+			feed.Initialize(FALSE)
+			feed.LateInitialize()
+		check("[model] repaired line restores both jets", ship.get_rcs_module_count() == 2)
+		qdel(feed)
+	qdel(kit)
 
 /datum/orbital_flight_baseline/proc/test_rotation()
 	var/datum/overmap_star_system/system = new("rotation", "Rotation", "Inertial controls")

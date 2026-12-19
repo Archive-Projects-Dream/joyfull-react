@@ -8,10 +8,12 @@
 /area/shuttle/mining)
 "c" = (
 /obj/structure/table,
+/obj/machinery/duct,
 /turf/open/floor/mineral/titanium/blue,
 /area/shuttle/mining)
 "d" = (
 /obj/machinery/computer/shuttle_flight,
+/obj/machinery/duct,
 /turf/open/floor/mineral/titanium/blue,
 /area/shuttle/mining)
 "e" = (
@@ -58,16 +60,28 @@
 /obj/machinery/power/shuttle_engine/propulsion/burst,
 /turf/open/floor/plating/airless,
 /area/shuttle/mining)
+"L" = (
+/obj/machinery/plumbing/input/rcs/directional/north,
+/turf/open/floor/mineral/titanium,
+/area/shuttle/mining)
 "Q" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 1
 	},
 /turf/open/floor/mineral/titanium,
 /area/shuttle/mining)
+"U" = (
+/obj/structure/shuttle_decoration/rcs/directional/west,
+/turf/closed/wall/mineral/titanium,
+/area/shuttle/mining)
+"X" = (
+/obj/structure/shuttle_decoration/rcs/directional/east,
+/turf/closed/wall/mineral/titanium,
+/area/shuttle/mining)
 
 (1,1,1) = {"
 a
-a
+U
 b
 a
 b
@@ -77,7 +91,7 @@ a
 (2,1,1) = {"
 a
 c
-e
+L
 g
 f
 i
@@ -103,7 +117,7 @@ a
 "}
 (5,1,1) = {"
 a
-a
+X
 b
 h
 b

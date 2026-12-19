@@ -49,9 +49,6 @@
 	var/list/predicted_path = list()
 	/// Phase string the autopilot is in, surfaced to the console.
 	var/autopilot_phase = ORBITAL_PHASE_IDLE
-	/// Turf count of the ship, used when the shuttle port does not count its turfs.
-	var/turf_count_cache = 0
-	var/turf_count_cache_expires = 0
 	/// Actual burn direction, zero while waiting to line up.
 	var/datum/orbital_vector/thrust = new()
 	var/thrust_power = 0
@@ -142,8 +139,11 @@
 	if(braking_active)
 		update_braking(seconds_per_tick)
 	var/rcs_scale = get_rcs_module_scale()
-	step_attitude(seconds_per_tick, rcs_scale)
-	apply_rcs_thrust(seconds_per_tick, rcs_scale)
+	var/datum/orbital_vector/turn_request = request_turn(seconds_per_tick, rcs_scale)
+	var/datum/orbital_vector/linear_request = request_translation(seconds_per_tick, rcs_scale)
+	fire_rcs(seconds_per_tick, turn_request, linear_request)
+	if(attitude.integrate(angular_velocity, seconds_per_tick))
+		update_heading()
 	apply_main_thrust(seconds_per_tick)
 
 	. = ..(seconds_per_tick)
@@ -231,6 +231,7 @@
 	docking_station = null
 	// The parent Destroy() removes us from the spatial grid and still needs position.
 	QDEL_NULL(thrust)
+	QDEL_NULL(hull_geometry)
 	QDEL_NULL(attitude)
 	QDEL_NULL(angular_velocity)
 	held_attitude = null
@@ -265,7 +266,7 @@
 	data["autopilot_phase"] = autopilot_phase
 	data["primary_body"] = primary_body?.name
 	data["braking_distance"] = round(get_stopping_distance(velocity.Length()), 0.1)
-	data["acceleration"] = round(get_thrust_acceleration(100, 0), 0.01)
+	data["acceleration"] = round(get_thrust_acceleration(), 0.01)
 	if(has_pending_target)
 		// An object target moves; report where it actually is right now.
 		var/datum/orbital_object/pending_object = target_object_id ? SSsupercruise.find_object(target_object_id, star_system) : null

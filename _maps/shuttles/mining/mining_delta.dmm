@@ -14,6 +14,7 @@
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/north,
 /obj/machinery/power/smes/full,
+/obj/machinery/duct,
 /turf/open/floor/plating,
 /area/shuttle/custom)
 "d" = (
@@ -24,6 +25,7 @@
 /obj/machinery/power/terminal{
 	dir = 8
 	},
+/obj/machinery/duct,
 /turf/open/floor/plating,
 /area/shuttle/custom)
 "e" = (
@@ -32,6 +34,7 @@
 	},
 /obj/machinery/light/small/directional/east,
 /obj/machinery/atmospherics/components/tank/plasma,
+/obj/machinery/duct,
 /turf/open/floor/plating,
 /area/shuttle/custom)
 "f" = (
@@ -39,6 +42,7 @@
 	dir = 8
 	},
 /obj/structure/cable,
+/obj/machinery/plumbing/input/rcs/directional/north,
 /turf/open/floor/plating,
 /area/shuttle/custom)
 "g" = (
@@ -123,10 +127,18 @@
 	},
 /turf/open/floor/plating,
 /area/shuttle/custom)
+"U" = (
+/obj/structure/shuttle_decoration/rcs/directional/west,
+/turf/closed/wall/mineral/titanium,
+/area/shuttle/custom)
+"X" = (
+/obj/structure/shuttle_decoration/rcs/directional/east,
+/turf/closed/wall/mineral/titanium,
+/area/shuttle/custom)
 
 (1,1,1) = {"
 a
-a
+U
 b
 i
 b
@@ -162,7 +174,7 @@ p
 "}
 (5,1,1) = {"
 a
-a
+X
 b
 b
 b

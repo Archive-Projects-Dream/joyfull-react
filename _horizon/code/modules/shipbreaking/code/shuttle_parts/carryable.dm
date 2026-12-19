@@ -45,6 +45,9 @@
 
 /obj/item/ship_component/examine(mob/user)
 	. = ..()
+	if(ispath(installs_type, /obj/structure/shuttle_decoration/rcs))
+		. += span_notice("Use it on the outside of a hull wall. Connect a water duct on the opposite side.")
+		return
 	. += span_notice("It takes <b>both hands</b> to carry. Use it on a girder, a grille or an open floor to install it back.")
 
 /// Copies everything that makes us "this exact fixture" off the structure we absorb
@@ -73,6 +76,22 @@
 	if(!isturf(interacting_with) && !isstructure(interacting_with))
 		return NONE
 	var/turf/target_turf = get_turf(interacting_with)
+	if(ispath(installs_type, /obj/structure/shuttle_decoration/rcs) && iswallturf(interacting_with))
+		var/turf/closed/wall/wall = target_turf
+		var/face = get_dir(wall, get_turf(user))
+		if(!(face in GLOB.cardinals) || wall.has_hull_module())
+			balloon_alert(user, "need a free wall next to you!")
+			return ITEM_INTERACT_BLOCKING
+		if(!do_after(user, install_time, wall) || !iswallturf(wall) || wall.has_hull_module())
+			return ITEM_INTERACT_BLOCKING
+		var/obj/structure/shuttle_decoration/rcs/pod = new installs_type(wall)
+		pod.face_outward(face)
+		if(color)
+			pod.color = color
+		playsound(src, 'sound/items/tools/ratchet.ogg', 50, TRUE)
+		transfer_fingerprints_to(pod)
+		qdel(src)
+		return ITEM_INTERACT_SUCCESS
 	if(!target_turf || target_turf.density)
 		return NONE
 

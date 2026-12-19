@@ -9,23 +9,27 @@
 "c" = (
 /obj/structure/table,
 /obj/item/storage/toolbox/emergency,
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining)
 "d" = (
 /obj/machinery/computer/shuttle_flight,
 /obj/effect/turf_decal/bot,
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining)
 "e" = (
 /obj/structure/table,
 /obj/item/radio,
 /obj/item/radio/intercom/directional/north,
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining)
 "f" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
+/obj/machinery/plumbing/input/rcs/directional/north,
 /turf/open/floor/mineral/titanium/yellow,
 /area/shuttle/mining)
 "g" = (
@@ -117,10 +121,18 @@
 /obj/machinery/power/shuttle_engine/propulsion/burst,
 /turf/open/floor/plating/airless,
 /area/shuttle/mining)
+"U" = (
+/obj/structure/shuttle_decoration/rcs/directional/west,
+/turf/closed/wall/mineral/titanium,
+/area/shuttle/mining)
+"X" = (
+/obj/structure/shuttle_decoration/rcs/directional/east,
+/turf/closed/wall/mineral/titanium,
+/area/shuttle/mining)
 
 (1,1,1) = {"
 a
-a
+U
 b
 a
 b
@@ -156,7 +168,7 @@ r
 "}
 (5,1,1) = {"
 a
-a
+X
 b
 m
 b

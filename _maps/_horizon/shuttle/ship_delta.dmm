@@ -201,6 +201,7 @@
 	},
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/machinery/space_heater,
+/obj/machinery/duct,
 /turf/open/floor/plating,
 /area/shuttle/horizon/delta/engineering)
 "cE" = (
@@ -215,6 +216,7 @@
 	},
 /obj/effect/turf_decal/bot,
 /obj/structure/extinguisher_cabinet/directional/south,
+/obj/machinery/duct,
 /turf/open/floor/plating,
 /area/shuttle/horizon/delta/engineering)
 "cF" = (
@@ -1665,12 +1667,14 @@
 	},
 /obj/effect/turf_decal/bot,
 /obj/machinery/portable_atmospherics/scrubber,
+/obj/machinery/duct,
 /turf/open/floor/plating,
 /area/shuttle/horizon/delta/engineering)
 "hg" = (
 /obj/effect/turf_decal/bot,
 /obj/structure/extinguisher_cabinet/directional/north,
 /obj/machinery/portable_atmospherics/pump,
+/obj/machinery/duct,
 /turf/open/floor/plating,
 /area/shuttle/horizon/delta/engineering)
 "hj" = (
@@ -1847,6 +1851,28 @@
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /turf/open/floor/plating,
 /area/shuttle/horizon/delta/cafe)
+"ym" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/machinery/plumbing/input/rcs/directional/north,
+/turf/open/floor/catwalk_floor/iron_dark,
+/area/shuttle/horizon/delta/engineering)
+"Cr" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/plumbing/input/rcs/directional/south,
+/turf/open/floor/catwalk_floor/iron_dark,
+/area/shuttle/horizon/delta/engineering)
+"ER" = (
+/obj/structure/shuttle_decoration/rcs/directional/north,
+/turf/closed/wall/mineral/titanium/nodiagonal,
+/area/shuttle/horizon/delta/engineering)
+"Ya" = (
+/obj/structure/shuttle_decoration/rcs/directional/south,
+/turf/closed/wall/mineral/titanium/nodiagonal,
+/area/shuttle/horizon/delta/engineering)
 
 (1,1,1) = {"
 aa
@@ -1907,7 +1933,7 @@ aa
 "}
 (4,1,1) = {"
 aa
-bg
+ER
 hf
 gM
 gx
@@ -1921,14 +1947,14 @@ eT
 ex
 ed
 cD
-bg
+Ya
 aa
 "}
 (5,1,1) = {"
 aa
-bg
+ER
 hg
-ey
+ym
 ey
 fT
 gb
@@ -1938,9 +1964,9 @@ fz
 fp
 ee
 ey
-ee
+Cr
 cE
-bg
+Ya
 aa
 "}
 (6,1,1) = {"

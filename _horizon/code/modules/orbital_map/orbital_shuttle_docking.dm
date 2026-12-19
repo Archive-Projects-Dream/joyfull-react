@@ -19,7 +19,7 @@
 	if(is_docked() || is_docking)
 		return "Cannot change altitude while docked"
 	if(!get_rcs_module_count())
-		return "No RCS pods available"
+		return "No working RCS pods. Check the hull mounts and water ducts."
 	altitude_impulse = dz
 	return null
 

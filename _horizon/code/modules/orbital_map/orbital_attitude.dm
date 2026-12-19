@@ -128,7 +128,7 @@
 
 /// The same torque budget applies to every controller. Only a physical berth
 /// can reset a spin outright. No damping or angular speed clamp during coasting.
-/datum/orbital_object/shuttle/proc/step_attitude(dt, rcs_scale)
+/datum/orbital_object/shuttle/proc/request_turn(dt, rcs_scale)
 	if(dt <= 0)
 		return
 	if(rcs_scale > 0)
@@ -146,7 +146,8 @@
 			var/difference = change.Length()
 			if(difference > max_change)
 				change.ScaleSelf(max_change / difference)
-			angular_velocity.AddSelf(change)
+			if(difference > 0.00001)
+				return change
 		else if(is_rotating())
 			var/datum/orbital_vector/command = new(
 				rotating_roll_right - rotating_roll_left,
@@ -157,6 +158,5 @@
 			if(strength)
 				command.ScaleSelf(1 / strength)
 				var/increment = min(max_change, available_delta_v(angular_velocity, command, rotation_rate))
-				angular_velocity.AddSelf(command.ScaleSelf(increment))
-	if(attitude.integrate(angular_velocity, dt))
-		update_heading()
+				if(increment > 0)
+					return command.ScaleSelf(increment)

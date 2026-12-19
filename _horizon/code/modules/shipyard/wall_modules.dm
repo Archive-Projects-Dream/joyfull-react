@@ -39,6 +39,15 @@
 	. = ..()
 	. += span_notice("Bolt it onto a wall to mount it, on either face of the plating.")
 
+/// Both recovered nozzles and shipyard kits occupy the same mounting point.
+/turf/closed/wall/proc/has_hull_module()
+	if(locate(/obj/structure/hull_module) in src)
+		return TRUE
+	for(var/obj/structure/shuttle_decoration/rcs/pod in src)
+		if(pod.anchored)
+			return TRUE
+	return FALSE
+
 /obj/item/wall_module/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	. = ..()
 	if(.)
@@ -50,7 +59,7 @@
 	if(!(install_face in GLOB.cardinals))
 		balloon_alert(user, "stand next to the wall!")
 		return ITEM_INTERACT_BLOCKING
-	if(locate(/obj/structure/hull_module) in target_wall)
+	if(target_wall.has_hull_module())
 		balloon_alert(user, "already a module on this wall!")
 		return ITEM_INTERACT_BLOCKING
 	balloon_alert(user, "bolting module...")
@@ -58,6 +67,8 @@
 		return ITEM_INTERACT_BLOCKING
 	if(QDELETED(target_wall) || !iswallturf(target_wall))
 		balloon_alert(user, "wall is gone!")
+		return ITEM_INTERACT_BLOCKING
+	if(target_wall.has_hull_module())
 		return ITEM_INTERACT_BLOCKING
 	var/obj/structure/hull_module/module = new structure_type(target_wall)
 	module.setDir(install_face)
@@ -68,7 +79,7 @@
 
 /obj/item/wall_module/rcs
 	name = "RCS thruster pod"
-	desc = "A bolt-on reaction control pod for hull walls. Every pod mounted on a ship raises its RCS authority during supercruise flight."
+	desc = "A water-fed RCS pod. Bolt it onto the outer face of a wall and connect a fluid duct on the opposite side."
 	icon_state = "burst_r"
 	structure_type = /obj/structure/hull_module/rcs
 	custom_materials = list(/datum/material/alloy/plasteel = SHEET_MATERIAL_AMOUNT * 2)
@@ -187,36 +198,15 @@
 
 /obj/structure/hull_module/rcs
 	name = "RCS thruster pod"
-	desc = "A reaction control pod bolted to a hull wall. Its cold gas jets spin and nudge the ship during supercruise flight; every pod mounted on a ship raises its RCS authority."
+	desc = "A maneuvering thruster supplied with water by a fluid duct behind the nozzle."
 	icon_state = "burst_r"
 	module_type = /obj/item/wall_module/rcs
 	max_integrity = 100
 
-/// Follow the same areas as mobile ports, including hulls assembled after map load.
-/area
-	var/list/orbital_rcs_pods
-
 /obj/structure/hull_module/rcs/Initialize(mapload)
 	. = ..()
-	become_area_sensitive(INNATE_TRAIT)
-	RegisterSignal(src, COMSIG_ENTER_AREA, PROC_REF(register_rcs_area))
-	RegisterSignal(src, COMSIG_EXIT_AREA, PROC_REF(unregister_rcs_area))
-	register_rcs_area(src, get_area(src))
-
-/obj/structure/hull_module/rcs/Destroy()
-	unregister_rcs_area(src, get_area(src))
-	lose_area_sensitivity(INNATE_TRAIT)
-	return ..()
-
-/obj/structure/hull_module/rcs/proc/register_rcs_area(datum/source, area/new_area)
-	SIGNAL_HANDLER
-	if(new_area)
-		LAZYOR(new_area.orbital_rcs_pods, src)
-
-/obj/structure/hull_module/rcs/proc/unregister_rcs_area(datum/source, area/old_area)
-	SIGNAL_HANDLER
-	if(old_area)
-		LAZYREMOVE(old_area.orbital_rcs_pods, src)
+	create_reagents(MACHINE_REAGENT_TRANSFER, NO_REACT)
+	AddComponent(/datum/component/plumbing/orbital_rcs)
 
 /obj/structure/hull_module/headlight
 	name = "hull headlight array"

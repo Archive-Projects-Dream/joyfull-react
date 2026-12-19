@@ -18,7 +18,19 @@ The [flight loop](../../_horizon/code/modules/orbital_map/orbital_shuttle.dm) in
 
 Manual input supplies angular acceleration while held. Release lets the ship coast. The pilot can apply opposite input or use SAS HLD to stop the rotation. SAS direction modes damp roll while aiming. All angular controls use one torque budget, including full stop, velocity matching and navigation. Default manual rate is 30°/s. Assisted commands can request up to 90°/s. The starting acceleration is 30°/s² times the installed pod multiplier. These are provisional tuning values.
 
-[Hull pods](../../_horizon/code/modules/shipyard/wall_modules.dm) register with the area they occupy. Each physics step checks the owning shuttle's areas, the wall and the pod's anchored state. Zero pods means zero torque and zero translation authority from RCS. One pod gives a multiplier of 1.25, rising to 2 at four pods. The console's RCS mode selects translation behavior. OFF still permits attitude control if hardware is present. Pod removal does not cancel a selected assist. When hardware returns the assist resumes with bounded acceleration. RCS resource consumption is outside this stage.
+## Water-fed RCS
+
+[Recovered nozzles](../../_horizon/code/modules/shipbreaking/code/shuttle_parts/exterior_pieces.dm) and [shipyard pods](../../_horizon/code/modules/shipyard/wall_modules.dm) use the same [plumbing component](../../_horizon/code/modules/shipyard/rcs_plumbing.dm). Each step checks that the nozzle is anchored on a wall in one of the mobile port's areas. Its inlet faces away from the exhaust. At least one fluid duct must connect that inlet to a plumbing supplier offering water. Other reagents stay in the supply.
+
+The console's **RCS pods** count shows jets with water available. Zero means no torque or translation from RCS. One working jet gives a multiplier of 1.25, rising to 2 at four jets. The model still shares this authority across axes. Mount orientation selects the inlet side. It does not yet determine a per-jet torque arm.
+
+The console's RCS mode selects translation behavior. OFF still permits attitude control. Manual steering, SAS and autopilot use the same water supply. At full demand each active jet uses 1 u/s for rotation and another 1 u/s for translation. Smaller impulses use proportionally less water, rounded to 0.01 u with a minimum pulse of 0.01 u. The physics step pays for rotation first and then translation. A partial supply reduces the available impulse. Reading the instruments, coasting and holding an input against the rate limit use no water. Losing the last feed leaves both velocities intact. A selected assist can resume when water returns.
+
+### Testing in a round
+
+- Spawn a fresh mining template with an orbital flight console. Its two jets share one flush-mounted 400 u reservoir. The Delta-class frigate (`ship_delta`) has two independent reservoirs and four jets. Existing saved ships need a retrofit.
+- Undock, press A briefly, then release. Check the spin and reservoir level. Empty the reservoir with a plunger or disconnect the water line. Select SAS HLD and confirm that rotation continues. On the frigate, disabling one circuit leaves two jets working.
+- Pour water into the blue inlet or repair the duct. Check that HLD brakes again. A recovered nozzle can be unbolted, carried with both hands and mounted from outside on a free wall with a water duct on the inside.
 
 ## Thrust and guidance
 
@@ -28,9 +40,11 @@ Manual input supplies angular acceleration while held. Release lets the ship coa
 
 ## Verification
 
-Run the [baseline command](FLIGHT-BASELINE.md#running-the-suite). [Rotation checks](../../_horizon/code/modules/orbital_map/orbital_attitude_tests.dm) include a real wall pod attached to a test port in the isolated world. The course and load fixtures use a simulated engine of power 4, 100 hull turfs and **one simulated pod**. The original control fixture still has no pods.
+The water-fed RCS run on BYOND 516.1688 passed 274 checks. They cover the original flight scenarios plus the mapped water circuits, disconnection and repair, tank and nozzle rotation, mixed reagents, partial pulses and loss of authority during a turn. The [plumbing direction handler](../../code/datums/components/plumbing/_plumbing.dm) removes old connections before rotating the port masks, then looks for a connection even when a newly installed fixture had none.
 
-BYOND 516.1688 passed 61 checks. Over 3,600 free rotation steps the change in the world spin vector was 0.000124°/s. From 60 ou/s, full stop reached approximately zero speed with zero throttle by the ten-second sample. With 100 simulated ships the mean step took 18.43 ms and a separate full map JSON snapshot took 11.43 ms. These timings exclude real hardware discovery for the synthetic fleet, live clients and rendering.
+Run the [baseline command](FLIGHT-BASELINE.md#running-the-suite). The [hardware tests](../../_horizon/code/modules/orbital_map/orbital_attitude_tests.dm) initialize the mapped nozzles, reservoirs and ducts in ten compiled templates and exercise the flight loop on their port areas. The isolated world skips the rest of round startup. The course and load fixtures use a simulated engine of power 4, 100 hull turfs and **one simulated pod**. The original control fixture still has no pods.
+
+The initial 6DOF run on BYOND 516.1688 passed 61 checks. Over 3,600 free rotation steps the change in the world spin vector was 0.000124°/s. From 60 ou/s, full stop reached approximately zero speed with zero throttle by the ten-second sample. With 100 simulated ships the mean step took 18.43 ms and a separate full map JSON snapshot took 11.43 ms. These timings exclude real hardware discovery for the synthetic fleet, live clients and rendering.
 
 | Fixed course | First HOLD (s) | Speed at HOLD (ou/s) | First stable interval begins (s) |
 | --- | ---: | ---: | ---: |

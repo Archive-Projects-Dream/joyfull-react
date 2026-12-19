@@ -230,12 +230,14 @@
 /obj/effect/turf_decal/box/white/corners{
 	dir = 1
 	},
+/obj/machinery/duct,
 /turf/open/floor/iron/dark,
 /area/shuttle/mining/large)
 "t" = (
 /obj/effect/turf_decal/box/white/corners{
 	dir = 4
 	},
+/obj/machinery/duct,
 /turf/open/floor/iron/dark,
 /area/shuttle/mining/large)
 "u" = (
@@ -243,12 +245,14 @@
 	dir = 1
 	},
 /obj/effect/turf_decal/tile/neutral/fourcorners,
+/obj/machinery/duct,
 /turf/open/floor/iron/dark,
 /area/shuttle/mining/large)
 "v" = (
 /obj/effect/turf_decal/box/white/corners{
 	dir = 1
 	},
+/obj/machinery/duct,
 /turf/open/floor/iron/dark,
 /area/shuttle/mining/large)
 "w" = (
@@ -257,6 +261,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/ore_box,
+/obj/machinery/duct,
 /turf/open/floor/iron/dark,
 /area/shuttle/mining/large)
 "x" = (
@@ -269,6 +274,7 @@
 "y" = (
 /obj/machinery/light/small/directional/south,
 /obj/effect/turf_decal/box/white/corners,
+/obj/machinery/plumbing/input/rcs/directional/north,
 /turf/open/floor/iron/dark,
 /area/shuttle/mining/large)
 "z" = (
@@ -349,6 +355,14 @@
 /obj/structure/cable,
 /turf/open/floor/plating,
 /area/shuttle/mining/large)
+"S" = (
+/obj/structure/shuttle_decoration/rcs/directional/west,
+/turf/closed/wall/mineral/titanium/nodiagonal,
+/area/shuttle/mining/large)
+"W" = (
+/obj/structure/shuttle_decoration/rcs/directional/east,
+/turf/closed/wall/mineral/titanium/nodiagonal,
+/area/shuttle/mining/large)
 
 (1,1,1) = {"
 a
@@ -356,7 +370,7 @@ b
 b
 k
 k
-k
+S
 b
 k
 F
@@ -428,7 +442,7 @@ b
 b
 k
 k
-k
+W
 b
 k
 F

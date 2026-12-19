@@ -15,6 +15,7 @@
 "e" = (
 /obj/machinery/power/shuttle_engine/heater,
 /obj/structure/window/reinforced/survival_pod/spawner/directional/north,
+/obj/machinery/duct,
 /turf/open/floor/plating/airless,
 /area/shuttle/mining)
 "k" = (
@@ -29,6 +30,7 @@
 /area/shuttle/mining)
 "q" = (
 /obj/machinery/power/shuttle_engine/propulsion,
+/obj/machinery/duct,
 /turf/open/floor/plating/airless,
 /area/shuttle/mining)
 "r" = (
@@ -42,9 +44,14 @@
 /turf/open/floor/mineral/plastitanium/pod/light,
 /area/shuttle/mining)
 "t" = (
+/obj/machinery/plumbing/input/rcs/directional/south,
 /turf/open/floor/mineral/plastitanium/pod/light,
 /area/shuttle/mining)
 "v" = (
+/turf/closed/wall/mineral/plastitanium/survival,
+/area/shuttle/mining)
+"y" = (
+/obj/structure/shuttle_decoration/rcs/directional/west,
 /turf/closed/wall/mineral/plastitanium/survival,
 /area/shuttle/mining)
 "z" = (
@@ -89,11 +96,16 @@
 /obj/effect/turf_decal/siding/dark{
 	dir = 5
 	},
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium/pod/dark,
 /area/shuttle/mining)
 "J" = (
 /obj/effect/turf_decal/trimline/neutral/line,
 /turf/open/floor/mineral/plastitanium/pod/light,
+/area/shuttle/mining)
+"O" = (
+/obj/structure/shuttle_decoration/rcs/directional/east,
+/turf/closed/wall/mineral/plastitanium/survival,
 /area/shuttle/mining)
 "P" = (
 /obj/machinery/computer/shuttle_flight,
@@ -129,7 +141,7 @@ T
 k
 z
 v
-v
+y
 "}
 (3,1,1) = {"
 l
@@ -147,7 +159,7 @@ A
 d
 r
 v
-v
+O
 "}
 (5,1,1) = {"
 v

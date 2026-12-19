@@ -138,6 +138,16 @@
 /obj/machinery/computer/shuttle_flight,
 /turf/open/floor/mineral/plastitanium/pod/light,
 /area/shuttle/mining)
+"v" = (
+/obj/structure/shuttle_decoration/rcs/directional/east,
+/turf/closed/wall/mineral/plastitanium/survival,
+/area/shuttle/mining)
+"y" = (
+/obj/machinery/power/shuttle_engine/heater,
+/obj/structure/window/reinforced/survival_pod/spawner/directional/north,
+/obj/machinery/duct,
+/turf/open/floor/plating,
+/area/shuttle/mining)
 "z" = (
 /obj/effect/turf_decal/siding/brown{
 	dir = 5
@@ -147,6 +157,7 @@
 /area/shuttle/mining)
 "A" = (
 /obj/machinery/power/shuttle_engine/propulsion,
+/obj/machinery/duct,
 /turf/open/floor/plating,
 /area/shuttle/mining)
 "D" = (
@@ -178,6 +189,10 @@
 /obj/effect/turf_decal/trimline/purple/line,
 /turf/open/floor/mineral/plastitanium/pod/light,
 /area/shuttle/mining)
+"O" = (
+/obj/machinery/plumbing/input/rcs/directional/south,
+/turf/open/floor/mineral/plastitanium/pod/light,
+/area/shuttle/mining)
 "P" = (
 /turf/template_noop,
 /area/template_noop)
@@ -196,7 +211,12 @@
 	},
 /obj/effect/turf_decal/trimline/brown,
 /obj/structure/ore_box,
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium/pod/dark,
+/area/shuttle/mining)
+"X" = (
+/obj/structure/shuttle_decoration/rcs/directional/west,
+/turf/closed/wall/mineral/plastitanium/survival,
 /area/shuttle/mining)
 "Z" = (
 /obj/structure/chair/comfy/shuttle{
@@ -228,15 +248,15 @@ c
 m
 d
 I
-I
+X
 "}
 (3,1,1) = {"
 R
 s
 j
-G
+O
 W
-S
+y
 A
 "}
 (4,1,1) = {"
@@ -255,7 +275,7 @@ l
 Z
 D
 I
-I
+v
 "}
 (6,1,1) = {"
 P

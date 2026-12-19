@@ -159,6 +159,7 @@
 	dir = 1
 	},
 /obj/machinery/airalarm/directional/west,
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining/large)
 "u" = (
@@ -166,6 +167,7 @@
 	dir = 4
 	},
 /obj/machinery/light/small/directional/north,
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining/large)
 "v" = (
@@ -176,6 +178,7 @@
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible,
+/obj/machinery/duct,
 /turf/open/floor/mineral/titanium/yellow,
 /area/shuttle/mining/large)
 "w" = (
@@ -183,6 +186,7 @@
 	dir = 1
 	},
 /obj/machinery/light/small/directional/north,
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining/large)
 "x" = (
@@ -200,6 +204,7 @@
 /obj/structure/extinguisher_cabinet{
 	pixel_x = 24
 	},
+/obj/machinery/duct,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining/large)
 "z" = (
@@ -207,6 +212,7 @@
 /obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
 	},
+/obj/machinery/plumbing/input/rcs/directional/north,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/mining/large)
 "A" = (
@@ -319,6 +325,14 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible,
 /turf/open/floor/plating,
 /area/shuttle/mining/large)
+"O" = (
+/obj/structure/shuttle_decoration/rcs/directional/east,
+/turf/closed/wall/mineral/titanium/nodiagonal,
+/area/shuttle/mining/large)
+"Q" = (
+/obj/structure/shuttle_decoration/rcs/directional/west,
+/turf/closed/wall/mineral/titanium/nodiagonal,
+/area/shuttle/mining/large)
 
 (1,1,1) = {"
 a
@@ -326,7 +340,7 @@ b
 b
 k
 k
-k
+Q
 b
 k
 C
@@ -398,7 +412,7 @@ b
 b
 k
 k
-k
+O
 b
 k
 C
