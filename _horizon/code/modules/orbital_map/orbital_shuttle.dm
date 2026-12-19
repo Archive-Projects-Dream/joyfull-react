@@ -52,13 +52,12 @@
 	/// Turf count of the ship, used when the shuttle port does not count its turfs.
 	var/turf_count_cache = 0
 	var/turf_count_cache_expires = 0
-	/// Cached count of RCS pods bolted to the shuttle's hull walls.
-	var/rcs_module_cache = 0
-	var/rcs_module_cache_expires = 0
-
-	/// Unit vector the main engines are pointing along.
+	/// Actual burn direction, zero while waiting to line up.
 	var/datum/orbital_vector/thrust = new()
 	var/thrust_power = 0
+	var/applied_power = 0
+	var/braking_active = FALSE
+	var/braking_reference_id
 	var/thrust_angle = 0
 	var/thrust_pitch = 0
 
@@ -78,6 +77,10 @@
 	/// Local translation command for the RCS thrusters.
 	var/datum/orbital_vector/rcs_strafe = new()
 	var/rcs_power = 0
+	/// One world-Z translation request, consumed at the next physics step.
+	var/altitude_impulse = 0
+	/// World acceleration requested by fine position hold.
+	var/datum/orbital_vector/hold_correction
 
 	var/datum/orbital_vector/docked_offset = new()
 	var/obj/docking_port/mobile/shuttle_port = null
@@ -119,9 +122,6 @@
 	var/rotation_rate = 30
 
 	var/sas_mode = SAS_OFF
-	/// Attitude captured when SAS_HOLD was engaged; the SAS steers back to it.
-	var/sas_hold_heading = 0
-	var/sas_hold_pitch = 0
 	var/rcs_mode = RCS_OFF
 
 /datum/orbital_object/shuttle/process(seconds_per_tick)
@@ -135,26 +135,20 @@
 
 	record_trail()
 
-	// Manual rotation only runs while no assist owns the attitude.
-	if(sas_mode != SAS_OFF)
-		update_sas(seconds_per_tick)
-	else if(autopilot_mode == AUTOPILOT_OFF)
-		handle_manual_rotation(seconds_per_tick)
-
-	// Guidance is throttled, thrust application is not: the engines keep
-	// burning the command from the last guidance pass every physics step.
+	// Navigation produces a direction request. Only the attitude integrator turns the hull.
 	if(autopilot_mode != AUTOPILOT_OFF && world.time >= last_guidance_time + ORBITAL_GUIDANCE_INTERVAL)
 		last_guidance_time = world.time
 		handle_autopilot()
-
-	apply_rcs_thrust(seconds_per_tick)
+	if(braking_active)
+		update_braking(seconds_per_tick)
+	var/rcs_scale = get_rcs_module_scale()
+	step_attitude(seconds_per_tick, rcs_scale)
+	apply_rcs_thrust(seconds_per_tick, rcs_scale)
 	apply_main_thrust(seconds_per_tick)
 
 	. = ..(seconds_per_tick)
 	if(is_docking)
 		return
-
-	clamp_speed()
 
 	update_stratosphere()
 	if(world.time >= last_prediction_time + ORBITAL_PREDICTION_INTERVAL)
@@ -178,10 +172,12 @@
  */
 /datum/orbital_object/shuttle/proc/reset_flight_state()
 	velocity.Set(0, 0, 0)
+	angular_velocity.Set()
 	cut_engines()
 	autopilot_mode = AUTOPILOT_OFF
-	sas_mode = SAS_OFF
+	set_sas_mode(SAS_OFF)
 	rcs_mode = RCS_OFF
+	autopilot_phase = ORBITAL_PHASE_IDLE
 
 /// Appends the current position to the trail and drops the oldest triple.
 /datum/orbital_object/shuttle/proc/record_trail()
@@ -235,6 +231,11 @@
 	docking_station = null
 	// The parent Destroy() removes us from the spatial grid and still needs position.
 	QDEL_NULL(thrust)
+	QDEL_NULL(attitude)
+	QDEL_NULL(angular_velocity)
+	held_attitude = null
+	steering_target = null
+	hold_correction = null
 	QDEL_NULL(pending_target)
 	QDEL_NULL(target_pos)
 	QDEL_NULL(rcs_strafe)
@@ -252,8 +253,12 @@
 	data["thrust_angle"] = thrust_angle
 	data["thrust_pitch"] = thrust_pitch
 	data["thrust_power"] = thrust_power
+	data["applied_power"] = applied_power
 	data["heading"] = heading
 	data["heading_pitch"] = heading_pitch
+	data["heading_roll"] = heading_roll
+	data["attitude"] = list(attitude.w, attitude.x, attitude.y, attitude.z)
+	data["angular_velocity"] = list(angular_velocity.x, angular_velocity.y, angular_velocity.z)
 	data["max_speed"] = max_speed
 	data["autopilot_enabled"] = autopilot_enabled
 	data["predicted_path"] = predicted_path

@@ -110,7 +110,10 @@ export const SupercruiseMap = () => {
   const landingDestination = landingSite || landingPlanet;
   const landingStatus = landingDescent ? `Descending to ${landingDestination}` : `Preparing landing at ${landingDestination}`;
   const stratosphereStatus = stratospherePlanet && `Stratosphere · ${stratospherePlanet}`;
-  const { cameraYaw, cameraPitch, zoomScale, rotateCamera, handleZoom, activeKeys } = useShuttleControls(act, linkedToShuttle, flightLocked, shuttleAngle, shuttlePitch, shuttleThrust);
+  // [HORIZON-EDIT] orbital-flight-6dof
+  const { cameraYaw, cameraPitch, zoomScale, rotateCamera, handleZoom, activeKeys } =
+    useShuttleControls(act, linkedToShuttle, flightLocked, shuttleAngle, shuttlePitch, shuttleThrust, useThreeScene);
+  // [/HORIZON-EDIT]
   const ourPos = ourObject ? [ourObject.position_x || 0, ourObject.position_y || 0, ourObject.position_z || 0] : [0, 0, 0];
   const focusX = linkedToShuttle ? ourPos[0] : 0;
   const focusY = linkedToShuttle ? ourPos[1] : 0;
@@ -248,6 +251,9 @@ export const SupercruiseMap = () => {
           <div className="orbital-layout-3d">
             <ThreeOrbitalScene
               {...mapProps}
+              /* [HORIZON-EDIT] orbital-flight-6dof */
+              shuttleThrust={ourObject?.applied_power ?? shuttleThrust}
+              /* [/HORIZON-EDIT] */
               map_objects={visibleObjects}
               leftPanelRef={leftPanelRef}
               rightPanelRef={rightPanelRef}
@@ -335,6 +341,11 @@ export const SupercruiseMap = () => {
                       </details>
                       <dl className="orbital-hud-data">
                         <dt>Heading</dt><dd>{shuttleHeading.toFixed(0)}°</dd>
+                        {/* [HORIZON-EDIT] orbital-flight-6dof */}
+                        <dt>Roll · Z / C</dt>
+                        <dd>{(ourObject?.heading_roll ?? 0).toFixed(0)}° · {(ourObject?.angular_velocity?.[0] ?? 0).toFixed(1)}°/s</dd>
+                        <dt>RCS pods</dt><dd>{data.rcsModules ?? '—'}</dd>
+                        {/* [/HORIZON-EDIT] */}
                         <dt>Position</dt><dd>{ourPos.map((value) => value.toFixed(0)).join(' / ')}</dd>
                       </dl>
                       {flightControls}

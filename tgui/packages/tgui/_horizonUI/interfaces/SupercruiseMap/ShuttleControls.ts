@@ -6,13 +6,53 @@ export const useShuttleControls = (
   isDocked: boolean,
   shuttleAngle: number,
   shuttlePitch: number,
-  shuttleThrust: number
+  // [HORIZON-EDIT] orbital-flight-6dof
+  shuttleThrust: number,
+  enableRoll = false,
+  // [/HORIZON-EDIT]
 ) => {
   const [cameraYaw, setCameraYaw] = useState(45);
   const [cameraPitch, setCameraPitch] = useState(30);
   const [zoomScale, setZoomScale] = useState(1);
   const [activeKeys, setActiveKeys] = useState<Record<string, boolean>>({});
   const keysRef = useRef<Record<string, boolean>>({});
+  // [HORIZON-EDIT] orbital-flight-6dof
+  // A throttle or telemetry update must not release a held roll command.
+  const send = useRef(act);
+  send.current = act;
+  useEffect(() => {
+    if (!enableRoll || !linkedToShuttle || isDocked) return;
+    const held = new Set<string>();
+    const roll = (event: KeyboardEvent) => {
+      const action = event.code === 'KeyZ' ? 'toggle_rotate_roll_left'
+        : event.code === 'KeyC' ? 'toggle_rotate_roll_right' : null;
+      if (!action) return;
+      const enable = event.type === 'keydown';
+      if (enable) {
+        if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || held.has(action)) return;
+        if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) return;
+        held.add(action);
+      } else if (!held.delete(action)) {
+        return;
+      }
+      event.preventDefault();
+      send.current(action, { enable });
+    };
+    const release = () => {
+      for (const action of held) send.current(action, { enable: false });
+      held.clear();
+    };
+    window.addEventListener('keydown', roll);
+    window.addEventListener('keyup', roll);
+    window.addEventListener('blur', release);
+    return () => {
+      window.removeEventListener('keydown', roll);
+      window.removeEventListener('keyup', roll);
+      window.removeEventListener('blur', release);
+      release();
+    };
+  }, [enableRoll, linkedToShuttle, isDocked]);
+  // [/HORIZON-EDIT]
   const rcsKeys = ['w', 's', 'a', 'd', 'ц', 'ы', 'ф', 'в', ' ', 'control'];
 
   useEffect(() => {

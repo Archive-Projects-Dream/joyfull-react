@@ -92,6 +92,7 @@
 	data["shuttleThrust"] = shuttle.thrust_power
 	data["shuttleHeading"] = shuttle.heading
 	data["shuttleHeadingPitch"] = shuttle.heading_pitch
+	data["rcsModules"] = shuttle.get_rcs_module_count()
 	data["shuttleMaxSpeed"] = shuttle.max_speed
 	data["shuttleVelX"] = shuttle.velocity.x
 	data["shuttleVelY"] = shuttle.velocity.y
@@ -235,7 +236,8 @@
 		"full_stop", "match_velocity",
 		"set_rcs", "set_rcs_mode", "set_sas_mode",
 		"toggle_rotate_left", "toggle_rotate_right",
-		"toggle_rotate_pitch_up", "toggle_rotate_pitch_down"
+		"toggle_rotate_pitch_up", "toggle_rotate_pitch_down",
+		"toggle_rotate_roll_left", "toggle_rotate_roll_right"
 	)
 
 	if(controlled_shuttle.is_docking && ((action in flight_actions) || (action in list("dock", "undock", "land_at_site", "clearPendingTarget", "jump"))))
@@ -253,6 +255,7 @@
 			if(!istype(planet))
 				last_action_error = "Unknown planet"
 				return FALSE
+			controlled_shuttle.cut_engines()
 			controlled_shuttle.set_pending_object(planet.unique_id)
 			controlled_shuttle.has_pending_target = FALSE
 			controlled_shuttle.has_target_position = FALSE
@@ -270,11 +273,12 @@
 			return TRUE
 
 		if("set_thrust")
-			var/angle = text2num(params["angle"])
+			// The throttle sends back the last displayed angles. They may be
+			// several steps old, especially when coasting through a roll.
 			var/power = text2num(params["power"])
-			var/pitch = text2num(params["pitch"])
-			if(!isnull(angle) && !isnull(power))
-				controlled_shuttle.set_thrust(angle, power, pitch)
+			if(!IS_FINITE(power))
+				return FALSE
+			controlled_shuttle.set_throttle(power)
 			return TRUE
 
 		if("set_thrust_3d")
@@ -315,12 +319,16 @@
 			var/orbit_radius = text2num(params["orbitRadius"]) || 150
 
 			if(controlled_shuttle.has_pending_target && controlled_shuttle.target_object_id)
+				if(!(mode in list(AUTOPILOT_TRAVEL, AUTOPILOT_ORBIT, AUTOPILOT_HOLD)))
+					return FALSE
+				controlled_shuttle.cut_engines()
 				controlled_shuttle.autopilot_mode = mode
 				controlled_shuttle.target_orbit_radius = max(orbit_radius, 50)
 				controlled_shuttle.has_pending_target = FALSE
 				controlled_shuttle.has_target_position = FALSE
 				return TRUE
 			if(controlled_shuttle.has_pending_target)
+				controlled_shuttle.cut_engines()
 				controlled_shuttle.autopilot_mode = AUTOPILOT_TRAVEL
 				controlled_shuttle.has_target_position = TRUE
 				controlled_shuttle.has_pending_target = FALSE
@@ -368,16 +376,22 @@
 			return TRUE
 
 		if("toggle_rotate_left")
-			controlled_shuttle.toggle_rotate_left(text2num(params["enable"]))
+			controlled_shuttle.toggle_rotate_left(params["enable"] == TRUE || params["enable"] == "1")
 			return TRUE
 		if("toggle_rotate_right")
-			controlled_shuttle.toggle_rotate_right(text2num(params["enable"]))
+			controlled_shuttle.toggle_rotate_right(params["enable"] == TRUE || params["enable"] == "1")
 			return TRUE
 		if("toggle_rotate_pitch_up")
-			controlled_shuttle.toggle_rotate_pitch_up(text2num(params["enable"]))
+			controlled_shuttle.toggle_rotate_pitch_up(params["enable"] == TRUE || params["enable"] == "1")
 			return TRUE
 		if("toggle_rotate_pitch_down")
-			controlled_shuttle.toggle_rotate_pitch_down(text2num(params["enable"]))
+			controlled_shuttle.toggle_rotate_pitch_down(params["enable"] == TRUE || params["enable"] == "1")
+			return TRUE
+		if("toggle_rotate_roll_left")
+			controlled_shuttle.toggle_rotate_roll_left(params["enable"] == TRUE || params["enable"] == "1")
+			return TRUE
+		if("toggle_rotate_roll_right")
+			controlled_shuttle.toggle_rotate_roll_right(params["enable"] == TRUE || params["enable"] == "1")
 			return TRUE
 
 		if("set_rcs")
@@ -385,13 +399,15 @@
 			var/sy = text2num(params["sy"]) || 0
 			var/sz = text2num(params["sz"]) || 0
 			var/power = text2num(params["power"]) || 0
+			if(!IS_FINITE(sx) || !IS_FINITE(sy) || !IS_FINITE(sz) || !IS_FINITE(power))
+				return FALSE
 
 			if(sx == 0 && sy == 0 && sz == 0)
 				controlled_shuttle.rcs_power = 0
 			else
 				controlled_shuttle.rcs_power = clamp(power, 0, 10)
 
-			controlled_shuttle.rcs_strafe.Set(sx, sy, sz)
+			controlled_shuttle.rcs_strafe.Set(clamp(sx, -1, 1), clamp(sy, -1, 1), clamp(sz, -1, 1))
 			return TRUE
 
 		if("toggle_engine")

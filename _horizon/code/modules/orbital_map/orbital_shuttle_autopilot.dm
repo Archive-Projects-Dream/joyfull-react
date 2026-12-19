@@ -1,8 +1,8 @@
 /**
  * Shuttle autopilot: travel, orbit and station keeping modes.
  *
- * The autopilot only commands thrust. SAS or manual rotation owns the nose,
- * except that steering points the nose along the engines.
+ * Guidance requests a direction and throttle. RCS must turn the actual hull
+ * before the main engine can fire along that direction.
  */
 
 #define ORBITAL_AUTOPILOT_TRAVEL_DEADBAND 0.2
@@ -10,6 +10,8 @@
 #define ORBITAL_AUTOPILOT_TRAVEL_POWER_BIAS 30
 #define ORBITAL_AUTOPILOT_TRAVEL_MIN_POWER 20
 #define ORBITAL_AUTOPILOT_TRAVEL_MAX_POWER 100
+/// Time reserve for turning the hull and settling near the target, in seconds.
+#define ORBITAL_APPROACH_SECONDS 6
 #define ORBITAL_AUTOPILOT_ORBIT_DEADBAND 0.3
 #define ORBITAL_AUTOPILOT_ORBIT_POWER_GAIN 60
 #define ORBITAL_AUTOPILOT_ORBIT_POWER_BIAS 20
@@ -58,6 +60,7 @@
 
 /// Switches the autopilot off and forgets its target.
 /datum/orbital_object/shuttle/proc/disengage_autopilot()
+	hold_correction = null
 	autopilot_mode = AUTOPILOT_OFF
 	autopilot_phase = ORBITAL_PHASE_IDLE
 	target_object_id = null
@@ -65,8 +68,7 @@
 	has_pending_target = FALSE
 
 /**
- * Points the engines along the velocity error and sets a power that closes it.
- * Returns TRUE while the engines are firing.
+ * Request a burn along the velocity error, limited to the remaining delta-v.
  */
 /datum/orbital_object/shuttle/proc/steer_toward_velocity(datum/orbital_vector/desired_velocity, available_acceleration, deadband, gain, bias, minimum_power, maximum_power)
 	var/datum/orbital_vector/steer = desired_velocity.Subtract(velocity)
@@ -77,8 +79,8 @@
 
 	var/datum/orbital_vector/direction = steer.GetNormalized()
 	var/power = clamp((steer_magnitude / available_acceleration) * gain + bias, minimum_power, maximum_power)
-	set_thrust_3d(direction.x, direction.y, direction.z, power)
-	sync_attitude_to_engines()
+	var/max_power = 100 * steer_magnitude / (available_acceleration * ORBITAL_GUIDANCE_INTERVAL * 0.1)
+	set_thrust_3d(direction.x, direction.y, direction.z, min(power, max_power))
 	return TRUE
 
 /// Flies to the target, slowing down so the braking distance fits the gap.
@@ -87,31 +89,21 @@
 	var/datum/orbital_vector/delta = target_position.Subtract(position)
 	var/distance = delta.Length()
 
-	if(distance < max(arrival_threshold, ORBITAL_ARRIVAL_POSITION_TOLERANCE))
+	var/datum/orbital_vector/target_velocity = target ? target.velocity.Copy() : new /datum/orbital_vector()
+	var/datum/orbital_vector/relative_velocity = velocity.Subtract(target_velocity)
+	if(distance < max(arrival_threshold, ORBITAL_ARRIVAL_POSITION_TOLERANCE) && relative_velocity.Length() <= ORBITAL_ARRIVAL_VELOCITY_TOLERANCE)
 		autopilot_mode = AUTOPILOT_HOLD
 		autopilot_phase = ORBITAL_PHASE_HOLD
-		cut_engines()
+		autopilot_hold(target)
 		return
 
 	// Closing speed, not absolute speed: chasing a moving station must not
 	// brake for velocity the two of you share.
-	var/datum/orbital_vector/target_velocity = target ? target.velocity.Copy() : new /datum/orbital_vector()
-	var/datum/orbital_vector/relative_velocity = velocity.Subtract(target_velocity)
 	var/closing_speed = max(relative_velocity.Dot(delta.GetNormalized()), 0)
 
-	var/stopping_distance = get_stopping_distance(closing_speed)
-	var/desired_speed = max_speed
-	if(stopping_distance >= INFINITY)
-		desired_speed = 0
-		autopilot_phase = ORBITAL_PHASE_NO_THRUST
-	else if(distance <= stopping_distance)
-		// Inside the braking envelope: ask for exactly the speed that still
-		// stops in the remaining gap.
-		desired_speed = sqrt(max(2 * available_acceleration * distance / ORBITAL_BRAKE_SAFETY, 0))
-		autopilot_phase = ORBITAL_PHASE_BRAKE
-	else
-		autopilot_phase = ORBITAL_PHASE_CRUISE
-	desired_speed = clamp(desired_speed, 0, max_speed)
+	// Reserve time for a finite reversal and avoid cruise/brake oscillation.
+	var/desired_speed = min(max_speed, sqrt(2 * available_acceleration * distance / ORBITAL_BRAKE_SAFETY), distance / ORBITAL_APPROACH_SECONDS)
+	autopilot_phase = closing_speed >= desired_speed ? ORBITAL_PHASE_BRAKE : ORBITAL_PHASE_CRUISE
 
 	var/datum/orbital_vector/desired_velocity = delta.GetNormalized().Scale(desired_speed)
 	desired_velocity.AddSelf(target_velocity)
@@ -196,6 +188,16 @@
 	var/datum/orbital_vector/relative_velocity = velocity.Subtract(target_velocity)
 	var/relative_speed = relative_velocity.Length()
 
+	// A full reversal for every small correction cannot hold against gravity.
+	// Request an ordinary, authority-limited RCS burn near the destination.
+	if(error_magnitude <= ORBITAL_ARRIVAL_POSITION_TOLERANCE && get_rcs_module_count())
+		cut_engines()
+		hold_correction = position_error.ScaleSelf(ORBITAL_GUIDANCE_POSITION_GAIN)
+		hold_correction.AddSelf(relative_velocity.ScaleSelf(-ORBITAL_GUIDANCE_VELOCITY_GAIN))
+		hold_correction.AddSelf(get_total_acceleration().ScaleSelf(-1))
+		return
+	hold_correction = null
+
 	// Two phases: kill relative velocity first, then drift to the hold point.
 	if(relative_speed > 1.5)
 		var/datum/orbital_vector/direction = relative_velocity.GetNormalized()
@@ -206,4 +208,3 @@
 	else
 		cut_engines()
 		return
-	sync_attitude_to_engines()

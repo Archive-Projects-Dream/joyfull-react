@@ -77,9 +77,11 @@
 	. = ..()
 	var/list/lines = list(
 		"autopilot: mode [autopilot_mode], phase [autopilot_phase]",
-		"thrust: power [thrust_power]%, yaw [round(thrust_angle, 0.1)], pitch [round(thrust_pitch, 0.1)]",
+		"thrust: requested [thrust_power]%, applied [applied_power]%",
+		"attitude: yaw [round(heading, 0.1)], pitch [round(heading_pitch, 0.1)], roll [round(heading_roll, 0.1)]",
+		"body rates (deg/s): roll [round(angular_velocity.x, 0.01)], pitch [round(-angular_velocity.y, 0.01)], yaw [round(angular_velocity.z, 0.01)]",
 		"available acceleration: [round(get_braking_acceleration(), 0.01)] ou/s^2",
 		"stopping distance: [round(get_stopping_distance(velocity.Length()), 0.1)] ou",
-		"max speed: [max_speed] ou/s, SAS [sas_mode], RCS [rcs_mode]"
+		"max speed: [max_speed] ou/s, SAS [sas_mode], RCS [rcs_mode], pods [get_rcs_module_count()]"
 	)
 	return "[.]<br>[lines.Join("<br>")]"

@@ -12,11 +12,15 @@
 	docked_offset.Set(offset.x, offset.y, offset.z)
 
 /datum/orbital_object/shuttle/proc/adjust_altitude(dz)
+	if(!IS_FINITE(dz))
+		return "Invalid altitude command"
 	if(!dz)
 		return null
-	if(is_docked())
+	if(is_docked() || is_docking)
 		return "Cannot change altitude while docked"
-	velocity.z += dz
+	if(!get_rcs_module_count())
+		return "No RCS pods available"
+	altitude_impulse = dz
 	return null
 
 /**
@@ -129,7 +133,7 @@
 			original_dock = current_dock
 	if(!QDELETED(departure))
 		// Leave room for the visible hull on the same side as the approach.
-		var/datum/orbital_vector/direction = docked_offset.Length() > 0.01 ? docked_offset.GetNormalized() : attitude_vector(heading, heading_pitch)
+		var/datum/orbital_vector/direction = docked_offset.Length() > 0.01 ? docked_offset.GetNormalized() : attitude.forward.Copy()
 		var/departure_radius = departure.radius
 		if(istype(departure, /datum/orbital_object/station))
 			var/datum/orbital_object/station/station = departure

@@ -192,6 +192,32 @@
 	module_type = /obj/item/wall_module/rcs
 	max_integrity = 100
 
+/// Follow the same areas as mobile ports, including hulls assembled after map load.
+/area
+	var/list/orbital_rcs_pods
+
+/obj/structure/hull_module/rcs/Initialize(mapload)
+	. = ..()
+	become_area_sensitive(INNATE_TRAIT)
+	RegisterSignal(src, COMSIG_ENTER_AREA, PROC_REF(register_rcs_area))
+	RegisterSignal(src, COMSIG_EXIT_AREA, PROC_REF(unregister_rcs_area))
+	register_rcs_area(src, get_area(src))
+
+/obj/structure/hull_module/rcs/Destroy()
+	unregister_rcs_area(src, get_area(src))
+	lose_area_sensitivity(INNATE_TRAIT)
+	return ..()
+
+/obj/structure/hull_module/rcs/proc/register_rcs_area(datum/source, area/new_area)
+	SIGNAL_HANDLER
+	if(new_area)
+		LAZYOR(new_area.orbital_rcs_pods, src)
+
+/obj/structure/hull_module/rcs/proc/unregister_rcs_area(datum/source, area/old_area)
+	SIGNAL_HANDLER
+	if(old_area)
+		LAZYREMOVE(old_area.orbital_rcs_pods, src)
+
 /obj/structure/hull_module/headlight
 	name = "hull headlight array"
 	desc = "An array of flood lights bolted to a hull wall, for EVA work and dark docks. Click it by hand to toggle."

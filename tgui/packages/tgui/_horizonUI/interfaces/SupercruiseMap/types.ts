@@ -47,6 +47,12 @@ export interface MapObject {
   thrust_power?: number;
   heading?: number;
   heading_pitch?: number;
+  // [HORIZON-EDIT] orbital-flight-6dof
+  attitude?: [number, number, number, number];
+  heading_roll?: number;
+  angular_velocity?: [number, number, number];
+  applied_power?: number;
+  // [/HORIZON-EDIT]
   max_speed?: number;
   autopilot_phase?: string;
   primary_body?: string | null;
@@ -97,6 +103,9 @@ export interface SupercruiseMapData {
   shuttleThrust: number;
   shuttleHeading: number;
   shuttleHeadingPitch: number;
+  // [HORIZON-EDIT] orbital-flight-6dof
+  rcsModules?: number;
+  // [/HORIZON-EDIT]
   shuttleMaxSpeed: number;
   shuttleVelX: number;
   shuttleVelY: number;

@@ -806,7 +806,12 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         entry.targetPosition.copy(
           byondToThree(object.position_x, object.position_y, object.position_z),
         );
-        if (entry.type === 'shuttle') {
+        // [HORIZON-EDIT] orbital-flight-6dof
+        if (entry.type === 'shuttle' && object.attitude) {
+          // Same basis change as byondToThree, applied to the quaternion axis.
+          const [w, x, y, z] = object.attitude;
+          entry.group.quaternion.set(x, z, -y, w).normalize();
+        } else if (entry.type === 'shuttle') {
           entry.group.quaternion
             .setFromAxisAngle(yawAxis, THREE.MathUtils.degToRad(object.heading || 0))
             .multiply(pitchRotation.setFromAxisAngle(
@@ -814,9 +819,12 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
               THREE.MathUtils.degToRad(object.heading_pitch || 0),
             ));
         }
+        // [/HORIZON-EDIT]
         if (entry.flame) {
           const material = entry.flame.material as THREE.MeshBasicMaterial;
-          const thrust = Math.max(0, Math.min(100, object.thrust_power || 0));
+          // [HORIZON-EDIT] orbital-flight-6dof
+          const thrust = Math.max(0, Math.min(100, object.applied_power ?? object.thrust_power ?? 0));
+          // [/HORIZON-EDIT]
           material.opacity = thrust > 0 ? 0.15 + (thrust / 100) * 0.7 : 0;
           entry.flame.visible = thrust > 0.5;
           entry.flame.scale.set(0.75 + thrust / 180, 0.75 + thrust / 180, 0.75 + thrust / 180);

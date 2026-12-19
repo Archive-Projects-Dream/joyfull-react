@@ -16,7 +16,7 @@
 	if(distance > planet.get_landing_range())
 		return "Move closer to the planet before landing"
 	if(distance <= 0.01)
-		offset = attitude_vector(heading, heading_pitch)
+		offset = attitude.forward.Copy()
 	else
 		offset.ScaleSelf(1 / distance)
 	offset.ScaleSelf(max(distance, planet.radius + 6))

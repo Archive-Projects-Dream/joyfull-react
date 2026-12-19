@@ -8,7 +8,7 @@ SUBSYSTEM_DEF(supercruise)
 	name = "Supercruise"
 	dependencies = list(/datum/controller/subsystem/shuttle)
 	ss_flags = SS_KEEP_TIMING
-	wait = 2 // Update every 0.2 seconds (2 deciseconds) for smoother client interpolation
+	wait = 1 // Update every 0.1 seconds (1 deciseconds) for smoother client interpolation
 	priority = FIRE_PRIORITY_DEFAULT
 
 	/// All star systems indexed by system_id
