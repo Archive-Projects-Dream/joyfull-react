@@ -1,5 +1,18 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
+// [HORIZON-EDIT] orbital-flight-6dof
+function setHeldTurns(
+  keys: Record<string, boolean>,
+  act: (action: string, payload: { enable: boolean }) => void,
+  enable: boolean,
+) {
+  if (keys.w || keys.ц) act('toggle_rotate_pitch_up', { enable });
+  if (keys.s || keys.ы) act('toggle_rotate_pitch_down', { enable });
+  if (keys.a || keys.ф) act('toggle_rotate_left', { enable });
+  if (keys.d || keys.в) act('toggle_rotate_right', { enable });
+}
+// [/HORIZON-EDIT]
+
 export const useShuttleControls = (
   act: (action: string, payload?: any) => void,
   linkedToShuttle: boolean,
@@ -8,7 +21,7 @@ export const useShuttleControls = (
   shuttlePitch: number,
   // [HORIZON-EDIT] orbital-flight-6dof
   shuttleThrust: number,
-  enableRoll = false,
+  threeScene = false,
   // [/HORIZON-EDIT]
 ) => {
   const [cameraYaw, setCameraYaw] = useState(45);
@@ -21,7 +34,7 @@ export const useShuttleControls = (
   const send = useRef(act);
   send.current = act;
   useEffect(() => {
-    if (!enableRoll || !linkedToShuttle || isDocked) return;
+    if (!threeScene || !linkedToShuttle || isDocked) return;
     const held = new Set<string>();
     const roll = (event: KeyboardEvent) => {
       const action = event.code === 'KeyZ' ? 'toggle_rotate_roll_left'
@@ -41,6 +54,13 @@ export const useShuttleControls = (
     const release = () => {
       for (const action of held) send.current(action, { enable: false });
       held.clear();
+      if (keysRef.current.shift) {
+        send.current('set_rcs', { sx: 0, sy: 0, sz: 0, power: 0 });
+      } else {
+        setHeldTurns(keysRef.current, send.current, false);
+      }
+      keysRef.current = {};
+      setActiveKeys({});
     };
     window.addEventListener('keydown', roll);
     window.addEventListener('keyup', roll);
@@ -51,7 +71,7 @@ export const useShuttleControls = (
       window.removeEventListener('blur', release);
       release();
     };
-  }, [enableRoll, linkedToShuttle, isDocked]);
+  }, [threeScene, linkedToShuttle, isDocked]);
   // [/HORIZON-EDIT]
   const rcsKeys = ['w', 's', 'a', 'd', 'ц', 'ы', 'ф', 'в', ' ', 'control'];
 
@@ -92,6 +112,14 @@ export const useShuttleControls = (
 
       // === РЕЖИМ RCS (Стрейф) ===
       if (keysRef.current['shift']) {
+        // [HORIZON-EDIT] orbital-flight-6dof
+        // Releasing a movement key during strafe won't send a turn release.
+        if (threeScene && key === 'shift' && rcsKeys.some(k => keysRef.current[k])) {
+          setHeldTurns(keysRef.current, act, false);
+          calculateRcsVector();
+          return;
+        }
+        // [/HORIZON-EDIT]
         if (rcsKeys.includes(key)) {
           event.preventDefault();
           calculateRcsVector();
@@ -143,10 +171,9 @@ export const useShuttleControls = (
       if (key === 'shift') {
         act('set_rcs', { sx: 0, sy: 0, sz: 0, power: 0 });
 
-        if (keysRef.current['w'] || keysRef.current['ц']) act('toggle_rotate_pitch_up', { enable: true });
-        if (keysRef.current['s'] || keysRef.current['ы']) act('toggle_rotate_pitch_down', { enable: true });
-        if (keysRef.current['a'] || keysRef.current['ф']) act('toggle_rotate_left', { enable: true });
-        if (keysRef.current['d'] || keysRef.current['в']) act('toggle_rotate_right', { enable: true });
+        // [HORIZON-EDIT] orbital-flight-6dof
+        setHeldTurns(keysRef.current, act, true);
+        // [/HORIZON-EDIT]
         return;
       }
 
@@ -174,7 +201,9 @@ export const useShuttleControls = (
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, [linkedToShuttle, isDocked, act, shuttleAngle, shuttlePitch, shuttleThrust]);
+  // [HORIZON-EDIT] orbital-flight-6dof
+  }, [linkedToShuttle, isDocked, act, shuttleAngle, shuttlePitch, shuttleThrust, threeScene]);
+  // [/HORIZON-EDIT]
 
   const clampPitch = (value: number) => Math.max(5, Math.min(85, value));
 

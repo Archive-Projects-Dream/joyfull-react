@@ -21,7 +21,7 @@
 
 /datum/orbital_object/shuttle/flight_probe/get_engine_thrust(power_percent = 100, burn_seconds = 0)
 	full_power_seconds += burn_seconds * power_percent / 100
-	return list(4, 4 * power_percent / 100, 0, 0)
+	return list(4, 4 * power_percent / 100, 0)
 
 /// Mirror the console's setTargetCoords and setAutopilotMode for a point.
 /datum/orbital_flight_baseline/proc/set_course(datum/orbital_object/shuttle/ship, x, y, z)

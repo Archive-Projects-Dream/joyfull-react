@@ -1,9 +1,19 @@
+// [HORIZON-EDIT] orbital-flight-6dof
+import type { EngineInfo } from '../types';
+
+const clear = (eng: EngineInfo) => !eng.mount || eng.mount === 'Clear';
+const fuelPercent = (eng: EngineInfo) => eng.fixed ? (clear(eng) ? 100 : 0)
+  : eng.maxFuel > 0 ? (eng.fuel / eng.maxFuel) * 100 : 0;
+// [/HORIZON-EDIT]
+
 export const EngineMiniGraph = (props) => {
   const { engineInfo = [], onTogglePanel, panelOpen } = props;
 
   // Разбиваем движки на колонки по 12 штук
   const chunkArray = (arr, size) => {
-    const result = [];
+    // [HORIZON-EDIT] orbital-flight-6dof
+    const result: EngineInfo[][] = [];
+    // [/HORIZON-EDIT]
     for (let i = 0; i < arr.length; i += size) {
       result.push(arr.slice(i, i + size));
     }
@@ -16,9 +26,13 @@ export const EngineMiniGraph = (props) => {
   const getIconColor = () => {
     if (engineInfo.length === 0) return '#ffffff';
 
-    const hasActive = engineInfo.some(eng => eng.enabled && eng.connected && eng.fuel > 0);
+    // [HORIZON-EDIT] orbital-flight-6dof
+    const hasActive = engineInfo.some(eng => eng.enabled && eng.connected && clear(eng) && fuelPercent(eng) > 0);
+    // [/HORIZON-EDIT]
     const hasDisabled = engineInfo.some(eng => !eng.enabled);
-    const hasEmpty = engineInfo.some(eng => eng.enabled && (!eng.connected || eng.fuel <= 0));
+    // [HORIZON-EDIT] orbital-flight-6dof
+    const hasEmpty = engineInfo.some(eng => eng.enabled && (!clear(eng) || !eng.connected || fuelPercent(eng) <= 0));
+    // [/HORIZON-EDIT]
 
     if (hasActive) return '#64ff64'; // Работают - зеленый
     if (hasDisabled) return '#66ccff'; // ЭМП/Выключены - голубоватый
@@ -55,14 +69,17 @@ export const EngineMiniGraph = (props) => {
           engineColumns.map((column, colIndex) => (
             <div key={colIndex} style={{ display: 'flex', flexDirection: 'column', width: '26px', justifyContent: 'flex-end' }}>
               {column.map((eng, i) => {
-                const fuelPct = eng.maxFuel > 0 ? (eng.fuel / eng.maxFuel) * 100 : 0;
+                // [HORIZON-EDIT] orbital-flight-6dof
+                const fuelPct = fuelPercent(eng);
+                const detail = !clear(eng) ? eng.mount : eng.fixed ? 'Fixed' : `${Math.round(fuelPct)}%`;
                 const barColor = !eng.enabled ? '#555555' :
-                                 !eng.connected ? '#ff3333' :
+                                 !eng.connected || !clear(eng) ? '#ff3333' :
                                  fuelPct > 60 ? '#64ff64' :
                                  fuelPct > 20 ? '#ffaa00' : '#ff3333';
 
                 return (
-                  <div key={i} title={`${eng.name}: ${Math.round(fuelPct)}%`} style={{
+                  <div key={i} title={`${eng.name}: ${detail}`} style={{
+                    // [/HORIZON-EDIT]
                     height: '5px', position: 'relative',
                     marginBottom: i === column.length - 1 ? '0' : '1px',
                     backgroundColor: 'rgba(0, 0, 0, 0.5)', overflow: 'hidden',
@@ -88,7 +105,9 @@ export const EngineMiniGraph = (props) => {
       }}>
         <div className="engine-icon-container" style={{ width: '32px', height: '32px' }}>
           <div className="engine-icon-base" />
-          <div className="engine-icon-overlay" style={{ '--icon-color': iconColor }} />
+          {/* [HORIZON-EDIT] orbital-flight-6dof */}
+          <div className="engine-icon-overlay" style={{ '--icon-color': iconColor } as React.CSSProperties} />
+          {/* [/HORIZON-EDIT] */}
         </div>
       </div>
     </div>

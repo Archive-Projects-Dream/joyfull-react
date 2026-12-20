@@ -452,6 +452,61 @@
   }
 }
 
+// [HORIZON-EDIT] orbital-flight-6dof
+.orbital-rcs {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 10px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(144, 188, 232, 0.25);
+  color: #b3c7e6;
+  font-size: 11px;
+
+  header, &-water, &-line, &-pod {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  strong {
+    color: #e0f6ff;
+  }
+
+  meter {
+    min-width: 26px;
+    width: 0;
+    flex: 1;
+    height: 10px;
+  }
+
+  meter::-webkit-meter-bar {
+    background: #223859;
+    border: 0;
+  }
+
+  meter::-webkit-meter-optimum-value {
+    background: #67d5f4;
+  }
+
+  &-pod {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 4px 5px;
+    background: var(--hud-tile);
+
+    span:last-child {
+      text-align: right;
+      min-width: 42px;
+    }
+  }
+
+  .is-ready { color: #80e6ce; }
+  .is-fault { color: #ffc078; }
+}
+// [/HORIZON-EDIT]
+
 .orbital-engine-summary {
   display: flex;
   justify-content: space-between;

@@ -70,6 +70,9 @@
 		return ITEM_INTERACT_BLOCKING
 	if(target_wall.has_hull_module())
 		return ITEM_INTERACT_BLOCKING
+	if(ispath(structure_type, /obj/structure/hull_module/rcs) && !valid_nozzle_mount(target_wall, install_face))
+		balloon_alert(user, "exhaust must face open space!")
+		return ITEM_INTERACT_BLOCKING
 	var/obj/structure/hull_module/module = new structure_type(target_wall)
 	module.setDir(install_face)
 	playsound(src, 'sound/items/tools/ratchet.ogg', 50, TRUE)

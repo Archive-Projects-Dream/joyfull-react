@@ -12,7 +12,7 @@
 	var/welded_engines = 0
 	for(var/turf/frame_turf in turfs)
 		for(var/obj/machinery/power/shuttle_engine/engine in frame_turf)
-			if(engine.is_welded())
+			if(engine.is_welded() && engine.engine_power > 0 && valid_nozzle_mount(frame_turf, engine.orbital_exhaust()))
 				welded_engines++
 	return welded_engines
 

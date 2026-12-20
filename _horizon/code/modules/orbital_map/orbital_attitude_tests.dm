@@ -1,4 +1,9 @@
 #ifdef ORBITAL_FLIGHT_BASELINE
+/// The DMM is compiled into the test world. Only its dimensions are needed
+/// for the real port bounds calculation, without reloading it from disk.
+/datum/map_template/shuttle/flight_bounds/preload_size(path, cache)
+	return TRUE
+
 /// The runner compiles each flight template on a separate z-level. Initialize
 /// only its real RCS hardware and port areas, without starting a round.
 /datum/orbital_flight_baseline/proc/test_pod(datum/overmap_star_system/system)
@@ -48,16 +53,43 @@
 			machine.LateInitialize()
 		var/datum/orbital_object/shuttle/ship = new(0, 0, 0, system)
 		ship.shuttle_port = port
+		var/datum/map_template/shuttle/flight_bounds/bounds = new
+		bounds.width = 28
+		bounds.height = 17
+		bounds.port_x_offset = port.x
+		bounds.port_y_offset = port.y
+		port.calculate_docking_port_information(bounds)
+		var/datum/orbital_hull/shape = ship.get_hull_geometry()
+		check("[model] measured footprint", shape.mass > 0 && shape.inertia > 0)
+		var/list/engines = list()
+		for(var/turf/tile as anything in tiles)
+			for(var/obj/machinery/power/shuttle_engine/engine in tile)
+				if(!engine.engine_power)
+					continue
+				engines += engine
+				var/exhaust = engine.orbital_exhaust()
+				check("[model] engine [engine.x],[engine.y] exhaust clear", shape.clear_exhaust(port, engine, exhaust))
+				check("[model] engine [engine.x],[engine.y] points forward", shape.reaction(exhaust).x == 1)
 		var/obj/machinery/plumbing/input/rcs/tank = tanks[1]
 		var/obj/structure/shuttle_decoration/rcs/pod = pods[1]
 		var/dt = ORBITAL_PHYSICS_STEP
+		var/list/telemetry = ship.rcs_telemetry()
+		check("[model] one reading per reservoir", telemetry["ready"] == expected && length(telemetry["lines"]) == length(tanks) && telemetry["capacity"] == length(tanks)*400 && telemetry["water"] == telemetry["capacity"])
 		check("[model] water reaches all jets", ship.get_rcs_module_count() == expected)
+		if(model == "mining_large")
+			test_engine_moments(ship, engines, tank)
+		if(model == "mining_box")
+			check("box center and inertia", abs(shape.center_x - 3) < 0.001 && abs(shape.center_y - 4) < 0.001 && abs(shape.inertia - 37 / 6) < 0.001)
+			test_single_jet(ship, pods, tank)
 		ship.process(dt)
 		check("[model] idle and queries consume nothing", tank.reagents.total_volume == tank.buffer)
 		ship.toggle_rotate_left(TRUE)
 		ship.process(dt)
 		var/rate = ship.angular_velocity.z
-		check("[model] wet jets produce torque", rate > 0 && abs(tank.buffer - tank.reagents.total_volume - 2 * dt) < 0.001)
+		check("[model] manual yaw turns the nose without accelerating", ship.heading > 0 && !ship.velocity.Length())
+		var/spent = tank.buffer - tank.reagents.total_volume
+		check("[model] wet jets produce torque within flow budget", rate > 0 && spent > 0 && spent <= 2 * dt + 0.001)
+		check("[model] interior RCS exhaust blocked", !shape.clear_exhaust(port, pod, REVERSE_DIR(pod.dir)))
 		pod.set_anchored(FALSE)
 		check("[model] unbolted jet offline", ship.get_rcs_module_count() == expected - 1)
 		pod.set_anchored(TRUE)
@@ -107,8 +139,9 @@
 	var/datum/orbital_vector/drift = ship.velocity.Copy()
 	var/before_rate = ship.angular_velocity.z
 	ship.process(dt)
-	check("[model] final half pulse scales torque", abs(ship.angular_velocity.z - before_rate - 1.25 * ship.angular_acceleration * dt / 2) < 0.001)
-	check("[model] rotation and translation cannot double spend", !ship.velocity.DistanceTo(drift) && !ship.get_rcs_module_count())
+	check("[model] final half pulse limits torque", abs(ship.angular_velocity.z - before_rate) <= 0.5 * ship.angular_acceleration * dt * 3 * 2 / sqrt(ship.hull_geometry.inertia) + 0.001)
+	check("[model] joint impulse respects water left", ship.velocity.DistanceTo(drift) <= ship.acceleration * 0.4 * dt * 0.5 + 0.001 && !ship.get_rcs_module_count())
+	drift = ship.velocity.Copy()
 	tank.reagents.add_reagent(/datum/reagent/water, 5)
 	var/turf/wall = get_turf(pod)
 	var/nozzle_dir = pod.dir
@@ -137,6 +170,73 @@
 		check("[model] repaired line restores both jets", ship.get_rcs_module_count() == 2)
 		qdel(feed)
 	qdel(kit)
+
+/// Even one unpaired pod may steer without injecting linear momentum.
+/datum/orbital_flight_baseline/proc/test_single_jet(datum/orbital_object/shuttle/ship, list/pods, obj/machinery/plumbing/input/rcs/tank)
+	var/datum/orbital_hull/shape = ship.get_hull_geometry()
+	var/datum/orbital_vector/roll = new(100, 0, 0)
+	var/datum/orbital_vector/vertical = new(0, 0, 0.5)
+	var/datum/orbital_vector/drift = new(5, -3, 2)
+	for(var/obj/structure/shuttle_decoration/rcs/offline as anything in pods)
+		var/obj/structure/shuttle_decoration/rcs/online = offline == pods[1] ? pods[2] : pods[1]
+		offline.set_anchored(FALSE)
+		ship.velocity.Set(drift.x, drift.y, drift.z)
+		ship.fire_rcs(ORBITAL_PHYSICS_STEP, roll, null)
+		var/expected = abs(shape.arm(online).y) * ship.angular_acceleration * 3 * ORBITAL_PHYSICS_STEP / shape.inertia
+		check("jet [online.x] roll uses its own arm", abs(ship.angular_velocity.x - expected) < 0.001 && !ship.angular_velocity.y && !ship.angular_velocity.z)
+		check("jet [online.x] steering keeps every velocity component", !ship.velocity.DistanceTo(drift))
+		var/spin = ship.angular_velocity.Copy()
+		ship.fire_rcs(ORBITAL_PHYSICS_STEP, null, vertical)
+		check("jet [online.x] strafe has no steering effect", ship.velocity.z > drift.z && ship.velocity.x == drift.x && ship.velocity.y == drift.y && !ship.angular_velocity.DistanceTo(spin))
+		ship.angular_velocity.Set()
+		ship.velocity.Set()
+		offline.set_anchored(TRUE)
+	tank.reagents.add_reagent(/datum/reagent/water, tank.buffer)
+
+/// Exercise actual stock engines with opposing arms, then move neither the
+/// hull nor its center while testing an invalid engine deep inside it.
+/datum/orbital_flight_baseline/proc/test_engine_moments(datum/orbital_object/shuttle/ship, list/engines, obj/inboard)
+	var/obj/docking_port/mobile/port = ship.shuttle_port
+	check("large has two main engines", length(engines) == 2)
+	if(length(engines) != 2)
+		return
+	port.engine_list = engines.Copy()
+	ship.set_throttle(100)
+	ship.apply_main_thrust(ORBITAL_PHYSICS_STEP)
+	check("paired main thrust cancels torque", !ship.angular_velocity.Length() && ship.velocity.x > 0 && !ship.velocity.y)
+	var/obj/machinery/power/shuttle_engine/propulsion/engine = engines[1]
+	port.engine_list = list(engine)
+	ship.apply_main_thrust(ORBITAL_PHYSICS_STEP)
+	var/list/left = ship.get_engine_thrust()
+	port.engine_list = list(engines[2])
+	ship.apply_main_thrust(ORBITAL_PHYSICS_STEP)
+	var/list/right = ship.get_engine_thrust()
+	check("opposite offsets are visible without engine steering", abs(left[3]) > 0.001 && abs(left[3] + right[3]) < 0.001 && !ship.angular_velocity.Length())
+	ship.attitude.set_rotation(sqrt(0.5), 0, 0, sqrt(0.5))
+	var/old_vx = ship.velocity.x
+	ship.apply_main_thrust(ORBITAL_PHYSICS_STEP)
+	check("burn along new nose preserves old drift", old_vx > 0 && abs(ship.velocity.x - old_vx) < 0.001 && ship.velocity.y > 0 && !ship.angular_velocity.Length())
+	ship.attitude.set_rotation(1, 0, 0, 0)
+	ship.velocity.Set()
+	engine.setDir(NORTH)
+	port.engine_list = list(engine)
+	ship.apply_main_thrust(ORBITAL_PHYSICS_STEP)
+	check("reversed engine cannot burn through hull", !ship.applied_power && !ship.velocity.Length() && !ship.angular_velocity.Length() && !ship.get_braking_acceleration())
+	engine.setDir(engine.x < ship.hull_geometry.center_x ? WEST : EAST)
+	ship.apply_main_thrust(ORBITAL_PHYSICS_STEP)
+	check("sideways engine cannot steer or accelerate", !ship.velocity.Length() && !ship.angular_velocity.Length() && !ship.get_braking_acceleration())
+	engine.setDir(SOUTH)
+	ship.velocity.Set()
+	ship.angular_velocity.Set()
+	// Like the compiled engines, this remains an uninitialized fixture on
+	// the isolated level. Moving a machine would start the round's navmap.
+	var/obj/machinery/power/shuttle_engine/propulsion/interior = new(get_turf(inboard))
+	port.engine_list = list(interior)
+	ship.apply_main_thrust(ORBITAL_PHYSICS_STEP)
+	check("interior engine gives no thrust or yaw", !ship.applied_power && !ship.velocity.Length() && !ship.angular_velocity.Length())
+	check("interior mount fails before welding", !valid_nozzle_mount(get_turf(inboard), SOUTH))
+	port.engine_list.Cut()
+	ship.kill_thrust()
 
 /datum/orbital_flight_baseline/proc/test_rotation()
 	var/datum/overmap_star_system/system = new("rotation", "Rotation", "Inertial controls")

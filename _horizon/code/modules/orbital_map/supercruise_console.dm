@@ -72,7 +72,7 @@
 	var/list/data = SSsupercruise.get_orbital_map_data(controlled_shuttle?.star_system?.system_id, controlled_shuttle?.shuttle_port)
 	data += get_flight_data()
 	data["engineInfo"] = get_engine_data()
-	data["estThrust"] = controlled_shuttle ? controlled_shuttle.get_engine_thrust()[1] : 0
+	data["estThrust"] = data["currentAcceleration"] || 0
 	data["lastActionError"] = last_action_error || (controlled_shuttle?.landing_retry_after > world.time ? controlled_shuttle.landing_error : null)
 	last_action_error = ""
 	return data
@@ -92,7 +92,9 @@
 	data["shuttleThrust"] = shuttle.thrust_power
 	data["shuttleHeading"] = shuttle.heading
 	data["shuttleHeadingPitch"] = shuttle.heading_pitch
-	data["rcsModules"] = shuttle.get_rcs_module_count()
+	var/list/rcs = shuttle.rcs_telemetry()
+	data["rcsModules"] = rcs["ready"]
+	data["rcsInfo"] = rcs
 	data["shuttleMaxSpeed"] = shuttle.max_speed
 	data["shuttleVelX"] = shuttle.velocity.x
 	data["shuttleVelY"] = shuttle.velocity.y
@@ -115,7 +117,9 @@
 	data["autopilotPhase"] = shuttle.autopilot_phase
 	data["predictedPath"] = shuttle.predicted_path
 	data["brakingDistance"] = round(shuttle.get_stopping_distance(shuttle.velocity.Length()), 0.1)
-	data["currentAcceleration"] = round(shuttle.get_braking_acceleration(), 0.01)
+	var/list/drive = shuttle.get_engine_thrust()
+	data["currentAcceleration"] = round(drive[2] * shuttle.engine_acceleration_factor(drive[1]), 0.01)
+	data["thrustOffset"] = drive[2] > 0 ? round(-drive[3] / drive[2], 0.1) : null
 	data["primaryBodyName"] = shuttle.primary_body?.name
 	data["primaryBodyId"] = shuttle.primary_body?.unique_id
 	data["speed"] = round(shuttle.velocity.Length(), 0.1)
@@ -200,10 +204,24 @@
 	if(!shuttle?.shuttle_port)
 		return engine_info_list
 
-	for(var/obj/machinery/power/shuttle_engine/ship/ship_engine in shuttle.shuttle_port.engine_list)
-		if(QDELETED(ship_engine))
+	var/datum/orbital_hull/hull = shuttle.get_hull_geometry()
+	for(var/obj/machinery/power/shuttle_engine/engine as anything in shuttle.shuttle_port.engine_list)
+		if(QDELETED(engine) || engine.engine_power <= 0)
 			continue
-
+		var/exhaust = engine.orbital_exhaust()
+		var/mount = hull.engine_mount(shuttle.shuttle_port, engine)
+		if(!istype(engine, /obj/machinery/power/shuttle_engine/ship))
+			engine_info_list += list(list(
+				"name" = engine.name,
+				"fixed" = TRUE,
+				"mount" = mount,
+				"face" = hull.exhaust_label(exhaust),
+				"enabled" = TRUE,
+				"connected" = mount == "Clear",
+				"ref" = REF(engine),
+			))
+			continue
+		var/obj/machinery/power/shuttle_engine/ship/ship_engine = engine
 		ship_engine.update_engine()
 
 		var/has_smes = FALSE
@@ -213,6 +231,8 @@
 
 		engine_info_list += list(list(
 			"name" = ship_engine.name,
+			"mount" = mount,
+			"face" = hull.exhaust_label(exhaust),
 			"fuel" = ship_engine.thruster_active ? (ship_engine.return_fuel() || 0) : 0,
 			"maxFuel" = ship_engine.thruster_active ? (ship_engine.return_fuel_cap() || 100) : 100,
 			"enabled" = ship_engine.enabled,

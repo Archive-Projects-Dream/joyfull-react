@@ -84,7 +84,27 @@ export interface JumpDestination {
   description: string;
 }
 
+// [HORIZON-EDIT] orbital-flight-6dof
+export interface RcsInfo {
+  ready: number;
+  water: number;
+  capacity: number;
+  lines: { water: number; capacity: number }[];
+  pods: {
+    face: string;
+    status: 'Ready' | 'Dry' | 'Loose' | 'Blocked';
+    arm: number;
+    line: number;
+  }[];
+}
+// [/HORIZON-EDIT]
+
 export interface EngineInfo {
+  // [HORIZON-EDIT] orbital-flight-6dof
+  mount?: 'Clear' | 'Blocked' | 'Unwelded' | 'Misaligned';
+  face?: string;
+  fixed?: boolean;
+  // [/HORIZON-EDIT]
   name: string;
   fuel: number;
   maxFuel: number;
@@ -105,6 +125,8 @@ export interface SupercruiseMapData {
   shuttleHeadingPitch: number;
   // [HORIZON-EDIT] orbital-flight-6dof
   rcsModules?: number;
+  rcsInfo?: RcsInfo;
+  thrustOffset?: number | null;
   // [/HORIZON-EDIT]
   shuttleMaxSpeed: number;
   shuttleVelX: number;

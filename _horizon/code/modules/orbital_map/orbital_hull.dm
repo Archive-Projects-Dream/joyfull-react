@@ -24,7 +24,7 @@
 	port_dir = port.dir
 	port_side = port.port_direction
 	port_count = port.turf_count
-	valid_until = world.time + 1 SECOND
+	valid_until = world.time + 1 SECONDS
 	// Mobile dir points into the hull. port_direction is relative to the bow.
 	var/bow = angle2dir(dir2angle(port_dir) + 180 - dir2angle(port_side))
 	bow_x = (bow == EAST) - (bow == WEST)
@@ -70,17 +70,39 @@
 		return FALSE
 	if(!(exhaust_dir in GLOB.cardinals) || nozzle.x < min_x || nozzle.x > max_x || nozzle.y < min_y || nozzle.y > max_y)
 		return FALSE
-	var/turf/exit = get_step(nozzle, exhaust_dir)
+	return open_path(port, get_turf(nozzle), exhaust_dir)
+
+/datum/orbital_hull/proc/open_path(obj/docking_port/mobile/port, turf/mount, exhaust_dir)
+	var/turf/exit = get_step(mount, exhaust_dir)
 	while(exit)
-		if(port.shuttle_areas[exit.loc] || (!isspaceturf(exit) && !isopenspaceturf(exit) && !istype(exit, /turf/template_noop)))
+		if(port.shuttle_areas[exit.loc] || !clear_nozzle_tile(exit))
 			return FALSE
-		for(var/obj/obstacle in exit)
-			if(obstacle.density && obstacle.anchored)
-				return FALSE
 		if(exit.x < min_x || exit.x > max_x || exit.y < min_y || exit.y > max_y)
 			break
 		exit = get_step(exit, exhaust_dir)
 	return TRUE
+
+/proc/clear_nozzle_tile(turf/exit)
+	if(!isspaceturf(exit) && !isopenspaceturf(exit) && !istype(exit, /turf/template_noop))
+		return FALSE
+	for(var/obj/obstacle in exit)
+		if(obstacle.density && obstacle.anchored)
+			return FALSE
+	return TRUE
+
+/// Before registration a frame has no port yet. Check its exposed face,
+/// then check the full hull again on every burn, including after a refit.
+/proc/valid_nozzle_mount(turf/mount, exhaust_dir)
+	if(!mount || !(exhaust_dir in GLOB.cardinals))
+		return FALSE
+	var/turf/exit = get_step(mount, exhaust_dir)
+	if(!exit || !clear_nozzle_tile(exit))
+		return FALSE
+	var/obj/docking_port/mobile/port = SSshuttle.get_containing_shuttle(mount)
+	if(!port || !port.shuttle_areas[mount.loc])
+		return TRUE
+	var/datum/orbital_hull/shape = new(port, port.return_turfs())
+	return shape.open_path(port, mount, exhaust_dir)
 
 /// Rotate deck coordinates into +X forward, +Y port, +Z up.
 /datum/orbital_hull/proc/local_vector(dx, dy)
@@ -99,11 +121,6 @@
 
 /obj/machinery/power/shuttle_engine/ship/orbital_exhaust()
 	return REVERSE_DIR(dir)
-
-/datum/orbital_attitude/proc/to_world(datum/orbital_vector/local)
-	var/datum/orbital_vector/result = forward.Scale(local.x)
-	result.AddSelf(port.Scale(local.y))
-	return result.AddSelf(up.Scale(local.z))
 
 /datum/orbital_attitude/proc/to_body(datum/orbital_vector/direction)
 	return new /datum/orbital_vector(forward.Dot(direction), port.Dot(direction), up.Dot(direction))

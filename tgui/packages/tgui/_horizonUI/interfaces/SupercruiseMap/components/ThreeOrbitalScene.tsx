@@ -422,10 +422,16 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       shuttleHeadingPitch, shuttleThrust, shuttleAngle,
       Math.hypot(shuttleVelX, shuttleVelY, shuttleVelZ),
       shuttleVelX, shuttleVelY, shuttleVelZ, shuttleMaxSpeed,
+      // [HORIZON-EDIT] orbital-flight-6dof
+      props.ourObject,
+      // [/HORIZON-EDIT]
     );
   }, [
     cameraYaw, cameraPitch, shuttleHeading, shuttleHeadingPitch, shuttleThrust,
     shuttleAngle, shuttleVelX, shuttleVelY, shuttleVelZ, shuttleMaxSpeed,
+    // [HORIZON-EDIT] orbital-flight-6dof
+    props.ourObject,
+    // [/HORIZON-EDIT]
   ]);
 
   useEffect(() => {

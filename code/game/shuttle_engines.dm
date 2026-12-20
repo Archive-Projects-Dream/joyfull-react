@@ -133,6 +133,11 @@
 		if(ENGINE_UNWRENCHED)
 			to_chat(user, span_warning("\The [src] needs to be wrenched to the floor!"))
 		if(ENGINE_WRENCHED)
+			// [HORIZON-EDIT] Orbital_Map
+			if(engine_power > 0 && !valid_nozzle_mount(get_turf(src), orbital_exhaust()))
+				balloon_alert(user, "exhaust must face open space!")
+				return TRUE
+			// [/HORIZON-EDIT]
 			if(!tool.tool_start_check(user, heat_required = HIGH_TEMPERATURE_REQUIRED))
 				return TRUE
 
@@ -141,6 +146,11 @@
 				span_hear("You hear welding."))
 
 			if(tool.use_tool(src, user, ENGINE_WELDTIME, volume = 50))
+				// [HORIZON-EDIT] Orbital_Map
+				if(engine_power > 0 && !valid_nozzle_mount(get_turf(src), orbital_exhaust()))
+					balloon_alert(user, "exhaust blocked!")
+					return TRUE
+				// [/HORIZON-EDIT]
 				engine_state = ENGINE_WELDED
 				to_chat(user, span_notice("You weld \the [src] to the floor."))
 				alter_engine_power(engine_power)

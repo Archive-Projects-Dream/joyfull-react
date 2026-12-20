@@ -79,8 +79,10 @@ function drawDisk(ctx, projectWorld, strokeColor, pointFn) {
 /**
  * Отрисовка подписей (0°, 90° и т.д.) на экваторе компаса
  */
-function drawDiskGraduations(ctx, projectWorld, cx, cy, pointFn, labels) {
-  const labelRadius = 1.4;
+// [HORIZON-EDIT] orbital-flight-6dof
+function drawDiskGraduations(ctx, projectWorld, cx, cy, pointFn, labels, upright = false) {
+  const labelRadius = upright ? 1.23 : 1.4;
+  // [/HORIZON-EDIT]
   const normalize2 = (v) => {
     const len = Math.hypot(v.x, v.y);
     return len > 0 ? { x: v.x / len, y: v.y / len } : { x: 1, y: 0 };
@@ -94,6 +96,18 @@ function drawDiskGraduations(ctx, projectWorld, cx, cy, pointFn, labels) {
   for (let i = 0; i < 4; i++) {
     const angleRad = i * 90 * DEG2RAD;
     const labelPos = projectWorld(pointFn(angleRad, labelRadius));
+    // [HORIZON-EDIT] orbital-flight-6dof
+    if (upright) {
+      // The projected equator reverses winding below the orbital plane.
+      if (Math.hypot(labelPos.x - cx, labelPos.y - cy) > 14) {
+        const dx = labelPos.x - cx;
+        const dy = labelPos.y - cy;
+        const length = Math.hypot(dx, dy);
+        ctx.fillText(labels[i], labelPos.x + 13 * dy / length, labelPos.y - 9 * dx / length);
+      }
+      continue;
+    }
+    // [/HORIZON-EDIT]
     const screenTangent = projectWorld(pointFn(angleRad + 0.05, labelRadius));
     const screenRadial = projectWorld(pointFn(angleRad, labelRadius - 0.1));
     const tangentDir = normalize2({ x: screenTangent.x - labelPos.x, y: screenTangent.y - labelPos.y });
@@ -143,9 +157,15 @@ function drawEquatorSegments(ctx, projectWorld, pointFn) {
 /**
  * Отрисовка 3D компаса и индикаторов скорости/тяги
  */
-export function drawSphereCompass(ctx, cx, cy, radius, cameraYaw, cameraPitch, shipHeading, shipHeadingPitch, shuttleThrust, shuttleAngle, velMag, velX, velY, velZ, maxSpeed) {
-  const cosY = Math.cos(cameraYaw * DEG2RAD);
-  const sinY = Math.sin(cameraYaw * DEG2RAD);
+// [HORIZON-EDIT] orbital-flight-6dof
+/** @param {import('../types').MapObject | null} [ship] */
+export function drawSphereCompass(ctx, cx, cy, radius, cameraYaw, cameraPitch, shipHeading, shipHeadingPitch, shuttleThrust, shuttleAngle, velMag, velX, velY, velZ, maxSpeed, ship) {
+  // Three maps (x,y,z) to (x,z,-y). Its orbit starts on +X, so screen
+  // right is (sin yaw, cos yaw, 0). The canvas fallback keeps its own basis.
+  const yaw = (cameraYaw - (ship === undefined ? 0 : 90)) * DEG2RAD;
+  const cosY = Math.cos(yaw);
+  const sinY = Math.sin(yaw);
+  // [/HORIZON-EDIT]
   const cosP = Math.cos(cameraPitch * DEG2RAD);
   const sinP = Math.sin(cameraPitch * DEG2RAD);
   const sphereScale = radius * 0.85;
@@ -176,7 +196,9 @@ export function drawSphereCompass(ctx, cx, cy, radius, cameraYaw, cameraPitch, s
   drawDisk(ctx, projectWorld, diskLineColor, (angle, mult = 1) => ({ x: Math.cos(angle) * mult, y: 0, z: Math.sin(angle) * mult }));
   drawDisk(ctx, projectWorld, diskLineColor, (angle, mult = 1) => ({ x: 0, y: Math.cos(angle) * mult, z: Math.sin(angle) * mult }));
   drawEquatorSegments(ctx, projectWorld, (angle, mult = 1) => ({ x: Math.cos(angle) * mult, y: Math.sin(angle) * mult, z: 0 }));
-  drawDiskGraduations(ctx, projectWorld, cx, cy, (angle, mult = 1) => ({ x: Math.cos(angle) * mult, y: Math.sin(angle) * mult, z: 0 }), ['0°', '90°', '180°', '270°']);
+  // [HORIZON-EDIT] orbital-flight-6dof
+  drawDiskGraduations(ctx, projectWorld, cx, cy, (angle, mult = 1) => ({ x: Math.cos(angle) * mult, y: Math.sin(angle) * mult, z: 0 }), ['0°', '90°', '180°', '270°'], ship !== undefined);
+  // [/HORIZON-EDIT]
 
   // Оси
   ctx.strokeStyle = diskLineColor;
@@ -193,11 +215,18 @@ export function drawSphereCompass(ctx, cx, cy, radius, cameraYaw, cameraPitch, s
   // Направление корабля
   const headingRad = shipHeading * DEG2RAD;
   const pitchHeadingRad = shipHeadingPitch * DEG2RAD;
-  const shipDir = normalize({
+  // [HORIZON-EDIT] orbital-flight-6dof
+  const [w, x, y, z] = ship?.attitude ?? [];
+  const shipDir = normalize(ship?.attitude ? {
+    x: 1 - 2 * (y * y + z * z),
+    y: 2 * (x * y + w * z),
+    z: 2 * (x * z - w * y),
+  } : {
     x: Math.cos(pitchHeadingRad) * Math.cos(headingRad),
     y: Math.cos(pitchHeadingRad) * Math.sin(headingRad),
-    z: Math.sin(pitchHeadingRad)
+    z: Math.sin(pitchHeadingRad),
   });
+  // [/HORIZON-EDIT]
 
   drawArrowAsPyramid(ctx, projectWorld, shipDir, '#00ff80', 0.06, 0.25, true);
   const noseEnd = projectWorld(shipDir);
@@ -221,11 +250,15 @@ export function drawSphereCompass(ctx, cx, cy, radius, cameraYaw, cameraPitch, s
   // Вектор тяги
   if (shuttleThrust > 0) {
     const thrustYawRad = shuttleAngle * DEG2RAD;
-    const thrDir = normalize({
+    // [HORIZON-EDIT] orbital-flight-6dof
+    const thrDir = normalize(ship?.thrust_x !== undefined ? {
+      x: ship.thrust_x, y: ship.thrust_y, z: ship.thrust_z,
+    } : {
       x: Math.cos(pitchHeadingRad) * Math.cos(thrustYawRad),
       y: Math.cos(pitchHeadingRad) * Math.sin(thrustYawRad),
-      z: Math.sin(pitchHeadingRad)
+      z: Math.sin(pitchHeadingRad),
     });
+    // [/HORIZON-EDIT]
     const thrEnd = projectWorld(thrDir);
 
     ctx.strokeStyle = '#ffff00';

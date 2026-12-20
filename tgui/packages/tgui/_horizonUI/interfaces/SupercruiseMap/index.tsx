@@ -213,6 +213,10 @@ export const SupercruiseMap = () => {
     <EnginePanel
       compact={useThreeScene}
       engineInfo={engineInfo}
+      // [HORIZON-EDIT] orbital-flight-6dof
+      rcsInfo={data.rcsInfo}
+      thrustOffset={data.thrustOffset}
+      // [/HORIZON-EDIT]
       estThrust={estThrust}
       act={act}
       isDocked={isDocked}

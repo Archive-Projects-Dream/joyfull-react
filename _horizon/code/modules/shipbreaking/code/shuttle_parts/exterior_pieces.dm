@@ -18,13 +18,19 @@
 	SET_BASE_PIXEL(5 * ((dir == EAST) - (dir == WEST)), 5 * ((dir == NORTH) - (dir == SOUTH)))
 
 /obj/structure/shuttle_decoration/rcs/wrench_act(mob/living/user, obj/item/tool)
-	if(anchored || !iswallturf(loc))
+	if(anchored)
 		return ..()
+	if(!iswallturf(loc))
+		balloon_alert(user, "requires an exterior wall!")
+		return ITEM_INTERACT_BLOCKING
 	// The generic wrench action rejects dense turfs when fastening.
 	var/turf/closed/wall/wall = loc
 	if(!tool.use_tool(src, user, unfasten_time, volume = 50))
 		return ITEM_INTERACT_BLOCKING
 	if(anchored || loc != wall || !iswallturf(wall) || wall.has_hull_module())
+		return ITEM_INTERACT_BLOCKING
+	if(!valid_nozzle_mount(wall, dir))
+		balloon_alert(user, "exhaust must face open space!")
 		return ITEM_INTERACT_BLOCKING
 	face_outward(dir)
 	set_anchored(TRUE)

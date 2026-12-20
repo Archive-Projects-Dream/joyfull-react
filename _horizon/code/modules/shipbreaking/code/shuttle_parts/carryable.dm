@@ -76,13 +76,19 @@
 	if(!isturf(interacting_with) && !isstructure(interacting_with))
 		return NONE
 	var/turf/target_turf = get_turf(interacting_with)
-	if(ispath(installs_type, /obj/structure/shuttle_decoration/rcs) && iswallturf(interacting_with))
+	if(ispath(installs_type, /obj/structure/shuttle_decoration/rcs))
+		if(!iswallturf(interacting_with))
+			balloon_alert(user, "requires an exterior wall!")
+			return ITEM_INTERACT_BLOCKING
 		var/turf/closed/wall/wall = target_turf
 		var/face = get_dir(wall, get_turf(user))
 		if(!(face in GLOB.cardinals) || wall.has_hull_module())
 			balloon_alert(user, "need a free wall next to you!")
 			return ITEM_INTERACT_BLOCKING
 		if(!do_after(user, install_time, wall) || !iswallturf(wall) || wall.has_hull_module())
+			return ITEM_INTERACT_BLOCKING
+		if(!valid_nozzle_mount(wall, face))
+			balloon_alert(user, "exhaust must face open space!")
 			return ITEM_INTERACT_BLOCKING
 		var/obj/structure/shuttle_decoration/rcs/pod = new installs_type(wall)
 		pod.face_outward(face)

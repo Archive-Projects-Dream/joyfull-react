@@ -21,33 +21,44 @@
 	var/count = get_rcs_module_count()
 	return count ? min(1 + count * ORBITAL_RCS_MODULE_BONUS, ORBITAL_RCS_MODULE_MAX) : 0
 
-/// A read-only sample unless burn_seconds is positive. Components are
-/// installed power, forward force, port force and yaw moment in hull axes.
+/// The main throttle drives aft-facing exhausts. Report the resulting
+/// moment for the helm without silently steering with the main engines.
+/datum/orbital_hull/proc/engine_mount(obj/docking_port/mobile/port, obj/machinery/power/shuttle_engine/engine)
+	if(!engine.is_welded())
+		return "Unwelded"
+	var/exhaust = engine.orbital_exhaust()
+	if(!clear_exhaust(port, engine, exhaust))
+		return "Blocked"
+	if(reaction(exhaust).x != 1)
+		return "Misaligned"
+	return "Clear"
+
+/// Installed power, delivered forward thrust, yaw moment about the center.
+
 /datum/orbital_object/shuttle/proc/get_engine_thrust(power_percent = 100, burn_seconds = 0)
 	var/full_thrust = 0
 	var/forward = 0
-	var/port_force = 0
 	var/moment = 0
 	var/datum/orbital_hull/hull = get_hull_geometry()
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in shuttle_port?.engine_list)
-		if(QDELETED(engine) || !engine.is_welded() || engine.engine_power <= 0)
-			continue
-		var/exhaust = engine.orbital_exhaust()
-		if(!hull.clear_exhaust(shuttle_port, engine, exhaust))
+		if(QDELETED(engine) || engine.engine_power <= 0 || hull.engine_mount(shuttle_port, engine) != "Clear")
 			continue
 		var/output = engine.engine_power * power_percent / 100
 		if(istype(engine, /obj/machinery/power/shuttle_engine/ship))
 			var/obj/machinery/power/shuttle_engine/ship/ship_engine = engine
 			if(!ship_engine.enabled || !ship_engine.update_engine())
 				continue
+			if(istype(ship_engine, /obj/machinery/power/shuttle_engine/ship/fueled) && ship_engine.return_fuel() <= 0)
+				continue
+			if(istype(ship_engine, /obj/machinery/power/shuttle_engine/ship/electric) && ship_engine.newavail() <= 0)
+				continue
 			if(burn_seconds > 0)
-				output = ship_engine.burn_engine(power_percent * burn_seconds) / burn_seconds
+				output = max(0, ship_engine.burn_engine(power_percent * burn_seconds) / burn_seconds)
 		full_thrust += engine.engine_power
-		var/datum/orbital_vector/force = hull.reaction(exhaust).ScaleSelf(output)
-		forward += force.x
-		port_force += force.y
-		moment += hull.arm(engine).Cross(force).z
-	return list(full_thrust, forward, port_force, moment)
+		forward += output
+		// (r × F).z = -r.y * F.x for an axial main engine.
+		moment -= hull.arm(engine).y * output
+	return list(full_thrust, forward, moment)
 
 /datum/orbital_object/shuttle/proc/engine_acceleration_factor(full_thrust)
 	if(full_thrust <= 0)
@@ -67,41 +78,32 @@
 	var/headroom = max(0, limit * limit - current.Dot(current))
 	return max(0, sqrt(along * along + headroom) - along)
 
-/// Plan from the unburned resultant. Recompute both impulse and torque
-/// after fuel and power delivery, since either side may run short.
+/// Turning never redirects the momentum already accumulated. Only a paid
+/// burn adds velocity along the current nose, even on an asymmetric ship.
 /datum/orbital_object/shuttle/proc/apply_main_thrust(seconds_per_tick)
 	thrust.Set()
 	applied_power = 0
 	if(thrust_power <= 0 || seconds_per_tick <= 0)
 		return
-	var/list/plan = get_engine_thrust()
-	if(!plan[1])
+	var/datum/orbital_vector/nose = attitude.forward
+	if(steering_target && nose.Dot(steering_target) < cos(1))
 		return
-	var/datum/orbital_vector/local = new(plan[2], plan[3], 0)
-	var/strength = local.Length()
+	var/room = available_delta_v(velocity, nose, max_speed)
+	if(room <= 0)
+		return
 	var/power = thrust_power
-	if(strength)
-		var/datum/orbital_vector/direction = attitude.to_world(local).ScaleSelf(1 / strength)
-		if(steering_target && direction.Dot(steering_target) < cos(1))
+	if(room < acceleration * seconds_per_tick)
+		var/available = get_thrust_acceleration()
+		if(available <= 0)
 			return
-		var/room = available_delta_v(velocity, direction, max_speed)
-		power = min(power, 100 * room / (strength * engine_acceleration_factor(plan[1]) * seconds_per_tick))
-	else if(steering_target || !plan[4])
-		return
-	if(power <= 0)
-		return
+		power = min(power, 100 * room / (available * seconds_per_tick))
 	var/list/burn = get_engine_thrust(power, seconds_per_tick)
-	var/factor = engine_acceleration_factor(burn[1]) * seconds_per_tick
-	if(burn[4])
-		angular_velocity.z += burn[4] * factor * (180 / PI) / get_hull_geometry().inertia
-	local.Set(burn[2], burn[3], 0)
-	strength = local.Length()
-	if(!strength)
+	if(burn[1] <= 0 || burn[2] <= 0)
 		return
-	var/datum/orbital_vector/actual = attitude.to_world(local).ScaleSelf(1 / strength)
-	applied_power = min(power, 100 * strength / burn[1])
-	thrust.Set(actual.x, actual.y, actual.z)
-	velocity.AddSelf(actual.ScaleSelf(min(strength * factor, available_delta_v(velocity, actual, max_speed))))
+	var/impulse = burn[2] * engine_acceleration_factor(burn[1]) * seconds_per_tick
+	applied_power = min(power, 100 * burn[2] / burn[1])
+	thrust.Set(nose.x, nose.y, nose.z)
+	velocity.AddSelf(nose.Scale(min(room, impulse)))
 
 /**
  * Acceleration available for braking, ou/s^2. Reads the engines without

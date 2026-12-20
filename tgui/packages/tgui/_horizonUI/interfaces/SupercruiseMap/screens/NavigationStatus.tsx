@@ -21,7 +21,9 @@ export const NavigationStatus = (props) => {
       <Box style={holoPanelStyle('255, 50, 50')}>
         <Flex justify="space-between" align="center">
           <Box>
-            <Box fontSize="0.7em" color="red" letterSpacing="2px">STATUS: DOCKED</Box>
+            {/* [HORIZON-EDIT] orbital-flight-6dof */}
+            <Box fontSize="0.7em" color="red" style={{ letterSpacing: '2px' }}>STATUS: DOCKED</Box>
+            {/* [/HORIZON-EDIT] */}
             <Box fontSize="1em" color="white" bold mt={0.5}>{dockedStation}</Box>
           </Box>
           <Button compact icon="anchor" color="red" onClick={() => act('undock')}>
@@ -38,7 +40,9 @@ export const NavigationStatus = (props) => {
 
     return (
       <Box style={holoPanelStyle('255, 200, 0')}>
-        <Box fontSize="0.7em" color="yellow" letterSpacing="2px" mb={0.5}>TARGET PENDING</Box>
+        {/* [HORIZON-EDIT] orbital-flight-6dof */}
+        <Box fontSize="0.7em" color="yellow" style={{ letterSpacing: '2px' }} mb={0.5}>TARGET PENDING</Box>
+        {/* [/HORIZON-EDIT] */}
         <Box fontFamily="monospace" fontSize="0.85em" color="#ffcc00" mb={1}>
           {isObjectTarget ? "OBJECT LOCKED" : `X: ${pendingTargetX?.toFixed(0)} | Y: ${pendingTargetY?.toFixed(0)} | Z: ${(pendingTargetZ || 0).toFixed(0)}`}
         </Box>
@@ -76,7 +80,9 @@ export const NavigationStatus = (props) => {
 
     return (
       <Box style={holoPanelStyle(modeColor)}>
-        <Box fontSize="0.7em" color="green" letterSpacing="2px" mb={0.5}>{modeText}</Box>
+        {/* [HORIZON-EDIT] orbital-flight-6dof */}
+        <Box fontSize="0.7em" color="green" style={{ letterSpacing: '2px' }} mb={0.5}>{modeText}</Box>
+        {/* [/HORIZON-EDIT] */}
         <Box fontFamily="monospace" fontSize="0.85em" color="#33ff33" mb={1}>
           TGT: {targetX?.toFixed(0)} | {targetY?.toFixed(0)} | {(targetZ || 0).toFixed(0)}
         </Box>
@@ -91,7 +97,9 @@ export const NavigationStatus = (props) => {
   }
   return (
     <Box style={holoPanelStyle('150, 150, 255')}>
-      <Box fontSize="0.7em" color="#aaaaff" letterSpacing="2px">NAVIGATION</Box>
+      {/* [HORIZON-EDIT] orbital-flight-6dof */}
+      <Box fontSize="0.7em" color="#aaaaff" style={{ letterSpacing: '2px' }}>NAVIGATION</Box>
+      {/* [/HORIZON-EDIT] */}
       <Box fontSize="0.8em" color="#88ddff" mt={0.5}>Right-click map to set course.</Box>
     </Box>
   );
