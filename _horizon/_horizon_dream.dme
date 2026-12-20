@@ -85,6 +85,8 @@
 #include "code\modules\orbital_map\orbital_flight_baseline.dm"
 #include "code\modules\orbital_map\orbital_hull.dm"
 #include "code\modules\orbital_map\orbital_rcs.dm"
+#include "code\modules\orbital_map\orbital_sensor_tests.dm"
+#include "code\modules\orbital_map\orbital_sensors.dm"
 #include "code\modules\orbital_map\orbital_shuttle_orbit.dm"
 #include "code\modules\physics\atom_movables.dm"
 #include "code\modules\physics\physics_component.dm"

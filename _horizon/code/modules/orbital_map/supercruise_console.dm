@@ -69,7 +69,7 @@
 /obj/machinery/computer/shuttle_flight/ui_data(mob/user)
 	if(QDELETED(controlled_shuttle))
 		controlled_shuttle = SSsupercruise.register_shuttle_port(flight_port)
-	var/list/data = SSsupercruise.get_orbital_map_data(controlled_shuttle?.star_system?.system_id, controlled_shuttle?.shuttle_port)
+	var/list/data = SSsupercruise.get_orbital_map_data(controlled_shuttle?.star_system?.system_id, controlled_shuttle)
 	data += get_flight_data()
 	data["engineInfo"] = get_engine_data()
 	data["estThrust"] = data["currentAcceleration"] || 0
@@ -113,7 +113,8 @@
 	data["ourObject"] = our_object_data
 	data["autopilotEnabled"] = shuttle.autopilot_mode > 0
 	data["autopilotMode"] = shuttle.autopilot_mode
-	data["targetObjectId"] = shuttle.target_object_id
+	var/datum/orbital_object/target_object = shuttle.resolve_contact(shuttle.target_object_id)
+	data["targetObjectId"] = target_object?.unique_id
 	data["autopilotPhase"] = shuttle.autopilot_phase
 	data["predictedPath"] = shuttle.predicted_path
 	var/datum/shuttle_orbit/plan = shuttle.flight_orbit
@@ -171,35 +172,26 @@
 		nearby_objects += list(list(
 			"id" = orbital_object.unique_id,
 			"name" = orbital_object.name,
-			"distance" = round(shuttle.position.DistanceTo(orbital_object.position), 0.1),
+			"distance" = round(display_position.DistanceTo(orbital_object.position), 0.1),
 			"type" = orbital_object.render_mode,
 			"occupied" = istype(station) && station.is_occupied()
 		))
 	data["nearbyObjects"] = nearby_objects
 
-	var/datum/orbital_object/target_object = SSsupercruise.find_object(shuttle.target_object_id, shuttle.star_system)
 	if(target_object)
 		data["targetX"] = target_object.position.x
 		data["targetY"] = target_object.position.y
 		data["targetZ"] = target_object.position.z
-	else if(shuttle.has_target_position || shuttle.has_pending_target)
+	else if(!shuttle.target_object_id && (shuttle.has_target_position || shuttle.has_pending_target))
 		data["targetX"] = shuttle.target_pos.x
 		data["targetY"] = shuttle.target_pos.y
 		data["targetZ"] = shuttle.target_pos.z
 
-	if(shuttle.has_pending_target)
-		var/datum/orbital_object/pending_object = shuttle.target_object_id ? SSsupercruise.find_object(shuttle.target_object_id, shuttle.star_system) : null
-		if(pending_object)
-			data["pendingTargetX"] = pending_object.position.x
-			data["pendingTargetY"] = pending_object.position.y
-			data["pendingTargetZ"] = pending_object.position.z
-		else
-			data["pendingTargetX"] = shuttle.pending_target.x
-			data["pendingTargetY"] = shuttle.pending_target.y
-			data["pendingTargetZ"] = shuttle.pending_target.z
-		data["hasPendingTarget"] = TRUE
-	else
-		data["hasPendingTarget"] = FALSE
+	data["hasPendingTarget"] = our_object_data["hasPendingTarget"]
+	if(data["hasPendingTarget"])
+		data["pendingTargetX"] = our_object_data["pendingTargetX"]
+		data["pendingTargetY"] = our_object_data["pendingTargetY"]
+		data["pendingTargetZ"] = our_object_data["pendingTargetZ"]
 
 	data["hasJumpDrive"] = shuttle.has_jump_drive
 	data["isJumping"] = shuttle.is_jumping
@@ -350,7 +342,9 @@
 			if(params["altKey"])
 				controlled_shuttle.kill_thrust()
 			else if(object_id)
-				controlled_shuttle.set_pending_object(object_id)
+				if(!controlled_shuttle.set_pending_object(object_id))
+					last_action_error = "Contact unavailable"
+					return FALSE
 			else if(!isnull(x) && !isnull(y) && !isnull(z))
 				controlled_shuttle.set_pending_position(x, y, z)
 			return TRUE
@@ -362,8 +356,12 @@
 			if(controlled_shuttle.has_pending_target && controlled_shuttle.target_object_id)
 				if(!(mode in list(AUTOPILOT_TRAVEL, AUTOPILOT_ORBIT, AUTOPILOT_HOLD)))
 					return FALSE
+				var/datum/orbital_object/body = controlled_shuttle.resolve_contact(controlled_shuttle.target_object_id)
+				if(!body)
+					controlled_shuttle.clear_pending_target()
+					last_action_error = "Contact lost"
+					return FALSE
 				if(mode == AUTOPILOT_ORBIT)
-					var/datum/orbital_object/body = SSsupercruise.find_object(controlled_shuttle.target_object_id, controlled_shuttle.star_system)
 					if(istype(body, /datum/orbital_object/planet) || istype(body, /datum/orbital_object/star))
 						return controlled_shuttle.begin_orbit(body, orbit_radius)
 				controlled_shuttle.release_orbit()
@@ -408,15 +406,18 @@
 				last_action_error = "Unable to brake: no engine thrust available"
 				to_chat(usr, span_warning("AUTOPILOT: no thrust available, cannot brake."))
 				return FALSE
-			var/datum/orbital_object/stop_reference = controlled_shuttle.target_object_id ? SSsupercruise.find_object(controlled_shuttle.target_object_id, controlled_shuttle.star_system) : null
+			var/datum/orbital_object/stop_reference = controlled_shuttle.resolve_contact(controlled_shuttle.target_object_id)
+			if(controlled_shuttle.target_object_id && !stop_reference)
+				last_action_error = "Contact lost"
+				return FALSE
 			controlled_shuttle.command_full_stop(stop_reference)
 			to_chat(usr, span_notice("AUTOPILOT: braking manoeuvre started."))
 			return TRUE
 
 		if("match_velocity")
-			var/datum/orbital_object/match_target = SSsupercruise.find_object(params["objectId"], controlled_shuttle.star_system)
+			var/datum/orbital_object/match_target = controlled_shuttle.resolve_contact(params["objectId"])
 			if(!match_target)
-				last_action_error = "Target no longer exists"
+				last_action_error = "Contact unavailable"
 				return FALSE
 			if(!controlled_shuttle.command_match_velocity(match_target))
 				last_action_error = "Unable to match velocity"
@@ -483,8 +484,7 @@
 				to_chat(usr, span_warning("Undock before docking somewhere else!"))
 				return FALSE
 
-			var/datum/overmap_star_system/current_system = SSsupercruise.get_current_system(controlled_shuttle)
-			var/datum/orbital_object/target_object = SSsupercruise.find_object(object_id, current_system)
+			var/datum/orbital_object/target_object = controlled_shuttle.resolve_contact(object_id)
 			if(!target_object)
 				last_action_error = "Object not found in current system"
 				to_chat(usr, span_warning("Object not found in current system!"))

@@ -155,7 +155,7 @@
 /datum/orbital_object/shuttle/proc/update_braking(dt)
 	var/datum/orbital_object/reference
 	if(braking_reference_id)
-		reference = SSsupercruise.find_object(braking_reference_id, star_system)
+		reference = resolve_contact(braking_reference_id)
 		if(!reference)
 			kill_thrust()
 			return
@@ -169,7 +169,7 @@
 	thrust_power = available > 0 ? min(100, speed * 100 / (available * dt)) : 0
 
 /datum/orbital_object/shuttle/proc/command_match_velocity(datum/orbital_object/target)
-	if(!target)
+	if(!can_track(target))
 		return FALSE
 	command_full_stop(target)
 	target_object_id = target.unique_id
@@ -207,7 +207,7 @@
 		full_acceleration = acceleration * ORBITAL_RCS_ACCEL_SCALE * rcs_scale
 		impulse = (rcs_power / 10) * full_acceleration * seconds_per_tick
 	else if(rcs_mode == RCS_HOLD_POS && target_object_id)
-		var/datum/orbital_object/target = SSsupercruise.find_object(target_object_id, star_system)
+		var/datum/orbital_object/target = resolve_contact(target_object_id)
 		if(!target)
 			return
 		command = target.velocity.Subtract(velocity)

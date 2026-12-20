@@ -104,7 +104,7 @@ SUBSYSTEM_DEF(supercruise)
  * If system_id is provided, returns data for that system only
  * If system_id is null, returns data for the default system
  */
-/datum/controller/subsystem/supercruise/proc/get_orbital_map_data(system_id = null, obj/docking_port/mobile/for_shuttle)
+/datum/controller/subsystem/supercruise/proc/get_orbital_map_data(system_id = null, datum/orbital_object/shuttle/viewer)
 	if(!system_id)
 		system_id = default_system_id
 
@@ -119,7 +119,7 @@ SUBSYSTEM_DEF(supercruise)
 		if(!system)
 			return list("error" = "No systems available")
 
-	var/list/data = system.get_map_data(for_shuttle)
+	var/list/data = system.get_map_data(viewer)
 	data["update_index"] = times_fired
 	return data
 

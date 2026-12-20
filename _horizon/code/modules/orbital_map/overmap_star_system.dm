@@ -170,9 +170,10 @@
 		obj.process(seconds_per_tick)
 
 /**
- * Get map data for all objects in this system
+ * Player snapshots are scoped to the observing ship. The full-fleet benchmark
+ * explicitly requests every ship to keep its historical load comparable.
  */
-/datum/overmap_star_system/proc/get_map_data(obj/docking_port/mobile/for_shuttle)
+/datum/overmap_star_system/proc/get_map_data(datum/orbital_object/shuttle/viewer, full_snapshot = FALSE)
 	var/list/data = list()
 	data["system_id"] = system_id
 	data["system_name"] = system_name
@@ -182,11 +183,21 @@
 	data["star_z"] = star_z
 	data["star_color"] = central_star?.supercruise_color
 	data["map_objects"] = list()
+	if(QDELETED(viewer) || viewer.star_system != src)
+		viewer = null
+	var/detection_range = viewer?.sensor_range()
+	data["sensorRange"] = detection_range
+	data["radarOnline"] = detection_range == ORBITAL_RADAR_RANGE
 
 	for(var/datum/orbital_object/obj in orbital_objects)
-		if(istype(obj, /datum/orbital_object/station))
+		if(istype(obj, /datum/orbital_object/shuttle) && !full_snapshot)
+			if(!viewer || (obj != viewer && !viewer.can_track(obj, detection_range)))
+				continue
+			var/datum/orbital_object/shuttle/ship = obj
+			data["map_objects"] += list(ship.get_map_data(viewer))
+		else if(istype(obj, /datum/orbital_object/station))
 			var/datum/orbital_object/station/station = obj
-			data["map_objects"] += list(station.get_map_data(for_shuttle))
+			data["map_objects"] += list(station.get_map_data(viewer?.shuttle_port))
 		else
 			data["map_objects"] += list(obj.get_map_data())
 

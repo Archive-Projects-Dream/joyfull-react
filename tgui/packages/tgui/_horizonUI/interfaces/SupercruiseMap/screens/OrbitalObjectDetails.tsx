@@ -1,6 +1,6 @@
 import { objectType, OrbitalObjectGlyph } from '../components/OrbitalObjectGlyph';
-import { formatOu } from '../flight';
 // [HORIZON-EDIT] orbital-flight-6dof
+import { formatOu, rangeTrend } from '../flight';
 import type { OrbitPlan, OrbitSettings } from '../types';
 import { OrbitControls } from './OrbitControls';
 // [/HORIZON-EDIT]
@@ -81,9 +81,21 @@ export const OrbitalObjectDetails = ({
         )}
       </div>
       <dl className="orbital-hud-data">
+        {/* [HORIZON-EDIT] orbital-flight-6dof */}
+        {object.relative_speed != null && (
+          <>
+            <dt title="Magnitude of the velocity difference">Relative</dt>
+            <dd>{formatOu(object.relative_speed)} km/s</dd>
+            <dt title="Rate of change of the distance">{rangeTrend(object.closing_speed)}</dt>
+            <dd>{object.closing_speed == null ? '—' : `${formatOu(Math.abs(object.closing_speed))} km/s`}</dd>
+          </>
+        )}
+        {/* [/HORIZON-EDIT] */}
         {Number.isFinite(speed) && (
           <>
-            <dt>Speed</dt>
+            {/* [HORIZON-EDIT] orbital-flight-6dof */}
+            <dt>{object.relative_speed == null ? 'Speed' : 'Absolute'}</dt>
+            {/* [/HORIZON-EDIT] */}
             <dd>{formatOu(speed)} km/s</dd>
           </>
         )}

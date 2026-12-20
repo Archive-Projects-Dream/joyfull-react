@@ -75,6 +75,10 @@
 #define ORBITAL_MIN_ORBIT_SPEED 6
 #define ORBITAL_MAX_ORBIT_SPEED_FRACTION 0.5
 
+/// Spherical ship detection ranges in orbital units. Panels provide redundancy.
+#define ORBITAL_SENSOR_RANGE 750
+#define ORBITAL_RADAR_RANGE 1500
+
 /// Guidance recompute interval. The physics runs at 10 Hz, navigation does not
 /// need to.
 #define ORBITAL_GUIDANCE_INTERVAL (2)

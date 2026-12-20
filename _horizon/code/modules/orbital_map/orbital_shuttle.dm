@@ -124,6 +124,12 @@
 	var/rcs_mode = RCS_OFF
 
 /datum/orbital_object/shuttle/process(seconds_per_tick)
+	// Drop a lost track before any actuator can use the previous guidance.
+	// A pending selection is independent of an already captured orbit.
+	if(target_object_id && !resolve_contact(target_object_id))
+		clear_pending_target()
+		if(sas_mode == SAS_TARGET && !target_object_id)
+			set_sas_mode(SAS_OFF)
 	if(is_docking)
 		if(landing_site && !QDELETED(landing_site.planet))
 			update_planet_landing_position()
@@ -204,14 +210,12 @@
 
 /// Marks an orbital object as the pending autopilot target.
 /datum/orbital_object/shuttle/proc/set_pending_object(object_id)
+	var/datum/orbital_object/target = resolve_contact(object_id)
+	if(!target)
+		return FALSE
 	has_pending_target = TRUE
 	target_object_id = object_id
-	// Snapshot the object's position for the map marker. get_map_data()
-	// resolves the live position of an object target every update, but the
-	// snapshot also covers the tick where the object is already gone.
-	var/datum/orbital_object/target = SSsupercruise.find_object(object_id, star_system)
-	if(target)
-		pending_target.Set(target.position.x, target.position.y, target.position.z)
+	return TRUE
 
 /// Marks a free space point as the pending autopilot target.
 /datum/orbital_object/shuttle/proc/set_pending_position(x, y, z)
@@ -266,10 +270,19 @@
 	QDEL_NULL(docked_offset)
 	return ..()
 
-/datum/orbital_object/shuttle/get_map_data()
+/datum/orbital_object/shuttle/get_map_data(datum/orbital_object/shuttle/viewer)
 	var/list/data = ..()
 	data["priority"] = 10
 	data["is_docked"] = is_docked() ? TRUE : FALSE
+	data["heading"] = heading
+	data["heading_pitch"] = heading_pitch
+	data["attitude"] = list(attitude.w, attitude.x, attitude.y, attitude.z)
+	data["applied_power"] = applied_power
+	if(viewer && viewer != src)
+		// Only observable state. A contact cannot reveal private orders,
+		// pre-detection trails, predicted paths or another ship's targets.
+		viewer.add_contact_motion(data, src)
+		return data
 	data["position_history"] = position_history
 	data["thrust_x"] = thrust.x
 	data["thrust_y"] = thrust.y
@@ -277,11 +290,7 @@
 	data["thrust_angle"] = thrust_angle
 	data["thrust_pitch"] = thrust_pitch
 	data["thrust_power"] = thrust_power
-	data["applied_power"] = applied_power
-	data["heading"] = heading
-	data["heading_pitch"] = heading_pitch
 	data["heading_roll"] = heading_roll
-	data["attitude"] = list(attitude.w, attitude.x, attitude.y, attitude.z)
 	data["angular_velocity"] = list(angular_velocity.x, angular_velocity.y, angular_velocity.z)
 	data["max_speed"] = max_speed
 	data["autopilot_enabled"] = autopilot_enabled
@@ -290,20 +299,13 @@
 	data["primary_body"] = primary_body?.name
 	data["braking_distance"] = round(get_stopping_distance(velocity.Length()), 0.1)
 	data["acceleration"] = round(get_thrust_acceleration(), 0.01)
-	if(has_pending_target)
-		// An object target moves; report where it actually is right now.
-		var/datum/orbital_object/pending_object = target_object_id ? SSsupercruise.find_object(target_object_id, star_system) : null
-		if(pending_object)
-			data["pendingTargetX"] = pending_object.position.x
-			data["pendingTargetY"] = pending_object.position.y
-			data["pendingTargetZ"] = pending_object.position.z
-		else
-			data["pendingTargetX"] = pending_target.x
-			data["pendingTargetY"] = pending_target.y
-			data["pendingTargetZ"] = pending_target.z
-		data["hasPendingTarget"] = TRUE
-	else
-		data["hasPendingTarget"] = FALSE
+	var/datum/orbital_object/pending_object = has_pending_target ? resolve_contact(target_object_id) : null
+	data["hasPendingTarget"] = has_pending_target && (!target_object_id || !!pending_object)
+	if(data["hasPendingTarget"])
+		var/datum/orbital_vector/marker = pending_object ? pending_object.position : pending_target
+		data["pendingTargetX"] = marker.x
+		data["pendingTargetY"] = marker.y
+		data["pendingTargetZ"] = marker.z
 	return data
 
 /datum/orbital_object/shuttle/proc/get_nearby_stations()
@@ -319,9 +321,8 @@
 	var/list/nearby = list()
 	if(!star_system)
 		return nearby
+	var/datum/orbital_vector/origin = docked_at ? docked_at.position : position
 	for(var/datum/orbital_object/obj in star_system.orbital_objects)
-		if(obj == src)
-			continue
-		if(position.DistanceTo(obj.position) <= interaction_range)
+		if(origin.DistanceTo(obj.position) <= interaction_range && can_track(obj))
 			nearby += obj
 	return nearby

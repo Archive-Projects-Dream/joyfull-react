@@ -37,7 +37,7 @@
 			return
 		target = flight_orbit.body
 	else if(target_object_id)
-		target = SSsupercruise.find_object(target_object_id, star_system)
+		target = resolve_contact(target_object_id)
 		if(!target)
 			disengage_autopilot()
 			cut_engines()

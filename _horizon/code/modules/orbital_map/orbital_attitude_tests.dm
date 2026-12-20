@@ -24,6 +24,7 @@
 		var/model = models[i]
 		var/list/tiles = block(locate(1, 1, level), locate(28, 17, level))
 		var/obj/docking_port/mobile/port
+		var/obj/machinery/computer/shuttle_flight/helm
 		var/list/pods = list()
 		var/list/tanks = list()
 		var/list/pipes = list()
@@ -31,6 +32,8 @@
 			for(var/obj/fixture in tile)
 				if(istype(fixture, /obj/docking_port/mobile))
 					port = fixture
+				else if(istype(fixture, /obj/machinery/computer/shuttle_flight))
+					helm = fixture
 				else if(istype(fixture, /obj/structure/shuttle_decoration/rcs))
 					pods += fixture
 				else if(istype(fixture, /obj/machinery/plumbing/input/rcs))
@@ -53,12 +56,15 @@
 			machine.LateInitialize()
 		var/datum/orbital_object/shuttle/ship = new(0, 0, 0, system)
 		ship.shuttle_port = port
+		check("[model] flight console and built-in sensor", helm && ship.sensor_range() == 750)
 		var/datum/map_template/shuttle/flight_bounds/bounds = new
 		bounds.width = 28
 		bounds.height = 17
 		bounds.port_x_offset = port.x
 		bounds.port_y_offset = port.y
 		port.calculate_docking_port_information(bounds)
+		if(model == "mining_box" && helm)
+			test_radar_hardware(ship, helm)
 		var/datum/orbital_hull/shape = ship.get_hull_geometry()
 		check("[model] measured footprint", shape.mass > 0 && shape.inertia > 0)
 		var/list/engines = list()

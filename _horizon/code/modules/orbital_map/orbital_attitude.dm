@@ -129,7 +129,7 @@
 				return attitude.aim_error(direction)
 		if(SAS_TARGET)
 			if(target_object_id)
-				var/datum/orbital_object/target = SSsupercruise.find_object(target_object_id, star_system)
+				var/datum/orbital_object/target = resolve_contact(target_object_id)
 				if(target)
 					return attitude.aim_error(target.position.Subtract(position).GetNormalized())
 	return new /datum/orbital_vector()

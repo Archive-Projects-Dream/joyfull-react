@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Box, Button } from 'tgui-core/components';
-import { formatOu } from '../flight';
+// [HORIZON-EDIT] orbital-flight-6dof
+import { formatOu, rangeTrend } from '../flight';
+// [/HORIZON-EDIT]
 import { objectType, OrbitalObjectGlyph } from '../components/OrbitalObjectGlyph';
 
 const holoPanelStyle = {
@@ -30,6 +32,9 @@ export const NearbyContacts = (props) => {
   const {
     map_objects = [], ourObject, act, onContactHover,
     title = 'SENSOR CONTACTS', selectedContactId, onContactSelect,
+    // [HORIZON-EDIT] orbital-flight-6dof
+    sensorsOnly = false, radarOnline, sensorRange,
+    // [/HORIZON-EDIT]
   } = props;
 
   const [sortBy, setSortBy] = useState('distance');
@@ -43,11 +48,17 @@ export const NearbyContacts = (props) => {
   let processedObjects = map_objects
     .filter(obj => obj.id !== ourObject?.id)
     .filter(obj => {
+      // [HORIZON-EDIT] orbital-flight-6dof
+      if (sensorsOnly) return obj.render_mode === 'shuttle' && obj.relative_speed != null;
+      // [/HORIZON-EDIT]
       if (filter === 'all') return true;
       if (filter === 'other') return !['shuttle', 'station', 'planet', 'star', 'sun'].includes(obj.render_mode);
       return obj.render_mode === filter;
     })
     .map(obj => {
+      // [HORIZON-EDIT] orbital-flight-6dof
+      if (onContactSelect && obj.contact_range != null) return { ...obj, distance: obj.contact_range };
+      // [/HORIZON-EDIT]
       const dx = (obj.position_x || 0) - ourX;
       const dy = (obj.position_y || 0) - ourY;
       const dz = (obj.position_z || 0) - ourZ;
@@ -55,6 +66,11 @@ export const NearbyContacts = (props) => {
     });
 
   processedObjects.sort((a, b) => {
+    // [HORIZON-EDIT] orbital-flight-6dof
+    if (sortBy === 'relative') {
+      return (a.relative_speed - b.relative_speed) * (sortAsc ? 1 : -1);
+    }
+    // [/HORIZON-EDIT]
     let valA, valB;
     if (sortBy === 'name') {
       valA = a.name || '';
@@ -85,39 +101,61 @@ export const NearbyContacts = (props) => {
   ];
 
   if (onContactSelect) {
+    // [HORIZON-EDIT] orbital-flight-6dof
+    const columns = ['name', sensorsOnly ? 'relative' : 'type', 'distance'];
+    // [/HORIZON-EDIT]
     return (
       <>
-        <div className="orbital-hud-heading">
-          <h2 title="Sensor contacts">Objects</h2>
-          <select
-            className="orbital-object-filter"
-            aria-label="Filter objects"
-            title="Filter contacts by type"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-          >
-            {filterButtons.map(({ id, label }) => (
-              <option key={id} value={id}>{label}</option>
-            ))}
-          </select>
-        </div>
+        {/* [HORIZON-EDIT] orbital-flight-6dof */}
+        {sensorsOnly ? (
+          <>
+            <div className="orbital-hud-heading">
+              <h2>Sensors</h2>
+              <span className="orbital-track-count">{processedObjects.length}</span>
+            </div>
+            <div className="orbital-sensor-range">
+              <span>{sensorRange == null ? 'No link' : radarOnline ? 'Radar panel' : 'Built-in'}</span>
+              {sensorRange != null && <strong>{sensorRange} km</strong>}
+            </div>
+          </>
+        ) : (
+          <div className="orbital-hud-heading">
+            <h2 title="Sensor contacts">Objects</h2>
+            <select
+              className="orbital-object-filter"
+              aria-label="Filter objects"
+              title="Filter contacts by type"
+              value={filter}
+              onChange={(event) => setFilter(event.target.value)}
+            >
+              {filterButtons.map(({ id, label }) => (
+                <option key={id} value={id}>{label}</option>
+              ))}
+            </select>
+          </div>
+        )}
         <div className="orbital-object-sort" role="group" aria-label="Sort objects">
-          {['name', 'type', 'distance'].map((column) => (
+          {columns.map((column) => (
             <button
               key={column}
               type="button"
-              title={`Sort by ${column === 'distance' ? 'range' : column}`}
+              title={column === 'relative' ? 'Sort by relative speed' : `Sort by ${column === 'distance' ? 'range' : column}`}
               aria-pressed={sortBy === column}
               onClick={() => toggleSort(column)}
             >
-              {column === 'distance' ? 'Range' : column}
+              {column === 'relative' ? 'Rel' : column === 'distance' ? 'Range' : column}
               {sortBy === column && (sortAsc ? ' ↑' : ' ↓')}
             </button>
           ))}
         </div>
+        {/* [/HORIZON-EDIT] */}
         <div className="orbital-object-list">
           {processedObjects.length === 0 && (
-            <p className="orbital-hud-note">No matching objects.</p>
+            /* [HORIZON-EDIT] orbital-flight-6dof */
+            <p className="orbital-hud-note">
+              {sensorsOnly ? (sensorRange == null ? 'No ship linked.' : 'No ships in range.') : 'No matching objects.'}
+            </p>
+            /* [/HORIZON-EDIT] */
           )}
           {processedObjects.map((obj) => (
             <button
@@ -132,11 +170,20 @@ export const NearbyContacts = (props) => {
               onClick={() => onContactSelect(obj.id)}
             >
               <OrbitalObjectGlyph mode={obj.render_mode} />
+              {/* [HORIZON-EDIT] orbital-flight-6dof */}
               <span className="orbital-object-name">
                 {obj.name || 'Unknown object'}
-                <small>{objectType(obj.render_mode)}</small>
+                <small>{obj.relative_speed == null ? objectType(obj.render_mode) : rangeTrend(obj.closing_speed)}</small>
               </span>
-              <span className="orbital-object-range">{formatOu(obj.distance)} <small>km</small></span>
+              <span className="orbital-object-range">
+                {formatOu(obj.distance)} <small>km</small>
+                {obj.relative_speed != null && (
+                  <small className="orbital-track-speed" title="Relative speed">
+                    REL {formatOu(obj.relative_speed)} km/s
+                  </small>
+                )}
+              </span>
+              {/* [/HORIZON-EDIT] */}
             </button>
           ))}
         </div>

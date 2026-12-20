@@ -87,6 +87,15 @@ export const canBrake = (distance?: number | null) =>
 export const formatOu = (value: number, digits = 1) =>
   value >= 10000 ? `${(value / 1000).toFixed(1)}k` : value.toFixed(digits);
 
+// [HORIZON-EDIT] orbital-flight-6dof
+// Use the same precision as the range-rate display to avoid flickering signs.
+export const rangeTrend = (closing?: number) => {
+  if (closing == null) return 'Co-located';
+  if (Math.abs(closing) < 0.05) return 'Steady';
+  return closing > 0 ? 'Closing' : 'Opening';
+};
+// [/HORIZON-EDIT]
+
 export type FlightState = {
   // Text for the status chip; empty during plain manual flight.
   label: string;

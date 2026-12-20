@@ -128,7 +128,16 @@ export const SupercruiseMap = () => {
   useEffect(() => {
     if (selectedObjectId && !selectedObject) setSelectedObjectId(null);
   }, [selectedObject, selectedObjectId]);
-  const range = selectedObject && ourObject ? objectRange(ourObject, selectedObject) : undefined;
+  // [HORIZON-EDIT] orbital-flight-6dof
+  useEffect(() => {
+    if (hoveredContactId && !visibleObjects.some((object) => object.id === hoveredContactId)) {
+      setHoveredContactId(null);
+    }
+  }, [hoveredContactId, visibleObjects]);
+  const range = selectedObject && ourObject
+    ? selectedObject.contact_range ?? objectRange(ourObject, selectedObject)
+    : undefined;
+  // [/HORIZON-EDIT]
   const canMatchVelocity = !!linkedToShuttle && !flightLocked && !!selectedObject &&
     selectedObject.id !== ourObject?.id;
   const canDock = selectedObject?.render_mode === 'station' &&
@@ -323,11 +332,16 @@ export const SupercruiseMap = () => {
                 aria-label={panel.label}
                 data-panel={panel.id}
               >
-                {activePanel !== 'objects' && (
+                {/* [HORIZON-EDIT] orbital-flight-6dof */}
+                {activePanel !== 'objects' && activePanel !== 'sensors' && (
                   <h2 className="orbital-hud-heading">{panel.label}</h2>
                 )}
-                {activePanel === 'objects' && (
+                {(activePanel === 'objects' || activePanel === 'sensors') && (
                   <NearbyContacts
+                    key={activePanel}
+                    sensorsOnly={activePanel === 'sensors'}
+                    sensorRange={data.sensorRange}
+                    radarOnline={!!data.radarOnline}
                     map_objects={visibleObjects}
                     ourObject={ourObject}
                     act={act}
@@ -336,9 +350,7 @@ export const SupercruiseMap = () => {
                     onContactHover={setHoveredContactId}
                   />
                 )}
-                {activePanel === 'sensors' && (
-                  <p className="orbital-hud-note">No sensor feed available.</p>
-                )}
+                {/* [/HORIZON-EDIT] */}
                 {activePanel === 'vessel' && (
                   !linkedToShuttle ? <p className="orbital-hud-note">No shuttle linked.</p> : (
                     <>

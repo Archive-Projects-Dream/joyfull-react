@@ -155,7 +155,9 @@
 .orbital-contacts-rail {
   left: var(--hud-inset);
 
-  &[data-panel='objects'] {
+  // [HORIZON-EDIT] orbital-flight-6dof
+  &[data-panel='objects'],
+  &[data-panel='sensors'] {
     display: flex;
     flex-direction: column;
     padding: 0;
@@ -164,7 +166,35 @@
       margin: 0;
     }
   }
+  // [/HORIZON-EDIT]
 }
+
+// [HORIZON-EDIT] orbital-flight-6dof
+.orbital-track-count {
+  margin-left: auto;
+  color: var(--hud-accent);
+}
+
+.orbital-sensor-range {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  color: var(--hud-muted);
+  font-size: 11px;
+
+  strong {
+    color: var(--hud-text);
+  }
+}
+
+.orbital-track-speed {
+  display: block;
+  margin-top: 1px;
+  text-align: right;
+}
+// [/HORIZON-EDIT]
 
 // Compact target card: the picked contact as a list row plus a few readouts.
 .orbital-detail-rail {

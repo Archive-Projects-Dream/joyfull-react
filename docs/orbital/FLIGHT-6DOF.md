@@ -89,7 +89,29 @@ The [orbit controller](../../_horizon/code/modules/orbital_map/orbital_shuttle_o
 
 For a live check, pick a landable planet, set a 35° tilt and choose **Enter low orbit**. Once the status reads **Stable orbit**, note the engine and RCS reserves. Turn the nose, then stop steering and disconnect the engines. Verify that only attitude changes use water and that landing is still available. Use **Leave orbit** and compare the outgoing direction with the predicted arc at release.
 
+## Sensors and radar
+
+The **Sensors** tab lists ships in range, nearest first. Use **Rel** to sort by relative speed. The **Objects** tab and the 3D scene use the same contacts alongside charted bodies. Selecting a ship in either tab opens the same detail card. The server sends the observed ship's pose and current engine plume with its motion. Its unobserved history, predicted path, orders, maximum thrust and pending target stay private.
+
+Each ship has a spherical **750 km** sensor. A powered, anchored **radar panel** on a turf belonging to the mobile port extends the radius to **1500 km**. Salvage ships already carry these panels. Unfasten one with a wrench, move it aboard and secure it on the ship's powered deck. The [sensor code](../../_horizon/code/modules/orbital_map/orbital_sensors.dm) uses the exoscanner's existing readiness check. Extra panels provide redundancy with the same maximum range. An unfastened, broken, unpowered or carried panel contributes nothing. There is no orientation or occlusion test in this first version.
+
+The [system snapshot](../../_horizon/code/modules/orbital_map/overmap_star_system.dm) measures all three axes from the observing ship or its berth host. Range includes the exact boundary. Each observer is evaluated separately, so an upgraded ship can see an unmodified ship at 1000 km without being detected in return. Other docked ships and ships in another system are excluded. An unlinked console receives only the public chart. Stars, planets and stations remain available for navigation at any distance.
+
+| Reading | Meaning |
+| --- | --- |
+| Range | Length of the vector from the observer to the contact |
+| Relative | Magnitude of the 3D velocity difference, including lateral motion |
+| Closing / Opening | Speed along the line of sight. Positive server values mean closing, negative values mean opening. The card shows the magnitude and direction. |
+| Steady / Co-located | Radial speed rounds to zero, or the two positions coincide and the line of sight is undefined |
+| Absolute | Contact speed in the system frame |
+
+The console validates acquisition and confirmation against the same range check as guidance, Match velocity, SAS target and RCS hold. Loss of a tracked ship clears the order and stops its commanded thrust. Momentum is preserved. Returning to range reveals the contact again without restarting the old manoeuvre. An independent planet orbit survives loss of a pending ship selection.
+
+For an in-round check, move two undocked ships 1000 km apart and install one radar panel on just one ship. Check both Sensors tabs, then move within 750 km and match velocity. Relative speed should approach zero. Turn one ship across the other ship's line of sight to compare relative and radial speed. Move back outside 750 km and unfasten the panel while tracking the other ship.
+
 ## Verification
+
+The sensor run on BYOND 516.1688 passed 509 checks. These include a temporary panel on the mapped mining box, removal, power loss, repair, range boundaries, 3D relative motion, private orders and cancellation after target loss. All 12 console tests passed. At 100 simulated ships spaced 30 ou apart, the observer at one end of the formation received a mean 21,958-byte snapshot in 1.53 ms. The complete benchmark snapshot averaged 256,389 bytes in 12.72 ms. The measurements cover map data generation and JSON encoding for a single observer. Live two-player testing remains pending.
 
 The conditional orbit suite passed 466 checks on BYOND 516.1688. The two mapped shuttles approached a moving rocky planet with the same initial offset and opposite directions of travel. For 180 simulated seconds after capture both shuttles used zero main thrust and no water. Each could then turn with RCS, coast with its engines and water disconnected and resume gravity with its world tangent intact. The original 200 ou stellar orbit test used zero equivalent full-power seconds over 60 s with a maximum radius error of 0.000031 ou.
 

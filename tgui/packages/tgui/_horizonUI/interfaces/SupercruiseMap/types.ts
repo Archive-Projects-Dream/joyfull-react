@@ -29,6 +29,9 @@ export interface MapObject {
   planet_surface_seed?: number;
   atmosphere_radius?: number;
   // [HORIZON-EDIT] orbital-flight-6dof
+  contact_range?: number;
+  relative_speed?: number;
+  closing_speed?: number;
   low_orbit_radius?: number;
   max_orbit_radius?: number;
   // [/HORIZON-EDIT]
@@ -144,6 +147,8 @@ export interface SupercruiseMapData {
   shuttleHeading: number;
   shuttleHeadingPitch: number;
   // [HORIZON-EDIT] orbital-flight-6dof
+  sensorRange?: number | null;
+  radarOnline?: number | boolean;
   rcsModules?: number;
   rcsInfo?: RcsInfo;
   thrustOffset?: number | null;

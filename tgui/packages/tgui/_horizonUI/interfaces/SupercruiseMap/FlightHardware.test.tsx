@@ -7,6 +7,8 @@ import { EnginePanel } from './screens/EnginePanel';
 import { FlightAssists } from './screens/FlightAssists';
 import { FlightCommands } from './screens/FlightCommands';
 import { FlightReadout } from './screens/FlightReadout';
+import { NearbyContacts } from './screens/NearbyContacts';
+import { OrbitalObjectDetails } from './screens/OrbitalObjectDetails';
 import { OrbitControls } from './screens/OrbitControls';
 import { describeFlightState } from './flight';
 import { useShuttleControls } from './ShuttleControls';
@@ -252,6 +254,69 @@ it('distinguishes injection and passive orbit and allows release without a burn'
     expect(hud.getByText('In orbit · Rock')).toBeDefined();
     fireEvent.click(hud.getByText('Leave orbit'));
     expect(exits).toBe(1);
+  } finally {
+    view.unmount();
+  }
+});
+
+it('lists detected ships by 3D range and relative speed and drops lost contacts', () => {
+  const own = { id: 'self', render_mode: 'shuttle', name: 'Own' };
+  const near = { id: 'one', name: 'Lynx', render_mode: 'shuttle', contact_range: 80, relative_speed: 13, closing_speed: 5 };
+  const far = { id: 'two', name: 'Ore', render_mode: 'shuttle', contact_range: 1490, relative_speed: 0, closing_speed: 0 };
+  const selected: string[] = [];
+  const list = (ships: unknown[], online: boolean) => (
+    <NearbyContacts sensorsOnly ourObject={own}
+      map_objects={[own, ...ships, { id: 'rock', name: 'Planet', render_mode: 'planet' }]}
+      radarOnline={online} sensorRange={online ? 1500 : 750}
+      onContactSelect={(id: string) => selected.push(id)} onContactHover={() => {}} />
+  );
+  const view = render(list([far, near], true));
+  const hud = within(view.container);
+  try {
+    expect(hud.getByText('Radar panel')).toBeDefined();
+    expect(hud.getByText('1500 km')).toBeDefined();
+    expect(hud.queryByText('Planet')).toBeNull();
+    expect(hud.queryByText('Own')).toBeNull();
+    const contacts = () => Array.from(view.container.querySelectorAll('.orbital-contact-select'));
+    expect(contacts()[0].getAttribute('aria-label')).toBe('Lynx');
+    expect(hud.getByText('REL 13.0 km/s')).toBeDefined();
+    expect(hud.getByText('REL 0.0 km/s')).toBeDefined();
+    fireEvent.click(hud.getByTitle('Sort by relative speed'));
+    expect(contacts()[0].getAttribute('aria-label')).toBe('Ore');
+    fireEvent.click(contacts()[0]);
+    expect(selected).toEqual(['two']);
+    view.rerender(list([near], false));
+    expect(hud.getByText('Built-in')).toBeDefined();
+    expect(hud.getByText('750 km')).toBeDefined();
+    expect(hud.queryByText('Ore')).toBeNull();
+    view.rerender(list([], false));
+    expect(hud.getByText('No ships in range.')).toBeDefined();
+  } finally {
+    view.unmount();
+  }
+});
+
+it('distinguishes closing, transverse, opening and coincident motion', () => {
+  const detail = (closing?: number) => (
+    <OrbitalObjectDetails object={{
+      id: 'ship', name: 'Lynx', render_mode: 'shuttle', velocity_x: 3, velocity_y: 4, velocity_z: 0,
+      position_x: 10, position_y: 0, position_z: 0, relative_speed: 13, closing_speed: closing,
+    } as MapObject} range={closing == null ? 0 : 10} />
+  );
+  const view = render(detail(12));
+  const hud = within(view.container);
+  try {
+    expect(hud.getByText('13.0 km/s')).toBeDefined();
+    expect(hud.getByText('5.0 km/s')).toBeDefined();
+    expect(hud.getByText('Closing')).toBeDefined();
+    view.rerender(detail(-12));
+    expect(hud.getByText('Opening')).toBeDefined();
+    expect(hud.getByText('12.0 km/s')).toBeDefined();
+    view.rerender(detail(0));
+    expect(hud.getByText('Steady')).toBeDefined();
+    view.rerender(detail());
+    expect(hud.getByText('Co-located')).toBeDefined();
+    expect(hud.getByText('—')).toBeDefined();
   } finally {
     view.unmount();
   }

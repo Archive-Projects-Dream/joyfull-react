@@ -69,6 +69,7 @@
 		"gravity" = gravity(),
 		"maneuvers" = maneuvers(),
 		"orbits" = test_orbit_orders(),
+		"sensors" = test_sensor_contacts(),
 		"routes" = list(
 			route("station_coordinates", 365, -70, 70, 98, 484, -44),
 			route("station_coordinates_with_star", 365, -70, 70, 98, 484, -44, TRUE),
@@ -382,6 +383,10 @@
 	var/map_bytes = 0
 	var/snapshots = 0
 	var/complete_snapshots = 0
+	var/sensor_us = 0
+	var/sensor_bytes = 0
+	var/sensor_snapshots = 0
+	var/datum/orbital_object/shuttle/viewer = ships[1]
 	var/warmup_steps = 50
 	var/steps = 100
 	for(var/i in 1 to warmup_steps + steps)
@@ -395,20 +400,35 @@
 			peak_us = max(peak_us, cost_us)
 			if(i % 10 == 0)
 				rustg_time_reset("flight")
-				var/list/map = system.get_map_data()
+				var/list/map = system.get_map_data(full_snapshot = TRUE)
 				var/payload = json_encode(map)
 				map_us += rustg_time_microseconds("flight")
 				map_bytes += length(payload)
 				snapshots++
 				if(length(map["map_objects"]) == count + 9)
 					complete_snapshots++
+				// The formation starts 30 ou apart along Y. Use actual
+				// positions after guidance to check the filtered snapshot.
+				rustg_time_reset("flight")
+				var/list/observed = system.get_map_data(viewer)
+				var/observed_payload = json_encode(observed)
+				sensor_us += rustg_time_microseconds("flight")
+				sensor_bytes += length(observed_payload)
+				var/expected = 9
+				for(var/datum/orbital_object/shuttle/other as anything in ships)
+					if(viewer.position.DistanceTo(other.position) <= ORBITAL_SENSOR_RANGE)
+						expected++
+				if(length(observed["map_objects"]) == expected)
+					sensor_snapshots++
 		if(TICK_USAGE_REAL > 70)
 			sleep(world.tick_lag)
 	check("[count] ships timing and snapshots", total_us > 0 && map_us > 0 && complete_snapshots == 10)
+	check("[count] ships filtered snapshots", sensor_us > 0 && sensor_snapshots == 10)
 	qdel(system)
 	return list(
 		"ships" = count, "steps" = steps,
 		"step_mean_ms" = total_us / steps / 1000, "step_max_ms" = peak_us / 1000,
 		"snapshot_mean_ms" = map_us / snapshots / 1000, "snapshot_bytes" = round(map_bytes / snapshots),
+		"sensor_mean_ms" = sensor_us / snapshots / 1000, "sensor_bytes" = round(sensor_bytes / snapshots),
 	)
 #endif
