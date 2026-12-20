@@ -76,11 +76,14 @@
 		var/list/telemetry = ship.rcs_telemetry()
 		check("[model] one reading per reservoir", telemetry["ready"] == expected && length(telemetry["lines"]) == length(tanks) && telemetry["capacity"] == length(tanks)*400 && telemetry["water"] == telemetry["capacity"])
 		check("[model] water reaches all jets", ship.get_rcs_module_count() == expected)
+		if(model == "mining_box" || model == "mining_large")
+			test_travel_hardware(ship, model, engines, tank)
 		if(model == "mining_large")
 			test_engine_moments(ship, engines, tank)
 		if(model == "mining_box")
 			check("box center and inertia", abs(shape.center_x - 3) < 0.001 && abs(shape.center_y - 4) < 0.001 && abs(shape.inertia - 37 / 6) < 0.001)
 			test_single_jet(ship, pods, tank)
+			test_assisted_water(ship, tank)
 		ship.process(dt)
 		check("[model] idle and queries consume nothing", tank.reagents.total_volume == tank.buffer)
 		ship.toggle_rotate_left(TRUE)
@@ -238,9 +241,284 @@
 	port.engine_list.Cut()
 	ship.kill_thrust()
 
+/// Fly a complete outward burn, unpowered reversal and retrograde burn with
+/// the actual mounted engines, shared reservoir and asymmetric torque limits.
+/datum/orbital_flight_baseline/proc/test_travel_hardware(datum/orbital_object/shuttle/ship, model, list/engines, obj/machinery/plumbing/input/rcs/tank)
+	var/obj/docking_port/mobile/port = ship.shuttle_port
+	port.engine_list = engines.Copy()
+	var/dt = ORBITAL_PHYSICS_STEP
+	set_course(ship, 750, 0, 0)
+	ship.handle_autopilot()
+	check("[model] planning takes no water", ship.travel_turn_seconds > 0 && ship.travel_turn_seconds < INFINITY && tank.reagents.total_volume == tank.buffer)
+	var/list/measurements = list("name" = model, "turn_estimate_s" = ship.travel_turn_seconds, "acceleration" = ship.get_thrust_acceleration())
+	hardware_routes += list(measurements)
+	tank.reagents.clear_reagents()
+	schedule(ship, 1)
+	ship.process(dt)
+	check("[model] loss of water between guidance ticks cancels the pending burn", ship.autopilot_phase == ORBITAL_PHASE_NO_RCS && !ship.applied_power && !ship.velocity.Length() && ship.has_target_position)
+	tank.reagents.add_reagent(/datum/reagent/water, tank.buffer)
+	if(length(engines) > 1)
+		port.engine_list = list(engines[1])
+		ship.handle_autopilot()
+		check("[model] lost main engine reduces available acceleration", ship.get_thrust_acceleration() > 0 && ship.get_thrust_acceleration() < measurements["acceleration"])
+		port.engine_list = engines.Copy()
+	var/accelerated = FALSE
+	var/flipped = FALSE
+	var/braked = FALSE
+	var/wrong_burn = FALSE
+	var/speed_at_turn = 0
+	var/water_at_turn = 0
+	for(var/i in 1 to 1200)
+		schedule(ship, i - 1)
+		var/forward_speed = ship.velocity.x
+		ship.process(dt)
+		if(ship.autopilot_phase == ORBITAL_PHASE_ACCELERATE && ship.applied_power > 0 && ship.velocity.x > forward_speed)
+			accelerated = TRUE
+		if(ship.autopilot_phase == ORBITAL_PHASE_TURN && accelerated)
+			if(!flipped)
+				measurements["flip_s"] = i * dt
+				measurements["range_ou"] = ship.position.DistanceTo(ship.target_pos)
+				speed_at_turn = forward_speed
+				water_at_turn = tank.reagents.total_volume
+			flipped = TRUE
+			if(ship.applied_power || abs(ship.velocity.x - speed_at_turn) > 0.001)
+				wrong_burn = TRUE
+		if(ship.autopilot_phase == ORBITAL_PHASE_BRAKE && ship.applied_power > 0)
+			if(!braked)
+				measurements["brake_s"] = i * dt
+			if(!flipped || ship.attitude.forward.x > -0.99 || ship.velocity.x >= forward_speed)
+				wrong_burn = TRUE
+			braked = TRUE
+		if(ship.autopilot_mode == AUTOPILOT_HOLD)
+			measurements["hold_s"] = i * dt
+			measurements["water_used"] = tank.buffer - tank.reagents.total_volume
+			break
+	check("[model] burns, coasts through flip and brakes with main engine", accelerated && flipped && braked && !wrong_burn)
+	check("[model] turn consumes water", tank.reagents.total_volume < water_at_turn)
+	check("[model] travel ends in stable hold", ship.autopilot_mode == AUTOPILOT_HOLD && ship.velocity.Length() <= ORBITAL_ARRIVAL_VELOCITY_TOLERANCE && ship.position.DistanceTo(ship.target_pos) <= ORBITAL_ARRIVAL_POSITION_TOLERANCE)
+	ship.kill_thrust()
+
+	// From the actual arrival attitude, select an inclined course, interrupt
+	// the second flip and restore pressure while still rotating.
+	set_course(ship, ship.position.x + 220, -380, 75)
+	var/interrupted = FALSE
+	for(var/i in 1 to 1200)
+		schedule(ship, i - 1)
+		ship.process(dt)
+		if(!interrupted && ship.autopilot_phase == ORBITAL_PHASE_TURN && ship.angular_velocity.Length() > 1)
+			interrupted = TRUE
+			var/datum/orbital_vector/spin = ship.angular_velocity.Copy()
+			var/datum/orbital_vector/drift = ship.velocity.Copy()
+			tank.reagents.clear_reagents()
+			schedule(ship, 0)
+			ship.process(dt)
+			check("[model] unpowered flip coasts", ship.autopilot_phase == ORBITAL_PHASE_NO_RCS && !spin.DistanceTo(ship.angular_velocity) && !drift.DistanceTo(ship.velocity))
+			tank.reagents.add_reagent(/datum/reagent/water, tank.buffer)
+		if(ship.autopilot_mode == AUTOPILOT_HOLD)
+			break
+	check("[model] inclined course recovers after water loss", interrupted && ship.autopilot_mode == AUTOPILOT_HOLD && ship.velocity.Length() <= ORBITAL_ARRIVAL_VELOCITY_TOLERANCE && ship.position.DistanceTo(ship.target_pos) <= ORBITAL_ARRIVAL_POSITION_TOLERANCE)
+	test_orbit_hardware(ship, model, tank, measurements)
+	ship.kill_thrust()
+	ship.reset_flight_state()
+	ship.attitude.set_rotation(1, 0, 0, 0)
+	ship.update_heading()
+	port.engine_list.Cut()
+	tank.reagents.add_reagent(/datum/reagent/water, tank.buffer)
+
+/// Start before the planet in the system list to exercise centre update order.
+/datum/orbital_flight_baseline/proc/test_orbit_hardware(datum/orbital_object/shuttle/ship, model, obj/machinery/plumbing/input/rcs/tank, list/measurements)
+	var/datum/overmap_star_system/system = ship.star_system
+	var/datum/orbital_object/star/sun = new(0, 0, 0, "Sun", system)
+	var/datum/orbital_object/planet/rocky/planet = new(0, 0, 0, "Planet", /datum/orbital_object/planet/rocky, system)
+	planet.setup_orbit(sun, 1200, 24, 38, orbital_rail_angular_speed(sun, 1200), 15)
+	var/dt = ORBITAL_PHYSICS_STEP
+	var/datum/orbital_vector/prev = planet.position.Copy()
+	planet.process(dt)
+	check("[model] inclined planet velocity matches displacement", planet.position.Subtract(prev).ScaleSelf(1 / dt).DistanceTo(planet.velocity) < 0.01)
+	ship.kill_thrust()
+	ship.reset_flight_state()
+	ship.set_position(planet.position.x + 600, planet.position.y + 70, planet.position.z - 80)
+	var/direction = model == "mining_box" ? -1 : 1
+	var/radius = direction < 0 ? planet.get_low_orbit_radius() : 150
+	tank.reagents.clear_reagents()
+	check("[model] accepts planet orbit", ship.begin_orbit(planet, radius, 35, direction))
+	ship.handle_autopilot()
+	check("[model] dry orbit order cannot capture remotely", ship.autopilot_phase == ORBITAL_PHASE_NO_RCS && !ship.flight_orbit?.radial && ship.position.DistanceTo(planet.position) > 590)
+	tank.reagents.add_reagent(/datum/reagent/water, tank.buffer)
+	var/burn = 0
+	var/insertion = FALSE
+	for(var/i in 1 to 1500)
+		schedule(ship, i - 1)
+		system.process_objects(dt)
+		burn += ship.applied_power * dt / 100
+		if(ship.autopilot_phase == ORBITAL_PHASE_INSERT && ship.applied_power)
+			insertion = TRUE
+		if(ship.flight_orbit?.radial)
+			measurements["orbit_capture_s"] = i * dt
+			break
+	measurements["orbit_burn_s"] = burn
+	measurements["orbit_water"] = tank.buffer - tank.reagents.total_volume
+	measurements["orbit_phase"] = ship.autopilot_phase
+	measurements["orbit_distance"] = ship.position.DistanceTo(planet.position)
+	check("[model] powered insertion consumes water and thrust", insertion && burn > 0 && measurements["orbit_water"] > 0)
+	check("[model] captured inclined ring", ship.flight_orbit?.radial && ship.autopilot_phase == ORBITAL_PHASE_ORBIT)
+	if(ship.flight_orbit?.radial)
+		var/water = tank.reagents.total_volume
+		var/datum/orbital_vector/start = ship.position.Subtract(planet.position)
+		var/datum/orbital_vector/predicted = new(ship.predicted_path[1], ship.predicted_path[2], ship.predicted_path[3])
+		var/max_error = 0
+		var/max_plane = 0
+		var/thrust = 0
+		for(var/i in 1 to 1800)
+			schedule(ship, i - 1)
+			system.process_objects(dt)
+			var/datum/orbital_vector/offset = ship.position.Subtract(planet.position)
+			max_error = max(max_error, abs(offset.Length() - radius))
+			max_plane = max(max_plane, abs(offset.y * sin(35) - offset.z * cos(35)))
+			thrust += ship.applied_power
+			if(i == round(ORBITAL_PREDICTION_STEP_SECONDS / dt))
+				check("[model] predicted arc follows the moving planet", predicted.DistanceTo(ship.position) < 0.03)
+				check("[model] chosen direction of motion", start.Cross(offset).z * direction > 0)
+		measurements["orbit_max_error"] = max_error
+		check("[model] constant radius and plane over 180 s", max_error < 0.005 && max_plane < 0.005)
+		check("[model] no water or thrust for orbital motion", !thrust && tank.reagents.total_volume == water)
+		ship.toggle_rotate_left(TRUE)
+		ship.process(dt)
+		check("[model] independent paid rotation", ship.flight_orbit?.radial && ship.angular_velocity.z > 0 && tank.reagents.total_volume < water)
+		ship.shuttle_port.engine_list.Cut()
+		tank.reagents.clear_reagents()
+		ship.set_pending_position(10, 20, 30)
+		for(var/i in 1 to 30)
+			schedule(ship, i - 1)
+			system.process_objects(dt)
+		check("[model] equipment loss and cursor leave captured orbit intact", ship.flight_orbit?.body == planet && abs(ship.position.DistanceTo(planet.position) - radius) < 0.005)
+		ship.clear_pending_target()
+		check("[model] cancelling a pending point restores orbital target", ship.flight_orbit?.radial && !ship.has_pending_target && ship.target_object_id == planet.unique_id)
+		var/datum/orbital_vector/exit_velocity = ship.velocity.Copy()
+		var/datum/orbital_vector/tangent = ship.flight_orbit.normal.Cross(ship.flight_orbit.radial).ScaleSelf(ship.flight_orbit.speed)
+		ship.kill_thrust()
+		check("[model] release retains world tangent", !ship.flight_orbit && !exit_velocity.DistanceTo(ship.velocity) && tangent.Add(planet.velocity).DistanceTo(ship.velocity) < 0.001)
+		ship.process(dt)
+		check("[model] gravity resumes after release", ship.velocity.DistanceTo(exit_velocity) > 0.001)
+	ship.primary_body = null
+	ship.set_position(0, 0, 0)
+	qdel(planet)
+	qdel(sun)
+
+/// Exercise the same paired jets, hull and plumbing as a live mining shuttle.
+/datum/orbital_flight_baseline/proc/test_assisted_water(datum/orbital_object/shuttle/ship, obj/machinery/plumbing/input/rcs/tank)
+	var/dt = ORBITAL_PHYSICS_STEP
+	ship.velocity.Set(5, -3, 2)
+	var/datum/orbital_vector/drift = ship.velocity.Copy()
+	ship.set_sas_mode(SAS_ASSISTED)
+	ship.toggle_rotate_left(TRUE)
+	for(var/i in 1 to 5)
+		ship.process(dt)
+	ship.toggle_rotate_left(FALSE)
+	var/speed = ship.angular_velocity.z
+	var/released_at = ship.heading
+	var/water = tank.reagents.total_volume
+	ship.process(dt)
+	check("Assisted brakes on release with real jets", ship.angular_velocity.z > 0 && ship.angular_velocity.z < speed && tank.reagents.total_volume < water)
+	tank.reagents.clear_reagents()
+	speed = ship.angular_velocity.z
+	ship.process(dt)
+	check("dry Assisted coasts", speed == ship.angular_velocity.z && ship.sas_mode == SAS_ASSISTED)
+	tank.reagents.add_reagent(/datum/reagent/water, 0.01)
+	ship.process(dt)
+	check("last drop only partially brakes", ship.angular_velocity.z < speed && ship.angular_velocity.z > speed * 0.9 && !ship.get_rcs_module_count())
+	tank.reagents.add_reagent(/datum/reagent/water, 10)
+	var/monotone = TRUE
+	for(var/i in 1 to 30)
+		speed = ship.angular_velocity.z
+		ship.process(dt)
+		if(ship.angular_velocity.z < -0.0001 || ship.angular_velocity.z > speed + 0.0001)
+			monotone = FALSE
+	check("refill resumes Assisted without reversing or recapturing heading", monotone && ship.heading > released_at && ship.angular_velocity.Length() < 0.0001 && !ship.held_attitude)
+	water = tank.reagents.total_volume
+	ship.process(dt)
+	check("settled Assisted preserves water and all linear velocity", water == tank.reagents.total_volume && !ship.velocity.DistanceTo(drift))
+	ship.set_sas_mode(SAS_OFF)
+	ship.toggle_rotate_right(TRUE)
+	ship.process(dt)
+	ship.toggle_rotate_right(FALSE)
+	speed = ship.angular_velocity.z
+	water = tank.reagents.total_volume
+	ship.process(dt)
+	check("Manual release coasts without consuming water", speed < 0 && ship.angular_velocity.z == speed && water == tank.reagents.total_volume)
+	ship.reset_flight_state()
+	ship.attitude.set_rotation(1, 0, 0, 0)
+	ship.update_heading()
+	tank.reagents.add_reagent(/datum/reagent/water, tank.buffer)
+
+/datum/orbital_flight_baseline/proc/test_assisted_inputs(datum/overmap_star_system/system)
+	var/dt = ORBITAL_PHYSICS_STEP
+	var/datum/orbital_object/shuttle/flight_probe/ship = new(0, 0, 0, system)
+	var/step = ship.angular_acceleration * ship.get_rcs_module_scale() * dt
+	check("Manual by default", ship.sas_mode == SAS_OFF)
+	ship.toggle_rotate_right(TRUE)
+	ship.set_sas_mode(SAS_ASSISTED)
+	ship.toggle_rotate_pitch_down(TRUE)
+	ship.toggle_rotate_roll_left(TRUE)
+	ship.process(dt)
+	var/datum/orbital_vector/spin = ship.angular_velocity.Copy()
+	check("Assisted shares one budget across held keys", abs(spin.Length() - step) < 0.001 && spin.x < 0 && spin.y > 0 && spin.z < 0)
+	for(var/i in 1 to 12)
+		ship.process(dt)
+	check("diagonal turn respects pilot rate limit", abs(ship.angular_velocity.Length() - ship.rotation_rate) < 0.001)
+	ship.toggle_rotate_pitch_down(FALSE)
+	ship.toggle_rotate_right(FALSE)
+	for(var/i in 1 to 12)
+		ship.process(dt)
+	check("release pitch and yaw while holding roll", abs(ship.angular_velocity.x + ship.rotation_rate) < 0.001 && abs(ship.angular_velocity.y) < 0.001 && abs(ship.angular_velocity.z) < 0.001)
+	ship.toggle_rotate_roll_left(FALSE)
+	ship.process(dt)
+	check("roll brakes gradually", abs(ship.angular_velocity.x + ship.rotation_rate - step) < 0.001)
+	ship.set_sas_mode(SAS_OFF)
+	spin = ship.angular_velocity.Copy()
+	ship.process(dt)
+	check("Manual interrupts damping without changing spin", !ship.angular_velocity.DistanceTo(spin))
+	ship.set_sas_mode(SAS_ASSISTED)
+	ship.installed_pods = 0
+	ship.process(dt)
+	check("Assisted cannot brake without pods", !ship.angular_velocity.DistanceTo(spin))
+	ship.installed_pods = 1
+	for(var/i in 1 to 12)
+		ship.process(dt)
+	check("Assisted stops remaining spin when jets recover", ship.angular_velocity.Length() < 0.0001)
+	ship.toggle_rotate_pitch_up(TRUE)
+	ship.process(dt)
+	ship.toggle_rotate_pitch_down(TRUE)
+	ship.process(dt)
+	check("opposed pitch inputs request rest", ship.angular_velocity.Length() < 0.0001)
+	ship.set_sas_mode(SAS_HOLD)
+	ship.toggle_rotate_left(TRUE)
+	check("SAS direction lock takes over all axes", !ship.is_rotating() && ship.held_attitude)
+	check("invalid modes preserve SAS lock", !ship.set_sas_mode(1.5) && !ship.set_sas_mode(99) && ship.sas_mode == SAS_HOLD && ship.held_attitude)
+	ship.set_sas_mode(SAS_ASSISTED)
+	ship.set_thrust_3d(0, 1, 0, 0)
+	ship.process(dt)
+	check("direction request takes priority over damping", ship.angular_velocity.z > 0 && !ship.held_attitude)
+	ship.toggle_rotate_right(TRUE)
+	check("pilot can take back steering in Assisted", !ship.steering_target && ship.rotating_right)
+	ship.kill_thrust()
+	spin = ship.angular_velocity.Copy()
+	ship.process(dt)
+	check("cut returns to Manual and coasts", ship.sas_mode == SAS_OFF && !ship.is_rotating() && !spin.DistanceTo(ship.angular_velocity))
+	ship.set_sas_mode(SAS_ASSISTED)
+	set_course(ship, 0, 500, 0)
+	ship.toggle_rotate_right(TRUE)
+	schedule(ship, 0)
+	ship.process(dt)
+	check("autopilot retains steering authority in Assisted", !ship.rotating_right && ship.steering_target && ship.angular_velocity.z > spin.z)
+	ship.reset_flight_state()
+	check("berth resets Assisted", ship.sas_mode == SAS_OFF && !ship.angular_velocity.Length())
+	qdel(ship)
+
 /datum/orbital_flight_baseline/proc/test_rotation()
 	var/datum/overmap_star_system/system = new("rotation", "Rotation", "Inertial controls")
 	test_pod(system)
+	test_assisted_inputs(system)
 	var/dt = ORBITAL_PHYSICS_STEP
 	var/datum/orbital_object/shuttle/flight_probe/ship = new(0, 0, 0, system)
 	ship.velocity.Set(5, -3, 2)

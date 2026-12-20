@@ -1,4 +1,7 @@
 import { Box, Button, Flex } from 'tgui-core/components';
+// [HORIZON-EDIT] orbital-flight-6dof
+import { OrbitStatus } from './OrbitControls';
+// [/HORIZON-EDIT]
 
 const holoPanelStyle = (color: string) => ({
   backgroundColor: `rgba(${color}, 0.1)`,
@@ -54,9 +57,11 @@ export const NavigationStatus = (props) => {
           {/* Кнопки Орбиты и Удержания доступны только для объектов (планет/станций) */}
           {isObjectTarget && (
             <>
-              <Button fluid compact icon="sync" color="blue" onClick={() => act('setAutopilotMode', { mode: 2, orbitRadius: 150 })}>
-                ENTER ORBIT (150km)
+              {/* [HORIZON-EDIT] orbital-flight-6dof */}
+              <Button fluid compact icon="sync" color="blue" onClick={props.onSetOrbit ?? (() => act('setAutopilotMode', { mode: 2, orbitRadius: 150 }))}>
+                {props.onSetOrbit ? 'SET ORBIT…' : 'ENTER ORBIT (150km)'}
               </Button>
+              {/* [/HORIZON-EDIT] */}
               <Button fluid compact icon="hand" color="purple" onClick={() => act('setAutopilotMode', { mode: 3 })}>
                 HOLD POSITION
               </Button>
@@ -71,6 +76,11 @@ export const NavigationStatus = (props) => {
 
   // Состояние 2: Автопилот включен и работает
   if (autopilotMode > 0) {
+    // [HORIZON-EDIT] orbital-flight-6dof
+    if (props.orbitPlan) {
+      return <OrbitStatus plan={props.orbitPlan} onLeave={() => act('leave_orbit')} />;
+    }
+    // [/HORIZON-EDIT]
     let modeText = '';
     let modeColor = '50, 255, 50';
 

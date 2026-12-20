@@ -116,7 +116,21 @@
 	data["targetObjectId"] = shuttle.target_object_id
 	data["autopilotPhase"] = shuttle.autopilot_phase
 	data["predictedPath"] = shuttle.predicted_path
+	var/datum/shuttle_orbit/plan = shuttle.flight_orbit
+	if(plan && !QDELETED(plan.body))
+		data["orbitPlan"] = list(
+			"id" = plan.body.unique_id,
+			"name" = plan.body.name,
+			"radius" = plan.radius,
+			"speed" = round(plan.speed, 0.01),
+			"inclination" = plan.inclination,
+			"direction" = plan.direction,
+			"locked" = !!plan.radial,
+		)
+	var/travel_plan = (shuttle.autopilot_mode == AUTOPILOT_TRAVEL || plan) && !isnull(shuttle.travel_turn_seconds)
 	data["brakingDistance"] = round(shuttle.get_stopping_distance(shuttle.velocity.Length()), 0.1)
+	data["travelStopDistance"] = travel_plan ? round(shuttle.travel_stop_distance, 0.1) : null
+	data["turnSeconds"] = travel_plan ? round(shuttle.travel_turn_seconds, 0.1) : null
 	var/list/drive = shuttle.get_engine_thrust()
 	data["currentAcceleration"] = round(drive[2] * shuttle.engine_acceleration_factor(drive[1]), 0.01)
 	data["thrustOffset"] = drive[2] > 0 ? round(-drive[3] / drive[2], 0.1) : null
@@ -252,7 +266,7 @@
 
 	var/list/flight_actions = list(
 		"set_thrust", "set_thrust_3d", "set_heading", "setTargetCoords",
-		"setAutopilotMode", "orbit_planet", "adjust_altitude", "kill_thrust",
+		"setAutopilotMode", "orbit_planet", "leave_orbit", "adjust_altitude", "kill_thrust",
 		"full_stop", "match_velocity",
 		"set_rcs", "set_rcs_mode", "set_sas_mode",
 		"toggle_rotate_left", "toggle_rotate_right",
@@ -275,12 +289,19 @@
 			if(!istype(planet))
 				last_action_error = "Unknown planet"
 				return FALSE
+			var/orbit_radius = isnull(params["orbitRadius"]) ? planet.get_low_orbit_radius() : text2num(params["orbitRadius"])
+			var/inclination = isnull(params["inclination"]) ? 0 : text2num(params["inclination"])
+			var/direction = isnull(params["direction"]) ? -1 : text2num(params["direction"])
+			if(!controlled_shuttle.begin_orbit(planet, orbit_radius, inclination, direction))
+				last_action_error = "Invalid orbit parameters"
+				return FALSE
+			return TRUE
+
+		if("leave_orbit")
+			if(!controlled_shuttle.flight_orbit)
+				return FALSE
 			controlled_shuttle.cut_engines()
-			controlled_shuttle.set_pending_object(planet.unique_id)
-			controlled_shuttle.has_pending_target = FALSE
-			controlled_shuttle.has_target_position = FALSE
-			controlled_shuttle.autopilot_mode = AUTOPILOT_ORBIT
-			controlled_shuttle.target_orbit_radius = planet.get_low_orbit_radius()
+			controlled_shuttle.disengage_autopilot()
 			return TRUE
 
 		if("land_at_site")
@@ -341,15 +362,23 @@
 			if(controlled_shuttle.has_pending_target && controlled_shuttle.target_object_id)
 				if(!(mode in list(AUTOPILOT_TRAVEL, AUTOPILOT_ORBIT, AUTOPILOT_HOLD)))
 					return FALSE
+				if(mode == AUTOPILOT_ORBIT)
+					var/datum/orbital_object/body = SSsupercruise.find_object(controlled_shuttle.target_object_id, controlled_shuttle.star_system)
+					if(istype(body, /datum/orbital_object/planet) || istype(body, /datum/orbital_object/star))
+						return controlled_shuttle.begin_orbit(body, orbit_radius)
+				controlled_shuttle.release_orbit()
 				controlled_shuttle.cut_engines()
 				controlled_shuttle.autopilot_mode = mode
-				controlled_shuttle.target_orbit_radius = max(orbit_radius, 50)
+				controlled_shuttle.autopilot_phase = ORBITAL_PHASE_IDLE
+				controlled_shuttle.target_orbit_radius = mode == AUTOPILOT_TRAVEL ? 0 : max(orbit_radius, 50)
 				controlled_shuttle.has_pending_target = FALSE
 				controlled_shuttle.has_target_position = FALSE
 				return TRUE
 			if(controlled_shuttle.has_pending_target)
+				controlled_shuttle.release_orbit()
 				controlled_shuttle.cut_engines()
 				controlled_shuttle.autopilot_mode = AUTOPILOT_TRAVEL
+				controlled_shuttle.autopilot_phase = ORBITAL_PHASE_IDLE
 				controlled_shuttle.has_target_position = TRUE
 				controlled_shuttle.has_pending_target = FALSE
 				return TRUE
@@ -425,6 +454,9 @@
 			if(sx == 0 && sy == 0 && sz == 0)
 				controlled_shuttle.rcs_power = 0
 			else
+				if(controlled_shuttle.flight_orbit && controlled_shuttle.rcs_mode != RCS_OFF && power > 0)
+					controlled_shuttle.cut_engines()
+					controlled_shuttle.disengage_autopilot()
 				controlled_shuttle.rcs_power = clamp(power, 0, 10)
 
 			controlled_shuttle.rcs_strafe.Set(clamp(sx, -1, 1), clamp(sy, -1, 1), clamp(sz, -1, 1))
@@ -486,8 +518,10 @@
 			return TRUE
 
 		if("set_sas_mode")
-			controlled_shuttle.set_sas_mode(text2num(params["mode"]) || SAS_OFF)
-			return TRUE
+			var/mode = params["mode"]
+			if(istext(mode))
+				mode = text2num(mode)
+			return isnum(mode) && controlled_shuttle.set_sas_mode(mode)
 
 		if("set_rcs_mode")
 			controlled_shuttle.rcs_mode = clamp(text2num(params["mode"]) || RCS_OFF, RCS_OFF, RCS_HOLD_POS)

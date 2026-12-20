@@ -115,19 +115,48 @@
 				ready += pod
 	return count
 
+/// Acceleration in degrees/s² per unit of nozzle moment, using the same
+/// three-tile reference arm for planning and for the paid impulse.
+/datum/orbital_object/shuttle/proc/rcs_moment_scale(datum/orbital_hull/hull)
+	return angular_acceleration * 3 / hull.inertia
+
+/// A turn needs counter-torque as well as torque. Query the live nozzles
+/// without purchasing a pulse. Axis is a unit vector in hull coordinates.
+/datum/orbital_object/shuttle/proc/turn_acceleration(datum/orbital_vector/axis, both_directions = FALSE, list/ready)
+	if(isnull(ready))
+		ready = list()
+		get_rcs_module_count(ready)
+	var/cap = angular_acceleration * get_rcs_module_scale(length(ready))
+	if(!cap)
+		return 0
+	var/datum/orbital_hull/hull = get_hull_geometry()
+	var/datum/orbital_vector/reverse = both_directions ? axis.Scale(-1) : null
+	var/forward_moment = 0
+	var/reverse_moment = 0
+	for(var/datum/component/plumbing/orbital_rcs/pod as anything in ready)
+		var/datum/orbital_jet/jet = new(pod, hull)
+		jet.measure(axis, null)
+		forward_moment += jet.moment
+		if(reverse)
+			jet.measure(reverse, null)
+			reverse_moment += jet.moment
+	var/usable = reverse ? min(forward_moment, reverse_moment) : forward_moment
+	return min(cap, usable * rcs_moment_scale(hull))
+
 /// Steering changes body rates only. Translation is a separate, explicit
 /// command. Allocate each pod's flow once even when both are requested.
-/datum/orbital_object/shuttle/proc/fire_rcs(dt, datum/orbital_vector/turn, datum/orbital_vector/translation)
+/datum/orbital_object/shuttle/proc/fire_rcs(dt, datum/orbital_vector/turn, datum/orbital_vector/translation, list/ready)
 	if(dt <= 0 || (!turn && !translation))
 		return
-	var/list/ready = list()
-	if(!get_rcs_module_count(ready))
+	if(isnull(ready))
+		ready = list()
+		get_rcs_module_count(ready)
+	if(!length(ready))
 		return
 	var/datum/orbital_hull/hull = get_hull_geometry()
 	var/datum/orbital_vector/axis = turn?.GetNormalized()
 	var/datum/orbital_vector/course = translation ? attitude.to_body(translation).GetNormalized() : null
-	// A three-tile reference arm preserves the existing angular tuning.
-	var/turn_step = angular_acceleration * 3 * dt / hull.inertia
+	var/turn_step = rcs_moment_scale(hull) * dt
 	var/move_step = acceleration * ORBITAL_RCS_HOLD_ACCEL_SCALE * dt
 	var/list/jets = list()
 	var/available_turn = 0

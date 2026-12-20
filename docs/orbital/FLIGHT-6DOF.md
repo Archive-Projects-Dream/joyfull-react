@@ -15,12 +15,23 @@ The [flight loop](../../_horizon/code/modules/orbital_map/orbital_shuttle.dm) in
 | Z / C in the 3D view | Accelerate roll left / right |
 | Q / E | Decrease / increase main throttle along the actual nose |
 | X | Cancel thrust, steering commands and assists. Existing motion persists. |
+| P in the 3D view | Open Course without conflicting with roll on C |
+| Pilot · Manual | Coast on release. Apply opposite input to brake. |
+| Pilot · Assisted | Brake released axes through the water-fed RCS |
 | SAS HLD | Capture the current orientation and use available RCS to brake and return to it |
 | RCS TRN with Shift + movement keys | Translate along the rotated local axes |
 
-In the 3D console, pressing Shift while holding a movement key releases the turn command and sends the translation request. Releasing Shift returns held movement keys to steering. Losing window focus releases held controls. Existing linear and angular velocities persist.
+In the 3D console, pressing Shift while holding a movement key releases the turn command and sends the translation request. Releasing Shift returns held movement keys to steering. Losing window focus releases held controls. The selected pilot mode determines what happens to rotation after release.
 
-Manual input supplies angular acceleration while held. With SAS off, release lets the ship coast. The pilot can apply opposite input or use SAS HLD to stop the rotation. SAS direction modes damp roll while aiming. All angular controls use one torque budget, including full stop, velocity matching and navigation. The default manual rate is 30°/s. Assisted commands can request up to 90°/s. The controller caps its acceleration request at 30°/s² times the working pod multiplier (1.25 for one, up to 2 for four). The available torque can further limit that request.
+### Pilot modes and SAS
+
+In **Vessel → Flight assist**, the Pilot and SAS rows select one ship-wide attitude controller. The RCS row controls translation independently. The HUD shows the active mode and the magnitude of angular velocity in degrees per second during hand flight. NO RCS means no pod is ready.
+
+- **Manual** (`SAS_OFF`, 0) is the default. Input supplies angular acceleration while held. Releasing a key stops the corresponding command and preserves rotation. X and docking return the controller to Manual.
+- **Assisted** (`SAS_ASSISTED`, 5) turns the held yaw, pitch and roll inputs into a desired body rate with a combined limit of 30°/s. Each released axis requests zero rate, including while other keys remain held. Opposing keys on the same axis cancel. The controller requests the difference between desired and actual rates, bounded by one step of available angular acceleration. The ship continues turning as it slows and keeps the orientation reached at rest. Switching between pilot modes preserves held keys and existing velocities.
+- **SAS locks** (1–4) point along or against velocity, aim at a target or hold a captured orientation. They clear manual turn commands. Select either pilot mode to steer again. Autopilot and braking retain control during their manoeuvres.
+
+SAS direction locks and navigation can request up to 90°/s. All controllers share the torque limit of 30°/s² times the working pod multiplier (1.25 for one, up to 2 for four). The hull and available jets can further limit the turn. Assisted braking consumes water only while applying torque. Losing all usable jets preserves spin. Restoring the feed lets Assisted resume damping. No turn command changes linear velocity.
 
 ## Water-fed RCS
 
@@ -37,9 +48,10 @@ The 3D **Engines** panel shows pod readiness, exhaust side and supply line. Hove
 ### Testing in a round
 
 - Spawn a fresh mining template with an orbital flight console. Its two jets share one flush-mounted 400 u reservoir. The Delta-class frigate (`ship_delta`) has two independent reservoirs and four jets. Existing saved ships need a retrofit.
-- Undock and accelerate briefly away from strong gravity. Press X to cut thrust and assists, then tap A and release. The green nose marker should turn while the cyan velocity marker keeps its course. Use SAS HLD to stop rotation, then apply main thrust. The velocity should gain a component along the new nose direction.
-- Empty the reservoir with a plunger or disconnect the water line during a turn. Select SAS HLD and confirm that rotation continues. On the frigate, disabling one circuit leaves two jets working.
-- Pour water into the blue inlet or repair the duct. Check that HLD brakes again. A recovered nozzle can be unbolted, carried with both hands and mounted from outside on a free wall with a water duct on the inside.
+- Undock and accelerate briefly away from strong gravity. Press X to cut thrust and assists. In Manual, hold A briefly and release. Angular speed should stay constant. The green nose marker should turn while the cyan velocity marker keeps its course.
+- Select Assisted while spinning. Watch angular speed fall to zero and check water usage in Engines. Hold A and W together, release A first and keep W held. Yaw should slow while pitch continues. Release W and check the new orientation. Apply main thrust to gain velocity along the new nose direction.
+- Empty the reservoir with a plunger or disconnect the water line while Assisted is braking. Check for NO RCS and continued rotation. On the frigate, disabling one circuit leaves two jets working.
+- Pour water into the blue inlet or repair the duct. Check that Assisted resumes braking and water consumption stops at rest. Try HLD during a turn to compare its return to the captured orientation. A recovered nozzle can be unbolted, carried with both hands and mounted from outside on a free wall with a water duct on the inside.
 
 ## Thrust and guidance
 
@@ -49,9 +61,64 @@ Main thrust requires a welded engine with a clear aft exhaust. A burn adds veloc
 
 The throttle shows the request. The 3D engine flame and compass use applied power. The [3D scene](../../tgui/packages/tgui/_horizonUI/interfaces/SupercruiseMap/components/ThreeOrbitalScene.tsx) maps the quaternion to Three.js (x, z, −y, w). The [compass](../../tgui/packages/tgui/_horizonUI/interfaces/SupercruiseMap/components/CanvasHUD.jsx) uses the same camera basis for nose, velocity and applied thrust. The canvas fallback retains its original projection.
 
-[Guidance](../../_horizon/code/modules/orbital_map/orbital_shuttle_autopilot.dm) reserves six seconds for the final turn by limiting approach speed to the remaining range divided by six seconds, alongside the existing braking envelope. Travel enters HOLD only within the distance and relative speed tolerances. Fine hold requests bounded RCS corrections against the current gravity. Full stop tracks relative velocity throughout the turn and ends its burn at the velocity tolerance. The stopping distance readout estimates engine braking only and excludes time spent turning.
+### Travel autopilot
+
+[Guidance](../../_horizon/code/modules/orbital_map/orbital_shuttle_autopilot.dm) updates the Travel command every 0.2 s. Physics still runs at 0.1 s. Travel uses the same attitude controller, water supply, engine burns, gravity and velocity limits as the pilot.
+
+1. **Align and accelerate.** Guidance subtracts the target's velocity, calculates closing speed along the line of sight and corrects sideways drift. The speed limit still applies in the world frame. Available acceleration depends on the hull and working main engines. Fuel and electrical supply limit the estimate for the next physics step. Equipment queries do not pay for a burn.
+2. **Cruise and turn.** For a full reversal, estimate the weaker of the available torques in both directions about the turn axis. A short turn accelerates and decelerates. A longer one also coasts at the SAS rate limit. Once committed, the estimate uses the remaining angle and current body rates. The steering controller uses the actual counter-torque to start slowing rotation.
+3. **Brake.** In free space the reserved distance is `v T + v² / (2 b)`, where `v` is closing speed, `T` includes the turn and one guidance interval and `b` is the braking acceleration divided by the safety factor. Guidance also estimates local inward gravity during the turn and burn. The main engine stays off during the flip. Within 1° of the braking direction, thrust along the nose reduces relative speed and corrects lateral drift. A late order can still overshoot. Travel reacquires the destination after a pass.
+4. **Approach and hold.** Within 10 ou and 3 ou/s, RCS can trim position and velocity without another main engine reversal. Travel enters HOLD only within 5 ou and 0.5 ou/s relative to the destination. An object reached by Travel has zero hold offset. The separate Orbit and Hold commands retain their requested radius.
+
+Loss of usable steering interrupts outward acceleration even between guidance updates. NO RCS or NO THRUST preserves the destination for replanning after repair. A lost target or X cancels the plan. Guidance estimates current capability and does not reserve fuel or water for the entire route.
+
+For an in-round check, select a point or contact, press P, then **Confirm Travel**. Watch **Flip** for the estimated turn time and **Flip + stop** for reserved closing distance. During TURNING, the velocity vector should keep drifting and the main engine plume should be off. During BRAKING, the nose should point against relative motion. In manual flight, **Stop** and the map's stop marker show the engine-only braking estimate. The map trail still predicts an unpowered coast.
+
+## Conditional orbits
+
+In the 3D map, select a planet and use **Ship orbit** on the right. **Set orbit…** in a pending planet course opens the same card. The initial settings give a low clockwise orbit in the system XY plane. Radius is measured from the centre, in whole map units displayed as km. The lower limit is the planet radius plus 24, within landing range on landable worlds. The upper limit is the whole part of the planet's sphere of influence, with low orbit always available. Tilt rotates the plane about the system X axis from −90° to +90°. CW and CCW reverse travel in that plane.
+
+The [orbit controller](../../_horizon/code/modules/orbital_map/orbital_shuttle_orbit.dm) uses the following sequence.
+
+1. **Approach.** Fly to the nearest point on the circle in the moving planet's frame. Travel plans the powered approach and braking. The point can move between guidance updates, so the engine checks alignment with the requested burn after the attitude step. Equipment failure pauses the manoeuvre. Free flight and gravity continue.
+2. **Insertion.** Use main thrust for large changes in tangential speed and water-fed translation for drift, plane error and final velocity trim. The requested speed is `sqrt(mu / radius)` with the existing limits of 6 ou/s and half the ship speed limit. Capture requires at most 0.2 ou of position error and 0.08 ou/s of velocity error relative to the desired tangent. **Apply orbit** runs another manoeuvre from the current position and velocity.
+3. **Stable orbit.** Advance the radial unit vector by `speed × dt / radius` radians each physics step. This arc supplies orbital motion without thrust or RCS, even if all engines and water feeds are lost. Manual spin, Assisted damping and SAS locks remain independent. Active attitude control still uses water. The collision grid, landing checks and trail continue updating. The predicted path follows both the moving centre and the arc.
+4. **Release.** **Leave orbit** preserves the world velocity, which is the body's velocity plus the tangent. X also resets SAS to Manual. Main throttle, manual translation or a confirmed replacement course return control to ordinary flight. Previewing and cancelling a pending point leaves the existing orbit intact. Removing the body releases the ship immediately.
+
+[Planet motion](../../_horizon/code/modules/orbital_map/orbital_planet.dm) uses the same inclination and ascension rotation for position, its derivative and the predicted centre. The system advances planets before ships, including ships registered first. The existing star orbit command also supports capture. Circling other contacts still requires active thrust.
+
+For a live check, pick a landable planet, set a 35° tilt and choose **Enter low orbit**. Once the status reads **Stable orbit**, note the engine and RCS reserves. Turn the nose, then stop steering and disconnect the engines. Verify that only attitude changes use water and that landing is still available. Use **Leave orbit** and compare the outgoing direction with the predicted arc at release.
 
 ## Verification
+
+The conditional orbit suite passed 466 checks on BYOND 516.1688. The two mapped shuttles approached a moving rocky planet with the same initial offset and opposite directions of travel. For 180 simulated seconds after capture both shuttles used zero main thrust and no water. Each could then turn with RCS, coast with its engines and water disconnected and resume gravity with its world tangent intact. The original 200 ou stellar orbit test used zero equivalent full-power seconds over 60 s with a maximum radius error of 0.000031 ou.
+
+| Mapped hull | Orbit at 35° | Capture (s) | Approach water (u) | Maximum radius error (ou) |
+| --- | --- | ---: | ---: | ---: |
+| mining_box | 78 ou CW | 20.3 | 15.56 | 0.000054 |
+| mining_large | 150 ou CCW | 20.1 | 19.24 | 0.000062 |
+
+The separate course probe covers a polar approach, a radius change from 78 to 125 ou, reversal on that circle and transfers to 90° and −45°. The console suite has ten tests including orbit settings and release. The measurements cover isolated tests. Live piloting is still pending.
+
+The Travel run on BYOND 516.1688 passed 420 checks. It includes a moving contact with lateral drift, a late order at 60 ou/s with 55 ou remaining, equipment failure and recovery, and a second inclined flight with a water interruption on each of two mapped hulls. Eight console tests cover the flight controls and readouts. These are isolated simulations and UI tests. Live multiplayer piloting remains unverified.
+
+| Mapped hull, 750 ou course | Estimated flip (s) | Start turn (s) | Begin burn (s) | First HOLD (s) | Water used (u) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| mining_box | 4.00 | 5.5 | 9.3 | 16.9 | 5.54 |
+| mining_large | 4.78 | 4.9 | 9.5 | 16.7 | 7.95 |
+
+| Simulated course | Turn (s) | Retrograde burn (s) | First HOLD (s) | Relative speed at HOLD (ou/s) |
+| --- | ---: | ---: | ---: | ---: |
+| Station coordinates in empty space | 7.5 | 11.7 | 17.5 | 0.31 |
+| Station coordinates with stellar gravity | 7.9 | 11.7 | 28.1 | 0.44 |
+| 1,912 ou | 8.1 | 12.3 | 22.9 | 0.37 |
+| 4,178 ou | 22.7 | 26.9 | 37.9 | 0.31 |
+
+The 100-ship synthetic load averaged 20.37 ms per physics step and 11.71 ms per map snapshot on this run. It excludes live equipment discovery, clients and rendering.
+
+### Earlier runs
+
+The Assisted run on BYOND 516.1688 passed 391 checks. The mining_box fixture exercises water consumption on release, partial and empty supply, recovery and coasting in Manual. Simulated controls cover simultaneous yaw, pitch and roll, partial key release, direction locks, autopilot priority and loss of all pods. The four fixed courses reached HOLD at the same times as before. Seven console tests cover the hardware readouts, compass, mode selection, warnings and key handling. Live piloting remains a separate check.
 
 The per-nozzle run on BYOND 516.1688 passed 369 checks, including steering on a single pod without drift, translation without spin, offset engine thrust after a 90° turn, shared reserves and obstructed exhausts. The [console tests](../../tgui/packages/tgui/_horizonUI/interfaces/SupercruiseMap/FlightHardware.test.tsx) compare compass vectors against the Three.js camera at 20 angles and cover shared tanks, blocked engines and thrust offset.
 
@@ -68,4 +135,4 @@ The initial 6DOF run on BYOND 516.1688 passed 61 checks. Over 3,600 free rotatio
 | 1,912 ou | 43.9 | 0.48 | 43.8 |
 | 4,178 ou | 62.3 | 0.29 | 62.1 |
 
-The old orbit controller still shows up to 66 ou of radius error in the 60 s test. Conditional orbits, the final travel balance and live multiplayer playtesting remain separate work.
+The [original orbit measurement](FLIGHT-BASELINE.md) remains a historical comparison. The final travel balance and live multiplayer playtesting remain separate work.

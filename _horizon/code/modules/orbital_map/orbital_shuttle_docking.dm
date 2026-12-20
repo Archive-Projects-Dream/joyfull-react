@@ -20,6 +20,9 @@
 		return "Cannot change altitude while docked"
 	if(!get_rcs_module_count())
 		return "No working RCS pods. Check the hull mounts and water ducts."
+	if(flight_orbit)
+		cut_engines()
+		disengage_autopilot()
 	altitude_impulse = dz
 	return null
 

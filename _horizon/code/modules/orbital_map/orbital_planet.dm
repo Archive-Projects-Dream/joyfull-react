@@ -93,6 +93,8 @@
 	data["planet_surface"] = planet_surface
 	data["planet_surface_seed"] = surface_seed
 	data["atmosphere_radius"] = get_stratosphere_range()
+	data["low_orbit_radius"] = get_low_orbit_radius()
+	data["max_orbit_radius"] = get_max_orbit_radius()
 	if(landable)
 		data["landing_range"] = get_landing_range()
 		var/list/site_data = list()
@@ -109,35 +111,31 @@
 		data["landing_sites"] = site_data
 	return data
 
-/datum/orbital_object/planet/process(seconds_per_tick)
-	if(!orbit_center)
-		return
-
-	orbit_angle = MODULUS(orbit_angle + (orbit_speed * seconds_per_tick), 360)
-	var/base_x = orbit_radius * cos(orbit_angle)
-	var/base_y = orbit_radius * sin(orbit_angle)
-
+/// Transform a position or its derivative from the planet's orbital plane.
+/datum/orbital_object/planet/proc/orbit_vector(angle, magnitude)
+	var/base_x = magnitude * cos(angle)
+	var/base_y = magnitude * sin(angle)
 	var/inc_y = base_y * cos(orbit_inclination)
-	var/inc_z = base_y * sin(orbit_inclination)
-
-	var/final_x = base_x * cos(orbit_ascension) - inc_y * sin(orbit_ascension)
-	var/final_y = base_x * sin(orbit_ascension) + inc_y * cos(orbit_ascension)
-	var/final_z = inc_z
-
-	// set_position keeps the star system's collision grid in sync with the
-	// orbit; a plain position.Set left the planet in its spawn cell forever.
-	set_position(
-		orbit_center.position.x + final_x,
-		orbit_center.position.y + final_y,
-		orbit_center.position.z + final_z
+	return new /datum/orbital_vector(
+		base_x * cos(orbit_ascension) - inc_y * sin(orbit_ascension),
+		base_x * sin(orbit_ascension) + inc_y * cos(orbit_ascension),
+		base_y * sin(orbit_inclination),
 	)
 
-	var/d_omega = orbit_speed * (PI / 180)
-	var/vx = -orbit_radius * sin(orbit_angle) * d_omega * cos(orbit_ascension) - (orbit_radius * cos(orbit_angle) * cos(orbit_inclination) * sin(orbit_ascension)) * d_omega
-	var/vy = orbit_radius * cos(orbit_angle) * d_omega * sin(orbit_ascension) - (orbit_radius * sin(orbit_angle) * cos(orbit_inclination) * cos(orbit_ascension)) * d_omega
-	var/vz = (orbit_radius * sin(orbit_angle) * sin(orbit_inclination)) * d_omega
+/datum/orbital_object/planet/proc/orbit_position(seconds_ahead)
+	if(QDELETED(orbit_center))
+		return position
+	return orbit_center.position.Add(orbit_vector(orbit_angle + orbit_speed * seconds_ahead, orbit_radius))
 
-	velocity.Set(vx, vy, vz)
+/datum/orbital_object/planet/process(seconds_per_tick)
+	if(QDELETED(orbit_center))
+		return
+
+	orbit_angle = MODULUS(orbit_angle + orbit_speed * seconds_per_tick, 360)
+	var/datum/orbital_vector/centre = orbit_position(0)
+	set_position(centre.x, centre.y, centre.z)
+	var/datum/orbital_vector/tangent = orbit_vector(orbit_angle + 90, orbit_radius * orbit_speed * (PI / 180))
+	velocity.Set(tangent.x, tangent.y, tangent.z)
 
 /datum/orbital_object/planet/interact(datum/orbital_object/shuttle/interacting_shuttle, mob/user, obj/machinery/computer/shuttle_flight/flight_console = null)
 	if(!istype(interacting_shuttle))

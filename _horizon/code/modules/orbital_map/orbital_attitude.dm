@@ -96,15 +96,23 @@
 	thrust_pitch = heading_pitch
 
 /datum/orbital_object/shuttle/proc/set_sas_mode(mode)
-	sas_mode = clamp(mode, SAS_OFF, SAS_HOLD)
+	if(!(mode in list(SAS_OFF, SAS_ASSISTED, SAS_PROGRADE, SAS_RETROGRADE, SAS_TARGET, SAS_HOLD)))
+		return FALSE
+	sas_mode = mode
 	held_attitude = null
 	if(sas_mode == SAS_HOLD)
 		held_attitude = new
 		held_attitude.set_rotation(attitude.w, attitude.x, attitude.y, attitude.z)
-	if(sas_mode != SAS_OFF)
+	// Keep held keys across Manual / Assisted changes. A direction lock
+	// takes over all three axes and must not leave latent pilot commands.
+	if(!pilot_controls_attitude())
 		stop_all_rotation()
-		if(autopilot_mode == AUTOPILOT_OFF && !braking_active)
-			steering_target = null
+	if((autopilot_mode == AUTOPILOT_OFF || flight_orbit?.radial) && !braking_active)
+		steering_target = null
+	return TRUE
+
+/datum/orbital_object/shuttle/proc/pilot_controls_attitude()
+	return (autopilot_mode == AUTOPILOT_OFF || flight_orbit?.radial) && !braking_active && (sas_mode == SAS_OFF || sas_mode == SAS_ASSISTED)
 
 /datum/orbital_object/shuttle/proc/assisted_error()
 	if(steering_target)
@@ -126,37 +134,51 @@
 					return attitude.aim_error(target.position.Subtract(position).GetNormalized())
 	return new /datum/orbital_vector()
 
-/// The same torque budget applies to every controller. Only a physical berth
-/// can reset a spin outright. No damping or angular speed clamp during coasting.
-/datum/orbital_object/shuttle/proc/request_turn(dt, rcs_scale)
-	if(dt <= 0)
+/// All controllers request a body-rate change. Only fire_rcs can deliver it.
+/datum/orbital_object/shuttle/proc/request_turn(dt, rcs_scale, list/ready)
+	if(dt <= 0 || rcs_scale <= 0)
 		return
-	if(rcs_scale > 0)
-		var/authority = angular_acceleration * rcs_scale
-		var/max_change = authority * dt
-		if(steering_target || sas_mode != SAS_OFF || autopilot_mode != AUTOPILOT_OFF)
-			var/datum/orbital_vector/desired = assisted_error()
-			var/angle = desired.Length()
-			if(angle > 0)
-				// Leave enough angle to shed the requested rate over discrete steps.
-				var/brake_rate = sqrt(2 * authority * angle + max_change * max_change * 0.25) - max_change * 0.5
-				var/rate = min(rotation_rate * ORBITAL_SAS_TURN_RATE, angle / dt, brake_rate)
-				desired.ScaleSelf(rate / angle)
-			var/datum/orbital_vector/change = desired.Subtract(angular_velocity)
-			var/difference = change.Length()
-			if(difference > max_change)
-				change.ScaleSelf(max_change / difference)
-			if(difference > 0.00001)
-				return change
-		else if(is_rotating())
-			var/datum/orbital_vector/command = new(
-				rotating_roll_right - rotating_roll_left,
-				rotating_pitch_down - rotating_pitch_up,
-				rotating_left - rotating_right,
-			)
-			var/strength = command.Length()
-			if(strength)
-				command.ScaleSelf(1 / strength)
-				var/increment = min(max_change, available_delta_v(angular_velocity, command, rotation_rate))
-				if(increment > 0)
-					return command.ScaleSelf(increment)
+	var/authority = angular_acceleration * rcs_scale
+	var/max_change = authority * dt
+	var/datum/orbital_vector/desired
+	if(steering_target || !pilot_controls_attitude())
+		desired = assisted_error()
+		var/angle = desired.Length()
+		if(angle > 0)
+			// Leave enough angle to shed the requested rate over discrete steps.
+			var/counter = authority
+			if(autopilot_mode == AUTOPILOT_TRAVEL || flight_orbit || braking_active)
+				counter = turn_acceleration(desired.Scale(-1 / angle), FALSE, ready)
+			var/half_step = counter * dt * 0.5
+			var/brake_rate = sqrt(2 * counter * angle + half_step * half_step) - half_step
+			var/rate = min(rotation_rate * ORBITAL_SAS_TURN_RATE, angle / dt, brake_rate)
+			desired.ScaleSelf(rate / angle)
+	else
+		if(!is_rotating() && (sas_mode == SAS_OFF || !angular_velocity.Length()))
+			return
+		desired = new(
+			rotating_roll_right - rotating_roll_left,
+			rotating_pitch_down - rotating_pitch_up,
+			rotating_left - rotating_right,
+		)
+		var/strength = desired.Length()
+		if(strength)
+			desired.ScaleSelf(1 / strength)
+		if(sas_mode == SAS_OFF)
+			// Manual adds acceleration only along the requested axis.
+			if(!strength)
+				return
+			var/increment = min(max_change, available_delta_v(angular_velocity, desired, rotation_rate))
+			if(increment > 0)
+				return desired.ScaleSelf(increment)
+			return
+		// Assisted targets a rate, not a remembered attitude. A released
+		// axis brakes even while the pilot keeps turning on another axis.
+		desired.ScaleSelf(rotation_rate)
+
+	var/datum/orbital_vector/change = desired.Subtract(angular_velocity)
+	var/difference = change.Length()
+	if(difference > max_change)
+		change.ScaleSelf(max_change / difference)
+	if(difference > 0.00001)
+		return change

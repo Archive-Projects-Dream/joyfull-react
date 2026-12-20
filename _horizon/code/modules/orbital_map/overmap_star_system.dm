@@ -159,8 +159,13 @@
  */
 /datum/overmap_star_system/proc/process_objects(seconds_per_tick)
 	var/list/objs_to_process = orbital_objects.Copy()
+	// A ship may have registered before its planet. Sample all moving
+	// centres at the same time before advancing their satellites.
+	for(var/datum/orbital_object/planet/planet in objs_to_process)
+		if(!QDELETED(planet))
+			planet.process(seconds_per_tick)
 	for(var/datum/orbital_object/obj in objs_to_process)
-		if(QDELETED(obj))
+		if(QDELETED(obj) || istype(obj, /datum/orbital_object/planet))
 			continue
 		obj.process(seconds_per_tick)
 

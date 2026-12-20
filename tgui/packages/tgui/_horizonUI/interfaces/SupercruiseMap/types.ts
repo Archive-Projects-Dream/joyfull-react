@@ -28,6 +28,10 @@ export interface MapObject {
   planet_surface?: PlanetSurface;
   planet_surface_seed?: number;
   atmosphere_radius?: number;
+  // [HORIZON-EDIT] orbital-flight-6dof
+  low_orbit_radius?: number;
+  max_orbit_radius?: number;
+  // [/HORIZON-EDIT]
   landing_sites?: PlanetLandingSite[];
   landing_range?: number;
   system_id?: string;
@@ -85,6 +89,22 @@ export interface JumpDestination {
 }
 
 // [HORIZON-EDIT] orbital-flight-6dof
+export interface OrbitSettings {
+  orbitRadius: number;
+  inclination: number;
+  direction: 1 | -1;
+}
+
+export interface OrbitPlan {
+  id: string;
+  name: string;
+  radius: number;
+  inclination: number;
+  direction: 1 | -1;
+  speed: number;
+  locked: boolean | number;
+}
+
 export interface RcsInfo {
   ready: number;
   water: number;
@@ -167,6 +187,11 @@ export interface SupercruiseMapData {
   predictedPath?: Array<number>;
   // INFINITY (1e31) when the engines cannot brake the ship.
   brakingDistance?: number;
+  // [HORIZON-EDIT] orbital-flight-6dof
+  orbitPlan?: OrbitPlan;
+  travelStopDistance?: number | null;
+  turnSeconds?: number | null;
+  // [/HORIZON-EDIT]
   // Engine acceleration at full power in ou/s^2, which is what braking has.
   currentAcceleration?: number;
   primaryBodyName?: string | null;

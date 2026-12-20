@@ -8,9 +8,12 @@
 /datum/orbital_object/shuttle/flight_probe/get_rcs_module_count(list/ready)
 	return installed_pods
 
+/datum/orbital_object/shuttle/flight_probe/turn_acceleration(datum/orbital_vector/axis, both_directions = FALSE, list/ready)
+	return angular_acceleration * get_rcs_module_scale()
+
 /// The separate hardware fixtures exercise nozzle allocation. Keep this
 /// ideal actuator for the original navigation and timestep comparisons.
-/datum/orbital_object/shuttle/flight_probe/fire_rcs(dt, datum/orbital_vector/turn, datum/orbital_vector/translation)
+/datum/orbital_object/shuttle/flight_probe/fire_rcs(dt, datum/orbital_vector/turn, datum/orbital_vector/translation, list/ready)
 	if(turn)
 		angular_velocity.AddSelf(turn)
 	if(translation)
@@ -40,6 +43,7 @@
 /datum/orbital_flight_baseline
 	var/list/checks = list()
 	var/list/failures = list()
+	var/list/hardware_routes = list()
 
 /datum/orbital_flight_baseline/proc/check(label, passed)
 	checks += label
@@ -59,9 +63,12 @@
 		"prediction_ds" = ORBITAL_PREDICTION_INTERVAL,
 		"gravity_constant" = ORBITAL_G,
 		"rotation" = test_rotation(),
+		"hardware_routes" = hardware_routes,
 		"controls" = controls(),
+		"travel" = test_travel_plan(),
 		"gravity" = gravity(),
 		"maneuvers" = maneuvers(),
+		"orbits" = test_orbit_orders(),
 		"routes" = list(
 			route("station_coordinates", 365, -70, 70, 98, 484, -44),
 			route("station_coordinates_with_star", 365, -70, 70, 98, 484, -44, TRUE),
@@ -187,12 +194,128 @@
 		max_error = max(max_error, abs(ship.position.Length() - orbit_radius))
 	data["orbit_60s_full_power_s"] = ship.full_power_seconds
 	data["orbit_60s_max_error_ou"] = max_error
+	check("circular entry needs no maintenance burns", ship.flight_orbit?.radial && !ship.full_power_seconds && max_error < 0.001)
 	qdel(system.central_star)
 	schedule(ship, 0)
 	ship.process(ORBITAL_PHYSICS_STEP)
 	check("lost target cancels guidance", ship.autopilot_mode == AUTOPILOT_OFF && !ship.thrust_power)
 	qdel(system)
 	return data
+
+/datum/orbital_flight_baseline/proc/test_orbit_orders()
+	var/datum/overmap_star_system/system = new("orbits", "Orbit", "Orbit orders")
+	var/datum/orbital_object/planet/rocky/planet = new(0, 0, 0, "Planet", /datum/orbital_object/planet/rocky, system)
+	var/datum/orbital_object/shuttle/flight_probe/ship = new(0, 0, 400, system)
+	var/dt = ORBITAL_PHYSICS_STEP
+	var/list/results = list()
+	check("invalid orbit arguments leave flight unchanged", !ship.begin_orbit(ship, 100) && !ship.begin_orbit(planet, null) && !ship.begin_orbit(planet, 100, 91) && !ship.begin_orbit(planet, 100, 0, 0) && !ship.flight_orbit)
+	ship.begin_orbit(planet, 1000)
+	check("orbit radius is bounded by sphere", ship.flight_orbit.radius == planet.get_max_orbit_radius())
+	ship.begin_orbit(planet, 1)
+	check("low orbit clears planet and remains in landing range", ship.flight_orbit.radius == planet.get_low_orbit_radius() && ship.flight_orbit.radius <= planet.get_landing_range())
+	ship.acceleration = 0
+	ship.handle_autopilot()
+	check("unpowered approach cannot acquire orbit", ship.autopilot_phase == ORBITAL_PHASE_NO_THRUST && !ship.flight_orbit.radial)
+	ship.acceleration = initial(ship.acceleration)
+	for(var/list/order as anything in list(list(78, 0, -1), list(125, 0, -1), list(125, 0, 1), list(95, 90, 1), list(78, -45, -1)))
+		var/datum/orbital_vector/entry_velocity = ship.velocity.Copy()
+		var/datum/orbital_vector/entry_position = ship.position.Copy()
+		var/burn = ship.full_power_seconds
+		ship.begin_orbit(planet, order[1], order[2], order[3])
+		var/label = "[order[1]] ou [order[2]] degrees sign [order[3]]"
+		check("[label] new orbit order preserves momentum and position", !ship.flight_orbit.radial && !entry_velocity.DistanceTo(ship.velocity) && !entry_position.DistanceTo(ship.position))
+		var/elapsed = 0
+		for(var/i in 1 to 1500)
+			schedule(ship, i - 1)
+			system.process_objects(dt)
+			elapsed = i * dt
+			if(ship.flight_orbit?.radial)
+				break
+		results += list(list("order" = label, "seconds" = elapsed, "phase" = ship.autopilot_phase, "radius" = ship.position.Length(), "speed" = ship.velocity.Length(), "burn" = ship.full_power_seconds - burn))
+		check("[label] paid capture", ship.flight_orbit?.radial && abs(ship.position.Length() - order[1]) < 0.005 && ship.full_power_seconds > burn)
+	ship.set_throttle(50)
+	check("manual throttle cancels orbit", !ship.flight_orbit && ship.autopilot_mode == AUTOPILOT_OFF && ship.thrust_power == 50)
+	ship.begin_orbit(planet, 100)
+	ship.adjust_altitude(1)
+	check("translation cancels orbit order", !ship.flight_orbit && ship.altitude_impulse == 1)
+	ship.begin_orbit(planet, 100)
+	ship.reset_flight_state()
+	check("docking clears the orbit", !ship.flight_orbit && ship.autopilot_mode == AUTOPILOT_OFF)
+	qdel(system)
+	return results
+
+/datum/orbital_flight_baseline/proc/test_travel_plan()
+	var/datum/overmap_star_system/system = new("travel_plan", "Travel", "Adaptive braking")
+	var/datum/orbital_object/shuttle/flight_probe/ship = new(0, 0, 0, system)
+	set_course(ship, 5000, 0, 0)
+	ship.velocity.Set(60, 0, 0)
+	ship.handle_autopilot()
+	var/weak_time = ship.travel_turn_seconds
+	var/weak_stop = ship.travel_stop_distance
+	ship.installed_pods = 4
+	ship.handle_autopilot()
+	check("more jets reduce flip time and distance", ship.travel_turn_seconds < weak_time && ship.travel_stop_distance < weak_stop)
+	var/strong_stop = ship.travel_stop_distance
+	ship.acceleration *= 0.5
+	ship.handle_autopilot()
+	check("thrust loss extends braking distance", ship.travel_stop_distance > strong_stop)
+	ship.installed_pods = 0
+	ship.handle_autopilot()
+	ship.process(ORBITAL_PHYSICS_STEP)
+	check("dry navigation cuts thrust and preserves the plan", ship.autopilot_phase == ORBITAL_PHASE_NO_RCS && ship.has_target_position && ship.velocity.x == 60 && !ship.full_power_seconds)
+	ship.installed_pods = 1
+	ship.handle_autopilot()
+	check("restored pods allow the outward burn", ship.thrust_power > 0)
+	ship.acceleration = 0
+	ship.handle_autopilot()
+	check("power loss pauses travel without clearing destination", ship.autopilot_phase == ORBITAL_PHASE_NO_THRUST && !ship.thrust_power && ship.has_target_position)
+	ship.acceleration = 30
+	ship.handle_autopilot()
+	check("power recovery recalculates the plan", ship.thrust_power > 0 && abs(ship.travel_stop_distance - weak_stop) < 0.01)
+	ship.kill_thrust()
+	check("cancel discards flip plan", !ship.thrust_power && !ship.steering_target && isnull(ship.travel_turn_seconds))
+	qdel(ship)
+
+	ship = new(0, 0, 0, system)
+	var/datum/orbital_object/target = new(600, -180, 90, system)
+	target.velocity.Set(5, 3, -1)
+	ship.velocity.Set(0, 7, -3)
+	ship.target_object_id = target.unique_id
+	ship.autopilot_mode = AUTOPILOT_TRAVEL
+	ship.target_orbit_radius = 150
+	for(var/i in 1 to 1200)
+		schedule(ship, i - 1)
+		system.process_objects(ORBITAL_PHYSICS_STEP)
+		if(ship.autopilot_mode == AUTOPILOT_HOLD)
+			break
+	check("moving contact captured in its own frame", ship.autopilot_mode == AUTOPILOT_HOLD && ship.velocity.DistanceTo(target.velocity) <= ORBITAL_ARRIVAL_VELOCITY_TOLERANCE && ship.position.DistanceTo(target.position) <= ORBITAL_ARRIVAL_POSITION_TOLERANCE && !ship.target_orbit_radius)
+	qdel(ship)
+	qdel(target)
+
+	ship = new(0, 0, 0, system)
+	set_course(ship, 9, 0, 0)
+	for(var/i in 1 to 150)
+		schedule(ship, i - 1)
+		ship.process(ORBITAL_PHYSICS_STEP)
+	check("short RCS trim settles without main engine cycles", ship.autopilot_mode == AUTOPILOT_HOLD && !ship.full_power_seconds && ship.velocity.Length() <= ORBITAL_ARRIVAL_VELOCITY_TOLERANCE)
+	qdel(ship)
+
+	// Too fast to stop before passing the waypoint. Brake physically, then
+	// reacquire it. At no point may proximity alone declare a successful stop.
+	ship = new(0, 0, 0, system)
+	ship.velocity.Set(60, 0, 0)
+	set_course(ship, 55, 0, 0)
+	var/passed_fast = FALSE
+	for(var/i in 1 to 1200)
+		schedule(ship, i - 1)
+		ship.process(ORBITAL_PHYSICS_STEP)
+		if(ship.position.x > 55 && ship.velocity.x > 50 && ship.autopilot_mode == AUTOPILOT_TRAVEL)
+			passed_fast = TRUE
+		if(ship.autopilot_mode == AUTOPILOT_HOLD)
+			break
+	check("late course reacquires after an unavoidable overshoot", passed_fast && ship.autopilot_mode == AUTOPILOT_HOLD && ship.velocity.Length() <= ORBITAL_ARRIVAL_VELOCITY_TOLERANCE && ship.position.DistanceTo(ship.target_pos) <= ORBITAL_ARRIVAL_POSITION_TOLERANCE)
+	qdel(system)
+	return list("one_pod_turn_s" = weak_time, "one_pod_stop_ou" = weak_stop, "four_pod_stop_ou" = strong_stop)
 
 /// Record both the controller's decision and the first physically settled arrival.
 /datum/orbital_flight_baseline/proc/route(label, start_x, start_y, start_z, end_x, end_y, end_z, with_star = FALSE)
@@ -213,6 +336,11 @@
 		var/distance = ship.position.DistanceTo(ship.target_pos)
 		var/speed = ship.velocity.Length()
 		peak_speed = max(peak_speed, speed)
+		if(ship.autopilot_phase == ORBITAL_PHASE_TURN && isnull(data["flip_s"]))
+			data["flip_s"] = elapsed
+			data["flip_range_ou"] = distance
+		if(ship.autopilot_phase == ORBITAL_PHASE_BRAKE && ship.applied_power > 0 && isnull(data["brake_s"]))
+			data["brake_s"] = elapsed
 		if(isnull(data["hold_s"]) && ship.autopilot_mode == AUTOPILOT_HOLD)
 			data["hold_s"] = elapsed
 			data["hold_speed_ou_s"] = speed
@@ -230,6 +358,7 @@
 	data["end_distance_ou"] = ship.position.DistanceTo(ship.target_pos)
 	data["end_speed_ou_s"] = ship.velocity.Length()
 	check("[label] powered approach", ship.full_power_seconds > 0 && data["end_distance_ou"] < start_distance)
+	check("[label] coasting turn precedes braking", data["flip_s"] > 0 && data["brake_s"] > data["flip_s"])
 	check("[label] settled within observation window", !isnull(data["settled_s"]))
 	qdel(system)
 	return data

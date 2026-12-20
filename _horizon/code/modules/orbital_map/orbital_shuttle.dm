@@ -14,6 +14,8 @@
 #define SAS_RETROGRADE 2
 #define SAS_TARGET 3
 #define SAS_HOLD 4
+/// Pilot commands a body rate. Released axes request zero rate through RCS.
+#define SAS_ASSISTED 5
 
 #define RCS_OFF 0
 #define RCS_TRANSLATE 1
@@ -133,20 +135,34 @@
 	record_trail()
 
 	// Navigation produces a direction request. Only the attitude integrator turns the hull.
-	if(autopilot_mode != AUTOPILOT_OFF && world.time >= last_guidance_time + ORBITAL_GUIDANCE_INTERVAL)
+	if(flight_orbit && (QDELETED(flight_orbit.body) || flight_orbit.body.star_system != star_system))
+		disengage_autopilot()
+		cut_engines()
+	if(!flight_orbit?.radial && autopilot_mode != AUTOPILOT_OFF && world.time >= last_guidance_time + ORBITAL_GUIDANCE_INTERVAL)
 		last_guidance_time = world.time
 		handle_autopilot()
 	if(braking_active)
 		update_braking(seconds_per_tick)
-	var/rcs_scale = get_rcs_module_scale()
-	var/datum/orbital_vector/turn_request = request_turn(seconds_per_tick, rcs_scale)
+	// Use one live hardware sample for steering and firing this physics step.
+	var/list/ready = list()
+	var/rcs_scale = get_rcs_module_scale(get_rcs_module_count(ready))
+	var/outbound_burn = autopilot_mode == AUTOPILOT_TRAVEL && autopilot_phase == ORBITAL_PHASE_ACCELERATE
+	var/orbit_approach = flight_orbit && !flight_orbit.radial && autopilot_phase != ORBITAL_PHASE_NO_THRUST
+	if(!rcs_scale && (outbound_burn || orbit_approach))
+		// A feed can fail between guidance updates. Never keep accelerating
+		// into a reversal we can no longer make.
+		cut_engines()
+		autopilot_phase = ORBITAL_PHASE_NO_RCS
+	var/datum/orbital_vector/turn_request = request_turn(seconds_per_tick, rcs_scale, ready)
 	var/datum/orbital_vector/linear_request = request_translation(seconds_per_tick, rcs_scale)
-	fire_rcs(seconds_per_tick, turn_request, linear_request)
+	fire_rcs(seconds_per_tick, turn_request, linear_request, ready)
 	if(attitude.integrate(angular_velocity, seconds_per_tick))
 		update_heading()
-	apply_main_thrust(seconds_per_tick)
-
-	. = ..(seconds_per_tick)
+	if(flight_orbit?.radial)
+		advance_orbit(seconds_per_tick)
+	else
+		apply_main_thrust(seconds_per_tick)
+		. = ..(seconds_per_tick)
 	if(is_docking)
 		return
 
@@ -171,6 +187,7 @@
  * queued while docked was always gone by the time the ship undocked.
  */
 /datum/orbital_object/shuttle/proc/reset_flight_state()
+	release_orbit()
 	velocity.Set(0, 0, 0)
 	angular_velocity.Set()
 	cut_engines()
@@ -205,6 +222,11 @@
 
 /// Forgets the pending target, disengaging the autopilot if it was using it.
 /datum/orbital_object/shuttle/proc/clear_pending_target()
+	if(flight_orbit && has_pending_target && !QDELETED(flight_orbit.body))
+		has_pending_target = FALSE
+		has_target_position = FALSE
+		target_object_id = flight_orbit.body.unique_id
+		return
 	has_pending_target = FALSE
 	has_target_position = FALSE
 	target_object_id = null
@@ -213,6 +235,7 @@
 		cut_engines()
 
 /datum/orbital_object/shuttle/Destroy()
+	flight_orbit = null
 	QDEL_NULL(landing_scene)
 	set_stratosphere(null, null)
 	if(shuttle_port)

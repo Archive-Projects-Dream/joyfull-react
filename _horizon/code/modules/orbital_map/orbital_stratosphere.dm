@@ -14,6 +14,10 @@
 /datum/orbital_object/planet/proc/get_low_orbit_radius()
 	return radius + 24
 
+/// Whole map units, with low orbit always available even for small spheres.
+/datum/orbital_object/planet/proc/get_max_orbit_radius()
+	return max(get_low_orbit_radius(), round(soi_radius))
+
 /datum/orbital_object/shuttle/proc/update_stratosphere()
 	var/phase = stratosphere_level?.orbital_view_phase
 	if(phase == ORBITAL_VIEW_ASCENT && !QDELETED(stratosphere_planet))

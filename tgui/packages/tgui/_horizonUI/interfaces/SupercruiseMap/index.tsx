@@ -181,6 +181,12 @@ export const SupercruiseMap = () => {
   const navigation = (
     <NavigationStatus
       compact={useThreeScene}
+      // [HORIZON-EDIT] orbital-flight-6dof
+      orbitPlan={useThreeScene ? data.orbitPlan : undefined}
+      onSetOrbit={useThreeScene && targetObjectId && map_objects.some(
+        (item) => item.id === targetObjectId && item.render_mode === 'planet',
+      ) ? () => setSelectedObjectId(targetObjectId) : undefined}
+      // [/HORIZON-EDIT]
       isDocked={isDocked}
       dockedStation={dockedStation}
       hasPendingTarget={hasPendingTarget}
@@ -248,6 +254,11 @@ export const SupercruiseMap = () => {
       hasPendingTarget: !!hasPendingTarget,
       phase: autopilotPhase,
       thrust: shuttleThrust,
+      // [HORIZON-EDIT] orbital-flight-6dof
+      sasMode,
+      rcsModules: data.rcsModules,
+      angularVelocity: ourObject?.angular_velocity,
+      // [/HORIZON-EDIT]
     });
     return (
       <Window width={1100} height={750} theme="Orbital_Map">
@@ -279,11 +290,17 @@ export const SupercruiseMap = () => {
                   className={`orbital-hud-status ${actionError ? 'is-red' : flightState.tone}`}
                   role="status"
                 >
-                  {actionError || (landingPlanet ? landingStatus : stratosphereStatus || flightState.label)}
+                  {/* [HORIZON-EDIT] orbital-flight-6dof */}
+                  {actionError || (landingPlanet ? landingStatus
+                    : data.orbitPlan ? flightState.label : stratosphereStatus || flightState.label)}
+                  {/* [/HORIZON-EDIT] */}
                 </div>
                 {!!linkedToShuttle && !isDocked && (
                   <FlightReadout
-                    brakingDistance={brakingDistance}
+                    // [HORIZON-EDIT] orbital-flight-6dof
+                    brakingDistance={data.travelStopDistance ?? brakingDistance}
+                    turnSeconds={data.turnSeconds}
+                    // [/HORIZON-EDIT]
                     brakeAcceleration={currentAcceleration}
                     primaryBodyName={primaryBodyName}
                   />
@@ -333,7 +350,9 @@ export const SupercruiseMap = () => {
                       />
                       <details className="orbital-assist-panel" open>
                         <summary>Flight assist</summary>
-                        <FlightAssists act={act} sasMode={sasMode} rcsMode={rcsMode} />
+                        {/* [HORIZON-EDIT] orbital-flight-6dof */}
+                        <FlightAssists act={act} sasMode={sasMode} rcsMode={rcsMode} disabled={!!flightLocked} />
+                        {/* [/HORIZON-EDIT] */}
                         <button
                           type="button"
                           className="orbital-match-velocity"
@@ -368,9 +387,13 @@ export const SupercruiseMap = () => {
                   orbitCenterName={selectedObject.orbit_center_id
                     ? map_objects.find((object) => object.id === selectedObject.orbit_center_id)?.name
                     : undefined}
+                  // [HORIZON-EDIT] orbital-flight-6dof
+                  orbitPlan={data.orbitPlan}
                   onOrbit={canFly && selectedObject.render_mode === 'planet'
-                    ? () => act('orbit_planet', { planetId: selectedObject.id })
+                    ? (settings) => act('orbit_planet', { planetId: selectedObject.id, ...settings })
                     : undefined}
+                  onLeaveOrbit={canFly ? () => act('leave_orbit') : undefined}
+                  // [/HORIZON-EDIT]
                   onLand={canFly && range !== undefined && range <= (selectedObject.landing_range ?? 0)
                     ? (siteId) => act('land_at_site', { planetId: selectedObject.id, siteId })
                     : undefined}

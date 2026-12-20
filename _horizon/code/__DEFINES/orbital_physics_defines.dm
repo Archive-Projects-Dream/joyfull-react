@@ -89,9 +89,15 @@
 /// Autopilot states. The old mode constants stay valid, these describe the
 /// phase inside a mode so the console can explain itself to the player.
 #define ORBITAL_PHASE_IDLE "idle"
+#define ORBITAL_PHASE_ALIGN "align"
+#define ORBITAL_PHASE_ACCELERATE "accelerate"
 #define ORBITAL_PHASE_CRUISE "cruise"
+#define ORBITAL_PHASE_TURN "turn"
 #define ORBITAL_PHASE_BRAKE "brake"
 #define ORBITAL_PHASE_MATCH "match"
 #define ORBITAL_PHASE_APPROACH "approach"
+#define ORBITAL_PHASE_INSERT "insert"
+#define ORBITAL_PHASE_ORBIT "orbit"
 #define ORBITAL_PHASE_HOLD "hold"
 #define ORBITAL_PHASE_NO_THRUST "no_thrust"
+#define ORBITAL_PHASE_NO_RCS "no_rcs"

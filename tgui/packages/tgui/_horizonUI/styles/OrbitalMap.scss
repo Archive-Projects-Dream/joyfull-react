@@ -395,6 +395,55 @@
   }
 }
 
+// [HORIZON-EDIT] orbital-flight-6dof
+.orbital-orbit {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+
+  label,
+  .orbital-orbit-direction {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4px;
+  }
+
+  input,
+  button {
+    min-width: 0;
+    padding: 3px;
+    border: 1px solid var(--hud-line);
+    background: var(--hud-key);
+    color: var(--hud-text);
+    font: inherit;
+  }
+
+  input {
+    width: 100%;
+    text-align: right;
+  }
+
+  button:enabled {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.5;
+  }
+
+  button[aria-pressed='true'],
+  button:enabled:hover,
+  input:focus {
+    border-color: var(--hud-accent);
+    color: var(--hud-accent);
+  }
+
+  input:invalid {
+    border-color: #ff925d;
+  }
+}
+// [/HORIZON-EDIT]
+
 .orbital-landing-site {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -821,6 +870,22 @@
 .orbital-hud-readout {
   display: flex;
   gap: 14px;
+  // [HORIZON-EDIT] orbital-flight-6dof
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 3px;
+  max-width: max(195px, calc(100vw - 320px));
+  font-variant-numeric: tabular-nums;
+
+  div:last-child {
+    min-width: 0;
+
+    dd {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  // [/HORIZON-EDIT]
   margin: 0;
   color: var(--hud-muted);
   font-size: 10px;
@@ -940,9 +1005,16 @@
     font-weight: 600;
     cursor: pointer;
 
-    &:hover {
+    // [HORIZON-EDIT] orbital-flight-6dof
+    &:hover:enabled {
       background: #3a4d7c;
     }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    // [/HORIZON-EDIT]
 
     &:focus-visible {
       outline: 1px solid var(--hud-accent);

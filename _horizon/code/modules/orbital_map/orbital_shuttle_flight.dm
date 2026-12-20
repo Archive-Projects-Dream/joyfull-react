@@ -17,8 +17,9 @@
 /datum/orbital_object/shuttle/proc/get_ship_turf_count()
 	return get_hull_geometry()?.mass || 0
 
-/datum/orbital_object/shuttle/proc/get_rcs_module_scale()
-	var/count = get_rcs_module_count()
+/datum/orbital_object/shuttle/proc/get_rcs_module_scale(count)
+	if(isnull(count))
+		count = get_rcs_module_count()
 	return count ? min(1 + count * ORBITAL_RCS_MODULE_BONUS, ORBITAL_RCS_MODULE_MAX) : 0
 
 /// The main throttle drives aft-facing exhausts. Report the resulting
@@ -48,12 +49,21 @@
 			var/obj/machinery/power/shuttle_engine/ship/ship_engine = engine
 			if(!ship_engine.enabled || !ship_engine.update_engine())
 				continue
-			if(istype(ship_engine, /obj/machinery/power/shuttle_engine/ship/fueled) && ship_engine.return_fuel() <= 0)
-				continue
-			if(istype(ship_engine, /obj/machinery/power/shuttle_engine/ship/electric) && ship_engine.newavail() <= 0)
+			// A nearly empty heater or a brownout can supply only part of the
+			// next physics step. Preview the same limit without drawing fuel.
+			var/reserve_seconds = INFINITY
+			if(istype(ship_engine, /obj/machinery/power/shuttle_engine/ship/fueled))
+				var/obj/machinery/power/shuttle_engine/ship/fueled/gas_engine = ship_engine
+				reserve_seconds = gas_engine.fuel_use > 0 ? gas_engine.return_fuel() / gas_engine.fuel_use : 0
+			else if(istype(ship_engine, /obj/machinery/power/shuttle_engine/ship/electric))
+				var/obj/machinery/power/shuttle_engine/ship/electric/ion_engine = ship_engine
+				reserve_seconds = ion_engine.power_per_burn > 0 ? ion_engine.newavail() / ion_engine.power_per_burn : 0
+			if(reserve_seconds <= 0)
 				continue
 			if(burn_seconds > 0)
 				output = max(0, ship_engine.burn_engine(power_percent * burn_seconds) / burn_seconds)
+			else if(reserve_seconds < ORBITAL_PHYSICS_STEP)
+				output = min(output, engine.engine_power * reserve_seconds / ORBITAL_PHYSICS_STEP)
 		full_thrust += engine.engine_power
 		forward += output
 		// (r × F).z = -r.y * F.x for an axial main engine.
@@ -87,6 +97,8 @@
 		return
 	var/datum/orbital_vector/nose = attitude.forward
 	if(steering_target && nose.Dot(steering_target) < cos(1))
+		if(flight_orbit && autopilot_phase == ORBITAL_PHASE_BRAKE)
+			autopilot_phase = ORBITAL_PHASE_TURN
 		return
 	var/room = available_delta_v(velocity, nose, max_speed)
 	if(room <= 0)
@@ -102,6 +114,11 @@
 		return
 	var/impulse = burn[2] * engine_acceleration_factor(burn[1]) * seconds_per_tick
 	applied_power = min(power, 100 * burn[2] / burn[1])
+	if(flight_orbit)
+		if(autopilot_phase == ORBITAL_PHASE_ALIGN)
+			autopilot_phase = ORBITAL_PHASE_ACCELERATE
+		else if(autopilot_phase == ORBITAL_PHASE_TURN)
+			autopilot_phase = ORBITAL_PHASE_BRAKE
 	thrust.Set(nose.x, nose.y, nose.z)
 	velocity.AddSelf(nose.Scale(min(room, impulse)))
 
@@ -165,6 +182,8 @@
 /// RCS mode controls translation. Rotation uses the same physical pods even
 /// when the pilot has not selected a translation mode.
 /datum/orbital_object/shuttle/proc/request_translation(seconds_per_tick, rcs_scale)
+	if(flight_orbit?.radial)
+		return
 	var/vertical = altitude_impulse
 	altitude_impulse = 0
 	if(!rcs_scale)
@@ -172,7 +191,7 @@
 	var/datum/orbital_vector/command
 	var/impulse
 	var/full_acceleration = acceleration * ORBITAL_RCS_HOLD_ACCEL_SCALE * rcs_scale
-	if(autopilot_mode == AUTOPILOT_HOLD && hold_correction)
+	if(hold_correction && (flight_orbit || autopilot_mode == AUTOPILOT_HOLD || (autopilot_mode == AUTOPILOT_TRAVEL && autopilot_phase == ORBITAL_PHASE_APPROACH)))
 		command = hold_correction.Copy()
 		impulse = min(command.Length(), full_acceleration) * seconds_per_tick
 	else if(vertical)
@@ -224,6 +243,9 @@
 	if(!IS_FINITE(magnitude) || magnitude < 0.001)
 		cut_engines()
 		return
+	if(flight_orbit && power > 0)
+		cut_engines()
+		disengage_autopilot()
 	steering_target = direction.ScaleSelf(1 / magnitude)
 	thrust_power = clamp(power, 0, 100)
 
@@ -238,6 +260,8 @@
 
 /// Cancels commands only. Linear and angular velocities are physical state.
 /datum/orbital_object/shuttle/proc/cut_engines()
+	travel_turn_seconds = null
+	travel_stop_distance = null
 	thrust.Set()
 	thrust_power = 0
 	applied_power = 0
@@ -265,7 +289,7 @@
 
 /// Always accept releases, including releases after a controller handoff.
 /datum/orbital_object/shuttle/proc/manual_rotation_input(enable)
-	if(!enable || autopilot_mode != AUTOPILOT_OFF || sas_mode != SAS_OFF || braking_active)
+	if(!enable || !pilot_controls_attitude())
 		return FALSE
 	steering_target = null
 	return TRUE

@@ -1,9 +1,14 @@
 // [HORIZON-EDIT] orbital-flight-6dof
 import { expect, it } from 'bun:test';
-import { fireEvent, render, renderHook } from '@testing-library/react';
+import { fireEvent, render, renderHook, within } from '@testing-library/react';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { drawSphereCompass } from './components/CanvasHUD';
 import { EnginePanel } from './screens/EnginePanel';
+import { FlightAssists } from './screens/FlightAssists';
+import { FlightCommands } from './screens/FlightCommands';
+import { FlightReadout } from './screens/FlightReadout';
+import { OrbitControls } from './screens/OrbitControls';
+import { describeFlightState } from './flight';
 import { useShuttleControls } from './ShuttleControls';
 import type { MapObject } from './types';
 
@@ -99,6 +104,154 @@ it('releases held steering when Shift switches to strafe or the window loses foc
     expect(commands.at(-1)).toEqual(['toggle_rotate_pitch_up', { enable: true }]);
     fireEvent.blur(window);
     expect(commands.at(-1)).toEqual(['toggle_rotate_pitch_up', { enable: false }]);
+  } finally {
+    view.unmount();
+  }
+});
+
+it('keeps pilot modes, direction locks and translation in sync with the helm', () => {
+  const sent: unknown[] = [];
+  const act = (action: string, args?: object) => sent.push([action, args]);
+  const controls = (sasMode: number, disabled = false) => (
+    <FlightAssists act={act} sasMode={sasMode} rcsMode={1} disabled={disabled} />
+  );
+  const view = render(controls(0));
+  try {
+    const button = (name: string) => view.getByRole('button', { name });
+    const pressed = (name: string) => button(name).getAttribute('aria-pressed');
+    expect(pressed('Manual')).toBe('true');
+    fireEvent.click(button('Assisted'));
+    expect(sent).toEqual([['set_sas_mode', { mode: 5 }]]);
+    expect(pressed('Assisted')).toBe('false');
+    view.rerender(controls(5));
+    expect(pressed('Assisted')).toBe('true');
+    expect(pressed('Manual')).toBe('false');
+    expect(pressed('TRN')).toBe('true');
+    const hold = (name: string) => within(view.getByRole('group', { name }))
+      .getByRole('button', { name: 'HLD' });
+    fireEvent.click(hold('SAS'));
+    expect(sent.at(-1)).toEqual(['set_sas_mode', { mode: 4 }]);
+    view.rerender(controls(4));
+    expect(pressed('Assisted')).toBe('false');
+    expect(hold('SAS').getAttribute('aria-pressed')).toBe('true');
+    expect(hold('RCS').getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(button('Manual'));
+    expect(sent.at(-1)).toEqual(['set_sas_mode', { mode: 0 }]);
+    view.rerender(controls(0, true));
+    fireEvent.click(button('Assisted'));
+    expect(sent.length).toBe(3);
+  } finally {
+    view.unmount();
+  }
+});
+
+it('reports total angular speed and missing jets without hiding navigation', () => {
+  const flight = {
+    isDocked: false, hasPendingTarget: false, autopilotEnabled: false, thrust: 0,
+    sasMode: 5, rcsModules: 2, angularVelocity: [0, -3, 4] as [number, number, number],
+  };
+  expect(describeFlightState(flight).label).toBe('ASSISTED · 5.0°/s');
+  expect(describeFlightState({ ...flight, rcsModules: 0 }).label).toContain('NO RCS');
+  expect(describeFlightState({ ...flight, sasMode: 0 }).label).toBe('MANUAL · 5.0°/s');
+  expect(describeFlightState({ ...flight, sasMode: 4 }).label).toContain('SAS HLD');
+  expect(describeFlightState({ ...flight, autopilotEnabled: true }).label).toBe('AUTONAV ACTIVE');
+  expect(describeFlightState({ ...flight, isDocked: true }).label).toBe('DOCKED');
+});
+
+it('shows a turn budget only for a live travel plan and distinguishes equipment loss', () => {
+  const flight = { isDocked: false, hasPendingTarget: false, autopilotEnabled: true, thrust: 0 };
+  for (const [phase, label] of [
+    ['align', 'ALIGNING'], ['accelerate', 'ACCELERATING'], ['cruise', 'CRUISE'],
+    ['turn', 'TURNING'], ['brake', 'BRAKING'], ['approach', 'APPROACH'], ['hold', 'HOLDING'],
+  ]) {
+    expect(describeFlightState({ ...flight, phase }).label).toBe(`AUTONAV · ${label}`);
+  }
+  expect(describeFlightState({ ...flight, phase: 'no_rcs' }).label).toContain('PAUSED · NO RCS');
+  expect(describeFlightState({ ...flight, phase: 'no_thrust' }).tone).toBe('is-red');
+  const readings = { brakingDistance: 405, brakeAcceleration: 12, primaryBodyName: null };
+  const view = render(<FlightReadout {...readings} turnSeconds={4.2} />);
+  try {
+    expect(view.getByText('4.2 s')).toBeDefined();
+    expect(view.getByText('Flip + stop')).toBeDefined();
+    view.rerender(<FlightReadout {...readings} turnSeconds={0} />);
+    expect(view.getByText('0.0 s')).toBeDefined();
+    view.rerender(<FlightReadout {...readings} />);
+    expect(view.queryByText('Flip')).toBeNull();
+    expect(view.getByText('Stop')).toBeDefined();
+  } finally {
+    view.unmount();
+  }
+});
+
+it('keeps both roll keys free of course commands and releases them on blur', () => {
+  const sent: unknown[] = [];
+  const send = (action: string, data?: unknown) => sent.push([action, data]);
+  const view = render(<FlightCommands docked={false} onCourse={() => send('course')} />);
+  const controls = renderHook(() => useShuttleControls(send, true, false, 0, 0, 0, true));
+  try {
+    expect(view.getByRole('button', { name: 'Course' }).getAttribute('aria-keyshortcuts')).toBe('P');
+    fireEvent.keyDown(document.body, { code: 'KeyC', key: 'c', keyCode: 67 });
+    fireEvent.keyUp(document.body, { code: 'KeyC', key: 'c', keyCode: 67 });
+    fireEvent.keyDown(document.body, { code: 'KeyZ', key: 'z', keyCode: 90 });
+    fireEvent.blur(window);
+    expect(sent).toEqual([
+      ['toggle_rotate_roll_right', { enable: true }],
+      ['toggle_rotate_roll_right', { enable: false }],
+      ['toggle_rotate_roll_left', { enable: true }],
+      ['toggle_rotate_roll_left', { enable: false }],
+    ]);
+  } finally {
+    controls.unmount();
+    view.unmount();
+  }
+});
+it('submits orbital radius, plane and direction only on confirmation', () => {
+  const planet = { id: 'rock', low_orbit_radius: 78, max_orbit_radius: 330 } as MapObject;
+  const orders: unknown[] = [];
+  const view = render(<OrbitControls planet={planet} onOrbit={(order) => orders.push(order)} />);
+  try {
+    const controls = within(view.container);
+    fireEvent.click(controls.getByText('Enter low orbit'));
+    expect(orders).toEqual([{ orbitRadius: 78, inclination: 0, direction: -1 }]);
+    const radius = controls.getByLabelText('Radius (km)');
+    const tilt = controls.getByLabelText('Tilt (°)');
+    for (const value of ['77', '331', '']) {
+      fireEvent.change(radius, { target: { value } });
+      expect(controls.getByText('Enter orbit').hasAttribute('disabled')).toBe(true);
+    }
+    fireEvent.change(radius, { target: { value: '150' } });
+    fireEvent.change(tilt, { target: { value: '91' } });
+    expect(controls.getByText('Enter orbit').hasAttribute('disabled')).toBe(true);
+    fireEvent.change(tilt, { target: { value: '-35' } });
+    fireEvent.click(controls.getByTitle('Counterclockwise'));
+    expect(orders.length).toBe(1);
+    fireEvent.click(controls.getByText('Enter orbit'));
+    expect(orders[1]).toEqual({ orbitRadius: 150, inclination: -35, direction: 1 });
+  } finally {
+    view.unmount();
+  }
+});
+
+it('distinguishes injection and passive orbit and allows release without a burn', () => {
+  const planet = { low_orbit_radius: 78, max_orbit_radius: 330 } as MapObject;
+  const plan = { id: 'rock', name: 'Rock', radius: 95, speed: 6.49, inclination: 45, direction: -1 as const };
+  const flight = { isDocked: false, hasPendingTarget: false, autopilotEnabled: true, thrust: 0 };
+  expect(describeFlightState({ ...flight, phase: 'insert' }).phase).toBe('INSERTION');
+  expect(describeFlightState({ ...flight, phase: 'orbit' }).label).toBe('STABLE ORBIT');
+  let exits = 0;
+  const controls = (locked: number) => (
+    <OrbitControls planet={planet} plan={{ ...plan, locked }}
+      onOrbit={() => { throw Error('Unexpected burn'); }} onLeave={() => exits++} />
+  );
+  const view = render(controls(0));
+  try {
+    const hud = within(view.container);
+    expect(hud.getByText('Cancel approach')).toBeDefined();
+    expect(hud.getByText('Apply orbit').hasAttribute('disabled')).toBe(true);
+    view.rerender(controls(1));
+    expect(hud.getByText('In orbit · Rock')).toBeDefined();
+    fireEvent.click(hud.getByText('Leave orbit'));
+    expect(exits).toBe(1);
   } finally {
     view.unmount();
   }

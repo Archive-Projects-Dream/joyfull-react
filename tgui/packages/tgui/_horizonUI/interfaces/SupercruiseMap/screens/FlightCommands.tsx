@@ -3,7 +3,10 @@ import { KeyListener } from 'tgui-core/components';
 
 const commands = {
   course: {
-    label: 'Course', key: 'C', hint: 'Plot a course in Navigation',
+    // [HORIZON-EDIT] orbital-flight-6dof
+    // C is the roll key. The document hotkey listener fires before the helm.
+    label: 'Course', key: 'P', hint: 'Plot a course in Navigation',
+    // [/HORIZON-EDIT]
     icon: (
       <>
         <circle cx="16" cy="16" r="7" />

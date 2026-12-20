@@ -1,5 +1,9 @@
 import { objectType, OrbitalObjectGlyph } from '../components/OrbitalObjectGlyph';
 import { formatOu } from '../flight';
+// [HORIZON-EDIT] orbital-flight-6dof
+import type { OrbitPlan, OrbitSettings } from '../types';
+import { OrbitControls } from './OrbitControls';
+// [/HORIZON-EDIT]
 import type { MapObject, PlanetLandingSite, PlanetSurface, StarClass, StationModel } from '../types';
 
 const stationLabels: Record<StationModel, string> = {
@@ -41,12 +45,20 @@ export const OrbitalObjectDetails = ({
   orbitCenterName,
   onLand,
   onOrbit,
+  // [HORIZON-EDIT] orbital-flight-6dof
+  orbitPlan,
+  onLeaveOrbit,
+  // [/HORIZON-EDIT]
 }: {
   object: MapObject;
   range?: number;
   orbitCenterName?: string;
   onLand?: (siteId: string) => void;
-  onOrbit?: () => void;
+  // [HORIZON-EDIT] orbital-flight-6dof
+  onOrbit?: (settings: OrbitSettings) => void;
+  orbitPlan?: OrbitPlan;
+  onLeaveOrbit?: () => void;
+  // [/HORIZON-EDIT]
 }) => {
   const speed = Math.hypot(object.velocity_x, object.velocity_y, object.velocity_z);
   const isPlanet = object.render_mode === 'planet';
@@ -112,14 +124,17 @@ export const OrbitalObjectDetails = ({
             .join(' / ')}
         </dd>
       </dl>
+      {/* [HORIZON-EDIT] orbital-flight-6dof */}
       {isPlanet && onOrbit && (
-        <div className="orbital-landing-sites">
-          <div className="orbital-landing-site">
-            <span>Stratosphere</span>
-            <button type="button" onClick={onOrbit}>Low orbit</button>
-          </div>
-        </div>
+        <OrbitControls
+          key={object.id}
+          planet={object}
+          plan={orbitPlan?.id === object.id ? orbitPlan : undefined}
+          onOrbit={onOrbit}
+          onLeave={onLeaveOrbit}
+        />
       )}
+      {/* [/HORIZON-EDIT] */}
       {!!object.landing_sites?.length && (
         <section className="orbital-landing-sites" aria-label="Landing sites">
           <h3>Landing sites</h3>
