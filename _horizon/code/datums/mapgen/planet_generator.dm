@@ -18,11 +18,13 @@
 	// Surface canyons (Voidcrew Mycelial Abyss style): rust-utils carves winding
 	// chasm channels across the surface, punches open shafts down into the caves,
 	// adds stairs climbing back up and land bridges over the spans. A threshold
-	// of 0 or less disables the whole pass.
-	var/canyon_threshold = 0.05
-	var/canyon_zoom = 15
-	var/canyon_bridges = 5
-	var/canyon_stairs = 6
+	// of 0 or less disables the whole pass. canyon_rarity (0..1) culls that
+	// share of the ridge network, so higher = fewer, larger canyon systems.
+	var/canyon_threshold = 0.07
+	var/canyon_zoom = 92
+	var/canyon_rarity = 0.65
+	var/canyon_bridges = 10
+	var/canyon_stairs = 12
 	var/generating = FALSE
 	var/zoom_scaled = FALSE
 	var/initial_closed_chance = 45
@@ -76,8 +78,12 @@
 	// the terrain collapses into a couple of giant concentric biome rings. Rescale
 	// the zoom with the planet size so every planet keeps the same noise span as
 	// upstream. The flag prevents compounding if a generator is ever reused.
+	// The canyon zoom follows the same rule (its base value is tuned for the
+	// 255-tile reference too), so canyon systems keep their proportions at
+	// every planet size: 250-tile planets get zoom ~90, 123-tile ~44.
 	if(!zoom_scaled)
 		perlin_zoom = max(1, perlin_zoom * planet_size / PLANET_NOISE_REFERENCE_SIZE)
+		canyon_zoom = max(1, canyon_zoom * planet_size / PLANET_NOISE_REFERENCE_SIZE)
 		zoom_scaled = TRUE
 
 	var/total_size = planet_size + 2
@@ -548,6 +554,7 @@
 		"z_levels" = z_levels,
 		"canyon_threshold" = canyon_threshold,
 		"canyon_zoom" = canyon_zoom,
+		"canyon_rarity" = canyon_rarity,
 		"canyon_bridges" = canyon_bridges,
 		"canyon_stairs" = canyon_stairs,
 		"canyon_turf" = "/turf/open/openspace/airless/planetary",
