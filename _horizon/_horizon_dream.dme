@@ -57,7 +57,7 @@
 #include "code\modules\buildmode\tgui_browser.dm"
 #include "code\modules\buildmode\submodes\builder.dm"
 #include "code\modules\client\preferences\directional_attack.dm"
-#include "code\modules\doppler_customization\_defines.dm"
+#include "code\modules\doppler_customization\_globals.dm"
 #include "code\modules\doppler_customization\accessories\code\hair.dm"
 #include "code\modules\doppler_customization\accessories\code\aquatic_accessories\aquatic_body_markings.dm"
 #include "code\modules\doppler_customization\accessories\code\aquatic_accessories\aquatic_ears.dm"
@@ -196,4 +196,8 @@
 #include "code\modules\visual_changes\shockwave.dm"
 #include "code\progress_bar\screen_objects.dm"
 #include "code\progress_bar\world_progressbar.dm"
+#include "code\modules\doppler_customization\organs\code\species_stubs.dm"
+#include "code\modules\doppler_customization\organs\code\mood_events.dm"
+#include "code\modules\doppler_customization\organs\code\components\accessable_storage.dm"
+#include "code\modules\doppler_customization\organs\code\charging_stomach.dm"
 // END_INCLUDE

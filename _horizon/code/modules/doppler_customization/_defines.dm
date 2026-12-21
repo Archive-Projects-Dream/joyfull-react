@@ -179,3 +179,19 @@
 #define LIMBS_TAUR "taur"
 // ~taur clothing clipping mask
 #define DEFAULT_TAUR_CLIPPING_MASK "taur"
+
+// ~missing defines located during compile fixes
+#define BAT "bat"
+#define TRAIT_ANIMALISTIC "animalistic"
+#define CONSCIOUS 0
+
+
+
+
+// ~charging stomach defines (adapted port)
+#define CHARGING_STOMACH_CHARGE_FULL (2000000)
+#define CHARGING_STOMACH_CHARGE_START CHARGING_STOMACH_CHARGE_FULL
+#define CHARGING_STOMACH_REVIVAL_CHARGE (CHARGING_STOMACH_CHARGE_FULL / 10)
+#define CHARGING_STOMACH_DISCHARGE_RATE (CHARGING_STOMACH_CHARGE_FULL / 2000)
+#define CHARGING_STOMACH_EMP_DISCHARGE (CHARGING_STOMACH_DISCHARGE_RATE * 30)
+

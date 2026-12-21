@@ -19,4 +19,5 @@
 #include "code\__DEFINES\particles.dm"
 #include "code\__DEFINES\physics.dm"
 #include "code\__DEFINES\weight.dm"
+#include "code\modules\doppler_customization\_defines.dm"
 // END_INCLUDE

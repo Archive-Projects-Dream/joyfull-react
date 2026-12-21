@@ -31,7 +31,7 @@
 	if(sprite_datum && sprite_datum.icon_state != SPRITE_ACCESSORY_NONE && (layer_index in sprite_datum.emissive_layers))
 		created_overlays += emissive_appearance(
 			icon = sprite_datum.icon,
-			icon_state = build_icon_state((limb?.limb_gender == FEMALE) ? "f" : "m", layer_index),
+			icon_state = build_doppler_icon_state((limb?.limb_gender == FEMALE) ? "f" : "m", layer_index),
 			offset_spokesman = limb,
 			layer = layer_real,
 		)
@@ -52,14 +52,14 @@
 	last_built_icon_states = list()
 	switch(sprite_datum.color_src)
 		if(USE_MATRIXED_COLORS)
-			var/list/color_layer_names = get_color_layer_names(build_icon_state(gender, layer_index))
+			var/list/color_layer_names = get_color_layer_names(build_doppler_icon_state(gender, layer_index))
 			for(var/color_index in color_layer_names)
-				var/mutable_appearance/color_layer_image = get_singular_image(build_icon_state(gender, layer_index, color_layer_names[color_index]), layer_real, owner)
+				var/mutable_appearance/color_layer_image = get_singular_image(build_doppler_icon_state(gender, layer_index, color_layer_names[color_index]), layer_real, owner)
 				returned_images += color_layer_image
 				overlay_indexes_to_color += index
 				index++
 		else
-			var/mutable_appearance/image_to_return = get_singular_image(build_icon_state(gender, layer_index, MUTANT_ACCESSORY_NO_AFFIX), layer_real, owner)
+			var/mutable_appearance/image_to_return = get_singular_image(build_doppler_icon_state(gender, layer_index, MUTANT_ACCESSORY_NO_AFFIX), layer_real, owner)
 			returned_images += image_to_return
 			overlay_indexes_to_color += index
 	return returned_images
@@ -111,7 +111,7 @@
  * * feature_key_suffix - A string that will be directly appended to the result
  * of `get_feature_key_for_overlay()`. Defaults to `null`.
  */
-/datum/bodypart_overlay/mutant/proc/build_icon_state(gender, layer_index, color_layer = null, feature_key_suffix = null)
+/datum/bodypart_overlay/mutant/proc/build_doppler_icon_state(gender, layer_index, color_layer = null, feature_key_suffix = null)
 	var/list/icon_state_builder = list()
 	icon_state_builder += sprite_datum.gender_specific ? gender : "m" //Male is default because sprite accessories are so ancient they predate the concept of not hardcoding gender
 	icon_state_builder += get_feature_key_for_overlay() + feature_key_suffix
