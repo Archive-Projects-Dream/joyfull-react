@@ -21,6 +21,8 @@ import { VesselReadout } from './screens/VesselReadout';
 import { objectRange, OrbitalObjectDetails } from './screens/OrbitalObjectDetails';
 // [HORIZON-EDIT] orbital-signals
 import { OrbitalSignalControls } from './screens/OrbitalSignalControls';
+import { ContactMemory, LostDetails, useContactMemory } from './screens/ContactMemory';
+import { dragSight } from './components/ContactOverlay';
 import { pointingCommand, SignalHardware } from './screens/SignalHardware';
 import { aimAngles, canAimTightbeam, coverageZoom, type SignalLayers } from './components/OrbitalSignalLayers';
 import type { AimAngles, SignalDevice } from './types';
@@ -103,6 +105,10 @@ export const SupercruiseMap = () => {
     radar: true, beacon: true, transponders: true, bearings: true, tightbeam: signalConsole,
   });
   const [mountId, setMountId] = useState<string>();
+  const [trackLayers, setTrackLayers] = useState({ prediction: true, zone: true });
+  const [sight, setSight] = useState<{
+    id: string; ship: string; revision?: number; angles: AimAngles;
+  }>();
   const mounts = data.signalHardware?.filter((device) =>
     device.kind !== 'transponder' && device.state === 'Ready' && !!device.enabled);
   const mount = mountId ? mounts?.find((device) => device.id === mountId)
@@ -163,9 +169,23 @@ export const SupercruiseMap = () => {
   });
   // [/HORIZON-EDIT]
   const selectedObject = visibleObjects.find((object) => object.id === selectedObjectId);
+  // [HORIZON-EDIT] orbital-signals
+  const tracks = { ...useContactMemory(data, selectedObjectId, selectedObject), ...trackLayers };
   useEffect(() => {
-    if (selectedObjectId && !selectedObject) setSelectedObjectId(null);
-  }, [selectedObject, selectedObjectId]);
+    if (selectedObjectId && !selectedObject && !tracks.forecast) setSelectedObjectId(null);
+  }, [selectedObject, selectedObjectId, tracks.forecast]);
+  const sightActive = !!(sight && signalConsole && useThreeScene && activePanel === 'sensors'
+    && mount?.id === sight.id && mount.revision === sight.revision && ourObject?.id === sight.ship);
+  useEffect(() => {
+    if (!sightActive) setSight(undefined);
+  }, [sightActive]);
+  const confirmSight = () => {
+    if (!mount || !sightActive || !sight) return;
+    act('point_instrument', pointingCommand(mount, sight.angles));
+    if (mount.kind === 'tightbeam') setSelectedObjectId(null);
+    setSight(undefined);
+  };
+  // [/HORIZON-EDIT]
   // [HORIZON-EDIT] orbital-flight-6dof
   useEffect(() => {
     if (hoveredContactId && !visibleObjects.some((object) => object.id === hoveredContactId)) {
@@ -196,6 +216,7 @@ export const SupercruiseMap = () => {
       );
       if (angles) {
         focusMount(mount);
+        if (mount.kind === 'tightbeam') setSelectedObjectId(null);
         act('point_instrument', pointingCommand(mount, angles));
       }
       return;
@@ -307,6 +328,9 @@ export const SupercruiseMap = () => {
       canAimTightbeam(ourObject, selectedObject, tightbeamRange))
       ? aimAngles(selectedObject.position_x - focusX, selectedObject.position_y - focusY,
         selectedObject.position_z - focusZ) : undefined;
+    const following = dish && contactAim && selectedObject &&
+      (selectedObject.render_mode === 'shuttle' || selectedObject.render_mode === 'transponder')
+      ? selectedObject : undefined;
     const hasSector = !!data.radarSectors?.length;
     const sphereRange = hasSector && !data.radarOmni ? data.baseSensorRange : data.sensorRange;
     const signalView = activePanel === 'sensors' && ourObject ? {
@@ -316,8 +340,9 @@ export const SupercruiseMap = () => {
       beaconRange: signalLayers.beacon && data.beaconOnline ? data.beaconRange ?? 0 : 0,
       bearingRange: data.bearingRange ?? 0,
       bearings: signalLayers.bearings && data.receiverOnline ? data.radarBearings ?? [] : [],
-      tightbeamRange: signalLayers.tightbeam && dish ? tightbeamRange : 0,
-      manualAim: dish ? [dish.azimuth ?? 0, dish.elevation ?? 0] as AimAngles : undefined,
+      tightbeamRange: signalLayers.tightbeam && dish && !tracks.forecast ? tightbeamRange : 0,
+      manualAim: following ? contactAim :
+        dish ? [dish.azimuth ?? 0, dish.elevation ?? 0] as AimAngles : undefined,
     } : undefined;
     const fitSignals = () => {
       const radius = Math.max(signalView?.radarRange ?? 0, signalView?.beaconRange ?? 0,
@@ -369,6 +394,12 @@ export const SupercruiseMap = () => {
               map_objects={visibleObjects}
               /* [HORIZON-EDIT] orbital-signals */
               signalView={signalView}
+              tracks={activePanel === 'sensors' || tracks.forecast || tracks.recovery ? tracks : undefined}
+              sight={sightActive ? sight?.angles : undefined}
+              sightHalfAngle={mount?.kind === 'radar' ? 30 : 2}
+              onSightConfirm={confirmSight}
+              onRotate={sightActive ? (dx, dy) => setSight((old) =>
+                old && { ...old, angles: dragSight(old.angles, dx, dy) }) : rotateCamera}
               /* [/HORIZON-EDIT] */
               leftPanelRef={leftPanelRef}
               rightPanelRef={rightPanelRef}
@@ -386,6 +417,11 @@ export const SupercruiseMap = () => {
               <SupercruiseMapCanvas {...mapProps} cameraDistance={600}
                 shuttleAlt={ourPos[2]} isDocked={isDocked} highlightedObjectId={hoveredContactId} />
             )}
+            {sightActive && sight && <div className="orbital-sight">
+              <span>{mount?.kind === 'radar' ? 'Radar · 60°' : 'Tightbeam'} · Drag to aim</span>
+              <button type="button" onClick={confirmSight}>Apply · RMB</button>
+              <button type="button" onClick={() => setSight(undefined)}>Cancel</button>
+            </div>}
             {/* [/HORIZON-EDIT] */}
             <header className="orbital-hud-header">
               {/* [HORIZON-EDIT] orbital-signals */}
@@ -419,15 +455,16 @@ export const SupercruiseMap = () => {
                 )}
               </div>
               )}
-              {/* [/HORIZON-EDIT] */}
               <div className="orbital-hud-view">
                 <span>{currentSystemName === 'Unknown' ? 'Local space' : currentSystemName}</span>
-                <button type="button" aria-label="Zoom out" onClick={() => handleZoom(0.7)}>−</button>
-                {/* [HORIZON-EDIT] orbital-signals */}
-                <span>{zoomScale.toFixed(zoomScale < 0.1 ? 2 : 1)}×</span>
-                {/* [/HORIZON-EDIT] */}
-                <button type="button" aria-label="Zoom in" onClick={() => handleZoom(1.3)}>+</button>
+                {sightActive && sight ? <span>AZ {sight.angles[0].toFixed(1)}° · EL {sight.angles[1].toFixed(1)}°</span>
+                  : <>
+                    <button type="button" aria-label="Zoom out" onClick={() => handleZoom(0.7)}>−</button>
+                    <span>{zoomScale.toFixed(zoomScale < 0.1 ? 2 : 1)}×</span>
+                    <button type="button" aria-label="Zoom in" onClick={() => handleZoom(1.3)}>+</button>
+                  </>}
               </div>
+              {/* [/HORIZON-EDIT] */}
             </header>
 
             {panel && (
@@ -459,6 +496,10 @@ export const SupercruiseMap = () => {
                 )}
                 {/* [/HORIZON-EDIT] */}
                 {/* [HORIZON-EDIT] orbital-signals */}
+                {activePanel === 'sensors' && !!linkedToShuttle && (
+                  <ContactMemory data={data} track={tracks} select={setSelectedObjectId}
+                    toggle={(layer) => setTrackLayers((old) => ({ ...old, [layer]: !old[layer] }))} />
+                )}
                 {useThreeScene && activePanel === 'sensors' && !!linkedToShuttle && (
                   <OrbitalSignalControls layers={signalLayers}
                     onChange={(layer) => setSignalLayers((current) => ({ ...current, [layer]: !current[layer] }))}
@@ -469,7 +510,8 @@ export const SupercruiseMap = () => {
                     frequency={data.beaconFrequency} beaconCount={data.beaconCount}
                     tightbeamOnline={!!data.tightbeamOnline}
                     showAim={signalConsole}
-                    aimStatus={dish ? `AZ ${dish.azimuth}° · EL ${dish.elevation}°` : 'Select antenna'}
+                    aimStatus={following ? 'Tracking ' + following.name : tracks.forecast ? 'Contact lost'
+                      : dish ? `AZ ${dish.azimuth}° · EL ${dish.elevation}°` : 'Select antenna'}
                     onFit={fitSignals} />
                 )}
                 {/* [/HORIZON-EDIT] */}
@@ -514,9 +556,17 @@ export const SupercruiseMap = () => {
               </aside>
             )}
             {/* [HORIZON-EDIT] orbital-signals */}
-            {(signalConsole || selectedObject) && (
+            {(signalConsole || selectedObject || tracks.forecast) && (
               <aside ref={rightPanelRef} className={`orbital-hud-rail orbital-detail-rail${signalConsole ? ' orbital-signal-rail' : ''}`}>
+                <LostDetails track={tracks} onClear={() => setSelectedObjectId(null)} />
                 {signalConsole && <SignalHardware data={data} act={act} focused={mount}
+                  following={following} lost={!!tracks.forecast} aiming={sightActive}
+                  onManual={() => setSelectedObjectId(null)}
+                  onSight={useThreeScene && mount && ourObject ? () => {
+                    focusMount(mount);
+                    setSight({ id: mount.id, ship: ourObject.id, revision: mount.revision,
+                      angles: (following && contactAim) || [mount.azimuth ?? 0, mount.elevation ?? 0] });
+                  } : undefined}
                   onFocus={focusMount} contactAim={contactAim} />}
                 {selectedObject && <OrbitalObjectDetails
                   object={selectedObject}

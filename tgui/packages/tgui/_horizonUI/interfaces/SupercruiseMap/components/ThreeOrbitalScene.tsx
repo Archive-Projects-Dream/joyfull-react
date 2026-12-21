@@ -8,7 +8,10 @@ import { makeOrbitalPlanet, makePlanetGeometry } from './OrbitalPlanet';
 import { loadStationTemplate, makeStationFallback } from './OrbitalStation';
 import type { MapObject } from '../types';
 // [HORIZON-EDIT] orbital-signals
-import { makeOrbitalGrid, makeOrbitalSignalLayers, type SignalView } from './OrbitalSignalLayers';
+import { aimAxis, makeOrbitalGrid, makeOrbitalSignalLayers, type SignalView } from './OrbitalSignalLayers';
+import { makeContactOverlay } from './ContactOverlay';
+import type { TrackView } from '../screens/ContactMemory';
+import type { AimAngles } from '../types';
 // [/HORIZON-EDIT]
 
 type WorldPoint = { x: number; y: number; z: number };
@@ -43,6 +46,10 @@ export interface ThreeOrbitalSceneProps {
   ourObject: MapObject | null;
   // [HORIZON-EDIT] orbital-signals
   signalView?: SignalView;
+  tracks?: TrackView;
+  sight?: AimAngles;
+  sightHalfAngle?: 2 | 30;
+  onSightConfirm?: () => void;
   // [/HORIZON-EDIT]
   zoomScale: number;
   cameraYaw: number;
@@ -433,8 +440,11 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     canvas.width = 280 * dpr;
     canvas.height = 150 * dpr;
     context.scale(dpr, dpr);
+    // [HORIZON-EDIT] orbital-signals
     drawSphereCompass(
-      context, 140, 75, 60, cameraYaw, cameraPitch, shuttleHeading,
+      context, 140, 75, 60, props.sight ? 180 - props.sight[0] : cameraYaw,
+      props.sight ? -props.sight[1] : cameraPitch, shuttleHeading,
+      // [/HORIZON-EDIT]
       shuttleHeadingPitch, shuttleThrust, shuttleAngle,
       Math.hypot(shuttleVelX, shuttleVelY, shuttleVelZ),
       shuttleVelX, shuttleVelY, shuttleVelZ, shuttleMaxSpeed,
@@ -443,6 +453,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       // [/HORIZON-EDIT]
     );
   }, [
+    // [HORIZON-EDIT] orbital-signals
+    props.sight,
+    // [/HORIZON-EDIT]
     cameraYaw, cameraPitch, shuttleHeading, shuttleHeadingPitch, shuttleThrust,
     shuttleAngle, shuttleVelX, shuttleVelY, shuttleVelZ, shuttleMaxSpeed,
     // [HORIZON-EDIT] orbital-flight-6dof
@@ -506,6 +519,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     // [HORIZON-EDIT] orbital-signals
     const signals = makeOrbitalSignalLayers();
     scene.add(signals.group);
+    const overlay = makeContactOverlay(host);
+    const look = new THREE.Vector3();
+    scene.add(overlay.zone);
     // [/HORIZON-EDIT]
 
     const backgroundStarCount = 500;
@@ -917,7 +933,7 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         targetMarker.visible = false;
       }
       // [HORIZON-EDIT] orbital-signals
-      grid.visible = targetMarker.visible || !!data.signalView;
+      grid.visible = !data.sight && (targetMarker.visible || !!data.signalView);
       // [/HORIZON-EDIT]
     };
 
@@ -948,7 +964,8 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       const origin = shipEntry?.group.position ?? (data.ourObject && byondToThree(
         data.ourObject.position_x, data.ourObject.position_y, data.ourObject.position_z,
       ));
-      if (origin) signals.update(data.signalView, origin);
+      if (shipEntry) shipEntry.group.visible = !data.sight;
+      if (origin && !data.sight) signals.update(data.signalView, origin);
       else signals.group.visible = false;
       if (data.signalView && origin) {
         grid.position.copy(origin);
@@ -999,10 +1016,24 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
         currentFocus.y + Math.sin(cameraPitch) * distance,
         currentFocus.z + horizontal * Math.sin(cameraYaw),
       );
-      camera.lookAt(currentFocus);
+      // [HORIZON-EDIT] orbital-signals
+      const fov = data.sight && data.sightHalfAngle === 30 ? 82 : 48;
+      if (camera.fov !== fov) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+      if (data.sight && origin) {
+        camera.position.copy(origin);
+        camera.lookAt(aimAxis(look, data.sight).add(origin));
+        brakeMarker.visible = false;
+      } else {
+        camera.lookAt(currentFocus);
+      }
+      // [/HORIZON-EDIT]
       camera.updateMatrixWorld();
       // [HORIZON-EDIT] orbital-signals
       signals.updateCamera(camera.position);
+      overlay.draw(camera, data.tracks, data.sight, data.sightHalfAngle);
       // [/HORIZON-EDIT]
       stars.position.copy(camera.position);
 
@@ -1038,7 +1069,8 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
           if (showMarker) {
             contactMarker.scale.setScalar(MARKER_SIZE * unitsPerPixel / entry.group.scale.x);
             // [HORIZON-EDIT] orbital-signals
-            contactMarker.material.color.set(selected || isOwn ? '#ffc66d' : highlighted ? '#91f5ff' : '#ffffff');
+            contactMarker.material.color.set(data.tracks?.recovery?.id === entry.id ? '#85e9bf'
+              : selected || isOwn ? '#ffc66d' : highlighted ? '#91f5ff' : '#ffffff');
             // [/HORIZON-EDIT]
           }
         }
@@ -1164,7 +1196,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       }
       if (previousPointer.button === 0 && previousPointer.moved) {
         propsRef.current.onRotate(dx * 0.32, dy * 0.27);
-      } else if (previousPointer.button === 1 && previousPointer.moved) {
+      // [HORIZON-EDIT] orbital-signals
+      } else if (previousPointer.button === 1 && previousPointer.moved && !propsRef.current.sight) {
+      // [/HORIZON-EDIT]
         const rect = renderer.domElement.getBoundingClientRect();
         const distance = camera.position.distanceTo(currentFocus);
         const unitsPerPixel = (distance * 0.8) / Math.max(rect.height, 1);
@@ -1191,6 +1225,12 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       if (!previousPointer) return;
       const state = previousPointer;
       previousPointer = null;
+      // [HORIZON-EDIT] orbital-signals
+      if (propsRef.current.sight) {
+        if (state.button === 2) propsRef.current.onSightConfirm?.();
+        return;
+      }
+      // [/HORIZON-EDIT]
       if (state.button === 0 && !state.moved) {
         const hit = pickObject(event);
         propsRef.current.onObjectSelect(hit);
@@ -1226,6 +1266,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     };
 
     const handleDoubleClick = (event: MouseEvent) => {
+      // [HORIZON-EDIT] orbital-signals
+      if (propsRef.current.sight) return;
+      // [/HORIZON-EDIT]
       const hit = pickObject(event);
       if (!hit) return;
       const shipZ = propsRef.current.ourObject?.position_z || 0;
@@ -1237,6 +1280,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
 
     const handleWheel = (event: WheelEvent) => {
       event.preventDefault();
+      // [HORIZON-EDIT] orbital-signals
+      if (propsRef.current.sight) return;
+      // [/HORIZON-EDIT]
       propsRef.current.onZoom(event.deltaY > 0 ? 0.88 : 1.14);
     };
 
@@ -1273,6 +1319,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       disposeObject(scene, planetGeometry);
       planetGeometry.dispose();
       renderer.dispose();
+      // [HORIZON-EDIT] orbital-signals
+      overlay.canvas.remove();
+      // [/HORIZON-EDIT]
       renderer.domElement.remove();
     };
   }, []);

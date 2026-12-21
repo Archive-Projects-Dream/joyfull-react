@@ -142,6 +142,16 @@ export interface EngineInfo {
 
 // [HORIZON-EDIT] orbital-signals
 export type AimAngles = [azimuth: number, elevation: number];
+export type SensorPoint = [number, number, number];
+export type LostContact = {
+  id: string;
+  name: string;
+  seen: number;
+  source: 'Sensor' | 'Radar' | 'Beacon';
+  point: SensorPoint;
+  motion: SensorPoint;
+};
+export type SensorReport = [name: string, source: string, seen: number, point: SensorPoint];
 export type BeamEntry = {
   text: string;
   outgoing: number | boolean;
@@ -179,6 +189,9 @@ export interface SupercruiseMapData {
   // [/HORIZON-EDIT]
   // [HORIZON-EDIT] orbital-signals
   signalConsole?: number | boolean;
+  sensorTime?: number;
+  lostContacts?: LostContact[];
+  sensorJournal?: SensorReport[] | null;
   signalShipId?: string;
   signalSilence?: number | boolean;
   baseSensorRange?: number;

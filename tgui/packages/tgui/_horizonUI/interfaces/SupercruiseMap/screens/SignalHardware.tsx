@@ -8,6 +8,11 @@ type Props = {
   focused?: SignalDevice;
   onFocus?: (device: SignalDevice) => void;
   contactAim?: AimAngles;
+  following?: { id: string; name: string };
+  lost?: boolean;
+  aiming?: boolean;
+  onManual?: () => void;
+  onSight?: () => void;
 };
 
 const labels = {
@@ -67,7 +72,8 @@ export function pointingCommand(device: SignalDevice, [azimuth, elevation]: AimA
   return { id: device.id, revision: device.revision, azimuth, elevation, sector: sector ? 1 : 0 };
 }
 
-function PointingPanel({ data, act, device, contactAim, onFocus }: Props & { device: SignalDevice }) {
+function PointingPanel({ data, act, device, contactAim, onFocus, following,
+  lost, aiming, onManual, onSight }: Props & { device: SignalDevice }) {
   const radar = device.kind === 'radar';
   const [draft, setDraft] = useState<{ az: string; el: string; revision?: number }>();
   const angles = draft && draft.revision === device.revision ? draft : {
@@ -79,10 +85,14 @@ function PointingPanel({ data, act, device, contactAim, onFocus }: Props & { dev
     && az >= 0 && az <= 360 && Math.abs(el) <= 90;
   const dirty = !valid || az !== device.azimuth || el !== device.elevation;
   const point = (aim: AimAngles, sector = true) => {
+    if (!radar) onManual?.();
     onFocus?.(device);
     act('point_instrument', pointingCommand(device, aim, sector));
   };
   const [message, setMessage] = useState('');
+  // A disappearing or newly selected contact must never silently repurpose a draft.
+  const [recipient, setRecipient] = useState<string>();
+  const changed = !!message.trim() && recipient !== following?.id;
   const [submitted, setSubmitted] = useState('');
   const log = data.beamLog ?? [];
   const latest = log[log.length - 1];
@@ -93,12 +103,14 @@ function PointingPanel({ data, act, device, contactAim, onFocus }: Props & { dev
       setSubmitted('');
     }
   }, [latest?.outgoing, latest?.text, submitted, data.beamCooling]);
-  const blocked = data.signalSilence ? 'Silent' : data.isDocked ? 'Docked'
-    : data.beamCooling ? 'Wait' : dirty ? 'Set aim' : '';
+  const blocked = aiming ? 'Aiming' : lost ? 'Lost' : changed ? 'Changed'
+    : data.signalSilence ? 'Silent' : data.isDocked ? 'Docked'
+    : data.beamCooling ? 'Wait' : dirty && !following ? 'Set aim' : '';
   const send = () => {
     if (!message.trim() || blocked) return;
     setSubmitted(message.trim());
-    act('send_tightbeam', { id: device.id, revision: device.revision, message: message.trim() });
+    act('send_tightbeam', { id: device.id, revision: device.revision, message: message.trim(),
+      ...(following && { trackId: following.id }) });
   };
   return (
     <div className={radar ? 'orbital-pointing is-radar' : 'orbital-pointing is-tightbeam'}>
@@ -106,28 +118,39 @@ function PointingPanel({ data, act, device, contactAim, onFocus }: Props & { dev
         <strong>{radar ? 'Radar sector' : 'Tightbeam'}</strong>
         <span>{radar ? '60°' : `${data.tightbeamRange} km`}</span>
       </div>
-      <div className="orbital-angles">
+      {following && contactAim && <div className="orbital-beam-follow">
+        <span>Tracking {following.name} · {contactAim[0]}° / {contactAim[1]}°</span>
+        <button type="button" onClick={onManual}>Manual</button>
+      </div>}
+      {!following && <div className="orbital-angles">
         <label>AZ °<input aria-label="Azimuth" value={angles.az} inputMode="decimal"
           onChange={(e) => setDraft({ ...angles, az: e.target.value })} /></label>
         <label>EL °<input aria-label="Elevation" value={angles.el} inputMode="decimal"
           onChange={(e) => setDraft({ ...angles, el: e.target.value })} /></label>
         <button type="button" disabled={!valid || (!dirty && (!radar || !!device.sector))}
           onClick={() => point([az, el])}>{radar ? 'Sector' : 'Set aim'}</button>
-      </div>
-      {!valid && <small className="is-warning">AZ 0–360° · EL −90–90°</small>}
+      </div>}
+      {!following && !valid && <small className="is-warning">AZ 0–360° · EL −90–90°</small>}
       <div className="orbital-device-header">
-        {onFocus && <button type="button" disabled={!contactAim}
+        {onSight && <button type="button" disabled={aiming} onClick={onSight}>Camera aim</button>}
+        {onFocus && !following && <button type="button" disabled={!contactAim}
           onClick={() => contactAim && point(contactAim)}>Aim at contact</button>}
         {radar && <button type="button" aria-pressed={!device.sector}
           onClick={() => point([device.azimuth ?? 0, device.elevation ?? 0], false)}>360°</button>}
       </div>
-      {onFocus && <small>RMB to aim · Ctrl + RMB for height</small>}
+      {onFocus && !following && !aiming && <small>RMB to aim · Ctrl + RMB for height</small>}
       {!radar && (
         <>
+          {changed && !lost && <button type="button" onClick={() => setRecipient(following?.id)}>
+            {following ? 'Use selected contact' : 'Use manual aim'}
+          </button>}
           <div className="orbital-beam-compose">
             <input type="text" aria-label="Tightbeam message" placeholder="Directional text"
               maxLength={data.beamTextLimit} value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                if (!message.trim()) setRecipient(following?.id);
+                setMessage(e.target.value);
+              }}
               onKeyDown={(e) => { if (e.key === 'Enter') send(); }} />
             <button type="button" disabled={!!blocked || !message.trim()} onClick={send}>{blocked || 'Send'}</button>
           </div>
@@ -202,6 +225,7 @@ export function SignalHardware(props: Props) {
             )}
             {ready && device.kind === 'tightbeam' && (
               <small>{!device.enabled ? 'Gimbal disabled' :
+                active?.id === device.id && props.following ? 'Following selected contact' :
                 active?.id !== device.id && data.beamLog?.some((entry) => !entry.outgoing)
                   ? 'RX · Open message history' : `AZ ${device.azimuth}° · EL ${device.elevation}°`}</small>
             )}

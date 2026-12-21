@@ -42,7 +42,7 @@ export function aimAngles(x: number, y: number, z: number): AimAngles | undefine
   return [((az + 3600) % 3600) / 10, el / 10];
 }
 
-function aimAxis(out: THREE.Vector3, [azimuth, elevation]: AimAngles) {
+export function aimAxis(out: THREE.Vector3, [azimuth, elevation]: AimAngles) {
   const az = THREE.MathUtils.degToRad(azimuth);
   const el = THREE.MathUtils.degToRad(elevation);
   return out.set(Math.cos(az) * Math.cos(el), Math.sin(el), -Math.sin(az) * Math.cos(el));

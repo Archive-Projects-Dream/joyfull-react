@@ -223,12 +223,82 @@
 	COOLDOWN_RESET(ship, tightbeam_delay)
 	check("dead antenna does not receive", console.configure_device("send_tightbeam", pulse) && length(other.tightbeam_log) == 3)
 	check("log remains bounded", length(ship.tightbeam_log) == 6)
+	remote.set_machine_stat(NONE)
+	test_contact_memory(ship, other, console, helm, dish)
 	dish.set_anchored(FALSE)
 	COOLDOWN_RESET(ship, tightbeam_delay)
 	check("loose antenna loses local and remote control", !dish.ui_data()["linkedToShuttle"] && !console.configure_device("send_tightbeam", pulse))
 	dish.set_anchored(TRUE)
 	other.signal_silence = FALSE
 	qdel(remote)
+
+/datum/orbital_flight_baseline/proc/test_contact_memory(datum/orbital_object/shuttle/ship, datum/orbital_object/shuttle/other, obj/machinery/computer/orbital_signals/console, obj/machinery/computer/shuttle_flight/helm, obj/machinery/orbital_signal/tightbeam/dish)
+	var/start = SSsupercruise.simulation_time
+	ship.reset_sensor_picture()
+	other.set_position(1200, 0, 0)
+	other.velocity.Set(2, -4, 6)
+	helm.ui_data()
+	var/list/tracked = list("id" = REF(dish), "revision" = dish.aim.revision, "trackId" = other.unique_id, "message" = "Moving contact")
+	other.set_position(0, -900, 300)
+	COOLDOWN_RESET(ship, tightbeam_delay)
+	var/before = length(other.tightbeam_log)
+	check("local dish cannot request tracking by ID", !ship.control_signal_device(dish, "send_tightbeam", tracked))
+	check("tightbeam resamples a moving ship in 3D", console.configure_device("send_tightbeam", tracked))
+	check("moving ship receives tracked message once", length(other.tightbeam_log) == before + 1 && other.tightbeam_log[before + 1]["text"] == tracked["message"])
+	check("moving target azimuth faces negative Y", abs(dish.aim.azimuth - 270) < 0.01)
+	check("moving target elevation faces positive Z", abs(dish.aim.elevation - 18.4) < 0.05)
+	COOLDOWN_RESET(ship, tightbeam_delay)
+	check("tracked send rejects old mount revision", !console.configure_device("send_tightbeam", tracked))
+	tracked["revision"] = dish.aim.revision
+	other.set_position(2000, 0, 0)
+	var/list/view = console.ui_data()
+	check("beacon replaces radar without stale duplicate", !length(view["lostContacts"]) && map_contact(view, other)?["render_mode"] == "transponder")
+	check("visible beacon can guide an optical pulse", console.configure_device("send_tightbeam", tracked) && dish.aim.azimuth == 0)
+	COOLDOWN_RESET(ship, tightbeam_delay)
+	tracked["revision"] = dish.aim.revision
+	other.signal_silence = TRUE
+	other.set_position(0, 2500, 400)
+	other.velocity.Set(55, 10, -32)
+	check("lost ship cannot redirect a pending pulse", !console.configure_device("send_tightbeam", tracked) && dish.aim.azimuth == 0 && dish.aim.revision == tracked["revision"])
+	SSsupercruise.simulation_time = start + 1
+	view = helm.ui_data()
+	var/list/mark = ship.recent_losses?[other.unique_id]
+	check("only frozen observation survives a hidden burn", mark && mark["source"] == "Beacon" && mark["point"][1] == 2000 && mark["motion"][3] == 6 && !map_contact(view, other) && !ship.resolve_contact(other.unique_id))
+	check("helm and signals share one loss report", length(console.ui_data()["sensorJournal"]) == 1 && length(view["lostContacts"]) == 1)
+	check("unlinked map gets no observer history", !ship.star_system.get_map_data()["sensorJournal"])
+	SSsupercruise.simulation_time = start + 9.9
+	check("recent loss remains below ten seconds", length(helm.ui_data()["lostContacts"]) == 1)
+	SSsupercruise.simulation_time = start + 10
+	check("ordinary loss expires at ten seconds", !length(console.ui_data()["lostContacts"]))
+	SSsupercruise.simulation_time = start + 30
+	check("loss stays in journal after thirty seconds", length(helm.ui_data()["sensorJournal"]) == 1 && !length(ship.recent_losses))
+	other.set_position(0, 1000, 0)
+	helm.ui_data()
+	other.set_position(0, 2000, 0)
+	console.ui_data()
+	check("new sample after reacquisition", ship.recent_losses?[other.unique_id]?["source"] == "Radar")
+	other.set_position(0, 600, 0)
+	check("reacquisition clears the mark immediately", !length(helm.ui_data()["lostContacts"]))
+	// Force a burst beyond journal capacity, as when a busy radar goes dark.
+	var/list/crowd = list()
+	for(var/i in 1 to 140)
+		var/datum/orbital_object/shuttle/flight_probe/probe = new(1000, i, 0, ship.star_system)
+		crowd += probe
+	helm.ui_data()
+	ship.signal_silence = TRUE
+	view = console.ui_data()
+	check("radar blackout stores static marks for all 140 simultaneous losses", length(view["lostContacts"]) == 140 && length(ship.sensor_journal) == 128)
+	for(var/datum/orbital_object/shuttle/probe as anything in crowd)
+		qdel(probe)
+	check("hidden deletion does not reveal fleet state", length(helm.ui_data()["lostContacts"]) == 140)
+	SSsupercruise.simulation_time = start + 40
+	view = helm.ui_data()
+	check("expired fleet costs no active marks", !length(view["lostContacts"]) && length(view["sensorJournal"]) == 128)
+	ship.signal_silence = FALSE
+	other.velocity.Set(0, 0, 0)
+	other.signal_silence = FALSE
+	SSsupercruise.simulation_time = start
+	ship.reset_sensor_picture()
 
 /datum/orbital_flight_baseline/proc/test_radar_hardware(datum/orbital_object/shuttle/ship, obj/machinery/computer/shuttle_flight/helm)
 	var/datum/overmap_star_system/system = ship.star_system

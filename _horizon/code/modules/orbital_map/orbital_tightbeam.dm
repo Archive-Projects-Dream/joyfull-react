@@ -51,9 +51,31 @@
 	message = trim(message)
 	if(!length(message) || findtext(message, "\n") || findtext(message, ascii2text(13)))
 		return FALSE
+	// Re-sample the direction at send time. Never resolve a prediction or
+	// anonymous bearing into a live ship.
+	var/datum/orbital_vector/offset
+	var/track_id = params["trackId"]
+	if(!isnull(track_id))
+		if(!istext(track_id))
+			return FALSE
+		var/datum/orbital_object/shuttle/target = SSsupercruise.find_object(track_id, star_system)
+		if(!istype(target) || QDELETED(target) || target == src || target.star_system != star_system || target.is_docked())
+			return FALSE
+		if(!can_track(target) && !target.received_beacon_channel(position, orbital_signal_status()["receivers"]))
+			return FALSE
+		offset = target.position.Subtract(position)
+		var/distance = offset.Length()
+		if(!distance || distance > ORBITAL_TIGHTBEAM_RANGE)
+			return FALSE
 	if(operator)
 		if(!operator.client || (operator.client.prefs.muted & MUTE_IC) || is_ic_filtered(message) || operator.client.handle_spam_prevention(message, MUTE_IC))
 			return FALSE
+	if(offset)
+		var/flat = sqrt(offset.x * offset.x + offset.y * offset.y)
+		var/az = flat ? MODULUS(360 + ATAN2(offset.x, offset.y), 360) : 0
+		if(!dish.aim.point(az, ATAN2(flat, offset.z), params["revision"]))
+			return FALSE
+	if(operator)
 		operator.log_talk(html_encode(message), LOG_SAY, tag = "Tightbeam from [name]")
 
 	COOLDOWN_START(src, tightbeam_delay, 2 SECONDS)
@@ -69,6 +91,6 @@
 		// live coordinates, flight data or target ID is sent with the text.
 		var/datum/orbital_vector/back = position.Subtract(receiver.position)
 		var/horizontal = sqrt(back.x * back.x + back.y * back.y)
-		var/azimuth = horizontal ? MODULUS(round(ATAN2(back.x, back.y), 0.1), 360) : 0
+		var/azimuth = horizontal ? MODULUS(round(360 + ATAN2(back.x, back.y), 0.1), 360) : 0
 		receiver.record_tightbeam(message, azimuth, round(ATAN2(horizontal, back.z), 0.1), FALSE)
 	return TRUE

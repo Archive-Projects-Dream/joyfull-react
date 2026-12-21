@@ -93,6 +93,14 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/tightbeam, 12)
 				aim_available = aim_available || dish.gimbal_enabled
 	return list("receivers" = receivers, "beacons" = beacons, "tightbeam" = aim_available)
 
+/// Shared by the map and the send-time pointing check. A bearing alone never qualifies.
+/datum/orbital_object/shuttle/proc/received_beacon_channel(datum/orbital_vector/origin, list/receivers)
+	if(!length(receivers) || origin.DistanceTo(position) > ORBITAL_TRANSPONDER_RANGE)
+		return null
+	var/list/signals = orbital_signal_status()
+	var/list/matched = receivers & signals["beacons"]
+	return length(matched) ? matched[1] : null
+
 /// Self-reported navigation data only. It deliberately uses a distinct render mode.
 /datum/orbital_object/shuttle/proc/transponder_map_data(channel)
 	return list(
@@ -155,6 +163,48 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/tightbeam, 12)
 /datum/orbital_object/shuttle
 	/// This inhibit follows the ship, even if a panel is replaced during silence.
 	var/signal_silence = FALSE
+	/// Previous public samples only, keyed by ID. Never retain a target datum.
+	var/list/sensor_samples
+	var/sensor_sample_time
+	var/list/recent_losses
+	var/list/sensor_journal
+
+/datum/orbital_object/shuttle/proc/reset_sensor_picture()
+	sensor_samples = null
+	sensor_sample_time = null
+	recent_losses = null
+	sensor_journal = null
+
+/// Reuse the visibility pass. Multiple stations can read the same picture.
+/// Only a transition into loss creates a log entry.
+/datum/orbital_object/shuttle/proc/finish_sensor_scan(list/data, list/observations, now)
+	for(var/id in sensor_samples)
+		if(observations[id])
+			continue
+		var/list/sample = sensor_samples[id]
+		var/source = sample["render_mode"] == "transponder" ? "Beacon" : (sample["contact_range"] > ORBITAL_SENSOR_RANGE ? "Radar" : "Sensor")
+		var/list/point = list(sample["position_x"], sample["position_y"], sample["position_z"])
+		var/list/motion = list(sample["velocity_x"], sample["velocity_y"], sample["velocity_z"])
+		LAZYINITLIST(recent_losses)
+		recent_losses[id] = list("id" = id, "name" = sample["name"], "source" = source, "seen" = sensor_sample_time, "point" = point, "motion" = motion)
+		LAZYINITLIST(sensor_journal)
+		if(length(sensor_journal) >= 128)
+			sensor_journal.Cut(1, 2)
+		sensor_journal += list(list(sample["name"], source, sensor_sample_time, point))
+	sensor_samples = observations
+	sensor_sample_time = now
+	data["sensorTime"] = now
+	data["sensorJournal"] = sensor_journal
+	// After ten seconds only the station following a particular sample
+	// keeps it locally. No per-ship trajectory calculation here.
+	var/list/marks = list()
+	for(var/id in recent_losses)
+		var/list/lost = recent_losses[id]
+		if(observations[id] || round(now - lost["seen"], 0.1) >= 10)
+			recent_losses -= id
+		else
+			marks += list(lost)
+	data["lostContacts"] = marks
 
 /// With no point, return maximum reach. With a point, test every active
 /// panel's sector. The same test gates radar tracks and passive intercepts.

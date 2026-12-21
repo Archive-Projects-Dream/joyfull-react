@@ -76,6 +76,9 @@
 	orbital_objects -= obj
 	remove_from_grid(obj, obj.position.x, obj.position.y, obj.position.z)
 	if(obj.star_system == src)
+		if(istype(obj, /datum/orbital_object/shuttle))
+			var/datum/orbital_object/shuttle/ship = obj
+			ship.reset_sensor_picture()
 		obj.star_system = null
 	return TRUE
 
@@ -205,6 +208,7 @@
 	var/list/bearings = list()
 	data["radarBearings"] = bearings
 	var/datum/orbital_vector/origin = viewer?.docked_at ? viewer.docked_at.position : viewer?.position
+	var/list/observations = list()
 
 	for(var/datum/orbital_object/obj in orbital_objects)
 		if(istype(obj, /datum/orbital_object/shuttle) && !full_snapshot)
@@ -212,15 +216,17 @@
 			if(!viewer || QDELETED(ship))
 				continue
 			if(ship == viewer || viewer.can_track(ship, detection_range))
-				data["map_objects"] += list(ship.get_map_data(viewer))
+				var/list/contact = ship.get_map_data(viewer)
+				data["map_objects"] += list(contact)
+				if(ship != viewer)
+					observations[ship.unique_id] = contact
 			else if(length(receivers) && !ship.is_docked())
-				var/distance = origin.DistanceTo(ship.position)
-				if(distance <= ORBITAL_TRANSPONDER_RANGE)
-					var/list/other_signals = ship.orbital_signal_status()
-					var/list/matched = receivers & other_signals["beacons"]
-					if(length(matched))
-						data["map_objects"] += list(ship.transponder_map_data(matched[1]))
-						continue
+				var/channel = ship.received_beacon_channel(origin, receivers)
+				if(channel)
+					var/list/report = ship.transponder_map_data(channel)
+					observations[ship.unique_id] = report
+					data["map_objects"] += list(report)
+					continue
 				var/list/bearing = ship.radar_bearing(origin)
 				if(bearing)
 					bearings += list(bearing)
@@ -230,6 +236,8 @@
 		else
 			data["map_objects"] += list(obj.get_map_data())
 
+	if(viewer && !full_snapshot)
+		viewer.finish_sensor_scan(data, observations, SSsupercruise.simulation_time)
 	return data
 
 /**

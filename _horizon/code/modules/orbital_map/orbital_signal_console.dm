@@ -183,7 +183,7 @@
 				return dish.gimbal_enabled && dish.aim.point(params["azimuth"], params["elevation"], params["revision"])
 			return FALSE
 		if(action == "send_tightbeam")
-			if(!istype(device, /obj/machinery/orbital_signal/tightbeam))
+			if(!istype(device, /obj/machinery/orbital_signal/tightbeam) || (!is_station && !isnull(params["trackId"])))
 				return FALSE
 			if(!send_tightbeam(device, params, operator))
 				if(operator)
