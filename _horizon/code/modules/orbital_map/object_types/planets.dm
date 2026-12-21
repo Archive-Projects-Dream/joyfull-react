@@ -94,7 +94,7 @@
 // ============================================================================
 // PORTED PLANET TYPES
 // ============================================================================
-
+/*
 /datum/orbital_object/planet/vc_snow
 	supercruise_color = "#DCE0E8"  // Pale frost
 	description = "A frozen Voidcrew world: pine forests, windswept arctic flats and frozen lakes stalked by wolf packs, with christmas-tree groves hiding presents."
@@ -122,7 +122,7 @@
 	description = "A jungle Voidcrew world: monkeys and gorillas in a dense canopy, mudland tarantulas and bright underground gardens."
 	map_generator_type = /datum/map_generator/planet_generator/vc_jungle
 	baseturf_type = /turf/open/misc/grass/jungle
-
+*/
 /datum/orbital_object/planet/vc_wasteland
 	supercruise_color = "#8A7A5A"  // Dusty brown
 	description = "A wasteland Voidcrew world: dead forests, rusted ruins, minefields and glowing nuclear zones with ancient goliaths in the caves."

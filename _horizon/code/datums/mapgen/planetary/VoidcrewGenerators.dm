@@ -10,12 +10,12 @@
 
 // ------------------------------ VC SNOW -------------------------------------
 
+/*
 /datum/map_generator/planet_generator/vc_snow
 	primary_area_type = /area/planet/vc_snow
 	cave_area_type = /area/planet/cave/vc_snow
 	mountain_height = 0.45
 	perlin_zoom = 55
-
 	biome_table = list(
 		BIOME_COLDEST = list(
 			BIOME_LOWEST_HUMIDITY = /datum/biome/vc/arctic/rocky,
@@ -343,7 +343,7 @@
 			BIOME_HIGHEST_HUMIDITY = /datum/biome/vc/cave/lush/bright,
 		),
 	)
-
+*/
 // ---------------------------- VC WASTELAND ----------------------------------
 
 /datum/map_generator/planet_generator/vc_wasteland

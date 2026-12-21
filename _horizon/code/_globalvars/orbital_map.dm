@@ -13,9 +13,5 @@ GLOBAL_LIST_INIT(planet_types, sort_list(list(
 	/datum/orbital_object/planet/asteroid,
 	/datum/orbital_object/planet/whitesands,
 	/datum/orbital_object/planet/rockplanet,
-	/datum/orbital_object/planet/vc_snow,
-	/datum/orbital_object/planet/vc_lava,
-	/datum/orbital_object/planet/vc_beach,
-	/datum/orbital_object/planet/vc_jungle,
 	/datum/orbital_object/planet/vc_wasteland,
 )))
