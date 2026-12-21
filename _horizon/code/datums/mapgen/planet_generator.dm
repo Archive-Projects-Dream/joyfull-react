@@ -19,7 +19,7 @@
 	// chasm channels across the surface, punches open shafts down into the caves,
 	// adds stairs climbing back up and land bridges over the spans. A threshold
 	// of 0 or less disables the whole pass.
-	var/canyon_threshold = 0.07
+	var/canyon_threshold = 0.05
 	var/canyon_zoom = 15
 	var/canyon_bridges = 5
 	var/canyon_stairs = 6
