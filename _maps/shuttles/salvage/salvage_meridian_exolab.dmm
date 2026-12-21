@@ -1,4 +1,14 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/machinery/door/airlock/spacer/glass{
+	dir = 8
+	},
+/turf/open/floor/iron/colony/white/texture,
+/area/shuttle/salvaged_shuttle)
+"ab" = (
+/obj/machinery/door/airlock/spacer,
+/turf/open/floor/iron/colony/white/texture,
+/area/shuttle/salvaged_shuttle)
 "bo" = (
 /obj/machinery/light/cold/directional/north,
 /obj/effect/spawner/random/salvage/crate_only/civilian_supply,
@@ -143,10 +153,6 @@
 	},
 /turf/closed/wall/mineral/aluminum,
 /area/shuttle/salvaged_shuttle)
-"nP" = (
-/obj/structure/mineral_door/manual_colony_door/shuttle/interior,
-/turf/open/floor/iron/colony/white/texture,
-/area/shuttle/salvaged_shuttle)
 "oM" = (
 /obj/machinery/light/cold/directional/south,
 /obj/effect/spawner/random/salvage/crate_or_cargo/medical_or_research,
@@ -245,10 +251,6 @@
 "zd" = (
 /obj/structure/railing/eva_handhold/directional/north,
 /turf/closed/wall/mineral/nanocarbon/nodiagonal/primary_colour,
-/area/shuttle/salvaged_shuttle)
-"zm" = (
-/obj/structure/mineral_door/manual_colony_door/shuttle,
-/turf/open/floor/iron/colony/white/texture,
 /area/shuttle/salvaged_shuttle)
 "zJ" = (
 /turf/closed/wall/mineral/nanocarbon/primary_colour,
@@ -771,7 +773,7 @@ ez
 iA
 UU
 jX
-nP
+aa
 jX
 UU
 iA
@@ -876,7 +878,7 @@ zd
 ik
 UU
 NP
-nP
+aa
 NP
 gM
 yi
@@ -893,9 +895,9 @@ YC
 YC
 YC
 YC
-zm
+ab
 pH
-zm
+ab
 CC
 IZ
 fI
@@ -939,7 +941,7 @@ LV
 yi
 nN
 Zy
-nP
+aa
 UU
 UU
 IM

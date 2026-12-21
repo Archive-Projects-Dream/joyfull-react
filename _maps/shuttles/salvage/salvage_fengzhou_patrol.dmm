@@ -1,4 +1,10 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/machinery/door/airlock/spacer{
+	dir = 8
+	},
+/turf/open/floor/iron/colony/white/texture/nanocarbon,
+/area/shuttle/salvaged_shuttle)
 "cP" = (
 /obj/structure/shuttle_decoration/rcs/directional/north,
 /turf/closed/wall/mineral/nanocarbon/nodiagonal/primary_colour,
@@ -223,10 +229,6 @@
 /obj/structure/railing,
 /obj/structure/shuttle_decoration/liquid_tank/explosive/hydrazine,
 /turf/open/floor/plating/nanocarbon,
-/area/shuttle/salvaged_shuttle)
-"Pp" = (
-/obj/structure/mineral_door/manual_colony_door/shuttle,
-/turf/open/floor/iron/colony/white/texture/nanocarbon,
 /area/shuttle/salvaged_shuttle)
 "Qv" = (
 /obj/structure/shuttle_access_panel,
@@ -679,7 +681,7 @@ YC
 YC
 YC
 cP
-Pp
+aa
 yu
 nN
 CU

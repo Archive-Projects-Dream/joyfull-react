@@ -1,6 +1,9 @@
 /datum/map_template/shuttle/personal_buyable/incomplete
 	personal_shuttle_type = PERSONAL_SHIP_TYPE_DIY
 	port_id = "diy"
+	// [HORIZON-EDIT] Personal_Ship_Catalog
+	prefix = "_maps/_horizon/shuttle/"
+	// [/HORIZON-EDIT]
 
 // Small incomplete ship for finishing yourself
 
@@ -10,7 +13,7 @@
 		A popular choice among those who are more of the handy-do-it-yourself type \
 		when it comes to high tech shuttle construction."
 	credit_cost = CARGO_CRATE_VALUE * 6
-	suffix = "diy_small"
+	suffix = "diy_diy_small"
 	width = 15
 	height = 7
 	personal_shuttle_size = PERSONAL_SHIP_SMALL
@@ -26,7 +29,7 @@
 		A popular choice among those who are more of the handy-do-it-yourself type \
 		when it comes to high tech shuttle construction."
 	credit_cost = CARGO_CRATE_VALUE * 10
-	suffix = "diy_medium"
+	suffix = "diy_diy_medium"
 	width = 15
 	height = 9
 	personal_shuttle_size = PERSONAL_SHIP_MEDIUM
@@ -42,7 +45,7 @@
 		A popular choice among those who are more of the handy-do-it-yourself type \
 		when it comes to high tech shuttle construction."
 	credit_cost = CARGO_CRATE_VALUE * 20
-	suffix = "diy_large"
+	suffix = "diy_diy_large"
 	width = 28
 	height = 11
 	personal_shuttle_size = PERSONAL_SHIP_LARGE

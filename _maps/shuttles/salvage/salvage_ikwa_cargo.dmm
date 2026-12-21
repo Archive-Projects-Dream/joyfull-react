@@ -1,4 +1,20 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/machinery/door/airlock/spacer,
+/turf/open/floor/iron/colony/white/texture/nanocarbon,
+/area/shuttle/salvaged_shuttle)
+"ab" = (
+/obj/machinery/door/airlock/spacer{
+	dir = 8
+	},
+/turf/open/floor/iron/colony/white/texture/nanocarbon,
+/area/shuttle/salvaged_shuttle)
+"ac" = (
+/obj/machinery/door/airlock/spacer/glass{
+	dir = 8
+	},
+/turf/open/floor/iron/colony/white/texture/nanocarbon,
+/area/shuttle/salvaged_shuttle)
 "ar" = (
 /obj/structure/shuttle_decoration/wall_plate/plastamic{
 	dir = 1
@@ -158,10 +174,6 @@
 /obj/structure/shuttle_decoration/wall_plate/armor/diagonal,
 /obj/structure/railing/eva_handhold/directional/south,
 /turf/open/floor/plating/nanocarbon/exterior/standard,
-/area/shuttle/salvaged_shuttle)
-"oV" = (
-/obj/structure/mineral_door/manual_colony_door/shuttle/interior,
-/turf/open/floor/iron/colony/white/texture/nanocarbon,
 /area/shuttle/salvaged_shuttle)
 "oY" = (
 /obj/effect/mapping_helpers/salvage_anchor/end/six,
@@ -674,10 +686,6 @@
 "YC" = (
 /turf/template_noop,
 /area/template_noop)
-"Zq" = (
-/obj/structure/mineral_door/manual_colony_door/shuttle,
-/turf/open/floor/iron/colony/white/texture/nanocarbon,
-/area/shuttle/salvaged_shuttle)
 "Zy" = (
 /obj/effect/spawner/random/salvage/interior_trash_n_debris,
 /obj/effect/spawner/random/salvage/interior_trash_n_debris,
@@ -862,7 +870,7 @@ gt
 st
 rb
 CC
-Zq
+ab
 CC
 CQ
 LC
@@ -904,7 +912,7 @@ zd
 hx
 hx
 CC
-Zq
+ab
 CC
 hx
 hx
@@ -1030,7 +1038,7 @@ zd
 hx
 hx
 CC
-Zq
+ab
 CC
 hx
 hx
@@ -1072,7 +1080,7 @@ VV
 PS
 vn
 CC
-Zq
+ab
 CC
 sN
 PS
@@ -1156,7 +1164,7 @@ gt
 oY
 CC
 CC
-oV
+ac
 NP
 CC
 jU
@@ -1219,7 +1227,7 @@ gt
 PS
 CC
 Ut
-oV
+ac
 Hc
 CC
 PS
@@ -1264,7 +1272,7 @@ Fg
 Zy
 Mn
 pM
-Zq
+aa
 nE
 GS
 YC

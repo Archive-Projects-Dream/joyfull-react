@@ -1,4 +1,24 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/machinery/door/airlock/spacer,
+/turf/open/floor/iron/colony/white/texture/nanocarbon,
+/area/shuttle/salvaged_shuttle)
+"ab" = (
+/obj/machinery/door/airlock/spacer/glass{
+	dir = 8
+	},
+/turf/open/floor/iron/colony/white/texture/nanocarbon,
+/area/shuttle/salvaged_shuttle)
+"ac" = (
+/obj/machinery/door/airlock/spacer/glass,
+/turf/open/floor/iron/colony/white/texture/nanocarbon,
+/area/shuttle/salvaged_shuttle)
+"ad" = (
+/obj/machinery/door/airlock/spacer{
+	dir = 8
+	},
+/turf/open/floor/iron/colony/white/texture/nanocarbon,
+/area/shuttle/salvaged_shuttle)
 "bo" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/shuttle_decoration/eva_catwalks/directional/north,
@@ -547,17 +567,9 @@
 	},
 /turf/open/floor/plating/nanocarbon,
 /area/shuttle/salvaged_shuttle)
-"Oe" = (
-/obj/structure/mineral_door/manual_colony_door/shuttle/interior,
-/turf/open/floor/iron/colony/white/texture/nanocarbon,
-/area/shuttle/salvaged_shuttle)
 "Ow" = (
 /obj/structure/shuttle_decoration/wall_plate/silver_foil,
 /turf/closed/wall/mineral/nanocarbon/nodiagonal/primary_colour,
-/area/shuttle/salvaged_shuttle)
-"Pp" = (
-/obj/structure/mineral_door/manual_colony_door/shuttle,
-/turf/open/floor/iron/colony/white/texture/nanocarbon,
 /area/shuttle/salvaged_shuttle)
 "Pq" = (
 /obj/structure/lattice,
@@ -1093,7 +1105,7 @@ Bw
 BV
 yu
 UU
-Pp
+ad
 UU
 Zy
 nP
@@ -1135,7 +1147,7 @@ YC
 YC
 AC
 UU
-Pp
+ad
 UU
 UU
 LV
@@ -1160,7 +1172,7 @@ nk
 kP
 UU
 UU
-Oe
+ab
 UU
 IG
 Aq
@@ -1179,13 +1191,13 @@ fe
 zd
 Xt
 Fz
-Oe
+ac
 kO
 vn
 kO
-Pp
+aa
 vn
-Pp
+aa
 YC
 YC
 YC

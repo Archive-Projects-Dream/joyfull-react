@@ -1,4 +1,14 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/machinery/door/airlock/spacer/glass{
+	dir = 8
+	},
+/turf/open/floor/iron/colony/white/texture,
+/area/shuttle/salvaged_shuttle)
+"ab" = (
+/obj/machinery/door/airlock/spacer,
+/turf/open/floor/iron/colony/white/texture,
+/area/shuttle/salvaged_shuttle)
 "bo" = (
 /obj/effect/spawner/random/salvage/every_small_tank,
 /turf/open/floor/plating/nanocarbon,
@@ -123,10 +133,6 @@
 	},
 /turf/closed/wall/mineral/aluminum,
 /area/shuttle/salvaged_shuttle)
-"nP" = (
-/obj/structure/mineral_door/manual_colony_door/shuttle/interior,
-/turf/open/floor/iron/colony/white/texture,
-/area/shuttle/salvaged_shuttle)
 "oM" = (
 /obj/structure/shuttle_decoration/console/directional/south,
 /turf/closed/wall/mineral/aluminum,
@@ -221,10 +227,6 @@
 	dir = 1
 	},
 /turf/closed/wall/mineral/nanocarbon/nodiagonal/secondary_colour,
-/area/shuttle/salvaged_shuttle)
-"zm" = (
-/obj/structure/mineral_door/manual_colony_door/shuttle,
-/turf/open/floor/iron/colony/white/texture,
 /area/shuttle/salvaged_shuttle)
 "Av" = (
 /obj/machinery/power/shuttle_engine/heater/salvage{
@@ -734,7 +736,7 @@ jv
 iA
 UU
 fe
-nP
+aa
 fe
 UU
 iA
@@ -856,9 +858,9 @@ YC
 YC
 YC
 YC
-zm
+ab
 pH
-zm
+ab
 yu
 kO
 NP
@@ -902,7 +904,7 @@ LV
 yi
 nN
 Zy
-nP
+aa
 UU
 UU
 Pp

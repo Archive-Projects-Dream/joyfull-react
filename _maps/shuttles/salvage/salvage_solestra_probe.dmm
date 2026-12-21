@@ -1,4 +1,10 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/structure/shuttle_access_panel{
+	dir = 8
+	},
+/turf/open/floor/plating/nanocarbon,
+/area/shuttle/salvaged_shuttle)
 "bo" = (
 /obj/structure/shuttle_decoration/bullbar/directional/east,
 /turf/open/floor/plating/nanocarbon/exterior/secondary_colour,
@@ -106,10 +112,6 @@
 "zm" = (
 /obj/machinery/exoscanner/shuttle_part/open_sensors_blister/directional/north,
 /turf/open/floor/plating/nanocarbon/exterior/primary_colour,
-/area/shuttle/salvaged_shuttle)
-"BV" = (
-/obj/structure/shuttle_access_panel,
-/turf/open/floor/plating/nanocarbon,
 /area/shuttle/salvaged_shuttle)
 "CC" = (
 /obj/machinery/exoscanner/shuttle_part/radar_panel/directional/north,
@@ -566,7 +568,7 @@ YC
 YC
 YC
 ez
-BV
+aa
 UU
 YC
 YC
