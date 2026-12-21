@@ -91,6 +91,12 @@
 #define ORBITAL_TIGHTBEAM_HALF_ANGLE 2
 #define ORBITAL_TIGHTBEAM_TEXT_LIMIT 160
 
+/// The ship bus is a private receiver index, never a station radio frequency.
+#define SHIP_RADIO_BUS "ship_bus"
+#define SHIP_RADIO_FLEET "ship_fleet"
+#define SHIP_RADIO_RANGE 4500
+#define TRANSMISSION_SHIP 4
+
 /// Guidance recompute interval. The physics runs at 10 Hz, navigation does not
 /// need to.
 #define ORBITAL_GUIDANCE_INTERVAL (2)

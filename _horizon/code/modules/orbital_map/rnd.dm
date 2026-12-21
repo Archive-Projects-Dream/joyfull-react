@@ -23,11 +23,42 @@
 	category = list(RND_CATEGORY_COMPUTER + RND_SUBCATEGORY_COMPUTER_ENGINEERING)
 	departmental_flags = DEPARTMENT_BITFLAG_ENGINEERING
 
+/datum/design/board/telecomms_bus/ship
+	name = "Ship Telecomms Bus"
+	desc = "Connects crew terminals to the onboard radio server."
+	build_path = /obj/item/circuitboard/machine/telecomms/bus/ship
+
+/datum/design/board/telecomms_server/ship
+	name = "Ship Telecomms Server"
+	desc = "Routes crew calls and selects a fleet frequency."
+	build_path = /obj/item/circuitboard/machine/telecomms/server/ship
+
+/datum/design/board/telecomms_relay/ship
+	name = "Ship Radio Relay"
+	desc = "An external radio transceiver for a ship's telecomms server."
+	build_path = /obj/item/circuitboard/machine/telecomms/relay/ship
+
+// Replacement crew radios use the same lathe recipes as their station counterparts.
+/datum/design/radio_headset/ship
+	name = "Ship Headset"
+	build_path = /obj/item/radio/headset/ship
+
+/datum/design/bounced_radio/ship
+	name = "Ship Handset"
+	build_path = /obj/item/radio/ship
+
+/datum/techweb_node/office_equip/New()
+	. = ..()
+	unlocked_designs += list(/datum/design/radio_headset/ship, /datum/design/bounced_radio/ship)
+
 /datum/techweb_node/mining/New()
 	. = ..()
 	unlocked_designs += list(
 		/datum/design/board/supercruise_flight,
 		/datum/design/board/orbital_signals,
+		/datum/design/board/telecomms_bus/ship,
+		/datum/design/board/telecomms_server/ship,
+		/datum/design/board/telecomms_relay/ship,
 		/datum/design/board/salvage_computer,
 		/datum/design/board/salvage_docking_clamp,
 	)

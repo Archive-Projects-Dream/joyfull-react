@@ -5,6 +5,10 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	MODE_KEY_R_HAND = MODE_R_HAND,
 	MODE_KEY_L_HAND = MODE_L_HAND,
 	MODE_KEY_INTERCOM = MODE_INTERCOM,
+	// [HORIZON-EDIT] orbital-telecomms
+	"f" = SHIP_RADIO_FLEET,
+	"а" = SHIP_RADIO_FLEET,
+	// [/HORIZON-EDIT]
 
 	// Department
 	MODE_KEY_DEPARTMENT = MODE_DEPARTMENT,
@@ -561,6 +565,15 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 			imp.radio.talk_into(src, message, message_mods[RADIO_EXTENSION], spans, language, message_mods)
 			return ITALICS | REDUCE_RANGE
 	switch(message_mods[RADIO_EXTENSION])
+		// [HORIZON-EDIT] orbital-telecomms
+		if(SHIP_RADIO_FLEET)
+			var/obj/item/radio/terminal = get_ship_transmitter()
+			if(terminal)
+				terminal.talk_into(src, message, null, spans, language, message_mods)
+			else
+				balloon_alert(src, "ship radio required")
+			return ITALICS | REDUCE_RANGE
+		// [/HORIZON-EDIT]
 		if(MODE_R_HAND)
 			for(var/obj/item/r_hand in get_held_items_for_side(RIGHT_HANDS, all = TRUE))
 				if (r_hand)

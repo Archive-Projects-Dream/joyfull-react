@@ -49,7 +49,9 @@ function setWindowVisibility(visible: boolean, scale: boolean): void {
   });
 }
 
-const CHANNEL_REGEX = /^[:.]\w\s/;
+// [HORIZON-EDIT] orbital-telecomms
+const CHANNEL_REGEX = /^[:.][\wаА]\s/;
+// [/HORIZON-EDIT]
 
 /** Tests for a channel prefix, returning it or none */
 export function getPrefix(

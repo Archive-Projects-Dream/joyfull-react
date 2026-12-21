@@ -33,6 +33,7 @@
 		SSshuttle.mobile_docking_ports += port
 		SSsupercruise.orbital_shuttles_by_port[port] = ship
 		var/list/station_data = console.ui_data()
+		test_ship_telecomms(ship, other, console, helm, remote_deck)
 		check("signals station shares ship and three devices", station_data["signalConsole"] && station_data["linkedToShuttle"] && length(station_data["signalHardware"]) == 3 && map_contact(station_data, other))
 		for(var/field in list("shuttleHeading", "shuttleHeadingPitch", "shuttleMaxSpeed", "shuttleVelX", "shuttleVelY", "shuttleVelZ", "currentSystemName"))
 			check("both compasses receive [field]", (field in station_data) && station_data[field] == snapshot[field])

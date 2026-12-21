@@ -360,6 +360,17 @@
 	// Construct the signal
 	var/datum/signal/subspace/vocal/signal = new(src, freq, speaker, language, radio_message, spans, message_mods)
 
+	// [HORIZON-EDIT] orbital-telecomms
+	// Consume even a failed call. Neither subspace nor the delayed fallback
+	// may repeat crew traffic on a station frequency.
+	if(ship_terminal)
+		if(!route_ship_call(signal, talking_movable, LAZYACCESS(message_mods, RADIO_EXTENSION) == SHIP_RADIO_FLEET))
+			if(isliving(talking_movable))
+				balloon_alert(talking_movable, "ship channel unavailable")
+			qdel(speaker)
+		return
+	// [/HORIZON-EDIT]
+
 	// Independent radios, on the CentCom frequency, reach all independent radios
 	if ((special_channels & RADIO_SPECIAL_CENTCOM) && (freq == FREQ_CENTCOM || freq == FREQ_STATUS_DISPLAYS))
 		signal.data["compression"] = 0
@@ -402,6 +413,10 @@
 
 /obj/item/radio/Hear(atom/movable/speaker, message_language, raw_message, radio_freq, radio_freq_name, radio_freq_color, list/spans, list/message_mods = list(), message_range)
 	. = ..()
+	// [HORIZON-EDIT] orbital-telecomms
+	if(ship_terminal && message_mods[RADIO_EXTENSION] == SHIP_RADIO_FLEET)
+		return // A nearby open mic must not repeat a fleet call as crew traffic.
+	// [/HORIZON-EDIT]
 	if(radio_freq || !broadcasting || get_dist(src, speaker) > canhear_range || message_mods[MODE_RELAY])
 		return
 	var/list/filtered_mods = list()
@@ -500,6 +515,12 @@
 	data["subspace"] = subspace_transmission
 	data["subspaceSwitchable"] = subspace_switchable
 	data["headset"] = FALSE
+	// [HORIZON-EDIT] orbital-telecomms
+	if(ship_terminal)
+		data["shipTerminal"] = TRUE
+		data["shipIntercom"] = istype(src, /obj/item/radio/intercom)
+		data["frequency"] = ship_carrier()
+	// [/HORIZON-EDIT]
 
 	return data
 
@@ -561,7 +582,12 @@
 
 /obj/item/radio/examine(mob/user)
 	. = ..()
-	if (frequency && in_range(src, user))
+	// [HORIZON-EDIT] orbital-telecomms
+	if(ship_terminal && in_range(src, user))
+		var/carrier = ship_carrier()
+		. += span_notice(carrier ? "Fleet carrier: [format_frequency(carrier)] MHz." : "Ship network offline.")
+	else if (frequency && in_range(src, user))
+	// [/HORIZON-EDIT]
 		. += span_notice("It is set to broadcast over the [span_radio("[frequency/10]")] frequency.")
 	if (unscrewed)
 		. += span_notice("It can be attached and modified.")

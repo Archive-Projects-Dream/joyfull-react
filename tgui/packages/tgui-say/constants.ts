@@ -22,6 +22,10 @@ export const RADIO_PREFIXES = {
   ':b ': 'io',
   ':c ': 'Cmd',
   ':e ': 'Engi',
+  // [HORIZON-EDIT] orbital-telecomms
+  ':f ': 'Fleet',
+  ':а ': 'Fleet',
+  // [/HORIZON-EDIT]
   ':g ': 'Cling',
   ':m ': 'Med',
   ':n ': 'Sci',

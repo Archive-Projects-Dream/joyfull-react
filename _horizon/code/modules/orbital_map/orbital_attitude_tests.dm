@@ -7,6 +7,13 @@
 /// The runner compiles each flight template on a separate z-level. Initialize
 /// only its real RCS hardware and port areas, without starting a round.
 /datum/orbital_flight_baseline/proc/test_pod(datum/overmap_star_system/system)
+	// The runner compiles extra maps without starting SSmapping. Dense
+	// machines need level traits for navmap and radios need a Z stack.
+	if(!SSmapping.z_list)
+		SSmapping.z_list = list()
+		for(var/z in 1 to world.maxz)
+			SSmapping.z_list += new /datum/space_level(z, "Flight fixture [z]")
+			SSmapping.ensure_z_level_bookkeeping(z)
 	var/obj/docking_port/mobile/remote_port
 	var/turf/remote_deck
 	var/list/models = list(

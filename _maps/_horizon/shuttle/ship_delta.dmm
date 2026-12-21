@@ -623,11 +623,15 @@
 "eI" = (
 /obj/structure/rack,
 /obj/item/storage/belt/utility,
-/obj/item/radio/off{
+/obj/item/radio/ship{
 	pixel_x = -3;
 	pixel_y = 3
 	},
-/obj/item/radio/off,
+/obj/item/radio/ship,
+/obj/item/radio/headset/ship{
+	pixel_x = 8;
+	pixel_y = -5
+	},
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /obj/machinery/airalarm/directional/north,
 /obj/machinery/light/small{
@@ -671,8 +675,7 @@
 "eR" = (
 /obj/structure/window/reinforced/spawner/directional/north,
 /obj/structure/window/reinforced/spawner/directional/west,
-/obj/machinery/door/window/left/directional/north{
-	dir = 4;
+/obj/machinery/door/window/left/directional/east{
 	name = "Engine Access"
 	},
 /obj/machinery/power/smes/shuttle/precharged{
@@ -821,8 +824,7 @@
 /area/shuttle/horizon/delta/engineering)
 "fm" = (
 /obj/structure/window/reinforced/spawner/directional/west,
-/obj/machinery/door/window/left/directional/north{
-	dir = 4;
+/obj/machinery/door/window/left/directional/east{
 	name = "Engine Access"
 	},
 /obj/machinery/atmospherics/components/unary/fueled_engine_heater{
@@ -951,9 +953,13 @@
 /area/shuttle/horizon/delta/engineering)
 "fA" = (
 /obj/structure/table,
-/obj/item/radio/off{
+/obj/item/radio/ship{
 	pixel_x = 6;
 	pixel_y = 14
+	},
+/obj/item/radio/headset/ship{
+	pixel_x = -9;
+	pixel_y = -3
 	},
 /obj/item/gps{
 	gpstag = "NTREC1";
@@ -1121,7 +1127,7 @@
 /obj/item/pen{
 	pixel_x = -4
 	},
-/obj/item/radio/intercom{
+/obj/item/radio/intercom/ship{
 	pixel_x = -16;
 	pixel_y = 28
 	},
@@ -1173,8 +1179,7 @@
 /obj/machinery/atmospherics/components/unary/fueled_engine_heater{
 	dir = 4
 	},
-/obj/machinery/door/window/left/directional/north{
-	dir = 4;
+/obj/machinery/door/window/left/directional/east{
 	name = "Engine Access"
 	},
 /obj/machinery/door/poddoor{
@@ -1255,8 +1260,7 @@
 "gi" = (
 /obj/structure/window/reinforced/spawner/directional/west,
 /obj/structure/window/reinforced/spawner/directional/south,
-/obj/machinery/door/window/left/directional/north{
-	dir = 4;
+/obj/machinery/door/window/left/directional/east{
 	name = "Engine Access"
 	},
 /obj/machinery/door/poddoor{
@@ -1872,7 +1876,24 @@
 /obj/structure/shuttle_decoration/rcs/directional/south,
 /turf/closed/wall/mineral/titanium/nodiagonal,
 /area/shuttle/horizon/delta/engineering)
-
+"Zu" = (
+/obj/machinery/orbital_signal/telecomms/bus,
+/obj/effect/turf_decal/tile/dark_blue/half{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/shuttle/horizon/delta/hallway/central)
+"Zv" = (
+/obj/machinery/orbital_signal/telecomms/server,
+/obj/effect/turf_decal/tile/dark_blue/half{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/shuttle/horizon/delta/hallway/central)
+"Zw" = (
+/obj/machinery/orbital_signal/telecomms/relay/directional/north,
+/turf/closed/wall/mineral/titanium/nodiagonal,
+/area/shuttle/horizon/delta/airlock/starboard)
 "Zx" = (
 /obj/machinery/exoscanner/shuttle_part/radar_panel/directional/south,
 /turf/closed/wall/mineral/titanium/nodiagonal,
@@ -2102,11 +2123,11 @@ hn
 gS
 gC
 eZ
-eZ
+Zu
 fX
 eZ
 fE
-eZ
+Zv
 eZ
 eD
 ej
@@ -2221,7 +2242,7 @@ aa
 aa
 aa
 aa
-aR
+Zw
 eI
 ep
 aY

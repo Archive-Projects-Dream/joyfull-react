@@ -355,6 +355,22 @@
 }
 
 .orbital-hardware {
+  // [HORIZON-EDIT] orbital-telecomms
+  .orbital-radio-tabs {
+    display: flex;
+    gap: 3px;
+    --device-color: #71e5ff;
+    button { min-width: auto; padding: 3px 4px; white-space: nowrap; }
+    button[aria-pressed='true'] { border-color: currentColor; }
+  }
+  .orbital-radio {
+    --device-color: #71e5ff;
+    .orbital-device-header { min-height: 24px; }
+    .is-live { color: var(--device-color); }
+    strong { overflow-wrap: anywhere; }
+    small { margin-top: 6px; }
+  }
+  // [/HORIZON-EDIT]
   .orbital-hud-heading { margin: 0; }
   p { margin: 8px; color: var(--hud-muted); }
   .is-warning { color: #ffa24a; }

@@ -6,7 +6,7 @@
 /// A second station on the same orbital map. It has no flight command handlers.
 /obj/machinery/computer/orbital_signals
 	name = "orbital signals console"
-	desc = "Controls the ship's radar, identification beacons and directional antenna. Changing frequencies requires the ship buyer's ID or captain access."
+	desc = "Controls the ship's radar, beacons, radio and directional antenna. Changing frequencies requires the ship buyer's ID or captain access."
 	icon_screen = "comm_monitor"
 	icon_keyboard = "generic_key"
 	circuit = /obj/item/circuitboard/computer/orbital_signals
@@ -91,6 +91,11 @@
 	data["canTune"] = istype(operator) && (data["tuningBypassed"] || has_command_id(operator.get_idcard(TRUE)))
 	data["minChannel"] = ORBITAL_CHANNEL_MIN
 	data["maxChannel"] = ORBITAL_CHANNEL_MAX
+	if(is_station || istype(source, /obj/machinery/orbital_signal/telecomms))
+		var/datum/ship_radio_network/network = radio_network()
+		data["shipRadio"] = network.panel_data(src, source)
+		if(!is_station)
+			return
 	if(is_station || istype(source, /obj/machinery/orbital_signal/tightbeam))
 		data["beamLog"] = tightbeam_log
 		data["beamCooling"] = !COOLDOWN_FINISHED(src, tightbeam_delay)
@@ -147,6 +152,8 @@
 	var/obj/machinery/computer/orbital_signals/station = source
 	var/is_station = istype(station)
 	var/enabled = params["enabled"]
+	if(action == "tune_ship_radio" || action == "set_ship_relay")
+		return control_ship_radio(source, action, params, card)
 	if(action == "set_signal_silence")
 		if(params["shipId"] != unique_id || !isnum(enabled) || (enabled != TRUE && enabled != FALSE))
 			return FALSE

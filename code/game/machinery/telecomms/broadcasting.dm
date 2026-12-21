@@ -126,6 +126,10 @@
 	// Assemble the list of radios
 	var/list/radios = list()
 	switch (transmission_method)
+		// [HORIZON-EDIT] orbital-telecomms
+		if (TRANSMISSION_SHIP)
+			radios = ship_receivers
+		// [/HORIZON-EDIT]
 		if (TRANSMISSION_SUBSPACE)
 			// Reaches any radios on the levels
 			var/list/all_radios_of_our_frequency = GLOB.all_radios["[frequency]"]
@@ -218,7 +222,10 @@
 		spans_part = "[spans_part] ) "
 
 	var/lang_name = data["language"]
-	var/log_text = "\[[get_radio_name(frequency)]\] [spans_part]\"[message]\" (language: [lang_name])"
+	// [HORIZON-EDIT] orbital-telecomms
+	var/log_channel = transmission_method == TRANSMISSION_SHIP ? data["frequency_name"] : null
+	var/log_text = "\[[get_radio_name(frequency, log_channel)]\] [spans_part]\"[message]\" (language: [lang_name])"
+	// [/HORIZON-EDIT]
 
 	var/mob/source_mob = virt.source
 

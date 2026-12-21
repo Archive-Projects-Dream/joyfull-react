@@ -21,26 +21,35 @@ const labels = {
   tightbeam: ['Tightbeam', 'Ready', 'Parked'],
 };
 
-function Tuner({ data, device, act }: Props & { device: SignalDevice }) {
-  const { minChannel, maxChannel, canTune, tuningBypassed } = data;
+// [HORIZON-EDIT] orbital-telecomms
+function Tuner({ data, device, act }: Props & {
+  device: Pick<SignalDevice, 'id' | 'state' | 'enabled' | 'channel'> & { kind: 'radio' | SignalDevice['kind'] };
+}) {
+  const radio = device.kind === 'radio';
+  const { canTune, tuningBypassed } = data;
+  const minChannel = radio ? data.shipRadio?.min : data.minChannel;
+  const maxChannel = radio ? data.shipRadio?.max : data.maxChannel;
   const current = ((device.channel ?? 0) / 10).toFixed(1);
   const [draft, setDraft] = useState(current);
   const channel = Number(draft.replace(',', '.')) * 10;
   const valid = /^\d{3}([.,]\d)?$/.test(draft) && Number.isInteger(channel)
     && minChannel !== undefined && maxChannel !== undefined
-    && channel >= minChannel && channel <= maxChannel;
+    && channel >= minChannel && channel <= maxChannel && (!radio || channel % 2 === 1);
   const ready = device.state === 'Ready';
   const editable = ready && !!canTune;
   const apply = () => {
     if (editable && valid && channel !== device.channel) {
-      act('tune_transponder', { id: device.id, previous: device.channel, channel });
+      act(radio ? 'tune_ship_radio' : 'tune_transponder', {
+        id: device.id, previous: device.channel, channel,
+        ...(radio && { shipId: data.signalShipId }),
+      });
     }
   };
   return (
     <>
       <div className="orbital-frequency">
         <input
-          aria-label="Transponder frequency in MHz"
+          aria-label={radio ? 'Fleet frequency in MHz' : 'Transponder frequency in MHz'}
           inputMode="decimal"
           maxLength={5}
           disabled={!editable}
@@ -59,14 +68,69 @@ function Tuner({ data, device, act }: Props & { device: SignalDevice }) {
       {ready && (
         <small className={tuningBypassed || (editable && !valid) ? 'is-warning' : ''}>
           {!canTune ? 'Owner or captain ID required'
-            : !valid ? `Use ${Number(minChannel) / 10}–${Number(maxChannel) / 10} MHz · 0.1 step`
+            : !valid ? `Use ${Number(minChannel) / 10}–${Number(maxChannel) / 10} MHz · ${radio ? '0.2' : '0.1'} step`
             : tuningBypassed ? 'Frequency lock bypassed'
+            : radio ? 'All crew terminals follow this carrier'
             : device.enabled && !data.signalSilence ? 'Transmit & receive' : 'Receive only'}
         </small>
       )}
     </>
   );
 }
+
+function ShipRadio({ data, act }: Props) {
+  const net = data.shipRadio!;
+  const paths = [
+    ['rx', 'Receive', !!net.rx, !!net.rxReady],
+    ['tx', 'Transmit', !!net.tx, !!net.txReady],
+  ] as const;
+  return (
+    <div className="orbital-radio">
+      <div className="orbital-device">
+        <div className="orbital-device-header">
+          <strong>{net.profile ?? 'No network'}</strong>
+          <span className={net.localReady ? 'is-live' : 'is-warning'}>
+            {net.localReady ? 'Crew online' : 'Crew offline'}
+          </span>
+        </div>
+        <small>Open fleet · {net.range} km</small>
+        {net.channel != null && (
+          <Tuner key={`${net.serverId}-${net.channel}-${!!data.canTune}`} data={data} act={act}
+            device={{ kind: 'radio', id: net.serverId ?? '', channel: net.channel,
+              enabled: !!net.txReady, state: net.serverId ? net.server : 'Read only' }} />
+        )}
+      </div>
+      <div className="orbital-device">
+        {(['bus', 'server', 'relay'] as const).map((kind) => (
+          <div className="orbital-device-header" key={kind}>
+            <span>{{ bus: 'Telecomms bus', server: 'Radio server', relay: 'Radio relay' }[kind]}</span>
+            <span className={net[kind] === 'Ready' ? 'is-live' : 'is-warning'}>{net[kind]}</span>
+          </div>
+        ))}
+      </div>
+      <div className="orbital-device">
+        {paths.map(([path, label, enabled, ready]) => (
+          <div key={path} className="orbital-device-header">
+            <span>{label} · {path.toUpperCase()}</span>
+            <span className={ready ? 'is-live' : 'is-warning'}>
+              {ready ? 'Ready' : path === 'tx' && data.signalSilence ? 'Silent' : 'Offline'}
+            </span>
+            <button type="button" aria-label={label} aria-pressed={enabled}
+              disabled={!net.relayId || (path === 'tx' && !!data.signalSilence)}
+              onClick={() => act('set_ship_relay', {
+                shipId: data.signalShipId, id: net.relayId, path, enabled: enabled ? 0 : 1,
+              })}>
+              {net.relay === 'Missing' ? '—'
+                : path === 'tx' && data.signalSilence ? 'Muted' : enabled ? 'On' : 'Off'}
+            </button>
+          </div>
+        ))}
+        <small>Ship headset · ; Crew · :f Fleet</small>
+      </div>
+    </div>
+  );
+}
+// [/HORIZON-EDIT]
 
 export function pointingCommand(device: SignalDevice, [azimuth, elevation]: AimAngles, sector = true) {
   return { id: device.id, revision: device.revision, azimuth, elevation, sector: sector ? 1 : 0 };
@@ -176,10 +240,21 @@ export function SignalHardware(props: Props) {
   const counts = { radar: 0, transponder: 0, tightbeam: 0 };
   const active = onFocus ? focused : devices[0];
   const silent = !!data.signalSilence;
+  // [HORIZON-EDIT] orbital-telecomms
+  const [showRadio, setShowRadio] = useState(false);
+  const radio = !!data.shipRadio && (!data.signalConsole || showRadio);
+  // [/HORIZON-EDIT]
   return (
     <section className="orbital-hardware" aria-label="Ship hardware">
       <div className="orbital-hud-heading">
-        <h2>Hardware</h2>
+        {/* [HORIZON-EDIT] orbital-telecomms */}
+        {data.shipRadio && !!data.signalConsole ? (
+          <div className="orbital-radio-tabs">
+            <button type="button" aria-pressed={!radio} onClick={() => setShowRadio(false)}>Hardware</button>
+            <button type="button" aria-pressed={radio} onClick={() => setShowRadio(true)}>Radio</button>
+          </div>
+        ) : <h2>{radio ? 'Telecomms' : 'Hardware'}</h2>}
+        {/* [/HORIZON-EDIT] */}
         {!!data.linkedToShuttle && (!!data.signalConsole || silent) && (
           <button type="button" className="orbital-silence" aria-pressed={silent}
             onClick={() => act('set_signal_silence', { shipId: data.signalShipId, enabled: silent ? 0 : 1 })}>
@@ -188,6 +263,11 @@ export function SignalHardware(props: Props) {
         )}
       </div>
       {silent && <p className="is-warning">Silent · receive only</p>}
+      {/* [HORIZON-EDIT] orbital-telecomms */}
+      {radio && <ShipRadio data={data} act={act} />}
+      {/* Keep the optical message draft mounted while working on radio. */}
+      <div hidden={radio}>
+      {/* [/HORIZON-EDIT] */}
       {!devices.length && <p>{data.linkedToShuttle ? 'No devices installed' : 'No ship linked'}</p>}
       {devices.map((device) => {
         const [label, on, off] = labels[device.kind];
@@ -234,6 +314,9 @@ export function SignalHardware(props: Props) {
       })}
       {active && active.kind !== 'transponder' && active.state === 'Ready' && !!active.enabled
         && <PointingPanel key={active.id} {...props} device={active} />}
+      {/* [HORIZON-EDIT] orbital-telecomms */}
+      </div>
+      {/* [/HORIZON-EDIT] */}
     </section>
   );
 }

@@ -60,8 +60,10 @@
 	if(freqlock == RADIO_FREQENCY_UNLOCKED)
 		if((obj_flags & EMAGGED) && initial(freqlock) == RADIO_FREQENCY_EMAGGABLE_LOCK)
 			. += span_warning("Its frequency lock has been shorted...")
-	else
+	// [HORIZON-EDIT] orbital-telecomms
+	else if(!ship_terminal)
 		. += span_notice("It has a frequency lock set to [frequency/10].")
+	// [/HORIZON-EDIT]
 
 	if(keylock == RADIO_KEYSLOT_UNLOCKED)
 		if((obj_flags & EMAGGED) && initial(keylock) == RADIO_KEYSLOT_EMAGGABLE_LOCK)

@@ -15,6 +15,11 @@ import { RADIO_CHANNELS } from '../constants';
 import { Window } from '../layouts';
 
 type RadioData = {
+  // [HORIZON-EDIT] orbital-telecomms
+  shipTerminal?: BooleanLike;
+  headset?: BooleanLike;
+  shipIntercom?: BooleanLike;
+  // [/HORIZON-EDIT]
   freqlock: BooleanLike;
   frequency: number;
   minFrequency: number;
@@ -42,9 +47,11 @@ export const Radio = (props) => {
     subspace,
     subspaceSwitchable,
   } = data;
-  const tunedChannel = RADIO_CHANNELS.find(
+  // [HORIZON-EDIT] orbital-telecomms
+  const tunedChannel = !data.shipTerminal && RADIO_CHANNELS.find(
     (channel) => channel.freq === frequency,
   );
+  // [/HORIZON-EDIT]
   const channels = map(data.channels, (value, key) => ({
     name: key,
     status: !!value,
@@ -53,7 +60,9 @@ export const Radio = (props) => {
   let height = 105;
   if (channels.length > 0) {
     height += channels.length * 25 + 8;
-  } else if (subspace) {
+  // [HORIZON-EDIT] orbital-telecomms
+  } else if (subspace || data.shipTerminal) {
+  // [/HORIZON-EDIT]
     height += 24;
   }
   return (
@@ -64,7 +73,11 @@ export const Radio = (props) => {
             <LabeledList.Item label="Frequency">
               {(freqlock && (
                 <Box inline color="light-gray">
-                  {`${toFixed(frequency / 10, 1)} kHz`}
+                  {/* [HORIZON-EDIT] orbital-telecomms */}
+                  {data.shipTerminal
+                    ? frequency ? `${toFixed(frequency / 10, 1)} MHz · Ship` : 'Ship offline'
+                    : `${toFixed(frequency / 10, 1)} kHz`}
+                  {/* [/HORIZON-EDIT] */}
                 </Box>
               )) || (
                 <NumberInput
@@ -124,7 +137,14 @@ export const Radio = (props) => {
                 />
               )}
             </LabeledList.Item>
-            {(!!subspace || channels.length > 0) && (
+            {/* [HORIZON-EDIT] orbital-telecomms */}
+            {!!data.shipTerminal && (
+              <LabeledList.Item label="Talk">
+                {data.shipIntercom ? ':i Crew' : data.headset
+                  ? '; Crew · :f Open fleet' : ':l / :r Crew · :f Open fleet'}
+              </LabeledList.Item>
+            )}
+            {!data.shipTerminal && (!!subspace || channels.length > 0) && (
               <LabeledList.Item label="Channels">
                 {channels.length === 0 && (
                   <Box inline color="bad">
@@ -166,6 +186,7 @@ export const Radio = (props) => {
                 </Stack>
               </LabeledList.Item>
             )}
+            {/* [/HORIZON-EDIT] */}
           </LabeledList>
         </Section>
       </Window.Content>

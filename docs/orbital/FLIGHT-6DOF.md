@@ -144,7 +144,27 @@ The **Sensors** panel shows ordinary marks for 10 seconds of simulation time fro
 
 At 20 seconds the estimate becomes **STALE** and fades linearly. At 30 seconds it disappears. Reacquisition clears the ghost immediately and shows the difference between the prediction and the first new observation for three seconds. **Release** stops following the estimate. The read-only **Loss log** holds the last 128 losses per observer in the current system, including name, source, last observed position and age. It resets on system departure. This temporary journal is independent of the planned physical recorder.
 
+### Ship telecommunications (6.3)
+
+Fresh [Delta hulls](../../_maps/_horizon/shuttle/ship_delta.dmm) have a ship telecomms bus at (12, 11), a server at (12, 7) and a radio relay on the starboard wall at (18, 6). The central passage at X = 13 stays clear. The bus and server share the central hallway APC. The relay uses starboard airlock power independently of the optical antenna's controls. Retrofit existing hulls with the three ship machine boards from the same engineering research node as the signals station. Replacement ship headsets and handsets use their standard service lathe recipes.
+
+Use the **Radio** tab of Orbital Signals at (10, 10). The helm has no radio controls. RX and TX are independent relay settings. Silence inhibits TX without changing the stored switch, RX or crew service. If the station fails, operate the server or relay locally. Retuning needs the buyer's or captain's ID. The existing signals console bypass applies only at that console. The server rejects edits with a stale hull, device or previous frequency.
+
+| Terminal | Crew | Open fleet |
+| --- | --- | --- |
+| Ship headset, worn | `;` | `:f` or `:а` on a Russian layout |
+| Ship handset in left or right hand | `:l` or `:r` | Same Fleet prefix when no ship headset is worn |
+| Ship intercom, nearby | `:i` | Receives only |
+
+The bridge has a headset and handset at (7, 8) and the intercom at (7, 10). Another headset and two handsets are on the rack at (18, 5). Terminals follow the server on their current physical hull. The HORIZON preset starts at 145.9 MHz, with one carrier from 144.1 through 148.9 MHz in 0.2 MHz increments. The profile label grants no access. Fleet calls reach matching ships in the same star system within a provisional 4500 km in 3D, including the boundary. Crew calls stay on the sending ship. A nearby listener can still hear speech and loudspeakers. Physical key versions and the flight recorder belong to 6.4 and 6.5.
+
+The [ship radio route](../../_horizon/code/modules/orbital_map/orbital_telecomms.dm) checks each unit's current mobile port, mounting, service panel and power. The first ready unit of each type serves the hull. Loss of the bus or server stops both services. Loss of the relay leaves crew service intact. Only ship terminals register under the ship receiver index. One transmission reuses TG voice processing with a filtered list of radios. It never enters station telecomms or the delayed radio fallback. No background polling of other ships is required.
+
+For a live check, equip two crews, try both prefixes and retune one server. Test the receiver in silence, switch off the sending relay, then disconnect the bus. Check for delayed duplicates on a normal radio after two seconds. Move a handset to the second ship and repeat. Check access to the wall relay with the rack in place.
+
 ## Verification
+
+The 6.3 isolated BYOND 516.1688 run passed 666 checks. The [radio fixtures](../../_horizon/code/modules/orbital_map/orbital_telecomms_tests.dm) use a compiled Delta and a second hull on another Z. They exercise human headset prefix parsing, radio delivery callbacks, the range boundary, receiver power, cut wires, a relocated relay, local operation without the station, silence and access checks. The runner observes delivery to radios without a live speech client or a populated spatial grid. The orbital UI and TGUI Say suites passed 39 tests. The in-round two-client check is pending.
 
 The 6.2 isolated BYOND 516.1688 run passed 609 checks. Coverage includes a 140-ship blackout, deletion outside visibility, ten-second expiry, journal limits, a hidden burn, reacquisition, stale pointing revisions, a moving target in the negative-Y hemisphere and an optical send guided by a visible beacon. The 25 orbital UI tests include forecast expiry and fading, selection isolation, 3D aiming axes and draft protection. Live two-client playtesting remains pending.
 

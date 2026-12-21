@@ -65,7 +65,11 @@
 */
 GLOBAL_LIST_EMPTY(all_radios)
 
-/proc/add_radio(obj/item/radio, freq)
+// [HORIZON-EDIT] orbital-telecomms
+/proc/add_radio(obj/item/radio/radio, freq)
+	if(radio?.ship_terminal)
+		freq = SHIP_RADIO_BUS
+// [/HORIZON-EDIT]
 	if(!freq || !radio)
 		return
 	if(!GLOB.all_radios["[freq]"])
@@ -75,7 +79,11 @@ GLOBAL_LIST_EMPTY(all_radios)
 	GLOB.all_radios["[freq]"] |= radio
 	return freq
 
-/proc/remove_radio(obj/item/radio, freq)
+// [HORIZON-EDIT] orbital-telecomms
+/proc/remove_radio(obj/item/radio/radio, freq)
+	if(radio?.ship_terminal)
+		freq = SHIP_RADIO_BUS
+// [/HORIZON-EDIT]
 	if(!freq || !radio)
 		return
 	if(!GLOB.all_radios["[freq]"])

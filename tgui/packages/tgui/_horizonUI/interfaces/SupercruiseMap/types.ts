@@ -172,6 +172,25 @@ export type SignalDevice = {
 // [/HORIZON-EDIT]
 
 export interface SupercruiseMapData {
+  // [HORIZON-EDIT] orbital-telecomms
+  shipRadio?: {
+    bus: string;
+    server: string;
+    relay: string;
+    serverId?: string | null;
+    relayId?: string | null;
+    profile?: string | null;
+    channel?: number | null;
+    min: number;
+    max: number;
+    range: number;
+    rx?: number | boolean | null;
+    tx?: number | boolean | null;
+    localReady: number | boolean;
+    rxReady: number | boolean;
+    txReady: number | boolean;
+  };
+  // [/HORIZON-EDIT]
   map_objects: MapObject[];
   linkedToShuttle: boolean;
   shuttleName: string;
