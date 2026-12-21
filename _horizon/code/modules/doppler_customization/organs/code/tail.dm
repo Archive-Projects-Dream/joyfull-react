@@ -1,0 +1,193 @@
+///	Tail storage datum
+/datum/storage/tail
+	insert_preposition = "on"
+	silent = FALSE
+	max_slots = 1
+	max_specific_storage = WEIGHT_CLASS_SMALL
+	max_total_storage = 50
+	do_rustle = FALSE
+	screen_start_x = 12
+	screen_pixel_x = 22
+
+/datum/storage/tail/New(
+	atom/parent,
+	max_slots,
+	max_specific_storage,
+	max_total_storage,
+)
+	. = ..()
+	set_holdable(list(
+		/obj/item/,
+		))
+
+/// Monkey tail
+//	now waggable!
+/obj/item/organ/tail/monkey
+	name = "monkey tail"
+	wag_flags = WAG_ABLE
+
+/obj/item/organ/tail/monkey/Initialize(mapload)
+	. = ..()
+	create_storage(storage_type = /datum/storage/tail)
+	AddComponent(/datum/component/accessable_storage/organ)
+
+/// Mouse tail
+//	Monkey and mouse tail get a (secret) additional inventory slot
+/obj/item/organ/tail/mouse
+	name = "mouse tail"
+	dna_block = null
+	wag_flags = WAG_ABLE
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/mouse
+
+/obj/item/organ/tail/mouse/Initialize(mapload)
+	. = ..()
+	create_storage(storage_type = /datum/storage/tail)
+	AddComponent(/datum/component/accessable_storage/organ)
+
+/datum/bodypart_overlay/mutant/tail/mouse
+	feature_key = FEATURE_TAIL_MOUSE
+
+/// Dog tail
+//	Buffs people if they're closeby while you're wagging it!
+/obj/item/organ/tail/dog
+	dna_block = null
+	wag_flags = WAG_ABLE
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/dog
+	/// monitor used for the moodbuff
+	var/datum/proximity_monitor/advanced/dog_wag/mood_buff
+
+/datum/bodypart_overlay/mutant/tail/dog
+	feature_key = FEATURE_TAIL_DOG
+
+// Create the proximity monitor when we start wagging, thanks TG for this proc!
+/obj/item/organ/tail/dog/start_wag(mob/living/carbon/organ_owner, stop_after = INFINITY)
+	. = ..()
+	if(!mood_buff)
+		mood_buff = new(organ_owner, 3, TRUE)
+
+/obj/item/organ/tail/dog/stop_wag(mob/living/carbon/organ_owner)
+	. = ..()
+	if(mood_buff)
+		QDEL_NULL(mood_buff)
+
+/obj/item/organ/tail/dog/on_mob_remove(mob/living/carbon/organ_owner, special = FALSE, movement_flags)
+	. = ..()
+	if(mood_buff)
+		QDEL_NULL(mood_buff)
+
+/datum/proximity_monitor/advanced/dog_wag/field_turf_crossed(atom/movable/entered, turf/old_location, turf/new_location)
+	if(!ishuman(entered) || !can_see(entered, host, current_range))
+		return
+	if(entered == host)
+		return
+	var/mob/living/carbon/human/empath = entered
+	empath.add_mood_event("dog_wag", /datum/mood_event/dog_wag)
+
+/// Fox tail
+//
+/obj/item/organ/tail/fox
+	dna_block = null
+	wag_flags = WAG_ABLE
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/fox
+
+/datum/bodypart_overlay/mutant/tail/fox
+	feature_key = FEATURE_TAIL_FOX
+	special_feature_key = FEATURE_TAIL_OTHER
+
+/// Bunny tail
+//
+/obj/item/organ/tail/bunny
+	dna_block = null
+	wag_flags = WAG_ABLE
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/bunny
+
+/datum/bodypart_overlay/mutant/tail/bunny
+	feature_key = FEATURE_TAIL_BUNNY
+	special_feature_key = FEATURE_TAIL_OTHER
+
+/// Bird tail
+//
+/obj/item/organ/tail/bird
+	dna_block = null
+	wag_flags = WAG_ABLE
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/bird
+
+/datum/bodypart_overlay/mutant/tail/bird
+	feature_key = FEATURE_TAIL_BIRD
+	special_feature_key = FEATURE_TAIL_OTHER
+
+/// Bug tail
+//
+/obj/item/organ/tail/bug
+	dna_block = null
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/bug
+
+/datum/bodypart_overlay/mutant/tail/bug
+	feature_key = FEATURE_TAIL_BUG
+	special_feature_key = FEATURE_TAIL_OTHER
+
+/// Deer tail
+//
+/obj/item/organ/tail/deer
+	dna_block = null
+	wag_flags = WAG_ABLE
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/deer
+
+/datum/bodypart_overlay/mutant/tail/deer
+	feature_key = FEATURE_TAIL_DEER
+	special_feature_key = FEATURE_TAIL_OTHER
+
+/// Fish tail
+//
+/obj/item/organ/tail/fish
+	organ_traits = list(TRAIT_TACKLING_TAILED_DEFENDER, TRAIT_FLOPPING)
+
+/datum/bodypart_overlay/mutant/tail/fish
+	special_feature_key = FEATURE_TAIL_OTHER
+
+/// Cybernetic tail
+//
+/obj/item/organ/tail/cybernetic
+	dna_block = null
+	organ_flags = ORGAN_ROBOTIC
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/cybernetic
+	restyle_flags = NONE
+
+/datum/bodypart_overlay/mutant/tail/cybernetic
+	feature_key = FEATURE_TAIL_CYBERNETIC
+	special_feature_key = FEATURE_TAIL_OTHER
+
+
+/// Humanoid tail
+//
+/obj/item/organ/tail/humanoid
+	dna_block = null
+	wag_flags = WAG_ABLE
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/humanoid
+
+/datum/bodypart_overlay/mutant/tail/humanoid
+	feature_key = FEATURE_TAIL_HUMANOID
+	special_feature_key = FEATURE_TAIL_OTHER
+
+
+/// Alien tail
+//
+/obj/item/organ/tail/alien
+	dna_block = null
+	wag_flags = WAG_ABLE
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/alien
+
+/datum/bodypart_overlay/mutant/tail/alien
+	feature_key = FEATURE_TAIL_ALIEN
+	special_feature_key = FEATURE_TAIL_OTHER
+
+/// Elzuose/Ethereal Tail
+//
+/obj/item/organ/tail/ethereal
+	dna_block = null
+	wag_flags = WAG_ABLE
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/ethereal
+
+/datum/bodypart_overlay/mutant/tail/ethereal
+	feature_key = FEATURE_TAIL_ETHEREAL
+	special_feature_key = FEATURE_TAIL_OTHER

@@ -1,0 +1,35 @@
+/datum/sprite_accessory/ears_more/dog
+	icon = '_horizon/code/modules/doppler_customization/accessories/icons/non_species_specific/canine/canine_ears.dmi'
+
+/datum/sprite_accessory/ears_more/dog/default
+	name = "Fold"
+	icon_state = "fold"
+
+/datum/sprite_accessory/ears_more/dog/perky
+	name = "Perky"
+	icon_state = "perky"
+
+/datum/sprite_accessory/ears_more/dog/large
+	icon = '_horizon/code/modules/doppler_customization/accessories/icons/non_species_specific/canine/canine_ears_big.dmi'
+	name = "Acrador"
+	icon_state = "acrador"
+
+/datum/sprite_accessory/ears_more/dog/large/acrador_large
+	name = "Acrador (Big)"
+	icon_state = "acradorbig"
+
+/datum/sprite_accessory/ears_more/fox
+	icon = '_horizon/code/modules/doppler_customization/accessories/icons/non_species_specific/canine/canine_ears.dmi'
+
+/datum/sprite_accessory/ears_more/fox/default
+	name = "Fox"
+	icon_state = "fox"
+
+/datum/sprite_accessory/ears_more/fox/large
+	icon = '_horizon/code/modules/doppler_customization/accessories/icons/non_species_specific/canine/canine_ears_big.dmi'
+	name = "Sandfox"
+	icon_state = "sandfox"
+
+/datum/sprite_accessory/ears_more/dog/wolf
+	name = "Wolf"
+	icon_state = "wolf"

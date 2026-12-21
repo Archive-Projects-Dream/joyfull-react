@@ -44,6 +44,11 @@ SUBSYSTEM_DEF(accessories) // just 'accessories' for brevity
 	//All features, indexed by feature key, then name of the sprite accessory to the datum iteslf
 	var/list/list/feature_list
 
+	// [HORIZON-EDIT] DOPPLER_CUSTOMIZATION
+	/// DOPPLER ADDITION - caches files for the mutant parts system
+	var/list/cached_mutant_icon_files = list()
+	// [/HORIZON-EDIT]
+
 /datum/controller/subsystem/accessories/PreInit() // this stuff NEEDS to be set up before GLOB for preferences and stuff to work so this must go here. sorry
 	setup_lists()
 	init_hair_gradients()
@@ -102,6 +107,39 @@ SUBSYSTEM_DEF(accessories) // just 'accessories' for brevity
 	feature_list[FEATURE_TAIL_MONKEY] = INIT_ACCESSORY(/datum/sprite_accessory/tails/monkey)
 	feature_list[FEATURE_TAIL_XENO] = INIT_ACCESSORY(/datum/sprite_accessory/tails/xeno)
 	feature_list[FEATURE_TAIL_MOUSE] = INIT_ACCESSORY(/datum/sprite_accessory/tails/mouse)
+
+	// [HORIZON-EDIT] DOPPLER_CUSTOMIZATION
+	// ears variations
+	feature_list[FEATURE_EARS_LIZARD] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/lizard)
+	feature_list[FEATURE_EARS_DOG] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/dog)
+	feature_list[FEATURE_EARS_FOX] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/fox)
+	feature_list[FEATURE_EARS_BUNNY] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/bunny)
+	feature_list[FEATURE_EARS_MOUSE] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/mouse)
+	feature_list[FEATURE_EARS_BIRD] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/bird)
+	feature_list[FEATURE_EARS_MONKEY] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/monkey)
+	feature_list[FEATURE_EARS_DEER] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/deer)
+	feature_list[FEATURE_EARS_FISH] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/fish)
+	feature_list[FEATURE_EARS_BUG] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/bug)
+	feature_list[FEATURE_EARS_HUMANOID] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/humanoid)
+	feature_list[FEATURE_EARS_CYBERNETIC] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/cybernetic)
+	feature_list[FEATURE_EARS_ALIEN] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/ears_more/alien)
+	// tail variations
+	feature_list[FEATURE_TAIL_DOG] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/dog)
+	feature_list[FEATURE_TAIL_FOX] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/fox)
+	feature_list[FEATURE_TAIL_BUNNY] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/bunny)
+	feature_list[FEATURE_TAIL_BIRD] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/bird)
+	feature_list[FEATURE_TAIL_DEER] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/deer)
+	feature_list[FEATURE_TAIL_BUG] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/bug)
+	feature_list[FEATURE_TAIL_CYBERNETIC] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/cybernetic)
+	feature_list[FEATURE_TAIL_HUMANOID] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/humanoid)
+	feature_list[FEATURE_TAIL_ALIEN] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/alien)
+	feature_list[FEATURE_TAIL_ETHEREAL] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/ethereal)
+	// extra parts
+	feature_list[FEATURE_BREASTS] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/breasts)
+	feature_list[FEATURE_WINGS] |= INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/wings_more)
+	feature_list[FEATURE_FLUFF] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/fluff)
+	feature_list[FEATURE_TAUR] = INIT_ACCESSORY(/datum/sprite_accessory/taur)
+	// [/HORIZON-EDIT]
 
 /// This proc just initializes all /datum/sprite_accessory/hair_gradient into an list indexed by gradient-style name
 /datum/controller/subsystem/accessories/proc/init_hair_gradients()
