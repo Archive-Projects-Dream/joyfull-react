@@ -356,11 +356,23 @@
 
 .orbital-hardware {
   // [HORIZON-EDIT] orbital-telecomms
+  &.orbital-fleet {
+    .orbital-hud-heading { justify-content: space-between; }
+    .orbital-hud-heading span { color: var(--hud-accent); }
+    .orbital-device { padding: 14px; font-size: 13px; }
+    .orbital-device-header { gap: 8px; margin-top: 6px; }
+    .orbital-device-header span { flex: 1; overflow-wrap: anywhere; }
+    small { font-size: 12px; line-height: 1.4; }
+    button { min-width: 82px; padding: 5px 8px; font-size: 12px; }
+  }
+  .orbital-hud-heading:has(.orbital-radio-tabs) { flex-wrap: wrap; gap: 3px; padding-inline: 5px; }
   .orbital-radio-tabs {
     display: flex;
-    gap: 3px;
+    flex-wrap: wrap;
+    gap: 2px;
     --device-color: #71e5ff;
-    button { min-width: auto; padding: 3px 4px; white-space: nowrap; }
+    letter-spacing: normal;
+    button { min-width: auto; padding: 3px; white-space: nowrap; }
     button[aria-pressed='true'] { border-color: currentColor; }
   }
   .orbital-radio {

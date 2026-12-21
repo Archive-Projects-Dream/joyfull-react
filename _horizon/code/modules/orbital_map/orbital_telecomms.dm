@@ -18,8 +18,6 @@
 	desc = "Routes crew calls on this hull. Stores the single fleet carrier used by the radio relay."
 	icon_state = "comm_server"
 	circuit = /obj/item/circuitboard/machine/telecomms/server/ship
-	/// A network profile is not proof of identity. Fleet traffic is open in 6.3.
-	var/network_id = "HORIZON"
 	var/carrier = FREQ_COMMON
 
 /obj/machinery/orbital_signal/telecomms/relay
@@ -99,13 +97,14 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 
 /datum/ship_radio_network/proc/panel_data(datum/orbital_object/shuttle/ship, obj/machinery/source)
 	var/station = istype(source, /obj/machinery/computer/orbital_signals)
+	var/datum/fleet_edition/edition = ship.shuttle_port.active_edition(server)
 	return list(
 		"bus" = bus ? ship.signal_device_state(bus) : "Missing",
 		"server" = server ? ship.signal_device_state(server) : "Missing",
 		"relay" = relay ? ship.signal_device_state(relay) : "Missing",
 		"serverId" = (station || server == source) && server?.is_ready() ? REF(server) : null,
 		"relayId" = (station || relay == source) && relay?.is_ready() ? REF(relay) : null,
-		"profile" = server?.network_id,
+		"profile" = edition?.faction,
 		"channel" = server?.carrier,
 		"min" = MIN_FREQ,
 		"max" = MAX_FREQ,
@@ -114,7 +113,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 		"tx" = relay?.transmit_enabled,
 		"localReady" = internal_ready(),
 		"rxReady" = can_receive(),
-		"txReady" = can_transmit(ship),
+		"txReady" = !!edition && can_transmit(ship),
 	)
 
 /datum/orbital_object/shuttle/proc/control_ship_radio(obj/machinery/source, action, list/params, obj/item/card/id/card)
@@ -152,13 +151,15 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 /// Normal station radios never enter the ship receiver index.
 /obj/item/radio
 	var/ship_terminal = FALSE
+	var/last_fleet_header
 
 /obj/item/radio/ship
 	name = "ship handset"
-	desc = "Use :l or :r in hand to call the crew. Use :f to transmit over open fleet radio."
+	desc = "Use :l or :r in hand for crew and :f for fleet. Remove the personal key with a screwdriver."
 	ship_terminal = TRUE
 	freqlock = RADIO_FREQENCY_LOCKED
-	keylock = RADIO_KEYSLOT_LOCKED
+	keyslot = /obj/item/encryptionkey/ship
+	keylock = RADIO_KEYSLOT_UNLOCKED
 
 /obj/item/radio/intercom/ship
 	name = "ship intercom"
@@ -179,10 +180,11 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 
 /obj/item/radio/headset/ship
 	name = "ship headset"
-	desc = "Use the headset channel for crew, or :f for open fleet radio. Follows the ship server."
+	desc = "Use the headset channel for crew and :f for fleet. Remove the personal key with a screwdriver."
 	ship_terminal = TRUE
 	freqlock = RADIO_FREQENCY_LOCKED
-	keylock = RADIO_KEYSLOT_LOCKED
+	keyslot = /obj/item/encryptionkey/ship
+	keylock = RADIO_KEYSLOT_UNLOCKED
 
 /mob/living/proc/get_ship_transmitter()
 	var/obj/item/radio/headset/ship/headset = get_item_by_slot(ITEM_SLOT_EARS)
@@ -209,27 +211,42 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 
 /// Fleet is a single hop. Silence only inhibits outgoing RF. Evaluate each
 /// destination once, including the Z component of its orbital separation.
-/datum/orbital_object/shuttle/proc/ship_radio_receivers(carrier, fleet)
+/datum/orbital_object/shuttle/proc/ship_radio_receivers(carrier, fleet, datum/fleet_edition/transmission)
 	var/list/recipients = list()
 	var/list/reachable = list()
+	var/datum/fleet_edition/edition = transmission
+	if(fleet && !edition)
+		var/datum/ship_radio_network/source = radio_network()
+		edition = shuttle_port.active_edition(source.server)
+		if(!edition)
+			return recipients
 	for(var/obj/item/radio/terminal as anything in GLOB.all_radios[SHIP_RADIO_BUS])
 		if(QDELETED(terminal) || !terminal.ship_terminal || !terminal.is_on() || !terminal.get_listening() || terminal.wires.is_cut(WIRE_RX))
 			continue
-		if(shuttle_port.is_in_shuttle_bounds(terminal))
-			recipients += terminal
-			continue
+		var/local = shuttle_port.is_in_shuttle_bounds(terminal)
 		if(!fleet)
+			if(local)
+				recipients += terminal
 			continue
-		var/datum/orbital_object/shuttle/other = terminal.radio_ship()
-		if(!other || other.star_system != star_system)
+		if(istype(terminal, /obj/item/radio/intercom))
 			continue
-		if(!(other in reachable))
-			reachable[other] = FALSE
-			if(position.DistanceTo(other.position) <= SHIP_RADIO_RANGE)
-				var/datum/ship_radio_network/network = other.radio_network()
-				reachable[other] = network.can_receive() && network.server.carrier == carrier
-		if(reachable[other])
+		if(!local)
+			var/datum/orbital_object/shuttle/other = terminal.radio_ship()
+			if(!other || other.star_system != star_system)
+				continue
+			if(!(other in reachable))
+				reachable[other] = FALSE
+				if(position.DistanceTo(other.position) <= SHIP_RADIO_RANGE)
+					var/datum/ship_radio_network/network = other.radio_network()
+					reachable[other] = network.can_receive() && network.server.carrier == carrier
+			if(!reachable[other])
+				continue
+		// A captured key works for reception until rotation. Never send the
+		// vocal signal, sender or language to an unkeyed radio, even locally.
+		if(terminal.personal_key()?.edition == edition)
 			recipients += terminal
+		else if(transmission)
+			terminal.last_fleet_header = "[format_frequency(carrier)] MHz · v[edition.version]"
 	return recipients
 
 /obj/item/radio/proc/route_ship_call(datum/signal/subspace/vocal/signal, atom/movable/speaker, fleet)
@@ -237,12 +254,17 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 	if(!ship || !ship.shuttle_port.is_in_shuttle_bounds(speaker))
 		return FALSE
 	var/datum/ship_radio_network/network = ship.radio_network()
-	if(!network.internal_ready() || (fleet && !network.can_transmit(ship)))
+	if(!network.internal_ready())
 		return FALSE
+	var/datum/fleet_edition/edition
+	if(fleet)
+		edition = ship.shuttle_port.active_edition(network.server)
+		if(!edition || !network.can_transmit(ship) || personal_key()?.edition != edition)
+			return FALSE
 	signal.frequency = network.server.carrier
 	signal.data["frequency_name"] = fleet ? "Fleet [format_frequency(signal.frequency)]" : "Ship"
 	signal.data["compression"] = 0
 	signal.transmission_method = TRANSMISSION_SHIP
-	signal.ship_receivers = ship.ship_radio_receivers(signal.frequency, fleet)
+	signal.ship_receivers = ship.ship_radio_receivers(signal.frequency, fleet, edition)
 	signal.broadcast()
 	return TRUE

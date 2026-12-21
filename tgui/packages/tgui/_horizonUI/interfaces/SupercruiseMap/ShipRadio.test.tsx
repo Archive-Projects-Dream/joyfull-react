@@ -1,6 +1,7 @@
 // [HORIZON-EDIT] orbital-telecomms
 import { expect, it } from 'bun:test';
 import { fireEvent, render, within } from '@testing-library/react';
+import { FleetCodes } from './screens/FleetCodes';
 import { SignalHardware } from './screens/SignalHardware';
 
 const shipRadio = {
@@ -54,6 +55,75 @@ it('keeps receive controls in silence, hides missing frequencies and respects lo
   expect(panel.queryByRole('textbox')).toBeNull();
   expect(disabled('Receive')).toBe(true);
   expect(disabled('Transmit')).toBe(true);
+  view.unmount();
+});
+it('separates port credentials and confirms rotation against the displayed version', () => {
+  const events: unknown[] = [];
+  const act = (a: string, p: object) => events.push([a, p]);
+  const port = {
+    faction: 'Nanotrasen', version: 4, authorized: 0,
+    ships: [
+      { id: 'd', name: 'Delta', member: 0, revision: 0, serverId: 's' },
+      { id: 'c', name: 'Captured', member: 1, revision: 1 },
+    ],
+  };
+  const view = render(<FleetCodes data={port} act={act} />);
+  const panel = within(view.container);
+  const click = (name: string) => fireEvent.click(panel.getByRole('button', { name }));
+  expect(panel.queryByRole('button')).toBeNull();
+  expect(panel.queryByText(/Captured/)).toBeNull();
+  const show = (version: number) => view.rerender(
+    <FleetCodes data={{ ...port, authorized: 1, version }} act={act} />,
+  );
+  show(4);
+  click('Rotate code');
+  click('Cancel');
+  click('Rotate code');
+  show(5);
+  expect(panel.queryByRole('button', { name: 'Confirm rotation' })).toBeNull();
+  expect(events).toEqual([]);
+  click('Register');
+  click('Revoke');
+  click('Confirm revocation');
+  click('Rotate code');
+  click('Confirm rotation');
+  expect(events).toEqual([
+    ['enroll', { id: 'd', serverId: 's', revision: 0, version: 5 }],
+    ['revoke', { id: 'c', revision: 1, version: 5, confirm: 1 }],
+    ['rotate', { version: 5, confirm: 1 }],
+  ]);
+  view.unmount();
+});
+
+it('binds writes to the inserted key and requires real command access even on a bypassed post', () => {
+  const events: unknown[] = [];
+  const act = (a: string, p: object) => events.push([a, p]);
+  const keys = {
+    serial: 'FK-27', label: 'Blank', faction: 'Syndicate', version: 1, revision: 1,
+    authorized: 0, matches: 0, replaced: 0, outdated: 1, update: 2,
+  };
+  const view = render(<SignalHardware data={{ ...data, tuningBypassed: 1, fleetKeys: keys }} act={act} />);
+  const panel = within(view.container);
+  const click = (name: string) => fireEvent.click(panel.getByRole('button', { name }));
+  click('Keys');
+  click('Sync v2');
+  click('Program key');
+  click('Erase');
+  expect(events).toEqual([]);
+  keys.authorized = 1;
+  view.rerender(<SignalHardware data={{ ...data, fleetKeys: keys }} act={act} />);
+  click('Program key');
+  click('Sync v2');
+  view.rerender(<SignalHardware data={{ ...data, fleetKeys: {
+    ...keys, revision: 2, version: 2, update: null, outdated: 0,
+  } }} act={act} />);
+  click('Program key');
+  click('Eject');
+  expect(events).toEqual([
+    ['sync_fleet', { shipId: 'delta', id: 's', revision: 1, version: 2 }],
+    ['program_key', { shipId: 'delta', id: 's', revision: 2, serial: 'FK-27', label: 'Blank', version: 2 }],
+    ['eject_key', { serial: 'FK-27' }],
+  ]);
   view.unmount();
 });
 // [/HORIZON-EDIT]

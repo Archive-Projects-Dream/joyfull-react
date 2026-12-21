@@ -16,6 +16,12 @@
 
 /obj/item/encryptionkey/examine(mob/user)
 	. = ..()
+	// [HORIZON-EDIT] orbital-telecomms
+	if(istype(src, /obj/item/encryptionkey/ship))
+		var/obj/item/encryptionkey/ship/key = src
+		. += span_notice("[key.serial] · [key.label()]")
+		return
+	// [/HORIZON-EDIT]
 	if(!LAZYLEN(channels) && !(special_channels & RADIO_SPECIAL_BINARY) && !LAZYLEN(language_data))
 		. += span_warning("Has no special codes in it. You should probably tell a coder!")
 		return

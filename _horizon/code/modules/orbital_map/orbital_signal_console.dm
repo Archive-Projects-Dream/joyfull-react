@@ -6,11 +6,12 @@
 /// A second station on the same orbital map. It has no flight command handlers.
 /obj/machinery/computer/orbital_signals
 	name = "orbital signals console"
-	desc = "Controls the ship's radar, beacons, radio and directional antenna. Changing frequencies requires the ship buyer's ID or captain access."
+	desc = "Controls the ship's radar, beacons, radio and directional antenna. Insert a personal key for programming with a ship buyer or captain ID. Right-click to release it."
 	icon_screen = "comm_monitor"
 	icon_keyboard = "generic_key"
 	circuit = /obj/item/circuitboard/computer/orbital_signals
 	var/obj/docking_port/mobile/linked_port
+	var/obj/item/encryptionkey/ship/loaded_key
 
 /obj/machinery/computer/orbital_signals/proc/connected_ship()
 	if(!anchored || !isturf(loc) || !is_operational || panel_open)
@@ -41,6 +42,8 @@
 
 /obj/machinery/computer/orbital_signals/Destroy()
 	SStgui.close_uis(src)
+	if(loaded_key?.loc == src)
+		loaded_key.forceMove(drop_location())
 	linked_port = null
 	return ..()
 
@@ -96,6 +99,7 @@
 		data["shipRadio"] = network.panel_data(src, source)
 		if(!is_station)
 			return
+		data["fleetKeys"] = station.key_panel(src, network, istype(operator) ? operator.get_idcard(TRUE) : null)
 	if(is_station || istype(source, /obj/machinery/orbital_signal/tightbeam))
 		data["beamLog"] = tightbeam_log
 		data["beamCooling"] = !COOLDOWN_FINISHED(src, tightbeam_delay)
@@ -140,12 +144,19 @@
 	var/mob/living/operator = ui.user
 	if(!istype(operator) || !operator.Adjacent(src) || operator.incapacitated)
 		return FALSE
+	if(action == "eject_key")
+		if(!loaded_key || loaded_key.loc != src || params["serial"] != loaded_key.serial)
+			return FALSE
+		operator.put_in_hands(loaded_key)
+		return TRUE
 	return configure_device(action, params, operator.get_idcard(TRUE), operator)
 
 /obj/machinery/computer/orbital_signals/proc/configure_device(action, list/params, obj/item/card/id/card, mob/living/operator)
 	var/datum/orbital_object/shuttle/ship = connected_ship()
 	if(!ship)
 		return FALSE
+	if(action in list("sync_fleet", "program_key", "erase_key"))
+		return manage_key(ship, action, params, card)
 	return ship.control_signal_device(src, action, params, card, operator)
 
 /datum/orbital_object/shuttle/proc/control_signal_device(obj/machinery/source, action, list/params, obj/item/card/id/card, mob/living/operator)

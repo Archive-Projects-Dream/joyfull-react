@@ -82,6 +82,7 @@
 #include "code\modules\orbital_map\_orbital_map.dm"
 #include "code\modules\orbital_map\orbital_attitude.dm"
 #include "code\modules\orbital_map\orbital_attitude_tests.dm"
+#include "code\modules\orbital_map\orbital_fleet.dm"
 #include "code\modules\orbital_map\orbital_flight_baseline.dm"
 #include "code\modules\orbital_map\orbital_hull.dm"
 #include "code\modules\orbital_map\orbital_rcs.dm"

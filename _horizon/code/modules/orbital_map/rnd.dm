@@ -47,9 +47,13 @@
 	name = "Ship Handset"
 	build_path = /obj/item/radio/ship
 
+/datum/design/radio_headset/ship_key
+	name = "Blank Personal Fleet Key"
+	build_path = /obj/item/encryptionkey/ship
+
 /datum/techweb_node/office_equip/New()
 	. = ..()
-	unlocked_designs += list(/datum/design/radio_headset/ship, /datum/design/bounced_radio/ship)
+	unlocked_designs += list(/datum/design/radio_headset/ship, /datum/design/bounced_radio/ship, /datum/design/radio_headset/ship_key)
 
 /datum/techweb_node/mining/New()
 	. = ..()

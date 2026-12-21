@@ -19,6 +19,8 @@ type RadioData = {
   shipTerminal?: BooleanLike;
   headset?: BooleanLike;
   shipIntercom?: BooleanLike;
+  fleetKey?: string | null;
+  fleetHeader?: string | null;
   // [/HORIZON-EDIT]
   freqlock: BooleanLike;
   frequency: number;
@@ -65,6 +67,11 @@ export const Radio = (props) => {
   // [/HORIZON-EDIT]
     height += 24;
   }
+  // [HORIZON-EDIT] orbital-telecomms
+  if (data.shipTerminal && !data.shipIntercom) {
+    height += data.fleetHeader ? 48 : 24;
+  }
+  // [/HORIZON-EDIT]
   return (
     <Window width={330} height={height}>
       <Window.Content>
@@ -141,8 +148,14 @@ export const Radio = (props) => {
             {!!data.shipTerminal && (
               <LabeledList.Item label="Talk">
                 {data.shipIntercom ? ':i Crew' : data.headset
-                  ? '; Crew · :f Open fleet' : ':l / :r Crew · :f Open fleet'}
+                  ? '; Crew · :f Fleet' : ':l / :r Crew · :f Fleet'}
               </LabeledList.Item>
+            )}
+            {!!data.shipTerminal && !data.shipIntercom && (
+              <LabeledList.Item label="Fleet key">{data.fleetKey ?? 'Missing'}</LabeledList.Item>
+            )}
+            {!!data.fleetHeader && (
+              <LabeledList.Item label="Last locked">{data.fleetHeader}</LabeledList.Item>
             )}
             {!data.shipTerminal && (!!subspace || channels.length > 0) && (
               <LabeledList.Item label="Channels">

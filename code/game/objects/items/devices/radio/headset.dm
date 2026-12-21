@@ -47,6 +47,10 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 
 /obj/item/radio/headset/examine(mob/user)
 	. = ..()
+	// [HORIZON-EDIT] orbital-telecomms
+	if(ship_terminal)
+		return
+	// [/HORIZON-EDIT]
 
 	if(!(item_flags & IN_INVENTORY) || loc != user)
 		. += span_notice("A small screen on the headset flashes, it's too small to read without holding or wearing the headset.")
@@ -448,7 +452,9 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 	user.put_in_hands(keyslot2) // null via Exited
 
 /obj/item/radio/headset/install_key(mob/living/user, obj/item/encryptionkey/key)
-	if(!keyslot)
+	// [HORIZON-EDIT] orbital-telecomms
+	if(!keyslot || ship_terminal)
+	// [/HORIZON-EDIT]
 		return ..()
 
 	if(keyslot2)

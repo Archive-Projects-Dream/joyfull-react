@@ -3854,6 +3854,22 @@
 	dir = 1
 	},
 /area/station/commons/storage/primary)
+"Ze" = (
+/obj/machinery/computer/fleet_command/nanotrasen/runtime,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
+"Zf" = (
+/obj/item/card/id/fleet_command/nanotrasen,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
+"Zj" = (
+/obj/item/card/id/fleet_command/syndicate,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
+"Zk" = (
+/obj/machinery/computer/fleet_command/syndicate/runtime,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
 "Zl" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
@@ -8660,7 +8676,7 @@ dU
 eb
 dO
 dk
-dJ
+Ze
 dN
 dJ
 dJ
@@ -8753,7 +8769,7 @@ dU
 dU
 dk
 dJ
-dJ
+Zf
 Zb
 gi
 cS
@@ -9305,7 +9321,7 @@ dU
 dU
 dH
 dJ
-dJ
+Zj
 Zb
 kf
 cS
@@ -9396,7 +9412,7 @@ eb
 dU
 dU
 dH
-dJ
+Zk
 pY
 dJ
 dJ

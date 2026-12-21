@@ -520,6 +520,8 @@
 		data["shipTerminal"] = TRUE
 		data["shipIntercom"] = istype(src, /obj/item/radio/intercom)
 		data["frequency"] = ship_carrier()
+		data["fleetKey"] = personal_key()?.label()
+		data["fleetHeader"] = last_fleet_header
 	// [/HORIZON-EDIT]
 
 	return data
@@ -586,6 +588,9 @@
 	if(ship_terminal && in_range(src, user))
 		var/carrier = ship_carrier()
 		. += span_notice(carrier ? "Fleet carrier: [format_frequency(carrier)] MHz." : "Ship network offline.")
+		if(!istype(src, /obj/item/radio/intercom))
+			var/obj/item/encryptionkey/ship/key = personal_key()
+			. += span_notice(key ? "[key.serial] · [key.label()]" : "No fleet key installed.")
 	else if (frequency && in_range(src, user))
 	// [/HORIZON-EDIT]
 		. += span_notice("It is set to broadcast over the [span_radio("[frequency/10]")] frequency.")
@@ -607,6 +612,11 @@
 	if(user.combat_mode && tool.tool_behaviour == TOOL_SCREWDRIVER)
 		return screwdriver_act(user, tool)
 	if(istype(tool, /obj/item/encryptionkey))
+		// [HORIZON-EDIT] orbital-telecomms
+		if(ship_terminal != istype(tool, /obj/item/encryptionkey/ship))
+			balloon_alert(user, "incompatible key!")
+			return ITEM_INTERACT_BLOCKING
+		// [/HORIZON-EDIT]
 		return install_key(user, tool)
 	return NONE
 
@@ -661,7 +671,9 @@
 	if(keyslot)
 		loc.balloon_alert(user, "cannot hold a second key!")
 		return ITEM_INTERACT_BLOCKING
-	if(freqlock || keylock)
+	// [HORIZON-EDIT] orbital-telecomms
+	if(keylock || (freqlock && !ship_terminal))
+	// [/HORIZON-EDIT]
 		loc.balloon_alert(user, "keyslot is locked!")
 		return ITEM_INTERACT_BLOCKING
 

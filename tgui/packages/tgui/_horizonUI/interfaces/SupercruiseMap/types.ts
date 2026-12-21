@@ -173,6 +173,18 @@ export type SignalDevice = {
 
 export interface SupercruiseMapData {
   // [HORIZON-EDIT] orbital-telecomms
+  fleetKeys?: {
+    serial?: string | null;
+    label?: string | null;
+    faction?: string | null;
+    version?: number | null;
+    revision: number;
+    update?: number | null;
+    authorized: boolean | number | null;
+    matches: boolean | number;
+    replaced: boolean | number;
+    outdated: boolean | number;
+  };
   shipRadio?: {
     bus: string;
     server: string;

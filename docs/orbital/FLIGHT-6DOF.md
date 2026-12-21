@@ -150,19 +150,31 @@ Fresh [Delta hulls](../../_maps/_horizon/shuttle/ship_delta.dmm) have a ship tel
 
 Use the **Radio** tab of Orbital Signals at (10, 10). The helm has no radio controls. RX and TX are independent relay settings. Silence inhibits TX without changing the stored switch, RX or crew service. If the station fails, operate the server or relay locally. Retuning needs the buyer's or captain's ID. The existing signals console bypass applies only at that console. The server rejects edits with a stale hull, device or previous frequency.
 
-| Terminal | Crew | Open fleet |
+| Terminal | Local crew | Faction fleet |
 | --- | --- | --- |
 | Ship headset, worn | `;` | `:f` or `:а` on a Russian layout |
 | Ship handset in left or right hand | `:l` or `:r` | Same Fleet prefix when no ship headset is worn |
-| Ship intercom, nearby | `:i` | Receives only |
+| Ship intercom, nearby | `:i` | Disabled |
 
-The bridge has a headset and handset at (7, 8) and the intercom at (7, 10). Another headset and two handsets are on the rack at (18, 5). Terminals follow the server on their current physical hull. The HORIZON preset starts at 145.9 MHz, with one carrier from 144.1 through 148.9 MHz in 0.2 MHz increments. The profile label grants no access. Fleet calls reach matching ships in the same star system within a provisional 4500 km in 3D, including the boundary. Crew calls stay on the sending ship. A nearby listener can still hear speech and loudspeakers. Physical key versions and the flight recorder belong to 6.4 and 6.5.
+The bridge has a headset and handset at (7, 8) and the intercom at (7, 10). Another headset and two handsets are on the rack at (18, 5). Terminals follow the server on their current physical hull. The carrier starts at 145.9 MHz and can be set from 144.1 through 148.9 MHz in 0.2 MHz increments. Fleet calls reach matching carriers in the same star system within a provisional 4500 km in 3D, including the boundary. Crew calls stay on the sending ship and require no keys. Nearby listeners can still hear speech and loudspeakers.
 
 The [ship radio route](../../_horizon/code/modules/orbital_map/orbital_telecomms.dm) checks each unit's current mobile port, mounting, service panel and power. The first ready unit of each type serves the hull. Loss of the bus or server stops both services. Loss of the relay leaves crew service intact. Only ship terminals register under the ship receiver index. One transmission reuses TG voice processing with a filtered list of radios. It never enters station telecomms or the delayed radio fallback. No background polling of other ships is required.
 
-For a live check, equip two crews, try both prefixes and retune one server. Test the receiver in silence, switch off the sending relay, then disconnect the bus. Check for delayed duplicates on a normal radio after two seconds. Move a handset to the second ship and repeat. Check access to the wall relay with the rack in place.
+### Fleet keys (6.4)
+
+1. On [runtime](../../_maps/map_files/debug/runtimestation.dmm), take the silver Nanotrasen command ID at (53, 52, 1) or the black Syndicate ID at (59, 52, 1). Hold or wear it. The terminals at (52, 53, 1) and (60, 53, 1) serve lifts 1 and 2 respectively. Only these debug variants waive power in the elevator lobby.
+2. Buy a ship and keep it docked at the home port. Use **Register** at the chosen terminal. It binds the active server to that hull. The bus and server must be online. A moved or replaced server needs a new registration. Remote entries use the registered name and omit live ship information.
+3. On board, use a screwdriver to remove the blank key from a ship handset or headset. Insert it into Orbital Signals. Present the buyer's or captain's ID and open **Keys → Program key → Eject**. Fit the same item back into the radio. Right-click the post to recover the key without power. The service lathe can print blank spares. The frequency bypass gives no programming rights.
+4. If a ship is captured, use **Revoke** before **Rotate code**. Revocation stops its transmission and updates. A captured key alone can still receive on a matching carrier until rotation. For a stolen key alone, rotate directly. The other faction keeps its code.
+5. With a ship command ID, use **Keys → Sync** at the home berth or in the same system within 4500 km of home with working RX. Reprogram each personal key. Both the bound server and the transmitting key must hold the current edition. Reception checks the physical key on each terminal. Unmatched receivers show only the last locked carrier and edition number. The crew intercom never plays Fleet traffic.
+
+The [fleet registry](../../_horizon/code/modules/orbital_map/orbital_fleet.dm) models game access by comparing server-side edition objects. Version numbers and serials are public labels. TGUI never receives the edition object or its reference. Registrations, versions and serials last for this world process. Message storage, reading historical versions and recorder interlocks remain in stage 6.5.
+
+For a live check, register two crews, try both prefixes and retune one server. Test the receiver in silence, switch off the sending relay, then disconnect the bus. Check for delayed duplicates on a normal radio after two seconds. Move a handset to the second ship and repeat before and after rotation. Check access to the wall relay with the rack in place.
 
 ## Verification
+
+The 6.4 isolated BYOND 516.1688 run passed 712 checks. The [radio fixtures](../../_horizon/code/modules/orbital_map/orbital_telecomms_tests.dm) cover both factions, enrollment, server replacement, key swaps, stale requests, revocation, rotation, the port range boundary and reception on a captured key. The test moves real key items directly into the slots. A separate map check in the same world loaded runtime, initialized both mapped terminals, verified both matching and crossed ID pairs and checked the seven approach tiles. The orbital UI and TGUI Say suites passed 41 tests. Screwdriver, inventory and speech interactions still need a two-client round.
 
 The 6.3 isolated BYOND 516.1688 run passed 666 checks. The [radio fixtures](../../_horizon/code/modules/orbital_map/orbital_telecomms_tests.dm) use a compiled Delta and a second hull on another Z. They exercise human headset prefix parsing, radio delivery callbacks, the range boundary, receiver power, cut wires, a relocated relay, local operation without the station, silence and access checks. The runner observes delivery to radios without a live speech client or a populated spatial grid. The orbital UI and TGUI Say suites passed 39 tests. The in-round two-client check is pending.
 

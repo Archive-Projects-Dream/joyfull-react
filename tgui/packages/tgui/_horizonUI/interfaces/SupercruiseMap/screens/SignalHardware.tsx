@@ -78,6 +78,70 @@ function Tuner({ data, device, act }: Props & {
   );
 }
 
+function KeyProgrammer({ data, act }: Props) {
+  const keys = data.fleetKeys!;
+  const net = data.shipRadio!;
+  const ready = !!net.localReady && !!keys.authorized;
+  const target = { shipId: data.signalShipId, id: net.serverId, revision: keys.revision };
+  const key = { ...target, serial: keys.serial, label: keys.label };
+  return (
+    <div className="orbital-radio">
+      <div className="orbital-device">
+        <div className="orbital-device-header">
+          <strong>{keys.faction ?? 'No fleet'}</strong>
+          {keys.version != null && (
+            <span className={keys.outdated ? 'is-warning' : 'is-live'}>
+              Server v{keys.version}
+            </span>
+          )}
+        </div>
+        {!net.localReady ? <small className="is-warning">Bus or server offline</small>
+          : !keys.faction ? <small>{keys.replaced
+            ? 'Server changed. Revoke and register at port.'
+            : 'Register the docked ship at a fleet terminal.'}</small>
+          : !!keys.outdated && (
+            <div className="orbital-device-header">
+              <small className="is-warning">{keys.update ? 'New fleet code' : 'Outdated · restore port link'}</small>
+              {keys.update != null && (
+                <button type="button" disabled={!ready}
+                  onClick={() => act('sync_fleet', { ...target, version: keys.update })}>
+                  Sync v{keys.update}
+                </button>
+              )}
+            </div>
+          )}
+        <small className={keys.authorized ? 'is-live' : 'is-warning'}>
+          {keys.authorized ? 'Command ID verified' : 'Owner or captain ID required'}
+        </small>
+      </div>
+      <div className="orbital-device">
+        <div className="orbital-device-header">
+          <strong>{keys.serial ?? 'Empty slot'}</strong>
+          {!!keys.serial && (
+            <button type="button" onClick={() => act('eject_key', { serial: keys.serial })}>Eject</button>
+          )}
+        </div>
+        {keys.serial ? (
+          <>
+            <small className={keys.matches && !keys.outdated ? 'is-live' : 'is-warning'}>
+              {keys.label}{!!keys.matches && !keys.outdated && ' · Current'}
+            </small>
+            <div className="orbital-device-header">
+              <button type="button"
+                disabled={!ready || !keys.faction || !!keys.outdated || !!keys.matches}
+                onClick={() => act('program_key', { ...key, version: keys.version })}>
+                Program key
+              </button>
+              <button type="button" disabled={!ready || keys.label === 'Blank'}
+                onClick={() => act('erase_key', key)}>Erase</button>
+            </div>
+          </>
+        ) : <small>Remove the key from a ship radio with a screwdriver, then use it on this console.</small>}
+      </div>
+    </div>
+  );
+}
+
 function ShipRadio({ data, act }: Props) {
   const net = data.shipRadio!;
   const paths = [
@@ -88,12 +152,12 @@ function ShipRadio({ data, act }: Props) {
     <div className="orbital-radio">
       <div className="orbital-device">
         <div className="orbital-device-header">
-          <strong>{net.profile ?? 'No network'}</strong>
+          <strong>{net.profile ?? 'No active fleet'}</strong>
           <span className={net.localReady ? 'is-live' : 'is-warning'}>
             {net.localReady ? 'Crew online' : 'Crew offline'}
           </span>
         </div>
-        <small>Open fleet · {net.range} km</small>
+        <small>Fleet · {net.range} km · Key required</small>
         {net.channel != null && (
           <Tuner key={`${net.serverId}-${net.channel}-${!!data.canTune}`} data={data} act={act}
             device={{ kind: 'radio', id: net.serverId ?? '', channel: net.channel,
@@ -113,7 +177,8 @@ function ShipRadio({ data, act }: Props) {
           <div key={path} className="orbital-device-header">
             <span>{label} · {path.toUpperCase()}</span>
             <span className={ready ? 'is-live' : 'is-warning'}>
-              {ready ? 'Ready' : path === 'tx' && data.signalSilence ? 'Silent' : 'Offline'}
+              {ready ? 'Ready' : path === 'tx' && data.signalSilence ? 'Silent'
+                : path === 'tx' && !net.profile ? 'No code' : 'Offline'}
             </span>
             <button type="button" aria-label={label} aria-pressed={enabled}
               disabled={!net.relayId || (path === 'tx' && !!data.signalSilence)}
@@ -241,8 +306,9 @@ export function SignalHardware(props: Props) {
   const active = onFocus ? focused : devices[0];
   const silent = !!data.signalSilence;
   // [HORIZON-EDIT] orbital-telecomms
-  const [showRadio, setShowRadio] = useState(false);
-  const radio = !!data.shipRadio && (!data.signalConsole || showRadio);
+  const [tab, setTab] = useState('Hardware');
+  const keys = !!data.fleetKeys && !!data.signalConsole && !!data.shipRadio && tab === 'Keys';
+  const radio = !!data.shipRadio && (!data.signalConsole || tab === 'Radio');
   // [/HORIZON-EDIT]
   return (
     <section className="orbital-hardware" aria-label="Ship hardware">
@@ -250,8 +316,11 @@ export function SignalHardware(props: Props) {
         {/* [HORIZON-EDIT] orbital-telecomms */}
         {data.shipRadio && !!data.signalConsole ? (
           <div className="orbital-radio-tabs">
-            <button type="button" aria-pressed={!radio} onClick={() => setShowRadio(false)}>Hardware</button>
-            <button type="button" aria-pressed={radio} onClick={() => setShowRadio(true)}>Radio</button>
+            {['Hardware', 'Radio', ...(data.fleetKeys ? ['Keys'] : [])].map((name) => (
+              <button type="button" key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
+                {name}
+              </button>
+            ))}
           </div>
         ) : <h2>{radio ? 'Telecomms' : 'Hardware'}</h2>}
         {/* [/HORIZON-EDIT] */}
@@ -265,8 +334,9 @@ export function SignalHardware(props: Props) {
       {silent && <p className="is-warning">Silent · receive only</p>}
       {/* [HORIZON-EDIT] orbital-telecomms */}
       {radio && <ShipRadio data={data} act={act} />}
+      {keys && <KeyProgrammer data={data} act={act} />}
       {/* Keep the optical message draft mounted while working on radio. */}
-      <div hidden={radio}>
+      <div hidden={radio || keys}>
       {/* [/HORIZON-EDIT] */}
       {!devices.length && <p>{data.linkedToShuttle ? 'No devices installed' : 'No ship linked'}</p>}
       {devices.map((device) => {
