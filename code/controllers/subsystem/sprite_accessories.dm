@@ -135,10 +135,8 @@ SUBSYSTEM_DEF(accessories) // just 'accessories' for brevity
 	feature_list[FEATURE_TAIL_ALIEN] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/alien)
 	feature_list[FEATURE_TAIL_ETHEREAL] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/tails/ethereal)
 	// extra parts
-	feature_list[FEATURE_BREASTS] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/breasts)
 	feature_list[FEATURE_WINGS] |= INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/wings_more)
 	feature_list[FEATURE_FLUFF] = INIT_OPTIONAL_ACCESSORY(/datum/sprite_accessory/fluff)
-	feature_list[FEATURE_TAUR] = INIT_ACCESSORY(/datum/sprite_accessory/taur)
 	// [/HORIZON-EDIT]
 
 /// This proc just initializes all /datum/sprite_accessory/hair_gradient into an list indexed by gradient-style name
