@@ -10,6 +10,49 @@
 
 GLOBAL_LIST_EMPTY(ship_fleet_editions)
 
+/// Published port presets. Carrier and transponder channels are independent
+/// recommendations; neither channel grants fleet membership or decryption.
+GLOBAL_LIST_INIT(ship_fleet_presets, list(
+	"Nanotrasen" = list("faction" = "Nanotrasen", "carrier" = 1461, "transponder" = 1310),
+	"Syndicate" = list("faction" = "Syndicate", "carrier" = 1479, "transponder" = 1320),
+))
+
+/proc/get_ship_fleet_preset(fleet_name)
+	if(!fleet_name)
+		return null
+	var/list/preset = GLOB.ship_fleet_presets[fleet_name]
+	return preset?.Copy()
+
+/obj/item/paper/fleet_preset
+	name = "fleet communications preset"
+	desc = "A port-issued frequency and setup reference for ship operators."
+	can_become_message_in_bottle = FALSE
+	var/fleet_name
+
+/obj/item/paper/fleet_preset/Initialize(mapload)
+	var/list/preset = get_ship_fleet_preset(fleet_name)
+	if(preset)
+		default_raw_text = {"# [fleet_name] — Port communications
+
+**Fleet radio:** [format_frequency(preset["carrier"])] MHz
+
+**Transponder:** [format_frequency(preset["transponder"])] MHz
+
+1. Buy a ship and leave it at the port. Ask fleet command to register its powered server using the matching fleet command ID.
+2. On board, present your ship purchaser or captain ID. Open Orbital Signals > Radio, select the fleet preset or enter its carrier, and check RX and TX.
+3. In Hardware, tune the transponder separately using the port's navigation frequency. Enable broadcasting as required.
+4. Remove each personal key with a screwdriver, insert it into Orbital Signals, open Keys and program the key. Eject and refit it into the ship radio.
+5. Test Crew with the headset prefix ; and Fleet with :f. Fleet needs the current key and code. Keep the relay powered and end radio silence when transmitting."}
+	return ..()
+
+/obj/item/paper/fleet_preset/nanotrasen
+	name = "Nanotrasen fleet frequency preset"
+	fleet_name = "Nanotrasen"
+
+/obj/item/paper/fleet_preset/syndicate
+	name = "Syndicate fleet frequency preset"
+	fleet_name = "Syndicate"
+
 /proc/current_fleet_edition(faction)
 	if(!faction)
 		return null
@@ -209,7 +252,7 @@ GLOBAL_LIST_EMPTY(ship_fleet_editions)
 				"revision" = port.fleet_revision,
 				"member" = !!port.fleet_edition,
 			))
-	return list("faction" = fleet_name, "authorized" = allowed, "version" = current.version, "ships" = ships)
+	return list("faction" = fleet_name, "authorized" = allowed, "version" = current.version, "ships" = ships, "preset" = get_ship_fleet_preset(fleet_name))
 
 /obj/machinery/computer/fleet_command/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()

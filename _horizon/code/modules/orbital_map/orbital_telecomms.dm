@@ -97,6 +97,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 
 /datum/ship_radio_network/proc/panel_data(datum/orbital_object/shuttle/ship, obj/machinery/source)
 	var/station = istype(source, /obj/machinery/computer/orbital_signals)
+	var/datum/fleet_edition/registration = ship.shuttle_port.bound_edition(server)
 	var/datum/fleet_edition/edition = ship.shuttle_port.active_edition(server)
 	return list(
 		"bus" = bus ? ship.signal_device_state(bus) : "Missing",
@@ -105,6 +106,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 		"serverId" = (station || server == source) && server?.is_ready() ? REF(server) : null,
 		"relayId" = (station || relay == source) && relay?.is_ready() ? REF(relay) : null,
 		"profile" = edition?.faction,
+		"preset" = registration ? get_ship_fleet_preset(registration.faction) : null,
 		"channel" = server?.carrier,
 		"min" = MIN_FREQ,
 		"max" = MAX_FREQ,

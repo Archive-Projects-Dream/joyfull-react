@@ -95,10 +95,11 @@
 	return card && ((ACCESS_CAPTAIN in card.access) || (purchaser_account_id && card.registered_account?.account_id == purchaser_account_id))
 
 /datum/orbital_object/shuttle/proc/setup_crew(datum/map_template/shuttle/horizon/template, datum/bank_account/buyer)
+	// Ownership belongs to the purchase, even on a neutral hull without crew roles.
+	purchaser_account_id = buyer?.account_id
 	if(job_slots || !istype(template) || !length(template.job_slots))
 		return
 	job_slots = list()
-	purchaser_account_id = buyer?.account_id
 	for(var/title in template.job_slots)
 		var/list/spec = template.job_slots[title]
 		if(!SSjob.get_job(spec["job"]) || !ispath(spec["outfit"], /datum/outfit) || !isnum(spec["slots"]) || spec["slots"] < 0)

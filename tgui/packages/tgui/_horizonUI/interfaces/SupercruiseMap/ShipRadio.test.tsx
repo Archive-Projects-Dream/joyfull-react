@@ -11,6 +11,36 @@ const shipRadio = {
 };
 const data = { signalConsole: 1, signalShipId: 'delta', canTune: 1, linkedToShuttle: true, shipRadio };
 
+it('publishes the port frequencies and tunes the registered fleet preset with ship command access', () => {
+  const events: unknown[] = [];
+  const act = (a: string, p: object) => events.push([a, p]);
+  const preset = { faction: 'Nanotrasen', carrier: 1461, transponder: 1310 };
+  const port = render(<FleetCodes data={{
+    faction: 'Nanotrasen', version: 1, authorized: 0, ships: [], preset,
+  }} act={act} />);
+  expect(within(port.container).getByText('146.1 MHz')).toBeTruthy();
+  expect(within(port.container).getByText('131.0 MHz')).toBeTruthy();
+  port.unmount();
+  const registered = { ...shipRadio, profile: preset.faction, preset };
+  const view = render(<SignalHardware data={{ ...data, canTune: 0, shipRadio: registered }} act={act} />);
+  const panel = within(view.container);
+  fireEvent.click(panel.getByRole('button', { name: 'Radio' }));
+  const button = () => panel.getByRole('button', { name: 'Tune preset' }) as HTMLButtonElement;
+  expect(button().disabled).toBe(true);
+  expect(panel.getByText(/146.1 MHz · Off preset/)).toBeTruthy();
+  view.rerender(<SignalHardware data={{ ...data, shipRadio: registered }} act={act} />);
+  fireEvent.click(button());
+  expect(events).toEqual([
+    ['tune_ship_radio', { shipId: 'delta', id: 's', previous: 1459, channel: 1461 }],
+  ]);
+  view.rerender(<SignalHardware data={{ ...data, shipRadio: { ...registered, channel: 1461 } }} act={act} />);
+  expect(button().disabled).toBe(true);
+  expect(panel.getByText(/146.1 MHz · Tuned/)).toBeTruthy();
+  view.rerender(<SignalHardware data={{ ...data, shipRadio: { ...registered, serverId: null } }} act={act} />);
+  expect(button().disabled).toBe(true);
+  view.unmount();
+});
+
 it('keeps an optical draft and sends only validated fleet edits to the current server', () => {
   const events: unknown[] = [];
   const act = (a: string, p: object) => events.push([a, p]);

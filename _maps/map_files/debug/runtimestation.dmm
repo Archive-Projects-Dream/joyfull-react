@@ -3875,6 +3875,14 @@
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /turf/open/floor/iron,
 /area/station/engineering/main)
+"Zm" = (
+/obj/item/paper/fleet_preset/nanotrasen,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
+"Zn" = (
+/obj/item/paper/fleet_preset/syndicate,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
 "Zo" = (
 /obj/structure/table,
 /obj/item/gun/magic/wand/resurrection/debug,
@@ -8861,7 +8869,7 @@ dU
 dU
 dk
 dJ
-dJ
+Zm
 Zb
 nT
 cS
@@ -9229,7 +9237,7 @@ eb
 dW
 dF
 dJ
-dJ
+Zn
 Zb
 dQ
 cS

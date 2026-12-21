@@ -162,17 +162,27 @@ The [ship radio route](../../_horizon/code/modules/orbital_map/orbital_telecomms
 
 ### Fleet keys (6.4)
 
-1. On [runtime](../../_maps/map_files/debug/runtimestation.dmm), take the silver Nanotrasen command ID at (53, 52, 1) or the black Syndicate ID at (59, 52, 1). Hold or wear it. The terminals at (52, 53, 1) and (60, 53, 1) serve lifts 1 and 2 respectively. Only these debug variants waive power in the elevator lobby.
-2. Buy a ship and keep it docked at the home port. Use **Register** at the chosen terminal. It binds the active server to that hull. The bus and server must be online. A moved or replaced server needs a new registration. Remote entries use the registered name and omit live ship information.
-3. On board, use a screwdriver to remove the blank key from a ship handset or headset. Insert it into Orbital Signals. Present the buyer's or captain's ID and open **Keys → Program key → Eject**. Fit the same item back into the radio. Right-click the post to recover the key without power. The service lathe can print blank spares. The frequency bypass gives no programming rights.
-4. If a ship is captured, use **Revoke** before **Rotate code**. Revocation stops its transmission and updates. A captured key alone can still receive on a matching carrier until rotation. For a stolen key alone, rotate directly. The other faction keeps its code.
-5. With a ship command ID, use **Keys → Sync** at the home berth or in the same system within 4500 km of home with working RX. Reprogram each personal key. Both the bound server and the transmitting key must hold the current edition. Reception checks the physical key on each terminal. Unmatched receivers show only the last locked carrier and edition number. The crew intercom never plays Fleet traffic.
+1. On [runtime](../../_maps/map_files/debug/runtimestation.dmm), the silver Nanotrasen command ID is at (53, 52, 1) and the black Syndicate ID is at (59, 52, 1). Their frequency sheets are at (54, 52, 1) and (58, 52, 1). The terminals at (52, 53, 1) and (60, 53, 1) serve lifts 1 and 2 respectively. Only these debug terminals waive power in the elevator lobby.
+2. Buy a neutral ship with the intended buyer's bank-linked ID and keep it docked at the home port. Fleet command holds or wears its matching command ID and uses **Register**. It binds the active server to that hull. The bus and server must be online. A moved or replaced server needs a new registration. Remote entries use the registered name and omit live ship information.
+3. On board, present the buyer's or captain's ID and open **Orbital Signals → Radio → Tune preset**. The assigned fleet preset appears beside the manual tuner. Check RX, TX and the silence state. In Hardware, tune the transponder separately if required by the port. Registration and tuning are independent.
+4. Use a screwdriver to remove the blank key from a ship handset or headset. Insert it into Orbital Signals and open **Keys → Program key → Eject**. Fit the same item back into the radio. Right-click the post to recover the key without power. The service lathe can print blank spares. The frequency bypass gives no programming rights.
+5. If a ship is captured, use **Revoke** before **Rotate code**. Revocation stops its transmission and updates. A captured key alone can still receive on a matching carrier until rotation. For a stolen key alone, rotate directly. The other faction keeps its code.
+6. With a ship command ID, use **Keys → Sync** at the home berth or in the same system within 4500 km of home with working RX. Reprogram each personal key. Both the bound server and the transmitting key must hold the current edition. Reception checks the physical key on each terminal. Unmatched receivers show only the last locked carrier and edition number. The crew intercom never plays Fleet traffic.
+
+| Port preset | Fleet carrier | Transponder |
+| --- | ---: | ---: |
+| Nanotrasen | 146.1 MHz | 131.0 MHz |
+| Syndicate | 147.9 MHz | 132.0 MHz |
+
+These are provisional dock frequencies from the shared fleet preset table. The same values appear in both the port UI and printed sheets. A neutral radio server starts at 145.9 MHz. After registration the server shows the recommended carrier and an off-preset indication until tuned. Manual tuning remains available on the usual owner/captain controls, including for interception. Presets grant no fleet credentials. Purchase ownership also applies to hulls without preassigned crew roles.
 
 The [fleet registry](../../_horizon/code/modules/orbital_map/orbital_fleet.dm) models game access by comparing server-side edition objects. Version numbers and serials are public labels. TGUI never receives the edition object or its reference. Registrations, versions and serials last for this world process. Message storage, reading historical versions and recorder interlocks remain in stage 6.5.
 
 For a live check, register two crews, try both prefixes and retune one server. Test the receiver in silence, switch off the sending relay, then disconnect the bus. Check for delayed duplicates on a normal radio after two seconds. Move a handset to the second ship and repeat before and after rotation. Check access to the wall relay with the rack in place.
 
 ## Verification
+
+The faction preset follow-up passed 722 checks in the isolated BYOND world with runtime and Delta compiled together. It verifies ownership after the sale's crew-setup call, neutral state, NT registration, the buyer's tuning and key programming access, reception on the assigned carrier, and the independent Syndicate preset. Both mapped frequency sheets initialized with the expected text. The 42 UI tests, TGUI build and TypeScript check passed. The purchase payment and delivery sequence has not been exercised through a live client.
 
 The 6.4 isolated BYOND 516.1688 run passed 712 checks. The [radio fixtures](../../_horizon/code/modules/orbital_map/orbital_telecomms_tests.dm) cover both factions, enrollment, server replacement, key swaps, stale requests, revocation, rotation, the port range boundary and reception on a captured key. The test moves real key items directly into the slots. A separate map check in the same world loaded runtime, initialized both mapped terminals, verified both matching and crossed ID pairs and checked the seven approach tiles. The orbital UI and TGUI Say suites passed 41 tests. Screwdriver, inventory and speech interactions still need a two-client round.
 

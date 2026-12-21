@@ -91,6 +91,21 @@
 	SSsupercruise.home_station = home
 	var/datum/fleet_edition/nt_code = current_fleet_edition(nt.fleet_name)
 	var/datum/fleet_edition/synd_code = current_fleet_edition(synd.fleet_name)
+	var/list/nt_preset = nt.ui_data()["preset"]
+	var/list/synd_preset = synd.ui_data()["preset"]
+	var/nt_carrier = nt_preset["carrier"]
+	var/synd_carrier = synd_preset["carrier"]
+	var/nt_channel_name = "Fleet [format_frequency(nt_carrier)]"
+	var/nt_header = "[format_frequency(nt_carrier)] MHz"
+	check("port presets are distinct valid radio and transponder channels", nt_carrier != synd_carrier && nt_carrier != FREQ_COMMON && synd_carrier != FREQ_COMMON && sanitize_frequency(nt_carrier) == nt_carrier && sanitize_frequency(synd_carrier) == synd_carrier && nt_preset["transponder"] != synd_preset["transponder"] && ISINRANGE(nt_preset["transponder"], ORBITAL_CHANNEL_MIN, ORBITAL_CHANNEL_MAX) && ISINRANGE(synd_preset["transponder"], ORBITAL_CHANNEL_MIN, ORBITAL_CHANNEL_MAX))
+	var/datum/bank_account/purchaser = new("NT Buyer", null, player_account = FALSE)
+	purchaser.account_id = 123456
+	var/obj/item/card/id/purchaser_id = new
+	purchaser_id.registered_account = purchaser
+	// The sale calls setup_crew after delivery. A neutral hull without preassigned roles
+	// still has a buyer, and its fleet membership remains empty until port registration.
+	ship.setup_crew(null, purchaser)
+	check("neutral purchase grants buyer command but no fleet registration", ship.has_command_id(purchaser_id) && !other.has_command_id(purchaser_id) && !ship.shuttle_port.fleet_edition && !console.ui_data()["shipRadio"]?["preset"])
 	var/list/registration = list("version" = nt_code.version, "id" = ship.unique_id, "revision" = 0, "serverId" = REF(local.server))
 	var/list/fleet = list(RADIO_EXTENSION = SHIP_RADIO_FLEET)
 	handset.talk_into_impl(helm, "neutral", null, list(), /datum/language/common, fleet)
@@ -101,11 +116,18 @@
 	check("captain ID and enemy ID cannot enroll", !nt.manage_fleet("enroll", registration, card) && !nt.manage_fleet("enroll", registration, synd_id))
 	check("command card valid only at its own port", synd.authorized(synd_id) && !synd.authorized(nt_id) && nt.manage_fleet("enroll", registration, nt_id))
 	check("enrolled ship has live transmit hardware", console.ui_data()["shipRadio"]?["txReady"])
+	check("NT registration publishes own preset without retuning", console.ui_data()["shipRadio"]?["preset"]?["carrier"] == nt_carrier && local.server.carrier == FREQ_COMMON)
+	var/list/preset_tune = list("shipId" = ship.unique_id, "id" = REF(local.server), "previous" = FREQ_COMMON, "channel" = nt_carrier)
+	check("port command ID has no implied ship tuning authority", !console.configure_device("tune_ship_radio", preset_tune, nt_id))
+	check("purchaser tunes NT ship to preset", console.configure_device("tune_ship_radio", preset_tune, purchaser_id) && handset.ship_carrier() == nt_carrier)
+	check("stale preset tune rejected", !console.configure_device("tune_ship_radio", preset_tune, purchaser_id))
 	ship.set_docked_at(null)
 	registration["id"] = other.unique_id
 	registration["serverId"] = REF(server)
 	other.set_docked_at(home)
 	check("second ship enrolled", nt.manage_fleet("enroll", registration, nt_id))
+	var/list/remote_tune = list("shipId" = other.unique_id, "id" = REF(server), "previous" = FREQ_COMMON, "channel" = nt_carrier)
+	check("second captain tunes same NT preset at server", !other.control_ship_radio(server, "tune_ship_radio", remote_tune, purchaser_id) && other.control_ship_radio(server, "tune_ship_radio", remote_tune, card))
 	other.set_docked_at(null)
 	check("registration binds exact server", !ship.shuttle_port.active_edition(server) && ship.shuttle_port.active_edition(local.server) == nt_code)
 	var/obj/item/encryptionkey/ship/first = handset.personal_key()
@@ -122,33 +144,33 @@
 		check("stale write cannot program next [unit.name] key", !console.configure_device("program_key", write, card))
 		write["serial"] = key.serial
 		check("port ID cannot program [unit.name] aboard", !console.configure_device("program_key", write, nt_id))
-		check("captain programs [unit.name] aboard", console.configure_device("program_key", write, card) && key.edition == nt_code)
+		check("purchaser programs [unit.name] aboard", console.configure_device("program_key", write, purchaser_id) && key.edition == nt_code)
 		key.forceMove(unit)
 		unit.keyslot = key
 		check("programmer releases same [unit.name] key", !console.loaded_key && unit.personal_key() == key)
-	check("matching fleet carriers at 4500 km", remote in ship.ship_radio_receivers(FREQ_COMMON, TRUE))
-	check("internal channel stays on own port", !(remote in ship.ship_radio_receivers(FREQ_COMMON, FALSE)))
+	check("matching fleet carriers at 4500 km", remote in ship.ship_radio_receivers(nt_carrier, TRUE))
+	check("internal channel stays on own port", !(remote in ship.ship_radio_receivers(nt_carrier, FALSE)))
 	other.set_position(1, 0, SHIP_RADIO_RANGE + 1)
-	check("out of range in Z", !(remote in ship.ship_radio_receivers(FREQ_COMMON, TRUE)))
+	check("out of range in Z", !(remote in ship.ship_radio_receivers(nt_carrier, TRUE)))
 	other.set_position(0, 0, SHIP_RADIO_RANGE)
-	server.carrier = 1461
-	check("different carrier cannot hear fleet", !(remote in ship.ship_radio_receivers(FREQ_COMMON, TRUE)))
-	server.carrier = FREQ_COMMON
+	server.carrier = synd_carrier
+	check("different carrier cannot hear fleet", !(remote in ship.ship_radio_receivers(nt_carrier, TRUE)))
+	server.carrier = nt_carrier
 	other.signal_silence = TRUE
-	check("silent recipient hears fleet", remote in ship.ship_radio_receivers(FREQ_COMMON, TRUE))
+	check("silent recipient hears fleet", remote in ship.ship_radio_receivers(nt_carrier, TRUE))
 	other.signal_silence = FALSE
 	for(var/obj/machinery/unit as anything in list(bus, server, relay))
 		unit.set_machine_stat(NOPOWER)
-		check("receiver needs powered [unit.name]", !(remote in ship.ship_radio_receivers(FREQ_COMMON, TRUE)))
+		check("receiver needs powered [unit.name]", !(remote in ship.ship_radio_receivers(nt_carrier, TRUE)))
 		unit.set_machine_stat(NONE)
 	remote.set_listening(FALSE)
-	check("muted radio skips fleet", !(remote in ship.ship_radio_receivers(FREQ_COMMON, TRUE)))
+	check("muted radio skips fleet", !(remote in ship.ship_radio_receivers(nt_carrier, TRUE)))
 	remote.set_listening(TRUE)
 	remote.wires.cut(WIRE_RX)
-	check("cut receiver cannot hear fleet", !(remote in ship.ship_radio_receivers(FREQ_COMMON, TRUE)))
+	check("cut receiver cannot hear fleet", !(remote in ship.ship_radio_receivers(nt_carrier, TRUE)))
 	remote.wires.cut(WIRE_RX)
 	remote.forceMove(locate(28, 17, helm.z))
-	check("same Z outside the hull gets no crew or fleet", !(remote in ship.ship_radio_receivers(FREQ_COMMON, FALSE)) && !(remote in ship.ship_radio_receivers(FREQ_COMMON, TRUE)))
+	check("same Z outside the hull gets no crew or fleet", !(remote in ship.ship_radio_receivers(nt_carrier, FALSE)) && !(remote in ship.ship_radio_receivers(nt_carrier, TRUE)))
 	remote.forceMove(remote_deck)
 	var/list/toggle = list("shipId" = ship.unique_id, "id" = REF(local.relay), "path" = "rx", "enabled" = FALSE)
 	check("receiver switch independent of transmit", console.configure_device("set_ship_relay", toggle) && !local.can_receive() && local.can_transmit(ship))
@@ -169,11 +191,11 @@
 	check("real crew call reaches bridge intercom once", length(ship_calls) == 2 && count_calls(intercom, "crew", "Ship") == 1 && count_calls(handset, "crew", "Ship") == 1)
 	ship_calls.Cut()
 	handset.talk_into_impl(helm, "external", null, list(), /datum/language/common, fleet)
-	check("fleet reaches remote once, never the intercom", length(ship_calls) == 2 && count_calls(remote, "external", "Fleet 145.9") == 1 && !count_calls(intercom, "external", "Fleet 145.9"))
+	check("fleet reaches remote once, never the intercom", length(ship_calls) == 2 && count_calls(remote, "external", nt_channel_name) == 1 && !count_calls(intercom, "external", nt_channel_name))
 	ship_calls.Cut()
 	second.edition = synd_code
 	handset.talk_into_impl(helm, "secret", null, list(), /datum/language/common, fleet)
-	check("same carrier and generation in another faction gets header only", length(ship_calls) == 1 && !count_calls(remote, "secret", "Fleet 145.9") && remote.last_fleet_header == "145.9 MHz · v1")
+	check("same carrier and generation in another faction gets header only", length(ship_calls) == 1 && !count_calls(remote, "secret", nt_channel_name) && remote.last_fleet_header == "[nt_header] · v1")
 	second.edition = nt_code
 	ship_calls.Cut()
 	handset.wires.cut(WIRE_TX)
@@ -194,13 +216,13 @@
 		var/list/mods = list()
 		var/text = operator.get_message_mods("[prefix] relay", mods)
 		operator.radio(text, mods, list(), /datum/language/common)
-		check("[prefix] via worn ship headset reaches fleet", length(ship_calls) == 3 && count_calls(remote, "relay", "Fleet 145.9") == 1)
+		check("[prefix] via worn ship headset reaches fleet", length(ship_calls) == 3 && count_calls(remote, "relay", nt_channel_name) == 1)
 		ship_calls.Cut()
 	ship.signal_silence = TRUE
 	handset.talk_into_impl(helm, "silent", null, list(), /datum/language/common, fleet)
 	check("silence drops outbound radio only", !length(ship_calls) && local.can_receive() && local.internal_ready())
 	remote.talk_into_impl(remote, "incoming", null, list(), /datum/language/common, fleet)
-	check("incoming fleet traffic remains audible during silence", count_calls(headset, "incoming", "Fleet 145.9") == 1)
+	check("incoming fleet traffic remains audible during silence", count_calls(headset, "incoming", nt_channel_name) == 1)
 	ship_calls.Cut()
 	intercom.talk_into_impl(helm, "intercom", null, list(), /datum/language/common, list())
 	check("silent ship retains intercom and headset", length(ship_calls) == 3 && count_calls(headset, "intercom", "Ship") == 1)
@@ -229,7 +251,7 @@
 	remote.talk_into_impl(remote, "revoked", null, list(), /datum/language/common, fleet)
 	check("revoked ship cannot transmit with captured key", !length(ship_calls))
 	handset.talk_into_impl(helm, "captured", null, list(), /datum/language/common, fleet)
-	check("captured key still hears before rotation", count_calls(remote, "captured", "Fleet 145.9") == 1)
+	check("captured key still hears before rotation", count_calls(remote, "captured", nt_channel_name) == 1)
 	ship_calls.Cut()
 	check("rotation needs confirmation", !nt.manage_fleet("rotate", list("version" = nt_code.version), nt_id))
 	check("rotation applies exactly once", nt.manage_fleet("rotate", registration, nt_id) && !nt.manage_fleet("rotate", registration, nt_id))
@@ -264,16 +286,28 @@
 	first.forceMove(handset)
 	handset.keyslot = first
 	handset.talk_into_impl(helm, "rotated", null, list(), /datum/language/common, fleet)
-	check("captured key now gets only new header", length(ship_calls) == 1 && !count_calls(remote, "rotated", "Fleet 145.9") && remote.last_fleet_header == "145.9 MHz · v2" && second.edition == nt_code)
+	check("captured key now gets only new header", length(ship_calls) == 1 && !count_calls(remote, "rotated", nt_channel_name) && remote.last_fleet_header == "[nt_header] · v2" && second.edition == nt_code)
 	ship_calls.Cut()
 	var/list/synd_registration = list("version" = synd_code.version, "id" = other.unique_id, "revision" = 2, "serverId" = REF(server))
 	other.set_docked_at(home)
 	check("second faction claims released hull at port", synd.manage_fleet("enroll", synd_registration, synd_id) && other.shuttle_port.active_edition(server) == synd_code)
+	check("second faction advertises Syndicate preset", server.ui_data()["shipRadio"]?["preset"]?["carrier"] == synd_carrier)
 	other.set_docked_at(null)
 	second.edition = synd_code
 	remote.talk_into_impl(remote, "other fleet", null, list(), /datum/language/common, fleet)
-	check("Syndicate transmit isolated from Nanotrasen", count_calls(remote, "other fleet", "Fleet 145.9") == 1 && length(ship_calls) == 1 && handset.last_fleet_header == "145.9 MHz · v1")
+	check("Syndicate transmit isolated from Nanotrasen", count_calls(remote, "other fleet", nt_channel_name) == 1 && length(ship_calls) == 1 && handset.last_fleet_header == "[nt_header] · v1")
 	ship_calls.Cut()
+	remote_tune["previous"] = nt_carrier
+	remote_tune["channel"] = synd_carrier
+	check("Syndicate captain selects its own carrier", other.control_ship_radio(server, "tune_ship_radio", remote_tune, card) && remote.ship_carrier() == synd_carrier)
+	handset.last_fleet_header = null
+	remote.talk_into_impl(remote, "syndicate preset", null, list(), /datum/language/common, fleet)
+	check("separate carrier prevents even header on NT receiver", count_calls(remote, "syndicate preset", "Fleet [format_frequency(synd_carrier)]") == 1 && length(ship_calls) == 1 && !handset.last_fleet_header)
+	ship_calls.Cut()
+	purchaser_id.registered_account = null
+	ship.purchaser_account_id = null
+	qdel(purchaser_id)
+	qdel(purchaser)
 	SSsupercruise.home_station = original_home
 	for(var/datum/used as anything in list(home, nt, synd, nt_id, synd_id, card))
 		qdel(used)

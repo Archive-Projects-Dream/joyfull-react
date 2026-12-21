@@ -144,6 +144,8 @@ function KeyProgrammer({ data, act }: Props) {
 
 function ShipRadio({ data, act }: Props) {
   const net = data.shipRadio!;
+  const preset = net.preset;
+  const onPreset = !!preset && net.channel === preset.carrier;
   const paths = [
     ['rx', 'Receive', !!net.rx, !!net.rxReady],
     ['tx', 'Transmit', !!net.tx, !!net.txReady],
@@ -162,6 +164,25 @@ function ShipRadio({ data, act }: Props) {
           <Tuner key={`${net.serverId}-${net.channel}-${!!data.canTune}`} data={data} act={act}
             device={{ kind: 'radio', id: net.serverId ?? '', channel: net.channel,
               enabled: !!net.txReady, state: net.serverId ? net.server : 'Read only' }} />
+        )}
+        {!!preset && net.channel != null && (
+          <div className="orbital-device-header">
+            <small className={onPreset ? 'is-live' : 'is-warning'}>
+              {preset.faction} · {(preset.carrier / 10).toFixed(1)} MHz
+              {onPreset ? ' · Tuned' : ' · Off preset'}
+            </small>
+            <button type="button"
+              disabled={onPreset || !net.serverId || net.server !== 'Ready' || !data.canTune}
+              onClick={() => act('tune_ship_radio', {
+                shipId: data.signalShipId, id: net.serverId,
+                previous: net.channel, channel: preset.carrier,
+              })}>
+              Tune preset
+            </button>
+          </div>
+        )}
+        {!preset && !net.profile && !!data.signalConsole && (
+          <small>Register at a fleet terminal in port. See its frequency sheet for manual tuning.</small>
         )}
       </div>
       <div className="orbital-device">

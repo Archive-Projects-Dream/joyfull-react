@@ -1,5 +1,6 @@
 // [HORIZON-EDIT] orbital-telecomms
 import { useState } from 'react';
+import type { FleetPreset } from '../types';
 
 type Ship = {
   name: string;
@@ -14,6 +15,7 @@ export type FleetData = {
   version: number;
   authorized: boolean | number;
   ships: Ship[];
+  preset?: FleetPreset | null;
 };
 
 type Props = {
@@ -22,7 +24,7 @@ type Props = {
 };
 
 export function FleetCodes({ data, act }: Props) {
-  const { authorized, faction, version, ships } = data;
+  const { authorized, faction, version, ships, preset } = data;
   const [pending, setPending] = useState<{ version: number; ship?: Ship }>();
   const confirming = !!authorized && pending?.version === version;
   const target = confirming ? pending?.ship : undefined;
@@ -42,6 +44,20 @@ export function FleetCodes({ data, act }: Props) {
         <h2>{faction} · Fleet codes</h2>
         <span>v{version}</span>
       </div>
+      {!!preset && (
+        <div className="orbital-device">
+          <strong>Port frequency preset</strong>
+          <div className="orbital-device-header">
+            <span>Fleet radio</span>
+            <strong>{(preset.carrier / 10).toFixed(1)} MHz</strong>
+          </div>
+          <div className="orbital-device-header">
+            <span>Transponder</span>
+            <strong>{(preset.transponder / 10).toFixed(1)} MHz</strong>
+          </div>
+          <small>Register the docked ship here. On board, tune Radio to the fleet preset, set the transponder in Hardware and program the personal keys in Keys.</small>
+        </div>
+      )}
       {!authorized ? (
         <div className="orbital-device">
           <strong className="is-warning">Command access locked</strong>

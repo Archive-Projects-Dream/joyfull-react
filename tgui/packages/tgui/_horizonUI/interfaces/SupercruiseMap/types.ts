@@ -171,6 +171,14 @@ export type SignalDevice = {
 };
 // [/HORIZON-EDIT]
 
+// [HORIZON-EDIT] orbital-telecomms
+export type FleetPreset = {
+  faction: string;
+  carrier: number;
+  transponder: number;
+};
+// [/HORIZON-EDIT]
+
 export interface SupercruiseMapData {
   // [HORIZON-EDIT] orbital-telecomms
   fleetKeys?: {
@@ -192,6 +200,7 @@ export interface SupercruiseMapData {
     serverId?: string | null;
     relayId?: string | null;
     profile?: string | null;
+    preset?: FleetPreset | null;
     channel?: number | null;
     min: number;
     max: number;
