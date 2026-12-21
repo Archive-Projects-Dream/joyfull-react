@@ -15,6 +15,14 @@
 	var/humidity_seed
 	var/mountain_height = 0.80
 	var/perlin_zoom = 65
+	// Surface canyons (Voidcrew Mycelial Abyss style): rust-utils carves winding
+	// chasm channels across the surface, punches open shafts down into the caves,
+	// adds stairs climbing back up and land bridges over the spans. A threshold
+	// of 0 or less disables the whole pass.
+	var/canyon_threshold = 0.07
+	var/canyon_zoom = 15
+	var/canyon_bridges = 5
+	var/canyon_stairs = 6
 	var/generating = FALSE
 	var/zoom_scaled = FALSE
 	var/initial_closed_chance = 45
@@ -98,7 +106,7 @@
 
 	if(use_dmm_generation)
 		log_world("MAPGEN: Generating Multi-Z DMM for [planet_name]...")
-		var/base_file_name = generate_planet_file(planet_name, planet_size, levels_to_generate)
+		var/base_file_name = generate_planet_file(planet_name, planet_size, levels_to_generate, docking_plan)
 		if(!base_file_name)
 			log_world("MAPGEN ERROR: generate_planet_file failed for [planet_name]")
 			generating = FALSE
@@ -278,9 +286,9 @@
  *
  * Returns the base file name, or null if rust-g failed.
  */
-/datum/map_generator/planet_generator/proc/generate_planet_file(planet_name, planet_size, z_levels_count = 1)
+/datum/map_generator/planet_generator/proc/generate_planet_file(planet_name, planet_size, z_levels_count = 1, list/docking_plan = null)
 	log_world("MAPGEN_DMM: Building JSON config for [planet_name] (Z-Levels: [z_levels_count])...")
-	var/config_json = build_biome_config_json(planet_size, planet_size, dmm_seed, z_levels_count)
+	var/config_json = build_biome_config_json(planet_size, planet_size, dmm_seed, z_levels_count, docking_plan)
 
 	var/file_name
 	do
@@ -318,7 +326,7 @@
 			"files" = surface_ruin_files,
 			"count" = surface_ruin_count,
 			"min_separation" = 6,
-			"avoid_turfs" = list("/turf/open/water"),
+			"avoid_turfs" = list("/turf/open/water", "/turf/open/openspace/airless/planetary"),
 			"avoid_max_fraction" = 0.1
 		),
 		"underground" = list(
@@ -463,7 +471,7 @@
  * Builds a JSON config string containing all generation parameters and biome
  * configurations, to be passed to rust-g's planet_generator_save_dmm.
  */
-/datum/map_generator/planet_generator/proc/build_biome_config_json(width, height, seed, z_levels = 1)
+/datum/map_generator/planet_generator/proc/build_biome_config_json(width, height, seed, z_levels = 1, list/docking_plan = null)
 	// 1. Collect unique biome types from both tables
 	var/list/biome_type_to_index = list()
 	var/list/biome_defs = list()
@@ -538,6 +546,12 @@
 		"surface_table" = surface_indices,
 		"cave_table" = cave_indices,
 		"z_levels" = z_levels,
+		"canyon_threshold" = canyon_threshold,
+		"canyon_zoom" = canyon_zoom,
+		"canyon_bridges" = canyon_bridges,
+		"canyon_stairs" = canyon_stairs,
+		"canyon_turf" = "/turf/open/openspace/airless/planetary",
+		"docks" = docking_plan || list(),
 	)
 	var/config_json = json_encode(config)
 	// The native side parses the seed as an unsigned 64-bit integer. If BYOND's
