@@ -49,7 +49,9 @@ export const NearbyContacts = (props) => {
     .filter(obj => obj.id !== ourObject?.id)
     .filter(obj => {
       // [HORIZON-EDIT] orbital-flight-6dof
-      if (sensorsOnly) return obj.render_mode === 'shuttle' && obj.relative_speed != null;
+      // [HORIZON-EDIT] orbital-signals
+      if (sensorsOnly) return (obj.render_mode === 'shuttle' && obj.relative_speed != null) || obj.render_mode === 'transponder';
+      // [/HORIZON-EDIT]
       // [/HORIZON-EDIT]
       if (filter === 'all') return true;
       if (filter === 'other') return !['shuttle', 'station', 'planet', 'star', 'sun'].includes(obj.render_mode);
@@ -68,7 +70,11 @@ export const NearbyContacts = (props) => {
   processedObjects.sort((a, b) => {
     // [HORIZON-EDIT] orbital-flight-6dof
     if (sortBy === 'relative') {
+      // [HORIZON-EDIT] orbital-signals
+      if (a.relative_speed == null) return b.relative_speed == null ? 0 : 1;
+      if (b.relative_speed == null) return -1;
       return (a.relative_speed - b.relative_speed) * (sortAsc ? 1 : -1);
+      // [/HORIZON-EDIT]
     }
     // [/HORIZON-EDIT]
     let valA, valB;
@@ -162,6 +168,9 @@ export const NearbyContacts = (props) => {
               key={obj.id}
               type="button"
               className="orbital-contact-select"
+              /* [HORIZON-EDIT] orbital-signals */
+              data-contact-type={obj.render_mode}
+              /* [/HORIZON-EDIT] */
               aria-label={obj.name || 'Unknown object'}
               title={obj.name || 'Unknown object'}
               aria-pressed={obj.id === selectedContactId}

@@ -16,10 +16,18 @@
 	)
 	departmental_flags = DEPARTMENT_BITFLAG_ENGINEERING
 
+/datum/design/board/orbital_signals
+	name = "Orbital Signals Console"
+	desc = "A radar and transponder control station for a ship's bridge."
+	build_path = /obj/item/circuitboard/computer/orbital_signals
+	category = list(RND_CATEGORY_COMPUTER + RND_SUBCATEGORY_COMPUTER_ENGINEERING)
+	departmental_flags = DEPARTMENT_BITFLAG_ENGINEERING
+
 /datum/techweb_node/mining/New()
 	. = ..()
 	unlocked_designs += list(
 		/datum/design/board/supercruise_flight,
+		/datum/design/board/orbital_signals,
 		/datum/design/board/salvage_computer,
 		/datum/design/board/salvage_docking_clamp,
 	)

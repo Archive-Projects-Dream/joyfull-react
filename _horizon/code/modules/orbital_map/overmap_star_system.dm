@@ -185,16 +185,45 @@
 	data["map_objects"] = list()
 	if(QDELETED(viewer) || viewer.star_system != src)
 		viewer = null
-	var/detection_range = viewer?.sensor_range()
+	var/detection_range = viewer?.sensor_range(snapshot = data)
 	data["sensorRange"] = detection_range
+	data["baseSensorRange"] = ORBITAL_SENSOR_RANGE
+	data["signalSilence"] = viewer?.signal_silence || FALSE
 	data["radarOnline"] = detection_range == ORBITAL_RADAR_RANGE
+	var/list/signal_status = viewer?.orbital_signal_status()
+	var/list/receivers = signal_status?["receivers"]
+	var/list/beacons = signal_status?["beacons"]
+	data["beaconOnline"] = !!length(beacons)
+	data["receiverOnline"] = !!length(receivers)
+	data["beaconRange"] = ORBITAL_TRANSPONDER_RANGE
+	if(length(beacons))
+		data["beaconFrequency"] = beacons[1] / 10
+		data["beaconCount"] = length(beacons)
+	data["bearingRange"] = ORBITAL_RADAR_EMISSION_RANGE
+	data["tightbeamOnline"] = signal_status?["tightbeam"] || FALSE
+	data["tightbeamRange"] = ORBITAL_TIGHTBEAM_RANGE
+	var/list/bearings = list()
+	data["radarBearings"] = bearings
+	var/datum/orbital_vector/origin = viewer?.docked_at ? viewer.docked_at.position : viewer?.position
 
 	for(var/datum/orbital_object/obj in orbital_objects)
 		if(istype(obj, /datum/orbital_object/shuttle) && !full_snapshot)
-			if(!viewer || (obj != viewer && !viewer.can_track(obj, detection_range)))
-				continue
 			var/datum/orbital_object/shuttle/ship = obj
-			data["map_objects"] += list(ship.get_map_data(viewer))
+			if(!viewer || QDELETED(ship))
+				continue
+			if(ship == viewer || viewer.can_track(ship, detection_range))
+				data["map_objects"] += list(ship.get_map_data(viewer))
+			else if(length(receivers) && !ship.is_docked())
+				var/distance = origin.DistanceTo(ship.position)
+				if(distance <= ORBITAL_TRANSPONDER_RANGE)
+					var/list/other_signals = ship.orbital_signal_status()
+					var/list/matched = receivers & other_signals["beacons"]
+					if(length(matched))
+						data["map_objects"] += list(ship.transponder_map_data(matched[1]))
+						continue
+				var/list/bearing = ship.radar_bearing(origin)
+				if(bearing)
+					bearings += list(bearing)
 		else if(istype(obj, /datum/orbital_object/station))
 			var/datum/orbital_object/station/station = obj
 			data["map_objects"] += list(station.get_map_data(viewer?.shuttle_port))

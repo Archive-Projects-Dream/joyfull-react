@@ -26,8 +26,7 @@
 	var/datum/orbital_object/shuttle/ship = connected_ship()
 	if(!ship || !istype(user) || !user.Adjacent(src) || user.incapacitated || !is_operational)
 		return FALSE
-	var/obj/item/card/id/card = user.get_idcard(TRUE)
-	return card && ((ACCESS_CAPTAIN in card.access) || (ship.purchaser_account_id && card.registered_account?.account_id == ship.purchaser_account_id))
+	return ship.has_command_id(user.get_idcard(TRUE))
 
 /obj/machinery/computer/cryopod/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)

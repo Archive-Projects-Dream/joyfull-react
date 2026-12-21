@@ -81,6 +81,14 @@ export const OrbitalObjectDetails = ({
         )}
       </div>
       <dl className="orbital-hud-data">
+        {/* [HORIZON-EDIT] orbital-signals */}
+        {object.render_mode === 'transponder' && (
+          <>
+            <dt>Source</dt><dd>Reported</dd>
+            <dt>Beacon</dt><dd>{object.beacon_frequency} MHz</dd>
+          </>
+        )}
+        {/* [/HORIZON-EDIT] */}
         {/* [HORIZON-EDIT] orbital-flight-6dof */}
         {object.relative_speed != null && (
           <>

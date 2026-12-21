@@ -23,10 +23,15 @@ export const useShuttleControls = (
   shuttleThrust: number,
   threeScene = false,
   // [/HORIZON-EDIT]
+  // [HORIZON-EDIT] orbital-signals
+  initialZoom = 1,
+  // [/HORIZON-EDIT]
 ) => {
   const [cameraYaw, setCameraYaw] = useState(45);
   const [cameraPitch, setCameraPitch] = useState(30);
-  const [zoomScale, setZoomScale] = useState(1);
+  // [HORIZON-EDIT] orbital-signals
+  const [zoomScale, setZoomScale] = useState(initialZoom);
+  // [/HORIZON-EDIT]
   const [activeKeys, setActiveKeys] = useState<Record<string, boolean>>({});
   const keysRef = useRef<Record<string, boolean>>({});
   // [HORIZON-EDIT] orbital-flight-6dof
@@ -212,9 +217,11 @@ export const useShuttleControls = (
     setCameraPitch((prev) => clampPitch(prev + dpitch));
   }, []);
 
+  // [HORIZON-EDIT] orbital-signals
   const handleZoom = useCallback((factor: number) => {
-    setZoomScale((prev) => Math.max(0.1, Math.min(10, prev * factor)));
-  }, []);
+    setZoomScale((prev) => Math.max(threeScene ? 0.045 : 0.1, Math.min(10, prev * factor)));
+  }, [threeScene]);
+  // [/HORIZON-EDIT]
 
   return { cameraYaw, cameraPitch, zoomScale, rotateCamera, handleZoom, activeKeys };
 };

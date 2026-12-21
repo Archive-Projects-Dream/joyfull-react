@@ -79,6 +79,18 @@
 #define ORBITAL_SENSOR_RANGE 750
 #define ORBITAL_RADAR_RANGE 1500
 
+/// Prototype orbital identification beacons and passive radar emission detection.
+#define ORBITAL_TRANSPONDER_RANGE 4500
+#define ORBITAL_RADAR_EMISSION_RANGE 3000
+/// Independent of telecomms. Integer tenths of MHz keep channel matching exact.
+#define ORBITAL_CHANNEL_DEFAULT 1300
+#define ORBITAL_CHANNEL_MIN 1200
+#define ORBITAL_CHANNEL_MAX 1400
+#define ORBITAL_RADAR_HALF_ANGLE 30
+#define ORBITAL_TIGHTBEAM_RANGE 6000
+#define ORBITAL_TIGHTBEAM_HALF_ANGLE 2
+#define ORBITAL_TIGHTBEAM_TEXT_LIMIT 160
+
 /// Guidance recompute interval. The physics runs at 10 Hz, navigation does not
 /// need to.
 #define ORBITAL_GUIDANCE_INTERVAL (2)

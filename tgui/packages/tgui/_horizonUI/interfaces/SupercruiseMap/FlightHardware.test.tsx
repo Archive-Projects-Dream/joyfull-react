@@ -12,6 +12,11 @@ import { OrbitalObjectDetails } from './screens/OrbitalObjectDetails';
 import { OrbitControls } from './screens/OrbitControls';
 import { describeFlightState } from './flight';
 import { useShuttleControls } from './ShuttleControls';
+// [HORIZON-EDIT] orbital-signals
+import { aimAngles, canAimTightbeam, makeOrbitalSignalLayers } from './components/OrbitalSignalLayers';
+import { OrbitalSignalControls } from './screens/OrbitalSignalControls';
+import { SignalHardware } from './screens/SignalHardware';
+// [/HORIZON-EDIT]
 import type { MapObject } from './types';
 
 it('projects nose, velocity and actual thrust onto the Three camera axes', () => {
@@ -295,6 +300,192 @@ it('lists detected ships by 3D range and relative speed and drops lost contacts'
     view.unmount();
   }
 });
+
+// [HORIZON-EDIT] orbital-signals
+it('keeps a draft across updates and tunes only with current credentials', () => {
+  const actions: unknown[] = [];
+  const act = (action: string, payload: object) => actions.push([action, payload]);
+  const beacon = { kind: 'transponder' as const, state: 'Ready', id: 'b', enabled: 0, channel: 1300 };
+  const data = { linkedToShuttle: true, isDocked: false, signalHardware: [beacon], minChannel: 1200, maxChannel: 1400, canTune: 1 };
+  const view = render(<SignalHardware data={data} act={act} />);
+  const panel = within(view.container);
+  const input = () => panel.getByRole('textbox') as HTMLInputElement;
+  const tune = () => fireEvent.click(panel.getByText('Tune'));
+  for (const value of ['130.0', '119.9', '140.1', '125.33', '13e1', '']) {
+    fireEvent.change(input(), { target: { value } });
+    tune();
+  }
+  expect(actions).toEqual([]);
+  fireEvent.change(input(), { target: { value: '132,4' } });
+  view.rerender(<SignalHardware data={{ ...data }} act={act} />);
+  expect(input().value).toBe('132,4');
+  tune();
+  expect(actions).toEqual([['tune_transponder', { id: 'b', previous: 1300, channel: 1324 }]]);
+  view.rerender(<SignalHardware data={{ ...data, canTune: 0 }} act={act} />);
+  expect(input().disabled).toBe(true);
+  expect(input().value).toBe('130.0');
+  tune();
+  expect(actions.length).toBe(1);
+  view.rerender(<SignalHardware data={{ ...data, tuningBypassed: 1,
+    signalHardware: [{ ...beacon, channel: 1324 }] }} act={act} />);
+  expect(input().value).toBe('132.4');
+  expect(panel.getByText('Frequency lock bypassed')).toBeTruthy();
+  view.unmount();
+});
+
+it('addresses individual hardware and disables unpowered devices', () => {
+  const actions: unknown[] = [];
+  const view = render(<SignalHardware data={{ linkedToShuttle: true, isDocked: false, sensorRange: 750,
+    signalHardware: [
+      { kind: 'radar', id: 'r0', state: 'No power', enabled: 1 },
+      { kind: 'radar', id: 'r1', state: 'Ready', enabled: 0 },
+      { kind: 'tightbeam', id: 'dish', state: 'Ready', enabled: 1 },
+    ] }} act={(action, payload) => actions.push([action, payload])} />);
+  const panel = within(view.container);
+  fireEvent.click(panel.getByRole('button', { name: 'Radar' }));
+  fireEvent.click(panel.getByRole('button', { name: 'Radar 2' }));
+  fireEvent.click(panel.getByRole('button', { name: 'Tightbeam' }));
+  expect(actions).toEqual([
+    ['set_signal_device', { id: 'r1', enabled: 1 }],
+    ['set_signal_device', { id: 'dish', enabled: 0 }],
+  ]);
+  view.unmount();
+});
+
+it('sets a physical sector without a target and keeps polar angles valid', () => {
+  const actions: unknown[] = [];
+  const radar = { kind: 'radar' as const, id: 'r', enabled: 1, sector: 0,
+    state: 'Ready', azimuth: 0, elevation: 0, revision: 1 };
+  const view = render(<SignalHardware data={{ linkedToShuttle: true, isDocked: false,
+    signalHardware: [radar], sensorRange: 1500 }} act={(a, p) => actions.push([a, p])} />);
+  const panel = within(view.container);
+  fireEvent.change(panel.getByLabelText('Azimuth'), { target: { value: '273,5' } });
+  fireEvent.change(panel.getByLabelText('Elevation'), { target: { value: '91' } });
+  fireEvent.click(panel.getByText('Sector'));
+  expect(actions).toEqual([]);
+  fireEvent.change(panel.getByLabelText('Elevation'), { target: { value: '-90' } });
+  fireEvent.click(panel.getByText('Sector'));
+  expect(actions).toEqual([['point_instrument',
+    { id: 'r', sector: 1, azimuth: 273.5, elevation: -90, revision: 1 }]]);
+  expect(panel.queryByText('Go silent')).toBeNull();
+  expect(panel.queryByText('Send')).toBeNull();
+  view.unmount();
+});
+
+it('sends only the confirmed bearing and text and keeps listening in silence', () => {
+  const actions: unknown[] = [];
+  const dish = { kind: 'tightbeam' as const, id: 'd', state: 'Ready', enabled: 1,
+    azimuth: 80, elevation: 4, revision: 3 };
+  const data = { linkedToShuttle: true, signalConsole: 1, isDocked: false, signalShipId: 's',
+    signalHardware: [dish], beamTextLimit: 160, tightbeamRange: 6000,
+    beamLog: [{ outgoing: 0, text: '<b>hello</b>', azimuth: 17, elevation: -10 }] };
+  const act = (a: string, p: object) => actions.push([a, p]);
+  const view = render(<SignalHardware data={data} act={act} />);
+  const panel = within(view.container);
+  const input = panel.getByLabelText('Tightbeam message');
+  fireEvent.change(input, { target: { value: '  Принято  ' } });
+  fireEvent.click(panel.getByText('Send'));
+  fireEvent.click(panel.getByText('Go silent'));
+  view.rerender(<SignalHardware data={{ ...data, signalSilence: 1 }} act={act} />);
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(panel.getByText('<b>hello</b>')).toBeDefined();
+  fireEvent.click(panel.getByText('Aim back'));
+  expect(actions).toEqual([
+    ['send_tightbeam', { id: 'd', revision: 3, message: 'Принято' }],
+    ['set_signal_silence', { enabled: 1, shipId: 's' }],
+    ['point_instrument', { id: 'd', azimuth: 17, elevation: -10, revision: 3, sector: 1 }],
+  ]);
+  view.unmount();
+});
+
+it('renders beacon contacts without radar motion and supports layer controls', () => {
+  const own = { id: 'self', position_x: 0, position_y: 0, position_z: 0 } as MapObject;
+  const beacon = { id: 'beacon', name: 'Wayfarer', render_mode: 'transponder',
+    position_x: 0, position_y: 0, position_z: 2000, velocity_x: 1, velocity_y: 0, velocity_z: 0,
+    beacon_frequency: 130 } as MapObject;
+  const toggles: string[] = [];
+  const view = render(<>
+    <NearbyContacts sensorsOnly ourObject={own} map_objects={[beacon]} sensorRange={1500}
+      radarOnline onContactSelect={() => {}} onContactHover={() => {}} />
+    <OrbitalSignalControls layers={{ radar: true, beacon: true, transponders: true, bearings: true, tightbeam: false }}
+      onChange={(layer) => toggles.push(layer)} sensorRange={1500} beaconRange={4500}
+      bearingCount={1} receiverOnline beaconOnline frequency={130} tightbeamOnline
+      aimStatus="Preview ready" onFit={() => {}} />
+    <OrbitalObjectDetails object={beacon} range={2000} />
+  </>);
+  try {
+    const hud = within(view.container);
+    expect(hud.getByRole('button', { name: 'Wayfarer' }).getAttribute('data-contact-type')).toBe('transponder');
+    expect(hud.getByText('Reported')).toBeDefined();
+    expect(hud.getByText('130 MHz')).toBeDefined();
+    expect(hud.queryByText('Relative')).toBeNull();
+    expect(hud.getByText('1 unknown bearing')).toBeDefined();
+    fireEvent.click(hud.getByRole('checkbox', { name: /Tightbeam aim/ }));
+    expect(toggles).toEqual(['tightbeam']);
+    expect(canAimTightbeam(own, beacon, 2000)).toBe(true);
+    expect(canAimTightbeam(own, beacon, 1999)).toBe(false);
+    expect(canAimTightbeam(own, own, 6000)).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});
+
+it('places signal volumes in orbital units and points cones in the correct 3D direction', () => {
+  const signals = makeOrbitalSignalLayers();
+  const origin = new Vector3(10, 20, 30);
+  const data = { radarRange: 1500, beaconRange: 4500, bearingRange: 3000,
+    bearings: [[0, 0, 1]] as [number, number, number][], tightbeamRange: 6000 };
+  signals.update({ ...data, manualAim: [90, 0] }, origin);
+  const [radar, beacon, beam, bearing] = signals.group.children;
+  expect(signals.group.position.equals(origin)).toBe(true);
+  expect(radar.scale.x).toBe(1500);
+  expect(beacon.scale.x).toBe(4500);
+  expect(beam.scale.x).toBe(6000);
+  expect(new Vector3(0, 1, 0).applyQuaternion(beam.quaternion).distanceTo(new Vector3(0, 0, -1))).toBeLessThan(0.00001);
+  expect(new Vector3(0, 1, 0).applyQuaternion(bearing.quaternion).distanceTo(new Vector3(0, 1, 0))).toBeLessThan(0.00001);
+  expect(bearing.scale.x).toBe(3000);
+  const radarOutline = radar.children[1];
+  const beaconOutline = beacon.children[1];
+  signals.updateCamera(origin.clone().add(new Vector3(1800, 2400, 0)));
+  expect(radarOutline.visible).toBe(true);
+  expect(beaconOutline.visible).toBe(false);
+  // A panned perspective view still has a silhouette on the unit sphere.
+  expect(radarOutline.position.distanceTo(new Vector3(0.3, 0.4, 0))).toBeLessThan(0.00001);
+  expect(radarOutline.position.lengthSq() + radarOutline.scale.x ** 2).toBeCloseTo(1);
+  expect(new Vector3(0, 0, 1).applyQuaternion(radarOutline.quaternion)
+    .distanceTo(new Vector3(0.6, 0.8, 0))).toBeLessThan(0.00001);
+  signals.updateCamera(origin);
+  expect(radarOutline.visible).toBe(false);
+  const equator = radar.children[2];
+  expect(equator.visible).toBe(true);
+  expect(Math.abs(new Vector3(0, 0, 1).applyQuaternion(equator.quaternion).y)).toBeCloseTo(1);
+  signals.update({ ...data, beaconRange: 0, bearings: [], tightbeamRange: 0 }, origin);
+  expect(beacon.visible).toBe(false);
+  expect(beam.visible).toBe(false);
+  expect(bearing.visible).toBe(false);
+});
+
+it('maps manual angles to each mount independently of camera and contact selection', () => {
+  expect(aimAngles(0, 0, 0)).toBeUndefined();
+  expect(aimAngles(1, -1, 0)).toEqual([315, 0]);
+  expect(aimAngles(0, 1, 1)).toEqual([90, 45]);
+  expect(aimAngles(0, 0, -5)).toEqual([0, -90]);
+  const signals = makeOrbitalSignalLayers();
+  const origin = new Vector3(30, 20, 10);
+  const view = { radarRange: 750, beaconRange: 0, bearingRange: 3000, bearings: [],
+    tightbeamRange: 6000, sectorRange: 1500 };
+  signals.update({ ...view, manualAim: [0, 90], sectors: [[90, 0]] }, origin);
+  const [radar, , beam, sector] = signals.group.children;
+  expect(radar.scale.x).toBe(750);
+  expect(beam.scale.x).toBe(6000);
+  expect(sector.scale.x).toBe(1500);
+  expect(new Vector3(0, 1, 0).applyQuaternion(beam.quaternion).y).toBeCloseTo(1);
+  expect(new Vector3(0, 1, 0).applyQuaternion(sector.quaternion).z).toBeCloseTo(-1);
+  signals.update(view, origin);
+  expect(sector.visible).toBe(false);
+  expect(beam.visible).toBe(false);
+});
+// [/HORIZON-EDIT]
 
 it('distinguishes closing, transverse, opening and coincident motion', () => {
   const detail = (closing?: number) => (

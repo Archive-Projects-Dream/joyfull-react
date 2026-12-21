@@ -35,6 +35,9 @@ export interface MapObject {
   low_orbit_radius?: number;
   max_orbit_radius?: number;
   // [/HORIZON-EDIT]
+  // [HORIZON-EDIT] orbital-signals
+  beacon_frequency?: number;
+  // [/HORIZON-EDIT]
   landing_sites?: PlanetLandingSite[];
   landing_range?: number;
   system_id?: string;
@@ -137,6 +140,27 @@ export interface EngineInfo {
   ref: string;
 }
 
+// [HORIZON-EDIT] orbital-signals
+export type AimAngles = [azimuth: number, elevation: number];
+export type BeamEntry = {
+  text: string;
+  outgoing: number | boolean;
+  azimuth: number;
+  elevation: number;
+};
+export type SignalDevice = {
+  id: string;
+  kind: 'radar' | 'transponder' | 'tightbeam';
+  enabled: number | boolean;
+  state: string;
+  channel?: number;
+  sector?: number | boolean;
+  azimuth?: number;
+  elevation?: number;
+  revision?: number;
+};
+// [/HORIZON-EDIT]
+
 export interface SupercruiseMapData {
   map_objects: MapObject[];
   linkedToShuttle: boolean;
@@ -152,6 +176,31 @@ export interface SupercruiseMapData {
   rcsModules?: number;
   rcsInfo?: RcsInfo;
   thrustOffset?: number | null;
+  // [/HORIZON-EDIT]
+  // [HORIZON-EDIT] orbital-signals
+  signalConsole?: number | boolean;
+  signalShipId?: string;
+  signalSilence?: number | boolean;
+  baseSensorRange?: number;
+  radarSectors?: AimAngles[];
+  radarOmni?: number | boolean;
+  beamLog?: BeamEntry[] | null;
+  beamCooling?: number | boolean;
+  beamTextLimit?: number;
+  signalHardware?: SignalDevice[];
+  canTune?: number | boolean;
+  tuningBypassed?: number | boolean;
+  minChannel?: number;
+  maxChannel?: number;
+  receiverOnline?: number | boolean;
+  beaconOnline?: number | boolean;
+  beaconRange?: number;
+  beaconFrequency?: number;
+  beaconCount?: number;
+  bearingRange?: number;
+  radarBearings?: [number, number, number][];
+  tightbeamOnline?: number | boolean;
+  tightbeamRange?: number;
   // [/HORIZON-EDIT]
   shuttleMaxSpeed: number;
   shuttleVelX: number;

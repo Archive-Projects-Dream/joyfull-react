@@ -19,6 +19,12 @@ import { FlightCommands } from './screens/FlightCommands';
 import { FlightReadout } from './screens/FlightReadout';
 import { VesselReadout } from './screens/VesselReadout';
 import { objectRange, OrbitalObjectDetails } from './screens/OrbitalObjectDetails';
+// [HORIZON-EDIT] orbital-signals
+import { OrbitalSignalControls } from './screens/OrbitalSignalControls';
+import { pointingCommand, SignalHardware } from './screens/SignalHardware';
+import { aimAngles, canAimTightbeam, coverageZoom, type SignalLayers } from './components/OrbitalSignalLayers';
+import type { AimAngles, SignalDevice } from './types';
+// [/HORIZON-EDIT]
 import { describeFlightState } from './flight';
 import { useShuttleControls } from './ShuttleControls';
 import type { SupercruiseMapData } from './types';
@@ -88,11 +94,32 @@ export const SupercruiseMap = () => {
   const [showPanel, setShowPanel] = useState(true);
   const [hoveredContactId, setHoveredContactId] = useState<string | null>(null);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
+  // [HORIZON-EDIT] orbital-signals
+  const signalConsole = !!data.signalConsole;
+  const panels = signalConsole
+    ? hudPanels.filter(({ id }) => id === 'sensors' || id === 'objects')
+    : hudPanels;
+  const [signalLayers, setSignalLayers] = useState<SignalLayers>({
+    radar: true, beacon: true, transponders: true, bearings: true, tightbeam: signalConsole,
+  });
+  const [mountId, setMountId] = useState<string>();
+  const mounts = data.signalHardware?.filter((device) =>
+    device.kind !== 'transponder' && device.state === 'Ready' && !!device.enabled);
+  const mount = mountId ? mounts?.find((device) => device.id === mountId)
+    : mounts?.find((device) => device.kind === 'tightbeam');
+  const focusMount = (device: SignalDevice) => {
+    setMountId(device.id);
+    setActivePanel('sensors');
+    setSignalLayers((current) => ({ ...current, [device.kind]: true }));
+  };
+  // [/HORIZON-EDIT]
   const [useThreeScene, setUseThreeScene] = useState(true);
   const leftPanelRef = useRef<HTMLElement>(null);
   const rightPanelRef = useRef<HTMLElement>(null);
+  // [HORIZON-EDIT] orbital-signals
   const [activePanel, setActivePanel] =
-    useState<(typeof hudPanels)[number]['id'] | null>('objects');
+    useState<(typeof hudPanels)[number]['id'] | null>(signalConsole ? 'sensors' : 'objects');
+  // [/HORIZON-EDIT]
 
   useEffect(() => {
     if (lastActionError) {
@@ -106,24 +133,35 @@ export const SupercruiseMap = () => {
     return () => clearTimeout(timer);
   }, [actionError]);
 
-  const flightLocked = isDocked || !!landingPlanet;
+  // [HORIZON-EDIT] orbital-signals
+  const flightLocked = signalConsole || isDocked || !!landingPlanet;
+  const initialZoom = signalConsole ? coverageZoom(Math.max(
+    data.sensorRange ?? 0,
+    data.beaconOnline ? data.beaconRange ?? 0 : 0,
+    data.radarBearings?.length ? data.bearingRange ?? 0 : 0,
+  )) : 1;
+  // [/HORIZON-EDIT]
   const landingDestination = landingSite || landingPlanet;
   const landingStatus = landingDescent ? `Descending to ${landingDestination}` : `Preparing landing at ${landingDestination}`;
   const stratosphereStatus = stratospherePlanet && `Stratosphere · ${stratospherePlanet}`;
   // [HORIZON-EDIT] orbital-flight-6dof
   const { cameraYaw, cameraPitch, zoomScale, rotateCamera, handleZoom, activeKeys } =
-    useShuttleControls(act, linkedToShuttle, flightLocked, shuttleAngle, shuttlePitch, shuttleThrust, useThreeScene);
+    // [HORIZON-EDIT] orbital-signals
+    useShuttleControls(act, linkedToShuttle, flightLocked, shuttleAngle, shuttlePitch, shuttleThrust, useThreeScene, initialZoom);
+    // [/HORIZON-EDIT]
   // [/HORIZON-EDIT]
   const ourPos = ourObject ? [ourObject.position_x || 0, ourObject.position_y || 0, ourObject.position_z || 0] : [0, 0, 0];
   const focusX = linkedToShuttle ? ourPos[0] : 0;
   const focusY = linkedToShuttle ? ourPos[1] : 0;
   const focusZ = linkedToShuttle ? ourPos[2] : 0;
 
-  const visibleObjects = useThreeScene
-    ? map_objects.filter((object) =>
-        object.render_mode !== 'shuttle' || (!object.is_docked && !(isDocked && object.id === ourObject?.id)),
-      )
-    : map_objects;
+  // [HORIZON-EDIT] orbital-signals
+  const visibleObjects = map_objects.filter((object) => {
+    if (object.render_mode === 'transponder') return !useThreeScene || signalLayers.transponders;
+    return !useThreeScene || object.render_mode !== 'shuttle' ||
+      (!object.is_docked && !(isDocked && object.id === ourObject?.id));
+  });
+  // [/HORIZON-EDIT]
   const selectedObject = visibleObjects.find((object) => object.id === selectedObjectId);
   useEffect(() => {
     if (selectedObjectId && !selectedObject) setSelectedObjectId(null);
@@ -139,7 +177,9 @@ export const SupercruiseMap = () => {
     : undefined;
   // [/HORIZON-EDIT]
   const canMatchVelocity = !!linkedToShuttle && !flightLocked && !!selectedObject &&
-    selectedObject.id !== ourObject?.id;
+    // [HORIZON-EDIT] orbital-signals
+    selectedObject.id !== ourObject?.id && selectedObject.render_mode !== 'transponder';
+    // [/HORIZON-EDIT]
   const canDock = selectedObject?.render_mode === 'station' &&
     !selectedObject.occupied && (selectedObject.docking_available ?? true) &&
     range !== undefined && range <= (selectedObject.docking_range ?? 20);
@@ -147,12 +187,29 @@ export const SupercruiseMap = () => {
   const handleMapClick: ThreeOrbitalSceneProps['onMapClick'] = (
     worldX, worldY, clickType, altKey, objectId, clickZ,
   ) => {
+    // [HORIZON-EDIT] orbital-signals
+    if (signalConsole && mount && ourObject && clickType === 'right' && activePanel === 'sensors') {
+      const hit = visibleObjects.find((object) => object.id === objectId);
+      const angles = aimAngles(
+        (hit?.position_x ?? worldX) - focusX, (hit?.position_y ?? worldY) - focusY,
+        (hit?.position_z ?? clickZ ?? focusZ) - focusZ,
+      );
+      if (angles) {
+        focusMount(mount);
+        act('point_instrument', pointingCommand(mount, angles));
+      }
+      return;
+    }
+    // [/HORIZON-EDIT]
     if (flightLocked) return;
     switch (clickType) {
       case 'cancel':
         act('clearPendingTarget');
         break;
       case 'right':
+        // [HORIZON-EDIT] orbital-signals
+        if (!altKey && visibleObjects.some((object) => object.id === objectId && object.render_mode === 'transponder')) return;
+        // [/HORIZON-EDIT]
         if (useThreeScene && !altKey) setActivePanel('navigation');
         act('setTargetCoords', { x: worldX, y: worldY, z: clickZ ?? focusZ, altKey, objectId });
         break;
@@ -238,15 +295,45 @@ export const SupercruiseMap = () => {
     />
   );
 
-  if (useThreeScene) {
-    const panel = hudPanels.find(({ id }) => id === activePanel);
+  // [HORIZON-EDIT] orbital-signals
+  if (useThreeScene || signalConsole) {
+    const panel = panels.find(({ id }) => id === activePanel);
+    // [/HORIZON-EDIT]
     const canFly = linkedToShuttle && !flightLocked;
+    // [HORIZON-EDIT] orbital-signals
+    const tightbeamRange = data.tightbeamRange ?? 0;
+    const dish = mount?.kind === 'tightbeam' ? mount : undefined;
+    const contactAim = selectedObject && ourObject && (!dish ||
+      canAimTightbeam(ourObject, selectedObject, tightbeamRange))
+      ? aimAngles(selectedObject.position_x - focusX, selectedObject.position_y - focusY,
+        selectedObject.position_z - focusZ) : undefined;
+    const hasSector = !!data.radarSectors?.length;
+    const sphereRange = hasSector && !data.radarOmni ? data.baseSensorRange : data.sensorRange;
+    const signalView = activePanel === 'sensors' && ourObject ? {
+      radarRange: signalLayers.radar ? sphereRange ?? 0 : 0,
+      sectors: signalLayers.radar ? data.radarSectors : undefined,
+      sectorRange: signalLayers.radar && hasSector ? data.sensorRange ?? 0 : 0,
+      beaconRange: signalLayers.beacon && data.beaconOnline ? data.beaconRange ?? 0 : 0,
+      bearingRange: data.bearingRange ?? 0,
+      bearings: signalLayers.bearings && data.receiverOnline ? data.radarBearings ?? [] : [],
+      tightbeamRange: signalLayers.tightbeam && dish ? tightbeamRange : 0,
+      manualAim: dish ? [dish.azimuth ?? 0, dish.elevation ?? 0] as AimAngles : undefined,
+    } : undefined;
+    const fitSignals = () => {
+      const radius = Math.max(signalView?.radarRange ?? 0, signalView?.beaconRange ?? 0,
+        signalView?.bearings.length ? signalView.bearingRange : 0,
+        signalView?.sectorRange ?? 0, signalView?.tightbeamRange ?? 0);
+      if (radius > 0) handleZoom(coverageZoom(radius) / zoomScale);
+    };
+    // [/HORIZON-EDIT]
     const matchVelocity = canMatchVelocity && selectedObject
       ? () => act('match_velocity', { objectId: selectedObject.id })
       : undefined;
     const plotCourse = () => {
       setActivePanel('navigation');
-      if (selectedObject && !hasPendingTarget) {
+      // [HORIZON-EDIT] orbital-signals
+      if (selectedObject && selectedObject.render_mode !== 'transponder' && !hasPendingTarget) {
+      // [/HORIZON-EDIT]
         handleMapClick(
           selectedObject.position_x, selectedObject.position_y, 'right',
           false, selectedObject.id, selectedObject.position_z,
@@ -273,12 +360,16 @@ export const SupercruiseMap = () => {
       <Window width={1100} height={750} theme="Orbital_Map">
         <Window.Content>
           <div className="orbital-layout-3d">
-            <ThreeOrbitalScene
+            {/* [HORIZON-EDIT] orbital-signals */}
+            {useThreeScene ? <ThreeOrbitalScene
               {...mapProps}
               /* [HORIZON-EDIT] orbital-flight-6dof */
               shuttleThrust={ourObject?.applied_power ?? shuttleThrust}
               /* [/HORIZON-EDIT] */
               map_objects={visibleObjects}
+              /* [HORIZON-EDIT] orbital-signals */
+              signalView={signalView}
+              /* [/HORIZON-EDIT] */
               leftPanelRef={leftPanelRef}
               rightPanelRef={rightPanelRef}
               brakingDistance={brakingDistance}
@@ -291,9 +382,21 @@ export const SupercruiseMap = () => {
                 setSelectedObjectId(null);
                 setHoveredContactId(null);
               }}
-            />
+            /> : (
+              <SupercruiseMapCanvas {...mapProps} cameraDistance={600}
+                shuttleAlt={ourPos[2]} isDocked={isDocked} highlightedObjectId={hoveredContactId} />
+            )}
+            {/* [/HORIZON-EDIT] */}
             <header className="orbital-hud-header">
-              <span>Orbital navigation</span>
+              {/* [HORIZON-EDIT] orbital-signals */}
+              <span>{signalConsole ? 'Orbital signals' : 'Orbital navigation'}
+                {!!data.signalSilence && <strong className="orbital-silent-flag"> · SILENT</strong>}
+              </span>
+              {signalConsole ? (
+                <div className="orbital-station-name" title={shuttleName}>
+                  {shuttleName || 'No ship linked'}
+                </div>
+              ) : (
               <div className="orbital-hud-center">
                 <div
                   className={`orbital-hud-status ${actionError ? 'is-red' : flightState.tone}`}
@@ -315,10 +418,14 @@ export const SupercruiseMap = () => {
                   />
                 )}
               </div>
+              )}
+              {/* [/HORIZON-EDIT] */}
               <div className="orbital-hud-view">
                 <span>{currentSystemName === 'Unknown' ? 'Local space' : currentSystemName}</span>
                 <button type="button" aria-label="Zoom out" onClick={() => handleZoom(0.7)}>−</button>
-                <span>{zoomScale.toFixed(1)}×</span>
+                {/* [HORIZON-EDIT] orbital-signals */}
+                <span>{zoomScale.toFixed(zoomScale < 0.1 ? 2 : 1)}×</span>
+                {/* [/HORIZON-EDIT] */}
                 <button type="button" aria-label="Zoom in" onClick={() => handleZoom(1.3)}>+</button>
               </div>
             </header>
@@ -349,6 +456,21 @@ export const SupercruiseMap = () => {
                     onContactSelect={setSelectedObjectId}
                     onContactHover={setHoveredContactId}
                   />
+                )}
+                {/* [/HORIZON-EDIT] */}
+                {/* [HORIZON-EDIT] orbital-signals */}
+                {useThreeScene && activePanel === 'sensors' && !!linkedToShuttle && (
+                  <OrbitalSignalControls layers={signalLayers}
+                    onChange={(layer) => setSignalLayers((current) => ({ ...current, [layer]: !current[layer] }))}
+                    sensorRange={data.sensorRange ?? 0} beaconRange={data.beaconRange ?? 0}
+                    sectorOnly={hasSector && !data.radarOmni} baseSensorRange={data.baseSensorRange}
+                    bearingCount={data.radarBearings?.length ?? 0}
+                    receiverOnline={!!data.receiverOnline} beaconOnline={!!data.beaconOnline}
+                    frequency={data.beaconFrequency} beaconCount={data.beaconCount}
+                    tightbeamOnline={!!data.tightbeamOnline}
+                    showAim={signalConsole}
+                    aimStatus={dish ? `AZ ${dish.azimuth}° · EL ${dish.elevation}°` : 'Select antenna'}
+                    onFit={fitSignals} />
                 )}
                 {/* [/HORIZON-EDIT] */}
                 {activePanel === 'vessel' && (
@@ -391,9 +513,12 @@ export const SupercruiseMap = () => {
                 {activePanel === 'navigation' && <>{navigation}{jumpDrive}</>}
               </aside>
             )}
-            {selectedObject && (
-              <aside ref={rightPanelRef} className="orbital-hud-rail orbital-detail-rail">
-                <OrbitalObjectDetails
+            {/* [HORIZON-EDIT] orbital-signals */}
+            {(signalConsole || selectedObject) && (
+              <aside ref={rightPanelRef} className={`orbital-hud-rail orbital-detail-rail${signalConsole ? ' orbital-signal-rail' : ''}`}>
+                {signalConsole && <SignalHardware data={data} act={act} focused={mount}
+                  onFocus={focusMount} contactAim={contactAim} />}
+                {selectedObject && <OrbitalObjectDetails
                   object={selectedObject}
                   range={range}
                   orbitCenterName={selectedObject.orbit_center_id
@@ -409,12 +534,14 @@ export const SupercruiseMap = () => {
                   onLand={canFly && range !== undefined && range <= (selectedObject.landing_range ?? 0)
                     ? (siteId) => act('land_at_site', { planetId: selectedObject.id, siteId })
                     : undefined}
-                />
+                />}
               </aside>
             )}
+            {/* [/HORIZON-EDIT] */}
 
             <nav className="orbital-hud-toolbar orbital-hud-tabs" aria-label="Orbital panels">
-              {hudPanels.map(({ id, label }) => (
+              {/* [HORIZON-EDIT] orbital-signals */}
+              {panels.map(({ id, label }) => (
                 <button
                   key={id}
                   type="button"
@@ -429,14 +556,17 @@ export const SupercruiseMap = () => {
                   <OrbitalPanelIcon panel={id} />
                 </button>
               ))}
+              {/* [/HORIZON-EDIT] */}
             </nav>
-            <FlightCommands
+            {/* [HORIZON-EDIT] orbital-signals */}
+            {!signalConsole && <FlightCommands
               docked={!!isDocked}
               onCourse={canFly ? plotCourse : undefined}
               onStop={canFly ? () => act('full_stop') : undefined}
               onMatch={matchVelocity}
               onDock={linkedToShuttle && !landingPlanet && (isDocked || canDock) ? toggleDock : undefined}
-            />
+            />}
+            {/* [/HORIZON-EDIT] */}
           </div>
         </Window.Content>
       </Window>
@@ -505,6 +635,9 @@ export const SupercruiseMap = () => {
 
               <SupercruiseMapCanvas
                 {...mapProps}
+                /* [HORIZON-EDIT] orbital-signals */
+                map_objects={visibleObjects}
+                /* [/HORIZON-EDIT] */
                 cameraDistance={600}
                 shuttleAlt={ourPos[2]}
                 isDocked={isDocked}
@@ -548,7 +681,9 @@ export const SupercruiseMap = () => {
 
                     {navigation}
                     <NearbyContacts
-                      map_objects={map_objects}
+                      /* [HORIZON-EDIT] orbital-signals */
+                      map_objects={visibleObjects}
+                      /* [/HORIZON-EDIT] */
                       ourObject={ourObject}
                       act={act}
                       onContactHover={setHoveredContactId}

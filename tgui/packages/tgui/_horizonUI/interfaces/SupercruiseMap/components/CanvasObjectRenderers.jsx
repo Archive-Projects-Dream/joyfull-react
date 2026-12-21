@@ -789,6 +789,23 @@ export function renderMapObject(ctx, item, props, projectPoint, drawnLabels) {
     case 'shuttle':
       drawShuttle(ctx, item, r, props, projectPoint);
       break;
+    // [HORIZON-EDIT] orbital-signals
+    case 'transponder': {
+      ctx.save();
+      ctx.translate(projected.x, projected.y);
+      ctx.strokeStyle = '#71e5ff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -6);
+      ctx.lineTo(6, 0);
+      ctx.lineTo(0, 6);
+      ctx.lineTo(-6, 0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+      break;
+    }
+    // [/HORIZON-EDIT]
     default:
       drawGenericObject(ctx, item, r);
       break;

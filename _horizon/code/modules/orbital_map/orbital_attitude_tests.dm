@@ -7,6 +7,8 @@
 /// The runner compiles each flight template on a separate z-level. Initialize
 /// only its real RCS hardware and port areas, without starting a round.
 /datum/orbital_flight_baseline/proc/test_pod(datum/overmap_star_system/system)
+	var/obj/docking_port/mobile/remote_port
+	var/turf/remote_deck
 	var/list/models = list(
 		"mining_box",
 		"mining_common_meta",
@@ -28,6 +30,7 @@
 		var/list/pods = list()
 		var/list/tanks = list()
 		var/list/pipes = list()
+		var/list/sensors = list()
 		for(var/turf/tile as anything in tiles)
 			for(var/obj/fixture in tile)
 				if(istype(fixture, /obj/docking_port/mobile))
@@ -40,6 +43,8 @@
 					tanks += fixture
 				else if(istype(fixture, /obj/machinery/duct))
 					pipes += fixture
+				else if(istype(fixture, /obj/machinery/orbital_signal) || istype(fixture, /obj/machinery/exoscanner/shuttle_part/radar_panel))
+					sensors += fixture
 
 		var/expected = model == "ship_delta" ? 4 : 2
 		check("[model] mapped hardware", port && length(pods) == expected && length(tanks) == expected / 2 && length(pipes))
@@ -49,14 +54,14 @@
 			var/area/hull = get_area(tile)
 			if(istype(hull, port.area_type))
 				port.shuttle_areas[hull] = TRUE
-		for(var/obj/fixture as anything in pods + pipes + tanks)
+		for(var/obj/fixture as anything in pods + pipes + tanks + sensors)
 			if(!(fixture.flags_1 & INITIALIZED_1))
 				fixture.Initialize(TRUE)
-		for(var/obj/machinery/machine as anything in pipes + tanks)
+		for(var/obj/machinery/machine as anything in pipes + tanks + sensors)
 			machine.LateInitialize()
 		var/datum/orbital_object/shuttle/ship = new(0, 0, 0, system)
 		ship.shuttle_port = port
-		check("[model] flight console and built-in sensor", helm && ship.sensor_range() == 750)
+		check("[model] flight console and sensor range", helm && ship.sensor_range() == (model == "ship_delta" ? ORBITAL_RADAR_RANGE : ORBITAL_SENSOR_RANGE))
 		var/datum/map_template/shuttle/flight_bounds/bounds = new
 		bounds.width = 28
 		bounds.height = 17
@@ -65,6 +70,10 @@
 		port.calculate_docking_port_information(bounds)
 		if(model == "mining_box" && helm)
 			test_radar_hardware(ship, helm)
+			remote_port = port
+			remote_deck = get_turf(helm)
+		if(model == "ship_delta" && helm)
+			test_orbital_signals(ship, helm, sensors, remote_port, remote_deck)
 		var/datum/orbital_hull/shape = ship.get_hull_geometry()
 		check("[model] measured footprint", shape.mass > 0 && shape.inertia > 0)
 		var/list/engines = list()

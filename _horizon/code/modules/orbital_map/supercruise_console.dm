@@ -52,11 +52,14 @@
 
 /obj/machinery/computer/shuttle_flight/ui_interact(mob/user, datum/tgui/ui)
 	. = ..()
-	ui = SStgui.try_update_ui(user, src, ui)
+	SSsupercruise.open_map(src, user, ui)
+
+/datum/controller/subsystem/supercruise/proc/open_map(obj/machinery/computer/console, mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, console, ui)
 	if(!ui)
-		ui = new(user, src, "SupercruiseMap")
+		ui = new(user, console, "SupercruiseMap")
 		ui.open()
-	SSsupercruise.open_orbital_maps |= ui
+	open_orbital_maps |= ui
 	ui.set_autoupdate(FALSE)
 
 /obj/machinery/computer/shuttle_flight/ui_close(mob/user, datum/tgui/ui)
@@ -77,6 +80,27 @@
 	last_action_error = ""
 	return data
 
+/// All bridge instruments share one compass and map origin, including while berthed.
+/datum/orbital_object/shuttle/proc/add_bridge_telemetry(list/data)
+	data["shuttleName"] = name
+	data["shuttleAngle"] = thrust_angle
+	data["shuttlePitch"] = thrust_pitch
+	data["shuttleThrust"] = thrust_power
+	data["shuttleHeading"] = heading
+	data["shuttleHeadingPitch"] = heading_pitch
+	data["shuttleMaxSpeed"] = max_speed
+	data["shuttleVelX"] = velocity.x
+	data["shuttleVelY"] = velocity.y
+	data["shuttleVelZ"] = velocity.z
+	data["currentSystemName"] = star_system?.system_name || "Unknown"
+	var/list/our_object = get_map_data()
+	if(docked_at)
+		our_object["position_x"] = docked_at.position.x
+		our_object["position_y"] = docked_at.position.y
+		our_object["position_z"] = docked_at.position.z
+	data["ourObject"] = our_object
+	data["isDocked"] = our_object["is_docked"]
+
 /// Builds the shuttle block of the UI payload.
 /obj/machinery/computer/shuttle_flight/proc/get_flight_data()
 	var/list/data = list()
@@ -86,31 +110,17 @@
 		return data
 
 	data["linkedToShuttle"] = TRUE
-	data["shuttleName"] = shuttle.name
-	data["shuttleAngle"] = shuttle.thrust_angle
-	data["shuttlePitch"] = shuttle.thrust_pitch
-	data["shuttleThrust"] = shuttle.thrust_power
-	data["shuttleHeading"] = shuttle.heading
-	data["shuttleHeadingPitch"] = shuttle.heading_pitch
+	shuttle.add_bridge_telemetry(data)
 	var/list/rcs = shuttle.rcs_telemetry()
 	data["rcsModules"] = rcs["ready"]
 	data["rcsInfo"] = rcs
-	data["shuttleMaxSpeed"] = shuttle.max_speed
-	data["shuttleVelX"] = shuttle.velocity.x
-	data["shuttleVelY"] = shuttle.velocity.y
-	data["shuttleVelZ"] = shuttle.velocity.z
 
 	var/datum/orbital_vector/display_position = shuttle.docked_at ? shuttle.docked_at.position : shuttle.position
 	data["shuttlePosX"] = display_position.x
 	data["shuttlePosY"] = display_position.y
 	data["shuttlePosZ"] = display_position.z
 
-	var/list/our_object_data = shuttle.get_map_data()
-	if(shuttle.docked_at)
-		our_object_data["position_x"] = display_position.x
-		our_object_data["position_y"] = display_position.y
-		our_object_data["position_z"] = display_position.z
-	data["ourObject"] = our_object_data
+	var/list/our_object_data = data["ourObject"]
 	data["autopilotEnabled"] = shuttle.autopilot_mode > 0
 	data["autopilotMode"] = shuttle.autopilot_mode
 	var/datum/orbital_object/target_object = shuttle.resolve_contact(shuttle.target_object_id)
@@ -141,8 +151,7 @@
 	data["sasMode"] = shuttle.sas_mode
 	data["rcsMode"] = shuttle.rcs_mode
 
-	var/is_docked = shuttle.is_docked()
-	data["isDocked"] = is_docked
+	var/is_docked = data["isDocked"]
 	data["landingPlanet"] = shuttle.landing_site?.planet?.name
 	data["landingSite"] = shuttle.landing_site?.name
 	data["stratospherePlanet"] = shuttle.stratosphere_planet?.name
@@ -200,7 +209,6 @@
 	data["jumpReady"] = time_since_jump >= shuttle.jump_cooldown
 	data["jumpCooldownRemaining"] = max(0, shuttle.jump_cooldown - time_since_jump) / 10
 	data["jumpDestinations"] = shuttle.get_jump_destinations()
-	data["currentSystemName"] = shuttle.star_system?.system_name || "Unknown"
 	return data
 
 /// Builds the engine block of the UI payload.

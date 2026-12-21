@@ -90,6 +90,10 @@
 	var/purchaser_account_id
 	COOLDOWN_DECLARE(job_slot_adjustment_cooldown)
 
+/// Command credentials are checked against the physical card presented at each console.
+/datum/orbital_object/shuttle/proc/has_command_id(obj/item/card/id/card)
+	return card && ((ACCESS_CAPTAIN in card.access) || (purchaser_account_id && card.registered_account?.account_id == purchaser_account_id))
+
 /datum/orbital_object/shuttle/proc/setup_crew(datum/map_template/shuttle/horizon/template, datum/bank_account/buyer)
 	if(job_slots || !istype(template) || !length(template.job_slots))
 		return

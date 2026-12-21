@@ -4,6 +4,9 @@ const objectTypes: Record<string, string> = {
   station: 'Station',
   star: 'Star',
   sun: 'Star',
+  // [HORIZON-EDIT] orbital-signals
+  transponder: 'Transponder',
+  // [/HORIZON-EDIT]
 };
 
 export const objectType = (mode: string) => objectTypes[mode] || 'Object';
@@ -60,6 +63,9 @@ export function OrbitalObjectGlyph({ mode, detailed = false }: {
         </>
       )}
       {type === 'Object' && <path d="M26 5 47 26 26 47 5 26Z" />}
+      {/* [HORIZON-EDIT] orbital-signals */}
+      {type === 'Transponder' && <path d="M26 5 47 26 26 47 5 26Z" fill="none" stroke="#71e5ff" />}
+      {/* [/HORIZON-EDIT] */}
     </svg>
   );
 }

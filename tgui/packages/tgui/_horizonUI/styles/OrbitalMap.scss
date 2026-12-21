@@ -196,6 +196,190 @@
 }
 // [/HORIZON-EDIT]
 
+// [HORIZON-EDIT] orbital-signals
+.orbital-signal-controls {
+  margin-top: 8px;
+  border-top: 1px solid var(--hud-line);
+
+  .orbital-hud-heading button {
+    margin-left: auto;
+    border: 1px solid var(--hud-line);
+    background: var(--hud-key);
+    color: var(--hud-text);
+    font-size: 10px;
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+
+  label {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    padding: 4px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  input { color: inherit; accent-color: currentColor; margin: 1px 0 0; }
+  small { display: block; color: var(--hud-muted); font-size: 10px; }
+  .is-radar { color: #72b5ff; }
+  .is-beacon { color: #b499ff; }
+  .is-transponder { color: #71e5ff; }
+  .is-bearing { color: #ffa24a; }
+  .is-tightbeam { color: var(--hud-accent); }
+}
+
+.orbital-station-name {
+  max-width: 30vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--hud-text);
+  letter-spacing: 0.15em;
+}
+
+.orbital-layout-3d.orbital-local-instrument {
+  overflow: auto;
+  background: var(--hud-plate);
+}
+
+.orbital-silent-flag { color: var(--hud-accent); }
+
+// The operator has no flight shortcut bar on the right.
+.orbital-detail-rail.orbital-signal-rail {
+  max-height: calc(100% - var(--hud-rail-top) - 12px);
+}
+
+.orbital-hardware {
+  .orbital-hud-heading { margin: 0; }
+  p { margin: 8px; color: var(--hud-muted); }
+  .is-warning { color: #ffa24a; }
+  .orbital-silence {
+    --device-color: var(--hud-accent);
+    margin-left: auto;
+    white-space: nowrap;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .orbital-device, .orbital-pointing {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--hud-line);
+    font-size: 11px;
+
+    &.is-radar { --device-color: #72b5ff; }
+    &.is-transponder { --device-color: #71e5ff; }
+    &.is-tightbeam { --device-color: var(--hud-accent); }
+  }
+
+  .orbital-device-header, .orbital-frequency {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  small {
+    display: block;
+    margin-top: 3px;
+    font-size: 10px;
+    color: var(--hud-muted);
+    &.is-warning { color: #ffa24a; }
+  }
+
+  button, input {
+    padding: 3px 5px;
+    border: 1px solid var(--hud-line);
+    color: var(--hud-text);
+    background: var(--hud-plate);
+    font: inherit;
+  }
+
+  button {
+    min-width: 52px;
+    font-size: 10px;
+    &:enabled { cursor: pointer; }
+    &:enabled:hover { background: var(--hud-key); }
+    &[aria-pressed='true'] { color: var(--device-color); }
+    &:disabled { color: var(--hud-muted); }
+  }
+
+  button.orbital-mount {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    font-size: 11px;
+    background: transparent;
+    font-weight: bold;
+    padding: 3px 1px;
+    border: none;
+    text-align: left;
+    svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.3;
+    }
+  }
+
+  .orbital-pointing {
+    border-left: 2px solid var(--device-color);
+    background: rgba(9, 18, 38, 0.52);
+    strong { color: var(--device-color); }
+  }
+
+  .orbital-angles, .orbital-beam-compose {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    margin: 7px 0;
+    label {
+      flex: 1;
+      color: var(--hud-muted);
+      font-size: 10px;
+      min-width: 0;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    button { min-height: 21px; }
+  }
+
+  .orbital-beam-log {
+    max-height: 108px;
+    overflow: auto;
+    scrollbar-width: thin;
+    overflow-wrap: anywhere;
+    & > div {
+      padding: 5px 0;
+      border-top: 1px solid var(--hud-line);
+      line-height: 1.4;
+    }
+    span { font-size: 10px; color: #a6b7db; }
+    button { padding: 0 3px; margin-left: 6px; color: var(--hud-accent); }
+  }
+
+  .orbital-frequency {
+    margin-top: 7px;
+    color: var(--hud-muted);
+    input {
+      flex: 1;
+      width: 0;
+      min-width: 42px;
+      font-variant-numeric: tabular-nums;
+      &:disabled { opacity: 1; }
+      &[aria-invalid='true'] { border-color: #ffa24a; }
+    }
+    button { margin-left: auto; }
+  }
+}
+// [/HORIZON-EDIT]
+
 // Compact target card: the picked contact as a list row plus a few readouts.
 .orbital-detail-rail {
   right: var(--hud-inset);
@@ -638,6 +822,9 @@
   button {
     position: relative;
     flex: 1;
+    // [HORIZON-EDIT] orbital-signals
+    max-width: 40px;
+    // [/HORIZON-EDIT]
     min-width: 0;
     padding: 0;
     border: 0;

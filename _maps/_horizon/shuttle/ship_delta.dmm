@@ -1151,8 +1151,7 @@
 /turf/open/floor/iron/dark,
 /area/shuttle/horizon/delta/bridge)
 "fW" = (
-/obj/structure/frame/computer{
-	anchored = 1;
+/obj/machinery/computer/orbital_signals{
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/dark_blue/anticorner{
@@ -1874,6 +1873,19 @@
 /turf/closed/wall/mineral/titanium/nodiagonal,
 /area/shuttle/horizon/delta/engineering)
 
+"Zx" = (
+/obj/machinery/exoscanner/shuttle_part/radar_panel/directional/south,
+/turf/closed/wall/mineral/titanium/nodiagonal,
+/area/shuttle/horizon/delta/airlock/port)
+"Zy" = (
+/obj/machinery/orbital_signal/transponder/directional/south,
+/turf/closed/wall/mineral/titanium/nodiagonal,
+/area/shuttle/horizon/delta/airlock/port)
+"Zz" = (
+/obj/machinery/orbital_signal/tightbeam/directional/north,
+/turf/closed/wall/mineral/titanium/nodiagonal,
+/area/shuttle/horizon/delta/airlock/starboard)
+
 (1,1,1) = {"
 aa
 aa
@@ -2165,13 +2177,13 @@ hA
 gn
 gV
 gE
-gn
+Zx
 aa
 aa
 aa
 aa
 aa
-aR
+Zz
 eG
 en
 aR
@@ -2203,7 +2215,7 @@ gg
 gg
 gX
 gG
-gn
+Zy
 aa
 aa
 aa

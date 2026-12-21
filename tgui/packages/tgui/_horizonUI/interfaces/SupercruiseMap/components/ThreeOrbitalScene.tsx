@@ -7,6 +7,9 @@ import { makeStarSprites } from './OrbitalBodySprites';
 import { makeOrbitalPlanet, makePlanetGeometry } from './OrbitalPlanet';
 import { loadStationTemplate, makeStationFallback } from './OrbitalStation';
 import type { MapObject } from '../types';
+// [HORIZON-EDIT] orbital-signals
+import { makeOrbitalGrid, makeOrbitalSignalLayers, type SignalView } from './OrbitalSignalLayers';
+// [/HORIZON-EDIT]
 
 type WorldPoint = { x: number; y: number; z: number };
 
@@ -38,6 +41,9 @@ export interface ThreeOrbitalSceneProps {
   selectedObjectId?: string | null;
   hoveredObjectId?: string | null;
   ourObject: MapObject | null;
+  // [HORIZON-EDIT] orbital-signals
+  signalView?: SignalView;
+  // [/HORIZON-EDIT]
   zoomScale: number;
   cameraYaw: number;
   cameraPitch: number;
@@ -143,6 +149,9 @@ const makeLabel = (label: string, tint: string) => {
     transparent: true,
     depthWrite: false,
     toneMapped: false,
+    // [HORIZON-EDIT] orbital-signals
+    fog: false,
+    // [/HORIZON-EDIT]
   });
   const sprite = new THREE.Sprite(material);
   sprite.renderOrder = 20;
@@ -173,6 +182,9 @@ const makeContactMarker = () => {
     transparent: true,
     depthWrite: false,
     toneMapped: false,
+    // [HORIZON-EDIT] orbital-signals
+    fog: false,
+    // [/HORIZON-EDIT]
   }));
   marker.visible = false;
   return marker;
@@ -289,7 +301,9 @@ const makeObjectModel = (object: MapObject, planetGeometry: THREE.SphereGeometry
     const scale = Math.max(radius / 5, 0.55);
     group.scale.setScalar(scale);
     radius = 8 * scale;
-  } else {
+  // [HORIZON-EDIT] orbital-signals
+  } else if (object.render_mode !== 'transponder') {
+  // [/HORIZON-EDIT]
     const marker = new THREE.Mesh(
       new THREE.OctahedronGeometry(radius, 1),
       new THREE.MeshStandardMaterial({
@@ -322,7 +336,9 @@ const makeObjectModel = (object: MapObject, planetGeometry: THREE.SphereGeometry
   const labelTint = color.clone().lerp(new THREE.Color('#d1cde0'), 0.28).getStyle();
   const label = makeLabel(object.name || 'Unknown contact', labelTint);
   group.add(label);
-  const contactMarker = object.render_mode === 'shuttle' ? makeContactMarker() : undefined;
+  // [HORIZON-EDIT] orbital-signals
+  const contactMarker = ['shuttle', 'transponder'].includes(object.render_mode) ? makeContactMarker() : undefined;
+  // [/HORIZON-EDIT]
   if (contactMarker) {
     contactMarker.userData.orbitalId = object.id;
     group.add(contactMarker);
@@ -482,13 +498,15 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
     rimLight.position.set(180, 90, -260);
     scene.add(rimLight);
 
-    const grid = new THREE.GridHelper(1600, 32, 0x626282, 0x535370);
-    const gridMaterial = grid.material as THREE.Material;
-    gridMaterial.transparent = true;
-    gridMaterial.opacity = 0.12;
-    gridMaterial.depthWrite = false;
+    // [HORIZON-EDIT] orbital-signals
+    const grid = makeOrbitalGrid();
+    // [/HORIZON-EDIT]
     grid.visible = false;
     scene.add(grid);
+    // [HORIZON-EDIT] orbital-signals
+    const signals = makeOrbitalSignalLayers();
+    scene.add(signals.group);
+    // [/HORIZON-EDIT]
 
     const backgroundStarCount = 500;
     const starPositions = new Float32Array(backgroundStarCount * 3);
@@ -898,7 +916,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       } else {
         targetMarker.visible = false;
       }
-      grid.visible = targetMarker.visible;
+      // [HORIZON-EDIT] orbital-signals
+      grid.visible = targetMarker.visible || !!data.signalView;
+      // [/HORIZON-EDIT]
     };
 
     const animate = (now: number) => {
@@ -924,6 +944,21 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       }
 
       const shipEntry = data.ourObject ? entries.get(data.ourObject.id) : undefined;
+      // [HORIZON-EDIT] orbital-signals
+      const origin = shipEntry?.group.position ?? (data.ourObject && byondToThree(
+        data.ourObject.position_x, data.ourObject.position_y, data.ourObject.position_z,
+      ));
+      if (origin) signals.update(data.signalView, origin);
+      else signals.group.visible = false;
+      if (data.signalView && origin) {
+        grid.position.copy(origin);
+        grid.scale.setScalar(Math.max(1, data.signalView.radarRange / 800,
+          (data.signalView.sectorRange ?? 0) / 800, data.signalView.beaconRange / 800));
+      } else {
+        grid.position.set(0, 0, 0);
+        grid.scale.setScalar(1);
+      }
+      // [/HORIZON-EDIT]
       const shipSpeed = Math.hypot(data.shuttleVelX, data.shuttleVelY, data.shuttleVelZ);
       const brakeDistance = data.brakingDistance;
       // No marker while docked, at rest or when the engines cannot brake (the
@@ -955,7 +990,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
 
       const cameraYaw = THREE.MathUtils.degToRad(data.cameraYaw);
       const cameraPitch = THREE.MathUtils.degToRad(data.cameraPitch);
-      const distance = THREE.MathUtils.clamp(720 / Math.max(data.zoomScale, 0.12), 80, 6500);
+      // [HORIZON-EDIT] orbital-signals
+      const distance = THREE.MathUtils.clamp(720 / Math.max(data.zoomScale, 0.045), 80, 16000);
+      // [/HORIZON-EDIT]
       const horizontal = Math.cos(cameraPitch) * distance;
       camera.position.set(
         currentFocus.x + horizontal * Math.cos(cameraYaw),
@@ -964,6 +1001,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       );
       camera.lookAt(currentFocus);
       camera.updateMatrixWorld();
+      // [HORIZON-EDIT] orbital-signals
+      signals.updateCamera(camera.position);
+      // [/HORIZON-EDIT]
       stars.position.copy(camera.position);
 
       const width = host.clientWidth;
@@ -980,7 +1020,10 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
       }[] = [];
       for (const entry of entries.values()) {
         const selected = data.selectedObjectId === entry.id;
-        const highlighted = selected || data.hoveredObjectId === entry.id;
+        // [HORIZON-EDIT] orbital-signals
+        const isOwn = entry.id === data.ourObject?.id;
+        const highlighted = selected || data.hoveredObjectId === entry.id || (!!data.signalView && isOwn);
+        // [/HORIZON-EDIT]
         const { contactMarker, modelRoot } = entry;
         cameraSpace.copy(entry.group.position).applyMatrix4(camera.matrixWorldInverse);
         const depth = -cameraSpace.z;
@@ -994,9 +1037,18 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
           contactMarker.visible = showMarker;
           if (showMarker) {
             contactMarker.scale.setScalar(MARKER_SIZE * unitsPerPixel / entry.group.scale.x);
-            contactMarker.material.color.set(selected ? '#ffc66d' : highlighted ? '#91f5ff' : '#ffffff');
+            // [HORIZON-EDIT] orbital-signals
+            contactMarker.material.color.set(selected || isOwn ? '#ffc66d' : highlighted ? '#91f5ff' : '#ffffff');
+            // [/HORIZON-EDIT]
           }
         }
+        // [HORIZON-EDIT] orbital-signals
+        if (contactMarker && entry.type === 'transponder') {
+          contactMarker.visible = visibleDepth;
+          contactMarker.scale.setScalar(MARKER_SIZE * unitsPerPixel);
+          contactMarker.material.color.set('#71e5ff');
+        }
+        // [/HORIZON-EDIT]
         entry.selectedRing.visible = highlighted && visibleDepth && !contactMarker?.visible;
         (entry.selectedRing.material as THREE.MeshBasicMaterial).color.set(selected ? '#ffc66d' : '#71e5ff');
 
@@ -1014,7 +1066,9 @@ export const ThreeOrbitalScene = (props: ThreeOrbitalSceneProps) => {
 
         const { label } = entry;
         label.visible = false;
-        if (!visibleDepth || (contactMarker?.visible && !highlighted)) continue;
+        // [HORIZON-EDIT] orbital-signals
+        if (!visibleDepth || (entry.type === 'shuttle' && contactMarker?.visible && !highlighted)) continue;
+        // [/HORIZON-EDIT]
 
         screenPosition.copy(cameraSpace).applyMatrix4(camera.projectionMatrix);
         const texture = label.material.map?.image as HTMLCanvasElement;
