@@ -116,6 +116,41 @@ export const underwear_color: Feature<string> = {
   component: FeatureColorInput,
 };
 
+export const undershirt_color: Feature<string> = {
+  name: 'Undershirt color',
+  component: FeatureColorInput,
+};
+
+export const socks_color: Feature<string> = {
+  name: 'Socks color',
+  component: FeatureColorInput,
+};
+
+export const bra_color: Feature<string> = {
+  name: 'Bra color',
+  component: FeatureColorInput,
+};
+
+// [HORIZON-EDIT] DOPPLER_CUSTOMIZATION
+export const fluff: FeatureChoiced = {
+  name: 'Fluff',
+  component: (
+    props: FeatureValueProps<string, string, FeatureChoicedServerData>,
+  ) => {
+    return <FeatureDropdownInput buttons {...props} />;
+  },
+};
+
+export const feature_mushperson_cap: FeatureChoiced = {
+  name: 'Cap',
+  component: (
+    props: FeatureValueProps<string, string, FeatureChoicedServerData>,
+  ) => {
+    return <FeatureDropdownInput buttons {...props} />;
+  },
+};
+// [/HORIZON-EDIT]
+
 export const feature_vampire_status: Feature<string> = {
   name: 'Vampire status',
   component: FeatureDropdownInput,

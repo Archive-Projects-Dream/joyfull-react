@@ -72,41 +72,14 @@ export const tail_color: Feature<string[]> = {
   component: FeatureTriColorInput,
 };
 
-export const has_ears: FeatureToggle = {
-  name: 'Add Part: Snout',
-  category: 'GAMEPLAY',
-  description: `
-    When toggled, adds fancy ears to your character.
-  `,
-  component: CheckboxInput,
-};
-
 export const ears_color: Feature<string[]> = {
   name: 'Ears Color',
   component: FeatureTriColorInput,
 };
 
-export const has_spines: FeatureToggle = {
-  name: 'Add Part: Spines',
-  category: 'GAMEPLAY',
-  description: `
-    When toggled, adds spines to your character.
-  `,
-  component: CheckboxInput,
-};
-
 export const spines_color: Feature<string[]> = {
   name: 'Spines Color',
   component: FeatureTriColorInput,
-};
-
-export const has_caps: FeatureToggle = {
-  name: 'Add Part: Snout',
-  category: 'GAMEPLAY',
-  description: `
-    When toggled, adds mushperson caps to your character.
-  `,
-  component: CheckboxInput,
 };
 
 export const caps_color: Feature<string[]> = {
@@ -126,15 +99,6 @@ export const has_markings: FeatureToggle = {
 export const body_markings_color: Feature<string[]> = {
   name: 'Body Markings Color',
   component: FeatureTriColorInput,
-};
-
-export const has_moth_markings: FeatureToggle = {
-  name: 'Add Part: Moth Markings',
-  category: 'GAMEPLAY',
-  description: `
-    When toggled, adds moth-style bodymarkings to your character.
-  `,
-  component: CheckboxInput,
 };
 
 export const moth_markings_color: Feature<string[]> = {
@@ -165,6 +129,15 @@ export const has_moth_wings: FeatureToggle = {
   component: CheckboxInput,
 };
 
+export const has_fluff: FeatureToggle = {
+  name: 'Add Part: Fluff',
+  category: 'GAMEPLAY',
+  description: `
+    When toggled, adds fluff to your character.
+  `,
+  component: CheckboxInput,
+};
+
 export const has_antennae: FeatureToggle = {
   name: 'Add Part: Moth Antennae',
   category: 'GAMEPLAY',
@@ -179,30 +152,22 @@ export const antennae_color: Feature<string[]> = {
   component: FeatureTriColorInput,
 };
 
-export const has_fluff: FeatureToggle = {
-  name: 'Add Part: Fluff',
-  category: 'GAMEPLAY',
-  description: `
-    When toggled, adds fluff to your character.
-  `,
-  component: CheckboxInput,
-};
-
-export const has_taur: FeatureToggle = {
-  name: 'Add Part: Taur',
-  category: 'GAMEPLAY',
-  description: `
-    When toggled adds taur parts to your character.
-   `,
-  component: CheckboxInput,
-};
-
-export const taur_color: Feature<string[]> = {
-  name: 'Taur Color',
+export const pod_hair_color: Feature<string[]> = {
+  name: 'Viridian Hair Color',
   component: FeatureTriColorInput,
 };
 
-export const pod_hair_color: Feature<string[]> = {
-  name: 'Viridian Hair Color',
+export const ipc_antenna_color: Feature<string[]> = {
+  name: 'IPC Antenna Color',
+  component: FeatureTriColorInput,
+};
+
+export const xenodorsal_color: Feature<string[]> = {
+  name: 'Xeno Dorsal Color',
+  component: FeatureTriColorInput,
+};
+
+export const xenohead_color: Feature<string[]> = {
+  name: 'Xeno Head Color',
   component: FeatureTriColorInput,
 };
