@@ -30,34 +30,34 @@
 /// Reusable base class for Worldgen v2 multi-z planet generators (joyfull port:
 /// plans on flat grids, then realizes onto reserved planet-pool virtual levels).
 /datum/worldgen_v2
-        var/plan_size = 123
-        var/plan_seed = 1
-        /// rustdream native terrain-route stubs; always null on this codebase, which
-        /// forces every helper onto its pure-DM reference implementation.
-        var/rd_terrain_job
-        var/rd_queues_terrain_air = FALSE
-        var/rd_table_zone_band
-        var/rd_table_ox
-        var/rd_table_oy
-        var/list/rd_z_by_depth
+	var/plan_size = 123
+	var/plan_seed = 1
+	/// rustdream native terrain-route stubs; always null on this codebase, which
+	/// forces every helper onto its pure-DM reference implementation.
+	var/rd_terrain_job
+	var/rd_queues_terrain_air = FALSE
+	var/rd_table_zone_band
+	var/rd_table_ox
+	var/rd_table_oy
+	var/list/rd_z_by_depth
 
 /datum/worldgen_v2/proc/plan(seed, size = 123, throttled = FALSE)
-        plan_seed = seed
-        plan_size = size
-        return TRUE
+	plan_seed = seed
+	plan_size = size
+	return TRUE
 
 /datum/worldgen_v2/proc/audit_invariants()
-        return list()
+	return list()
 
 /datum/worldgen_v2/proc/realize_stack(list/datum/virtual_level/levels, list/area/layer_areas, zone_band = ZONE_GREEN, throttled = TRUE)
-        return TRUE
+	return TRUE
 
 /datum/worldgen_v2/proc/generate_stack(list/datum/virtual_level/levels, list/area/layer_areas, seed, zone_band = ZONE_GREEN, throttled = TRUE)
-        if(length(levels) < 3)
-                return FALSE
-        var/datum/virtual_level/anchor = levels[1]
-        var/size = min(anchor.high_x - anchor.low_x - 1, anchor.high_y - anchor.low_y - 1)
-        return plan(seed, size, throttled) && realize_stack(levels, layer_areas, zone_band, throttled)
+	if(length(levels) < 3)
+		return FALSE
+	var/datum/virtual_level/anchor = levels[1]
+	var/size = min(anchor.high_x - anchor.low_x - 1, anchor.high_y - anchor.low_y - 1)
+	return plan(seed, size, throttled) && realize_stack(levels, layer_areas, zone_band, throttled)
 
 /// Reference DM implementation of smooth bilinear value noise over a 1-based flat list [1 .. size*size].
 /datum/worldgen_v2/proc/dm_build_smooth_noise(size, period, seed, throttled = FALSE)
@@ -1396,15 +1396,15 @@
 
 /// Helper to place a turf cleanly while rebuilding baseturfs (never leaves space beneath planet ground!).
 /datum/worldgen_v2/mycelial_abyss/proc/place_planned_turf(turf/target, turf_path, depth)
-        // The planet pool hands us inert /turf/planet_placeholder slots; materialize
-        // them the same way the DMM stack loader does, preserving lighting corners
-        // and the virtual z id.
-        if(istype(target, /turf/planet_placeholder))
-                var/turf/planet_placeholder/slot = target
-                return slot.materialize(turf_path)
-        var/turf/placed = target.ChangeTurf(turf_path, flags = CHANGETURF_IGNORE_AIR)
-        placed.assemble_baseturfs(initial(placed.baseturfs) || placed.type)
-        return placed
+	// The planet pool hands us inert /turf/planet_placeholder slots; materialize
+	// them the same way the DMM stack loader does, preserving lighting corners
+	// and the virtual z id.
+	if(istype(target, /turf/planet_placeholder))
+		var/turf/planet_placeholder/slot = target
+		return slot.materialize(turf_path)
+	var/turf/placed = target.ChangeTurf(turf_path, flags = CHANGETURF_IGNORE_AIR)
+	placed.assemble_baseturfs(initial(placed.baseturfs) || placed.type)
+	return placed
 
 /datum/worldgen_v2/mycelial_abyss/proc/spawn_waterfall_overlay(turf/tile, kind, mode)
 	if(!kind || !mode)
@@ -1671,11 +1671,11 @@
 	SSrustdream_bench?.wp244_phase_begin("mycelial_smoothing_queue")
 #endif
       // Queue smoothing cleanly across all 3 realized levels
-        for(var/stack_idx in 1 to 3)
-                for(var/turf/t as anything in levels[stack_idx].get_block())
-                        QUEUE_SMOOTH(t)
-                        if(throttled)
-                                worldgen_yield_compat(TRUE)
+	for(var/stack_idx in 1 to 3)
+		for(var/turf/t as anything in levels[stack_idx].get_block())
+			QUEUE_SMOOTH(t)
+			if(throttled)
+				worldgen_yield_compat(TRUE)
 
 	return TRUE
 

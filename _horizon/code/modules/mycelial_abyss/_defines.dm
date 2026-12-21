@@ -42,19 +42,19 @@
 
 /// Layered mycelial ambience (paths remapped for this codebase).
 #define PLANET_MYCELIAL_CANOPY_AMBIENCE list( \
-        'sound/mycelial_abyss/ambience_canopy_1.ogg', \
-        'sound/mycelial_abyss/ambience_canopy_2.ogg', \
-        'sound/ambience/misc/ambiodd.ogg', \
-        'sound/ambience/misc/ambimystery.ogg')
+	'sound/mycelial_abyss/ambience_canopy_1.ogg', \
+	'sound/mycelial_abyss/ambience_canopy_2.ogg', \
+	'sound/ambience/misc/ambiodd.ogg', \
+	'sound/ambience/misc/ambimystery.ogg')
 #define PLANET_MYCELIAL_TERRACES_AMBIENCE list( \
-        'sound/mycelial_abyss/ambience_terraces_1.ogg', \
-        'sound/ambience/lavaland/ambicave.ogg', \
-        'sound/ambience/misc/ambimystery.ogg')
+	'sound/mycelial_abyss/ambience_terraces_1.ogg', \
+	'sound/ambience/lavaland/ambicave.ogg', \
+	'sound/ambience/misc/ambimystery.ogg')
 #define PLANET_MYCELIAL_ABYSS_AMBIENCE list( \
-        'sound/mycelial_abyss/ambience_abyss_1.ogg', \
-        'sound/mycelial_abyss/ambience_abyss_2.ogg', \
-        'sound/ambience/lavaland/ambicave.ogg', \
-        'sound/ambience/misc/ambiodd.ogg')
+	'sound/mycelial_abyss/ambience_abyss_1.ogg', \
+	'sound/mycelial_abyss/ambience_abyss_2.ogg', \
+	'sound/ambience/lavaland/ambicave.ogg', \
+	'sound/ambience/misc/ambiodd.ogg')
 
 /// Smoothing groups (string-keyed; joyfull's highest turf group is 69).
 #define SMOOTH_GROUP_MYCELIAL_LOAM S_TURF(70)
