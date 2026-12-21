@@ -13,7 +13,7 @@
 	var/planet_surface = "rocky"
 	/// Seed for the orbital appearance. The temporary terrain has its own generator.
 	var/surface_seed
-	var/planet_size = 120
+	var/planet_size = 250
 	var/landable = TRUE
 	var/map_generator_type = /datum/map_generator/planet_generator/rocky
 	var/baseturf_type = /turf/open/space/basic
