@@ -30,6 +30,8 @@ import { Window } from '../layouts';
   has_quote?: BooleanLike;
   total?: number;
   rejected?: number;
+  last_sale?: number | null;
+  returning?: BooleanLike;
   rows?: { name: string; quantity: number; price: number }[];
 };
 // [/HORIZON-EDIT]
@@ -135,8 +137,8 @@ const PersonalBountyBlock = (props) => {
             <Button
               icon={'sync'}
               tooltip={'Check Contents'}
-              disabled={!pad || !id_inserted}
               // [HORIZON-EDIT] outpost-trade
+              disabled={!pad || !id_inserted || !!data.returning}
               onClick={() => act('recalc', { account_id: data.account_id })}
               />
             {/* [/HORIZON-EDIT] */}
@@ -145,7 +147,7 @@ const PersonalBountyBlock = (props) => {
               tooltip={sending ? 'Stop Sending' : 'Send Goods'}
               selected={sending}
               // [HORIZON-EDIT] outpost-trade
-              disabled={!pad || !id_inserted || (!!data.resource_sales && (!data.has_quote || !!sending))}
+              disabled={!pad || !id_inserted || (!!data.resource_sales && (!data.has_quote || !!data.returning))}
               onClick={() => act(sending ? 'stop' : 'send', { account_id: data.account_id, version: data.version })} />
               {/* [/HORIZON-EDIT] */}
             {/* [HORIZON-EDIT] outpost-trade */}
@@ -177,10 +179,12 @@ const PersonalBountyBlock = (props) => {
       {/* [HORIZON-EDIT] outpost-trade */}
       {data.resource_sales ? <Section title="Resource appraisal">
         <NoticeBox>{data.account ? `${data.account}: ${data.balance ?? 0} cr` : 'Carry an ID linked to your bank account.'}</NoticeBox>
-        {!data.has_quote && <Box>Check contents before sending goods.</Box>}
+        {!data.has_quote && <Box>Check contents to appraise the cargo, then send the batch.</Box>}
+        {!!data.returning && <Box color="average">Previous batch is returning on the belt.</Box>}
         <LabeledList>{(data.rows ?? []).map((row, index) => <LabeledList.Item key={index} label={`${row.name} ×${row.quantity}`}>{row.price} cr</LabeledList.Item>)}</LabeledList>
-        <Box bold mt={1}>Total: {data.total ?? 0} cr</Box>
+        {!!data.has_quote && <Box bold mt={1}>Total: {data.total ?? 0} cr</Box>}
         {!!data.rejected && <Box>{data.rejected} unsupported or locked object(s) will return with their containers.</Box>}
+        {data.last_sale != null && <Box color="good" bold mt={1}>Last sale: +{data.last_sale} cr</Box>}
       </Section> : picking ? <BountyPickBox /> : <BountyTextBox />}
       {/* [/HORIZON-EDIT] */}
     </>

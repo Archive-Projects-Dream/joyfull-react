@@ -5,8 +5,6 @@ import {
   type SetStateAction,
   Suspense,
   useMemo,
-  useEffect,
-  useRef,
   useState,
 } from 'react';
 import {
@@ -89,6 +87,11 @@ export function CargoCatalogView(props: Props & { supplies: SupplyCategory[] }) 
     'supply',
     supplies[0]?.name,
   );
+  /// [HORIZON-EDIT] outpost-trade: selecting a subcategory narrows the group to it; empty shows the whole group.
+  const [activeSubcategory, setActiveSubcategory] = useSharedState(
+    'supply_subcategory',
+    '',
+  );
 
   const packs = useMemo(() => {
     let fetched: Supply[] | undefined;
@@ -99,6 +102,11 @@ export function CargoCatalogView(props: Props & { supplies: SupplyCategory[] }) 
       fetched = supplies.find(
         (supply) => supply.name === activeSupplyName,
       )?.packs;
+      if (fetched && activeSubcategory) {
+        fetched = fetched.filter(
+          (pack) => pack.subcategory === activeSubcategory,
+        );
+      }
     }
 
     if (!fetched) return [];
@@ -106,15 +114,8 @@ export function CargoCatalogView(props: Props & { supplies: SupplyCategory[] }) 
     fetched = sortBy(fetched, [(pack: Supply) => pack.name]);
 
     return fetched;
-  }, [activeSupplyName, supplies, searchText]);
+  }, [activeSupplyName, activeSubcategory, supplies, searchText]);
   const grouped = groupBySubcategory(packs);
-  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const [scrollTarget, setScrollTarget] = useState<{ group: string; title: string } | null>(null);
-  useEffect(() => {
-    if (!scrollTarget || activeSupplyName !== scrollTarget.group) return;
-    sectionRefs.current[scrollTarget.title]?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    setScrollTarget(null);
-  }, [activeSupplyName, scrollTarget]);
 
   return (
     <>
@@ -132,10 +133,16 @@ export function CargoCatalogView(props: Props & { supplies: SupplyCategory[] }) 
               {...props}
               onSubcategory={(group, title) => {
                 setActiveSupplyName(group);
+                setActiveSubcategory(title);
                 setSearchText('');
-                setScrollTarget({ group, title });
               }}
               activeSupplyName={activeSupplyName}
+              activeSubcategory={activeSubcategory}
+              onGroup={(group) => {
+                setActiveSupplyName(group);
+                setActiveSubcategory('');
+                setSearchText('');
+              }}
               categories={supplies}
               searchText={searchText}
               setActiveSupplyName={setActiveSupplyName}
@@ -148,11 +155,9 @@ export function CargoCatalogView(props: Props & { supplies: SupplyCategory[] }) 
           <Section fill scrollable>
             <CatalogList {...props} packs={grouped.plain} openContents={setShowContents} />
             {grouped.sections.map((subcategory) => (
-              <div key={subcategory.title} ref={(node) => { sectionRefs.current[subcategory.title] = node; }}>
-                <Section title={subcategory.title}>
-                  <CatalogList {...props} packs={subcategory.packs} openContents={setShowContents} />
-                </Section>
-              </div>
+              <Section key={subcategory.title} title={subcategory.title}>
+                <CatalogList {...props} packs={subcategory.packs} openContents={setShowContents} />
+              </Section>
             ))}
           </Section>
         </Stack.Item>
@@ -163,6 +168,8 @@ export function CargoCatalogView(props: Props & { supplies: SupplyCategory[] }) 
 
 type CatalogTabsProps = {
   onSubcategory: (group: string, title: string) => void;
+  onGroup: (group: string) => void;
+  activeSubcategory: string;
   activeSupplyName: string;
   categories: SupplyCategory[];
   searchText: string;
@@ -174,6 +181,7 @@ function CatalogTabs(props: CatalogTabsProps & Props) {
   const { act, data } = useBackend<CargoData>();
   const {
     activeSupplyName,
+    activeSubcategory,
     categories,
     searchText,
     setActiveSupplyName,
@@ -200,7 +208,7 @@ function CatalogTabs(props: CatalogTabsProps & Props) {
               setActiveSupplyName('search_results');
             } else if (activeSupplyName === 'search_results') {
               // return to normal category
-              setActiveSupplyName(sorted[0]?.name);
+              props.onGroup(sorted[0]?.name);
             }
             setSearchText(value);
           }}
@@ -222,8 +230,7 @@ function CatalogTabs(props: CatalogTabsProps & Props) {
               key={supply.name}
               selected={supply.name === activeSupplyName}
               onClick={() => {
-                setActiveSupplyName(supply.name);
-                setSearchText('');
+                props.onGroup(supply.name);
               }}
             >
               <Stack justify="space-between">
@@ -232,7 +239,11 @@ function CatalogTabs(props: CatalogTabsProps & Props) {
               </Stack>
             </Tabs.Tab>
             {groupBySubcategory(supply.packs).sections.map((section) => (
-              <Tabs.Tab key={section.title} ml={1} onClick={() => props.onSubcategory(supply.name, section.title)}>
+              <Tabs.Tab
+                key={section.title}
+                ml={1}
+                selected={supply.name === activeSupplyName && section.title === activeSubcategory}
+                onClick={() => props.onSubcategory(supply.name, section.title)}>
                 {section.title}
               </Tabs.Tab>
             ))}

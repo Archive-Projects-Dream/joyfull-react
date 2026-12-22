@@ -109,6 +109,20 @@ it('uses cargo groups and optional subdivisions without a General section', asyn
   expect(screen.queryByText('Power cell')).toBeNull();
 });
 
+it('narrows a group to its subcategory and back', async () => {
+  const { view } = await shop();
+  fireEvent.click(screen.getAllByText('Power')[0]);
+  await act(async () => {
+    view.rerender(<OutpostTrade />);
+  });
+  expect(screen.getByText('Power cell')).toBeDefined();
+  expect(screen.queryByText('Toolbox')).toBeNull();
+  expect(screen.queryByText('First aid kit')).toBeNull();
+  await openGroup(view, 'Engineering');
+  expect(screen.getByText('Toolbox')).toBeDefined();
+  expect(screen.getByText('Power cell')).toBeDefined();
+});
+
 it('keeps checkout validation when using shared cargo cards', async () => {
   const { data, view } = await shop();
   fireEvent.click((await screen.findAllByText('Toolbox'))[0]);
@@ -143,10 +157,12 @@ it('uses civilian cargo controls for sales without exposing bounty actions', () 
     rows: [{ name: 'iron sheet', quantity: 75, price: 400 }],
     total: 400,
     rejected: 2,
+    last_sale: 60,
   });
   render(<CivCargoHoldTerminal />);
   expect(screen.getByText(/iron sheet ×75/)).toBeDefined();
   expect(screen.queryByText('Eject ID')).toBeNull();
   expect(screen.getByText(/2 unsupported or locked/)).toBeDefined();
+  expect(screen.getByText(/Last sale: \+60 cr/)).toBeDefined();
   expect(screen.queryByText('Personal Bounties')).toBeNull();
 });

@@ -1,6 +1,7 @@
 #define OUTPOST_TRADE_MAX_PACKS 10
 #define OUTPOST_TRADE_SCAN_LIMIT 1024
 #define OUTPOST_TRADE_DELIVERY_TIME (2 SECONDS)
+#define OUTPOST_TRADE_LIFT_TIME (0.8 SECONDS)
 
 /// Shared rules for the outpost's terminals. Mappers can select a faction-specific profile
 /// without changing transaction handling or the physical checkout machines.
@@ -320,9 +321,9 @@
 	var/quote_version = 0
 	var/quote_account_id
 	var/list/quote
-	var/processing_sale = FALSE
-	var/last_sale_account_id
+	/// Payout of the most recent completed batch, shown post-factum instead of a confirmation step.
 	var/last_sale_value
+	var/last_sale_account_id
 	/// Only the submitted batch may move; later arrivals remain for the next customer.
 	var/list/return_cargo = list()
 	var/list/trade_belts = list()
@@ -488,7 +489,8 @@
 /obj/machinery/computer/outpost_trade/sell/ui_data(mob/living/user)
 	var/datum/bank_account/account = personal_account(user)
 	. = list("account" = account?.account_holder, "account_id" = account?.account_id, "balance" = account?.account_balance,
-		"id_inserted" = !!account, "pad" = length(pad_turfs()) == 6, "sending" = processing_sale, "status_report" = status_report)
+		"id_inserted" = !!account, "pad" = length(pad_turfs()) == 6, "sending" = FALSE, "status_report" = status_report,
+		"returning" = length(return_cargo) > 0)
 	.["version"] = quote_version
 	.["pad_ready"] = length(pad_turfs()) == 6
 	if(account && account.account_id == quote_account_id && quote)
@@ -501,12 +503,15 @@
 /obj/machinery/computer/outpost_trade/sell/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	// Do not dispatch bounty or pirate export actions for the resource-sales subtype.
 	var/mob/living/user = ui.user
-	if(!can_trade(user) || processing_sale)
+	if(!can_trade(user))
 		return TRUE
 	if(!(action in list("recalc", "send")))
 		return TRUE
 	var/datum/bank_account/account = personal_account(user)
 	if(!account || params["account_id"] != account.account_id)
+		return TRUE
+	if(length(return_cargo))
+		to_chat(user, span_warning("The previous batch is still returning. Wait for the belt to clear."))
 		return TRUE
 	if(action == "recalc")
 		quote = build_quote()
@@ -515,15 +520,25 @@
 		if(!quote)
 			to_chat(user, span_warning("Unable to appraise the cargo. Verify the loading pad or split large shipments."))
 		return TRUE
+	// Sending sells the scanned batch at a freshly verified quote; there is no confirm step to desync.
 	if(params["version"] != quote_version || account.account_id != quote_account_id || !quote)
-		to_chat(user, span_warning("Scan the cargo again before confirming."))
+		to_chat(user, span_warning("Scan the cargo again before sending."))
 		return TRUE
-	status_report = confirm_sale(account)
+	status_report = dispatch_sale(account)
 	to_chat(user, span_notice(status_report))
 	return TRUE
 
-/obj/machinery/computer/outpost_trade/sell/proc/confirm_sale(datum/bank_account/account)
-	if(QDELETED(account) || processing_sale || !quote)
+/// Play the freight-lift departure for one sold stack: a copy sinks below the pad, the real item leaves silently.
+/obj/machinery/computer/outpost_trade/sell/proc/lift_visual(obj/item/stack/item)
+	var/obj/effect/temp_visual/outpost_trade_lift/visual = new(get_turf(item))
+	visual.appearance = item.appearance
+	visual.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	visual.pixel_z = 0
+	animate(visual, pixel_z = -12, alpha = 0, time = OUTPOST_TRADE_LIFT_TIME, easing = SINE_EASING|EASE_IN)
+
+/// One action sells the appraised cargo: re-verify the batch, credit the payout, then animate the sold stacks away.
+/obj/machinery/computer/outpost_trade/sell/proc/dispatch_sale(datum/bank_account/account)
+	if(QDELETED(account) || !quote)
 		return "No active sale."
 	var/list/current = build_quote()
 	if(!quotes_match(quote, current))
@@ -531,7 +546,7 @@
 		quote_version++
 		return "Cargo or market price changed. Review the updated quote."
 	if(!length(current["roots"]))
-		return "There is no cargo to send."
+		return "There is nothing to send."
 	if(length(trade_belts) != 6)
 		return "The return conveyor is unavailable."
 	// Refuse before exporting if either return lane is obstructed.
@@ -541,7 +556,6 @@
 		var/turf/exit = get_step(belt, belt.dir)
 		if(!(exit in pad_turfs()) && (!isfloorturf(exit) || get_area(exit) != get_area(src) || exit.is_blocked_turf()))
 			return "Clear the return conveyor exits first."
-	processing_sale = TRUE
 	quote = null
 	quote_version++
 	var/datum/export_report/report = new
@@ -554,10 +568,13 @@
 		var/datum/export/export = entry["export"]
 		// The accepted quote fixes per-stack values for this shipment; export still updates market prices and stock.
 		if(export.sell_object(item, report, FALSE, TRUE, entry["price"]) == EXPORT_SOLD)
+			lift_visual(item)
+			item.moveToNullspace()
 			qdel(item)
 	var/payout = counterlist_sum(report.total_value)
 	if(payout > 0)
 		account.adjust_money(payout, "Outpost cargo sale")
+		account.bank_card_talk("Cargo sold: [payout] cr.")
 		log_econ("[account.account_holder] sold cargo for [payout] credits at [src].")
 	last_sale_account_id = account.account_id
 	last_sale_value = payout
@@ -567,11 +584,12 @@
 		for(var/obj/cargo in get_turf(belt))
 			belt.start_conveying(cargo)
 	START_PROCESSING(SSmachines, src)
+	playsound(src, 'sound/machines/chime.ogg', 50, TRUE)
 	qdel(report)
 	return "Cargo sold for [payout] credits. Containers and unsold cargo are returning."
 
 /obj/machinery/computer/outpost_trade/sell/process()
-	if(!processing_sale)
+	if(!length(return_cargo))
 		return PROCESS_KILL
 	if(world.time >= return_deadline)
 		for(var/datum/weakref/root as anything in return_cargo)
@@ -579,7 +597,6 @@
 			if(cargo)
 				GLOB.move_manager.stop_looping(cargo, SSconveyors)
 		return_cargo.Cut()
-		processing_sale = FALSE
 		status_report = "Return interrupted. Remaining cargo is on the belt; clear the obstruction. No additional payment was made."
 		return PROCESS_KILL
 	var/list/pad = pad_turfs()
@@ -588,8 +605,14 @@
 		if(QDELETED(cargo) || !(cargo.loc in pad))
 			return_cargo -= root
 	if(!length(return_cargo))
-		processing_sale = FALSE
 		return PROCESS_KILL
+
+/// Phantom copy of a sold stack sinking below the loading pad; the trade itself is instant.
+/obj/effect/temp_visual/outpost_trade_lift
+	icon = null
+	duration = OUTPOST_TRADE_LIFT_TIME
+	layer = OBJ_LAYER
+	randomdir = FALSE
 
 /// Existing conveyor movement, restricted to the console's paid/submitted batch.
 /obj/machinery/conveyor/outpost_trade

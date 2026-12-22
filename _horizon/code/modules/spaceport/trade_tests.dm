@@ -115,19 +115,20 @@
 	TRADE_ASSERT(length(entries) == 3 && !entries[WEAKREF(locked_stack)], "Multiple crates are scanned while locked and unsupported contents are left alone.")
 	var/old_balance = account.account_balance
 	second_stack.forceMove(start)
-	seller.confirm_sale(account)
-	TRADE_ASSERT(account.account_balance == old_balance && !QDELETED(first_stack), "Changing the cargo after appraisal requires a new confirmation.")
+	seller.dispatch_sale(account)
+	TRADE_ASSERT(account.account_balance == old_balance && !QDELETED(first_stack), "Changing the cargo after appraisal requires a new send.")
 	second_stack.forceMove(second)
 	seller.quote = seller.build_quote()
 	var/payout = seller.quote["total"]
 	TRADE_ASSERT(payout > 0, "The new quote should contain both material stacks.")
-	seller.confirm_sale(account)
+	seller.dispatch_sale(account)
 	TRADE_ASSERT(account.account_balance == old_balance + payout, "A multi-stack sale pays the exact accepted quote.")
 	TRADE_ASSERT(QDELETED(first_stack) && QDELETED(second_stack) && QDELETED(iron_stack), "Accepted stacks must be consumed.")
 	TRADE_ASSERT(SSstock_market.materials_quantity[/datum/material/iron] == starting_iron_stock, "Selling purchased iron must return it to the shared market stock.")
 	TRADE_ASSERT(!QDELETED(first) && !QDELETED(second) && !QDELETED(locked) && unsold.loc == first && locked_stack.loc == locked, "Containers and rejected cargo must remain intact.")
-	seller.confirm_sale(account)
-	TRADE_ASSERT(account.account_balance == old_balance + payout, "Confirming the same sale twice cannot pay twice.")
+	TRADE_ASSERT(seller.last_sale_value == payout && seller.last_sale_account_id == account.account_id, "The completed batch is reported post-factum.")
+	seller.dispatch_sale(account)
+	TRADE_ASSERT(account.account_balance == old_balance + payout, "Sending the same sale twice cannot pay twice.")
 
 #undef TRADE_ASSERT
 #endif
