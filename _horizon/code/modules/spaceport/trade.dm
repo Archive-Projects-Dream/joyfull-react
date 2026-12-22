@@ -1,7 +1,8 @@
 #define OUTPOST_TRADE_MAX_PACKS 10
 #define OUTPOST_TRADE_SCAN_LIMIT 1024
 #define OUTPOST_TRADE_DELIVERY_TIME (2 SECONDS)
-#define OUTPOST_TRADE_LIFT_TIME (0.8 SECONDS)
+/// The platform carrying sold cargo visibly sinks into the shaft, freight-lift style.
+#define OUTPOST_TRADE_LIFT_TIME (1.6 SECONDS)
 
 /// Shared rules for the outpost's terminals. Mappers can select a faction-specific profile
 /// without changing transaction handling or the physical checkout machines.
@@ -528,13 +529,18 @@
 	to_chat(user, span_notice(status_report))
 	return TRUE
 
-/// Play the freight-lift departure for one sold stack: a copy sinks below the pad, the real item leaves silently.
-/obj/machinery/computer/outpost_trade/sell/proc/lift_visual(obj/item/stack/item)
-	var/obj/effect/temp_visual/outpost_trade_lift/visual = new(get_turf(item))
+/// Freight-lift scene for one sold stack: a phantom copy rides the sinking
+/// platform down into the shaft while the real item leaves silently.
+/obj/machinery/computer/outpost_trade/sell/proc/lift_visual(obj/item/stack/item, obj/effect/temp_visual/outpost_trade_lift/platform)
+	if(isnull(platform))
+		return
+	var/obj/effect/temp_visual/outpost_trade_lift_cargo/visual = new(get_turf(item))
 	visual.appearance = item.appearance
+	// The appearance copy drags the item's plane and click settings along; undo both.
+	visual.plane = platform.plane
+	visual.layer = platform.layer + 0.1
 	visual.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	visual.pixel_z = 0
-	animate(visual, pixel_z = -12, alpha = 0, time = OUTPOST_TRADE_LIFT_TIME, easing = SINE_EASING|EASE_IN)
+	animate(visual, pixel_y = visual.pixel_y - 32, time = OUTPOST_TRADE_LIFT_TIME, easing = SINE_EASING|EASE_IN, flags = ANIMATION_PARALLEL)
 
 /// One action sells the appraised cargo: re-verify the batch, credit the payout, then animate the sold stacks away.
 /obj/machinery/computer/outpost_trade/sell/proc/dispatch_sale(datum/bank_account/account)
@@ -560,6 +566,7 @@
 	quote_version++
 	var/datum/export_report/report = new
 	var/list/entries = current["entries"]
+	var/obj/effect/temp_visual/outpost_trade_lift/platform = spawn_lift()
 	for(var/datum/weakref/item_ref as anything in entries)
 		var/obj/item/stack/item = item_ref.resolve()
 		var/list/entry = entries[item_ref]
@@ -568,9 +575,12 @@
 		var/datum/export/export = entry["export"]
 		// The accepted quote fixes per-stack values for this shipment; export still updates market prices and stock.
 		if(export.sell_object(item, report, FALSE, TRUE, entry["price"]) == EXPORT_SOLD)
-			lift_visual(item)
+			lift_visual(item, platform)
 			item.moveToNullspace()
 			qdel(item)
+	// The chained fade starts by itself once the sink animation finishes.
+	if(platform)
+		animate(platform, alpha = 0, time = 0.4 SECONDS)
 	var/payout = counterlist_sum(report.total_value)
 	if(payout > 0)
 		account.adjust_money(payout, "Outpost cargo sale")
@@ -584,6 +594,7 @@
 		for(var/obj/cargo in get_turf(belt))
 			belt.start_conveying(cargo)
 	START_PROCESSING(SSmachines, src)
+	playsound(src, 'sound/machines/piston/piston_lower.ogg', 60, TRUE)
 	playsound(src, 'sound/machines/chime.ogg', 50, TRUE)
 	qdel(report)
 	return "Cargo sold for [payout] credits. Containers and unsold cargo are returning."
@@ -607,12 +618,53 @@
 	if(!length(return_cargo))
 		return PROCESS_KILL
 
-/// Phantom copy of a sold stack sinking below the loading pad; the trade itself is instant.
+/// Sinking freight platform covering the whole pad, drawn from its north-west tile.
+/// The plate art (adapted from CMSS13's supply elevator, AGPLv3) hides the shaft
+/// until the moment the loaded cargo rides it below floor level.
 /obj/effect/temp_visual/outpost_trade_lift
+	icon = '_horizon/icons/effects/outpost_trade_lift.dmi'
+	duration = OUTPOST_TRADE_LIFT_TIME + 0.5 SECONDS
+	layer = ABOVE_OBJ_LAYER
+	plane = GAME_PLANE
+	randomdir = FALSE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+/// The dark shaft revealed while the platform is down.
+/obj/effect/temp_visual/outpost_trade_lift/pit
+	layer = TURF_DECAL_LAYER
+	plane = FLOOR_PLANE
+
+/// Phantom copy of a sold stack riding the platform down.
+/obj/effect/temp_visual/outpost_trade_lift_cargo
 	icon = null
 	duration = OUTPOST_TRADE_LIFT_TIME
-	layer = OBJ_LAYER
+	layer = ABOVE_OBJ_LAYER
+	plane = GAME_PLANE
 	randomdir = FALSE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+/// Lay the shaft under the pad and the platform on top, then sink the platform.
+/obj/machinery/computer/outpost_trade/sell/proc/spawn_lift()
+	var/list/pad = pad_turfs()
+	if(!length(pad))
+		return null
+	// The pad is 3 tiles across (perpendicular to dir) and 2 deep; the lift art
+	// anchors at the pad's north-west tile (max y, min x — north is +y in BYOND)
+	// and spreads east and south across the footprint.
+	var/turf/northwest = pad[1]
+	for(var/turf/tile as anything in pad)
+		if(tile.y > northwest.y || (tile.y == northwest.y && tile.x < northwest.x))
+			northwest = tile
+	// Pads facing north/south spread east-west (wide art); east/west pads use tall
+	// art. Both anchor at the pad's north-west tile and spread east and south.
+	var/wide = dir & (NORTH|SOUTH) ? TRUE : FALSE
+	var/obj/effect/temp_visual/outpost_trade_lift/pit = new(northwest)
+	pit.icon_state = "pit_[wide ? "wide" : "tall"]"
+	animate(pit, alpha = 0, time = 0.4 SECONDS, delay = OUTPOST_TRADE_LIFT_TIME, flags = ANIMATION_PARALLEL)
+	var/obj/effect/temp_visual/outpost_trade_lift/platform = new(northwest)
+	platform.icon_state = "plate_[wide ? "wide" : "tall"]"
+	animate(platform, pixel_y = -32, time = OUTPOST_TRADE_LIFT_TIME, easing = SINE_EASING|EASE_IN)
+	return platform
 
 /// Existing conveyor movement, restricted to the console's paid/submitted batch.
 /obj/machinery/conveyor/outpost_trade
