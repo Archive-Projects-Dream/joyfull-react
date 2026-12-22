@@ -26,6 +26,7 @@ export interface MapObject {
   supercruise_color: string;
   star_class?: StarClass;
   planet_surface?: PlanetSurface;
+  planet_map_name?: string;
   planet_surface_seed?: number;
   atmosphere_radius?: number;
   landing_sites?: PlanetLandingSite[];

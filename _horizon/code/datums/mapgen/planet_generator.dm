@@ -25,6 +25,12 @@
 	var/canyon_rarity = 0.65
 	var/canyon_bridges = 10
 	var/canyon_stairs = 12
+	// Small circular inter-level shafts (Dungeon<->Deep Caves, Deep
+	// Caves<->Caves): rust-utils punches a disc of openspace into the upper
+	// level with a stair below it, `level_transitions` per adjacent pair.
+	// 0 disables the pass. Rust reports every shaft as a reserved zone in
+	// a sidecar file so template stamping never builds over them.
+	var/level_transitions = 3
 	var/generating = FALSE
 	var/zoom_scaled = FALSE
 	var/initial_closed_chance = 45
@@ -316,6 +322,30 @@
 		return null
 	return file_name
 
+/// Reads the transition-shaft reservations rust-utils wrote next to the base
+/// DMM ("<file>.transitions.json") and deletes the sidecar: template stamping
+/// consumes it exactly once, so a failed stamp never leaves stale zones
+/// behind. Returns an empty list when the pass was disabled or the file is
+/// unreadable — a missing reservation only risks a ruin over a shaft, never a
+/// broken map.
+/datum/map_generator/planet_generator/proc/read_transition_zones(base_file_name)
+	var/sidecar_path = "[base_file_name].transitions.json"
+	if(!fexists(sidecar_path))
+		return list()
+	var/list/payload
+	try
+		payload = json_decode(file2text(sidecar_path))
+	catch(var/exception/error)
+		log_world("MAPGEN_STAMP ERROR: could not read [sidecar_path]: [error]")
+		return list()
+	fdel(sidecar_path)
+	var/list/zones = payload["transitions"]
+	if(!islist(zones) || !length(zones))
+		log_world("MAPGEN_STAMP ERROR: malformed transition zones in [sidecar_path]")
+		return list()
+	log_world("MAPGEN_STAMP: reserving [length(zones)] inter-level transition shafts")
+	return zones
+
 /**
  * Stamps the DM-owned dock plan, authored unique POIs, and ordinary ruins into the base DMM.
  * The returned report is authoritative for both the final Z count and physical docking ports.
@@ -358,6 +388,11 @@
 		"sky_turf" = "/turf/open/openspace/planet_sky",
 		"sky_area" = "/area/planet/sky",
 		"docks" = docking_plan,
+		// The generator's transition shafts (small circular inter-level
+		// holes with stairs) come back as reserved rectangles in a
+		// sidecar next to the base DMM; claim them before any template
+		// so ruins never build over a shaft.
+		"reserved_zones" = read_transition_zones(base_file_name),
 		"templates" = template_groups
 	)
 
@@ -558,6 +593,7 @@
 		"canyon_bridges" = canyon_bridges,
 		"canyon_stairs" = canyon_stairs,
 		"canyon_turf" = "/turf/open/openspace/airless/planetary",
+		"level_transitions" = level_transitions,
 		"docks" = docking_plan || list(),
 	)
 	var/config_json = json_encode(config)
