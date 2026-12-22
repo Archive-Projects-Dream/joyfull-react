@@ -113,7 +113,11 @@
 	ship.set_docked_at(home)
 	check("uncredentialed port UI hides dock list", !length(nt.ui_data()["ships"]))
 	check("captain ID and enemy ID cannot enroll", !nt.manage_fleet("enroll", registration, card) && !nt.manage_fleet("enroll", registration, synd_id))
-	check("command card valid only at its own port", synd.authorized(synd_id) && !synd.authorized(nt_id) && nt.manage_fleet("enroll", registration, nt_id))
+	var/list/accept = list("shipId" = ship.unique_id, "id" = REF(local.server), "revision" = 1, "faction" = "Nanotrasen", "version" = nt_code.version)
+	check("enroll only offers; owner command is still needed", nt.manage_fleet("enroll", registration, nt_id) && !ship.shuttle_port.fleet_edition && console.ui_data()["fleetKeys"]?["offer"] == "Nanotrasen")
+	check("enemy ID cannot accept the offer", !console.configure_device("accept_fleet", accept, synd_id))
+	check("purchaser accepts the fleet offer", console.configure_device("accept_fleet", accept, purchaser_id) && ship.shuttle_port.active_edition(local.server) == nt_code)
+	check("repeated accept rejected as stale revision", !console.configure_device("accept_fleet", accept, purchaser_id))
 	check("enrolled ship has live transmit hardware", console.ui_data()["shipRadio"]?["txReady"])
 	check("NT registration publishes own preset without retuning", console.ui_data()["shipRadio"]?["preset"]?["carrier"] == nt_carrier && local.server.carrier == FREQ_COMMON)
 	var/list/preset_tune = list("shipId" = ship.unique_id, "id" = REF(local.server), "previous" = FREQ_COMMON, "channel" = nt_carrier)
@@ -124,7 +128,24 @@
 	registration["id"] = other.unique_id
 	registration["serverId"] = REF(server)
 	other.set_docked_at(home)
-	check("second ship enrolled", nt.manage_fleet("enroll", registration, nt_id))
+	var/obj/machinery/computer/orbital_signals/remote_console = new(remote_deck)
+	if(!(remote_console.flags_1 & INITIALIZED_1))
+		remote_console.Initialize(TRUE)
+		remote_console.LateInitialize()
+	remote_console.linked_port = other.shuttle_port
+	// A competing faction may not force its proposal over a standing offer.
+	var/list/synd_intrusion = list("version" = synd_code.version, "id" = other.unique_id, "revision" = 0, "serverId" = REF(server))
+	check("competing offer cannot displace a standing one", nt.manage_fleet("enroll", registration, nt_id) && !synd.manage_fleet("enroll", synd_intrusion, synd_id) && remote_console.ui_data()["fleetKeys"]?["offer"] == "Nanotrasen")
+	// The owner declines: the hull stays neutral and the offer disappears.
+	var/list/remote_decline = list("shipId" = other.unique_id, "id" = REF(server), "revision" = 1, "faction" = "Nanotrasen", "version" = nt_code.version)
+	check("owner can decline a standing offer", remote_console.configure_device("decline_fleet", remote_decline, card) && !other.shuttle_port.fleet_edition && !other.shuttle_port.fleet_offer && !remote_console.ui_data()["fleetKeys"]?["offer"])
+	// NT offers again, then withdraws its own proposal before acceptance.
+	var/list/nt_offer_again = list("version" = nt_code.version, "id" = other.unique_id, "revision" = 2, "serverId" = REF(server))
+	check("enroll again offers after decline", nt.manage_fleet("enroll", nt_offer_again, nt_id) && other.shuttle_port.fleet_offer && !other.shuttle_port.fleet_edition)
+	check("withdraw clears the standing offer", nt.manage_fleet("withdraw", list("version" = nt_code.version, "id" = other.unique_id, "revision" = 3), nt_id) && !other.shuttle_port.fleet_offer)
+	// The final NT offer is accepted by the crew: the ship becomes a fleet member.
+	var/list/remote_accept = list("shipId" = other.unique_id, "id" = REF(server), "revision" = 5, "faction" = "Nanotrasen", "version" = nt_code.version)
+	check("second ship enrolled after offer and acceptance", nt.manage_fleet("enroll", list("version" = nt_code.version, "id" = other.unique_id, "revision" = 4, "serverId" = REF(server)), nt_id) && remote_console.configure_device("accept_fleet", remote_accept, card))
 	var/list/remote_tune = list("shipId" = other.unique_id, "id" = REF(server), "previous" = FREQ_COMMON, "channel" = nt_carrier)
 	check("second captain tunes same NT preset at server", !other.control_ship_radio(server, "tune_ship_radio", remote_tune, purchaser_id) && other.control_ship_radio(server, "tune_ship_radio", remote_tune, card))
 	other.set_docked_at(null)
@@ -134,7 +155,7 @@
 	check("blank personal keys with unique serials", first?.serial && second?.serial && first.serial != second.serial && !first.edition && !second.edition && !intercom.personal_key())
 	handset.talk_into_impl(helm, "blank", null, list(), /datum/language/common, fleet)
 	check("enrolled hull still needs key", !length(ship_calls))
-	var/list/write = list("shipId" = ship.unique_id, "id" = REF(local.server), "revision" = 1, "version" = nt_code.version, "label" = "Blank")
+	var/list/write = list("shipId" = ship.unique_id, "id" = REF(local.server), "revision" = 2, "version" = nt_code.version, "label" = "Blank")
 	for(var/obj/item/radio/unit as anything in list(handset, headset, remote))
 		var/obj/item/encryptionkey/ship/key = unit.personal_key()
 		key.forceMove(console)
@@ -273,7 +294,7 @@
 	check("moved relay immediately leaves old ship", !ship.radio_network().can_receive() && !console.configure_device("set_ship_relay", toggle))
 	local.relay.forceMove(relay_home)
 	check("restored relay reconnects", ship.radio_network().can_receive())
-	registration["revision"] = 1
+	registration["revision"] = 6
 	registration["confirm"] = TRUE
 	check("foreign terminal cannot revoke or rotate", !synd.manage_fleet("revoke", registration, synd_id) && !nt.manage_fleet("rotate", registration, synd_id) && !nt.manage_fleet("rotate", registration, card))
 	check("command can revoke a lost ship", nt.manage_fleet("revoke", registration, nt_id))
@@ -304,7 +325,7 @@
 	first.forceMove(console)
 	console.loaded_key = first
 	write["serial"] = first.serial
-	write["revision"] = 2
+	write["revision"] = 3
 	write["label"] = first.label()
 	local.bus.set_machine_stat(NOPOWER)
 	check("cannot erase with unpowered bus", !console.configure_device("erase_key", write, card) && first.edition == nt_code)
@@ -326,9 +347,10 @@
 	var/datum/fleet_edition/reloaded = current_fleet_edition(nt.fleet_name)
 	check("fleet edition persists and restored identity still authorizes same key", reloaded != current && fleet_edition_matches(reloaded, current) && ship.shuttle_port.active_edition(local.server))
 	ship_calls.Cut()
-	var/list/synd_registration = list("version" = synd_code.version, "id" = other.unique_id, "revision" = 2, "serverId" = REF(server))
+	var/list/synd_registration = list("version" = synd_code.version, "id" = other.unique_id, "revision" = 7, "serverId" = REF(server))
 	other.set_docked_at(home)
-	check("second faction claims released hull at port", synd.manage_fleet("enroll", synd_registration, synd_id) && other.shuttle_port.active_edition(server) == synd_code)
+	var/list/synd_accept = list("shipId" = other.unique_id, "id" = REF(server), "revision" = 8, "faction" = "Syndicate", "version" = synd_code.version)
+	check("second faction claims released hull at port", synd.manage_fleet("enroll", synd_registration, synd_id) && remote_console.configure_device("accept_fleet", synd_accept, card) && other.shuttle_port.active_edition(server) == synd_code)
 	check("second faction advertises Syndicate preset", server.ui_data()["shipRadio"]?["preset"]?["carrier"] == synd_carrier)
 	other.set_docked_at(null)
 	second.edition = synd_code

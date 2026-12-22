@@ -93,8 +93,8 @@ it('separates port credentials and confirms rotation against the displayed versi
   const port = {
     faction: 'Nanotrasen', version: 4, authorized: 0,
     ships: [
-      { id: 'd', name: 'Delta', member: 0, revision: 0, serverId: 's' },
-      { id: 'c', name: 'Captured', member: 1, revision: 1 },
+      { id: 'd', name: 'Delta', member: 0, offered: 0, revision: 0, serverId: 's' },
+      { id: 'c', name: 'Captured', member: 1, offered: 0, revision: 1 },
     ],
   };
   const view = render(<FleetCodes data={port} act={act} />);
@@ -112,7 +112,7 @@ it('separates port credentials and confirms rotation against the displayed versi
   show(5);
   expect(panel.queryByRole('button', { name: 'Confirm rotation' })).toBeNull();
   expect(events).toEqual([]);
-  click('Register');
+  click('Offer registration');
   click('Revoke');
   click('Confirm revocation');
   click('Rotate code');
@@ -121,6 +121,25 @@ it('separates port credentials and confirms rotation against the displayed versi
     ['enroll', { id: 'd', serverId: 's', revision: 0, version: 5 }],
     ['revoke', { id: 'c', revision: 1, version: 5, confirm: 1 }],
     ['rotate', { version: 5, confirm: 1 }],
+  ]);
+  view.unmount();
+});
+
+it('withdraws a standing offer instead of offering a second one', () => {
+  const events: unknown[] = [];
+  const act = (a: string, p: object) => events.push([a, p]);
+  const port = {
+    faction: 'Nanotrasen', version: 2, authorized: 1,
+    ships: [
+      { id: 'd', name: 'Delta', member: 0, offered: 1, revision: 3, serverId: 's' },
+    ],
+  };
+  const view = render(<FleetCodes data={port} act={act} />);
+  const panel = within(view.container);
+  expect(panel.getByText('Delta · ID d · Offered')).toBeTruthy();
+  fireEvent.click(panel.getByRole('button', { name: 'Withdraw offer' }));
+  expect(events).toEqual([
+    ['withdraw', { id: 'd', revision: 3, version: 2 }],
   ]);
   view.unmount();
 });
@@ -153,6 +172,32 @@ it('binds writes to the inserted key and requires real command access even on a 
     ['sync_fleet', { shipId: 'delta', id: 's', revision: 1, version: 2 }],
     ['program_key', { shipId: 'delta', id: 's', revision: 2, serial: 'FK-27', label: 'Blank', version: 2 }],
     ['eject_key', { serial: 'FK-27' }],
+  ]);
+  view.unmount();
+});
+
+it('answers a pending fleet registration offer with the owner command check', () => {
+  const events: unknown[] = [];
+  const act = (a: string, p: object) => events.push([a, p]);
+  const keys = {
+    serial: null, label: null, faction: null, version: null, revision: 1,
+    update: null, authorized: 0, matches: 0, replaced: 0, outdated: 0,
+    offer: 'Syndicate', offerVersion: 1,
+  };
+  const view = render(<SignalHardware data={{ ...data, fleetKeys: keys }} act={act} />);
+  const panel = within(view.container);
+  fireEvent.click(panel.getByRole('button', { name: 'Keys' }));
+  expect(panel.getByText('Syndicate v1 · registration offered')).toBeTruthy();
+  fireEvent.click(panel.getByRole('button', { name: 'Accept' }));
+  fireEvent.click(panel.getByRole('button', { name: 'Decline' }));
+  expect(events).toEqual([]);
+  keys.authorized = 1;
+  view.rerender(<SignalHardware data={{ ...data, fleetKeys: keys }} act={act} />);
+  fireEvent.click(panel.getByRole('button', { name: 'Accept' }));
+  fireEvent.click(panel.getByRole('button', { name: 'Decline' }));
+  expect(events).toEqual([
+    ['accept_fleet', { shipId: 'delta', id: 's', revision: 1, faction: 'Syndicate', version: 1 }],
+    ['decline_fleet', { shipId: 'delta', id: 's', revision: 1, faction: 'Syndicate', version: 1 }],
   ]);
   view.unmount();
 });

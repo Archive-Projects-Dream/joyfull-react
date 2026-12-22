@@ -179,6 +179,8 @@ export interface SupercruiseMapData {
     matches: boolean | number;
     replaced: boolean | number;
     outdated: boolean | number;
+    offer?: string | null;
+    offerVersion?: number | null;
   };
   shipRadio?: {
     bus: string;

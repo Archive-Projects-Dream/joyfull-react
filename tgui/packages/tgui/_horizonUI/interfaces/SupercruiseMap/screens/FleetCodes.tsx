@@ -7,6 +7,7 @@ type Ship = {
   id: string;
   serverId?: string | null;
   member: boolean | number;
+  offered: boolean | number;
   revision: number;
 };
 
@@ -55,7 +56,7 @@ export function FleetCodes({ data, act }: Props) {
             <span>Transponder</span>
             <strong>{(preset.transponder / 10).toFixed(1)} MHz</strong>
           </div>
-          <small>Register the docked ship here. On board, tune Radio to the fleet preset, set the transponder in Hardware and program the personal keys in Keys.</small>
+          <small>Offer registration to a docked ship here. The owner accepts it at the ship's Orbital Signals console, then tunes Radio to the fleet preset, sets the transponder in Hardware and programs the personal keys in Keys.</small>
         </div>
       )}
       {!authorized ? (
@@ -97,14 +98,19 @@ export function FleetCodes({ data, act }: Props) {
               <div className="orbital-device" key={String(member)}>
                 <strong>{member ? 'Registered ships' : 'Docked · unassigned'} ({group.length})</strong>
                 {!group.length && <small>{member ? 'No registered servers' : 'No powered servers awaiting registration'}</small>}
-                {group.map(({ id, name, revision, serverId }) => (
+                {group.map(({ id, name, revision, serverId, offered }) => (
                   <div className="orbital-device-header" key={id}>
-                    <span>{name} · ID {id.replace(/^orbital_/, '')}</span>
+                    <span>
+                      {name} · ID {id.replace(/^orbital_/, '')}
+                      {!member && !!offered && ' · Offered'}
+                    </span>
                     <button type="button" disabled={confirming}
                       onClick={() => member
-                        ? setPending({ version, ship: { id, name, revision, member } })
-                        : act('enroll', { id, serverId, revision, version })}>
-                      {member ? 'Revoke' : 'Register'}
+                        ? setPending({ version, ship: { id, name, revision, member, offered } })
+                        : !!offered
+                          ? act('withdraw', { id, revision, version })
+                          : act('enroll', { id, serverId, revision, version })}>
+                      {member ? 'Revoke' : !!offered ? 'Withdraw offer' : 'Offer registration'}
                     </button>
                   </div>
                 ))}

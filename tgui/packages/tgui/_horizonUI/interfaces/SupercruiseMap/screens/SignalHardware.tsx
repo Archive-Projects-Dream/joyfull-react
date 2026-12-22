@@ -96,7 +96,7 @@ function KeyProgrammer({ data, act }: Props) {
         {!net.localReady ? <small className="is-warning">Bus or server offline</small>
           : !keys.faction ? <small>{keys.replaced
             ? 'Server changed. Revoke and register at port.'
-            : 'Register the docked ship at a fleet terminal.'}</small>
+            : 'Offer registration at a fleet terminal.'}</small>
           : !!keys.outdated && (
             <div className="orbital-device-header">
               <small className="is-warning">{keys.update ? 'New fleet code' : 'Outdated · restore port link'}</small>
@@ -108,6 +108,19 @@ function KeyProgrammer({ data, act }: Props) {
               )}
             </div>
           )}
+        {!!keys.offer && (
+          <div className="orbital-device-header">
+            <small className="is-live">{keys.offer} v{keys.offerVersion} · registration offered</small>
+            <button type="button" disabled={!ready}
+              onClick={() => act('accept_fleet', { ...target, faction: keys.offer, version: keys.offerVersion })}>
+              Accept
+            </button>
+            <button type="button" disabled={!ready}
+              onClick={() => act('decline_fleet', { ...target, faction: keys.offer, version: keys.offerVersion })}>
+              Decline
+            </button>
+          </div>
+        )}
         <small className={keys.authorized ? 'is-live' : 'is-warning'}>
           {keys.authorized ? 'Command ID verified' : 'Owner or captain ID required'}
         </small>

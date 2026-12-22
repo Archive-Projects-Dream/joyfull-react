@@ -14,6 +14,16 @@
 /proc/fleet_edition_matches(datum/fleet_edition/first, datum/fleet_edition/second)
 	return first?.credential_id && second && first.credential_id == second.credential_id && first.faction == second.faction && first.version == second.version
 
+/// A registration proposal from a fleet terminal. Nothing binds until the
+/// ship command accepts the offer at the onboard signals console.
+/datum/fleet_offer
+	var/datum/fleet_edition/edition
+	var/datum/weakref/server
+
+/datum/fleet_offer/New(datum/fleet_edition/offered_edition, obj/machinery/orbital_signal/telecomms/server/offered_server)
+	edition = offered_edition
+	server = WEAKREF(offered_server)
+
 GLOBAL_LIST_EMPTY(ship_fleet_editions)
 
 /// Published port presets. Carrier and transponder channels are independent
@@ -44,7 +54,7 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 
 **Transponder:** [format_frequency(preset["transponder"])] MHz
 
-1. Buy a ship and leave it at the port. Ask fleet command to register its powered server using the matching fleet command ID.
+1. Buy a ship and leave it at the port. Ask fleet command to offer registration using the matching fleet command ID; accept it at the ship's Orbital Signals console with your purchaser or captain ID.
 2. On board, present your ship purchaser or captain ID. Open Orbital Signals > Radio, select the fleet preset or enter its carrier, and check RX and TX.
 3. In Hardware, tune the transponder separately using the port's navigation frequency. Enable broadcasting as required.
 4. Remove each personal key with a screwdriver, insert it into Orbital Signals, open Keys and program the key. Eject and refit it into the ship radio.
@@ -172,6 +182,8 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 		"outdated" = !!installed && !fleet_edition_matches(installed, current),
 		"replaced" = !installed && !!port.fleet_edition,
 		"matches" = fleet_edition_matches(loaded_key?.edition, installed),
+		"offer" = port.offered_edition(network.server)?.faction,
+		"offerVersion" = port.offered_edition(network.server)?.version,
 	)
 
 /obj/machinery/computer/orbital_signals/proc/manage_key(datum/orbital_object/shuttle/ship, action, list/params, obj/item/card/id/card)
@@ -189,6 +201,20 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 		port.fleet_edition = current
 		port.fleet_revision++
 		ship.archive_event("Fleet server synchronized to [current.faction] v[current.version].")
+		return TRUE
+	if(action in list("accept_fleet", "decline_fleet"))
+		var/datum/fleet_edition/offered = port.offered_edition(network.server)
+		if(!offered || params["faction"] != offered.faction || params["version"] != offered.version)
+			return FALSE
+		if(action == "decline_fleet")
+			port.fleet_offer = null
+			port.fleet_revision++
+			ship.archive_event("Fleet registration offer from [offered.faction] declined.")
+			return TRUE
+		if(!port.accept_fleet_offer(network.server))
+			return FALSE
+		port.fleet_revision++
+		ship.archive_event("Fleet server registered to [offered.faction] v[offered.version].")
 		return TRUE
 	if(!loaded_key || loaded_key.loc != src || params["serial"] != loaded_key.serial || params["label"] != loaded_key.label())
 		return FALSE
@@ -208,6 +234,7 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 /obj/docking_port/mobile
 	var/datum/weakref/fleet_server
 	var/datum/fleet_edition/fleet_edition
+	var/datum/fleet_offer/fleet_offer
 	var/fleet_registered_name
 	var/fleet_revision = 0
 
@@ -219,6 +246,35 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 	var/datum/fleet_edition/edition = bound_edition(server)
 	if(edition && fleet_edition_matches(edition, current_fleet_edition(edition.faction)))
 		return edition
+
+/// Resolve the pending offer only when it still targets this physical server.
+/obj/docking_port/mobile/proc/offered_edition(obj/machinery/orbital_signal/telecomms/server/server)
+	var/datum/fleet_offer/offer = fleet_offer
+	if(!offer || offer.server?.resolve() != server)
+		return null
+	if(fleet_edition_matches(offer.edition, current_fleet_edition(offer.edition?.faction)))
+		return offer.edition
+
+/// Claim the hull on the owner's command. Only one proposal may stand at a time;
+/// a competing fleet terminal must withdraw the old offer before proposing its own.
+/obj/docking_port/mobile/proc/accept_fleet_offer(obj/machinery/orbital_signal/telecomms/server/server)
+	var/datum/fleet_edition/offered = offered_edition(server)
+	if(!offered)
+		return FALSE
+	fleet_server = WEAKREF(server)
+	fleet_edition = offered
+	fleet_offer = null
+	fleet_registered_name = name
+	return TRUE
+
+/// The offer is only accepted by a command ID holder aboard the hull. Tell
+/// everyone currently on the ship instead of silently waiting for the owner
+/// to guess that an offer is standing.
+/datum/orbital_object/shuttle/proc/notify_command_holders(message)
+	for(var/mob/living/crew in GLOB.mob_list)
+		if(!crew.client || crew.incapacitated || !shuttle_port?.is_in_shuttle_bounds(crew))
+			continue
+		to_chat(crew, span_notice(message))
 
 /obj/item/card/id/fleet_command
 	name = "fleet command ID"
@@ -275,30 +331,34 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 	var/allowed = istype(operator) && operator.Adjacent(src) && !operator.incapacitated && authorized(operator.get_idcard(TRUE))
 	var/list/ships = list()
 	var/datum/fleet_edition/current = current_fleet_edition(fleet_name)
-	if(allowed)
-		for(var/obj/docking_port/mobile/port as anything in SSsupercruise.orbital_shuttles_by_port)
-			var/datum/orbital_object/shuttle/ship = SSsupercruise.orbital_shuttles_by_port[port]
-			if(QDELETED(ship) || QDELETED(port) || ship.shuttle_port != port)
-				continue
-			// Only show the original registration for remote members. No live telemetry.
-			var/server_id
-			if(port.fleet_edition)
-				if(port.fleet_edition.faction != fleet_name)
+		if(allowed)
+			for(var/obj/docking_port/mobile/port as anything in SSsupercruise.orbital_shuttles_by_port)
+				var/datum/orbital_object/shuttle/ship = SSsupercruise.orbital_shuttles_by_port[port]
+				if(QDELETED(ship) || QDELETED(port) || ship.shuttle_port != port)
 					continue
-			else
-				if(!docked_here(ship))
-					continue
-				var/datum/ship_radio_network/network = ship.radio_network()
-				if(!network.internal_ready())
-					continue
-				server_id = REF(network.server)
-			ships += list(list(
-				"serverId" = server_id,
-				"id" = ship.unique_id,
-				"name" = port.fleet_registered_name || ship.name,
-				"revision" = port.fleet_revision,
-				"member" = !!port.fleet_edition,
-			))
+				// Only show the original registration for remote members. No live telemetry.
+				var/server_id
+				var/offered
+				if(port.fleet_edition)
+					if(port.fleet_edition.faction != fleet_name)
+						continue
+				else
+					if(!docked_here(ship))
+						continue
+					var/datum/ship_radio_network/network = ship.radio_network()
+					if(!network.internal_ready())
+						continue
+					server_id = REF(network.server)
+					// The pending offer targets this hull's server, whenever it was made.
+					offered = port.offered_edition(network.server) == current
+				ships += list(list(
+					"serverId" = server_id,
+					"id" = ship.unique_id,
+					"name" = port.fleet_registered_name || ship.name,
+					"revision" = port.fleet_revision,
+					"member" = !!port.fleet_edition,
+					"offered" = offered,
+				))
 	return list("faction" = fleet_name, "authorized" = allowed && !!current, "version" = current?.version, "ships" = ships, "preset" = get_ship_fleet_preset(fleet_name))
 
 /obj/machinery/computer/fleet_command/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
@@ -337,16 +397,29 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 				var/datum/ship_radio_network/network = ship.radio_network()
 				if(!network.internal_ready() || params["serverId"] != REF(network.server))
 					return FALSE
-				port.fleet_server = WEAKREF(network.server)
-				port.fleet_edition = current
-				port.fleet_registered_name = ship.name
-				ship.archive_event("Fleet server registered to [fleet_name] v[current.version].")
+				if(port.fleet_offer)
+					// Replace a stale or competing proposal. The owner never
+					// confirms a hidden offer made against an abandoned terminal.
+					if(port.fleet_offer.edition?.faction == fleet_name && !fleet_edition_matches(port.fleet_offer.edition, current_fleet_edition(fleet_name)))
+						port.fleet_revision++
+						port.fleet_offer = null
+					else
+						return FALSE
+				port.fleet_offer = new /datum/fleet_offer(current, network.server)
+				ship.archive_event("Fleet registration offered by [fleet_name] v[current.version]. Accept it at the signals console.")
+				ship.notify_command_holders("[fleet_name] fleet command offers to register [ship.name]. Accept or decline at the Orbital Signals console with a purchaser or captain ID.")
+			if("withdraw")
+				if(port.fleet_offer?.edition?.faction != fleet_name)
+					return FALSE
+				port.fleet_offer = null
+				ship.archive_event("Fleet registration offer withdrawn by [fleet_name].")
 			if("revoke")
 				if(port.fleet_edition?.faction != fleet_name || params["confirm"] != TRUE)
 					return FALSE
 				port.fleet_server = null
 				port.fleet_edition = null
 				port.fleet_registered_name = null
+				port.fleet_offer = null
 				ship.archive_event("Fleet registration revoked.")
 			else
 				return FALSE

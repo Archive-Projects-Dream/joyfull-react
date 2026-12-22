@@ -150,6 +150,25 @@ it('uses the selected room for the deck and blocks payment if the dock fills up'
   expect(screen.getByText('Port busy')).toBeDefined();
   expect(purchase.hasAttribute('disabled')).toBe(true);
 
+  // [HORIZON-EDIT] spaceport-owned
+  store.set(gameDataAtom, {
+    ...order,
+    yours: [
+      { name: 'Hangar 2', ship: 'Delta-class Frigate #1', lift: '1' },
+      { name: 'Hangar 3', ship: 'Box #2', lift: null },
+    ],
+  });
+  view.rerender(<Shipyard />);
+  expect(screen.getByText('Your vessels')).toBeDefined();
+  expect(screen.getByText('Delta-class Frigate #1')).toBeDefined();
+  expect(screen.getByText('Hangar 2 · Lift 1')).toBeDefined();
+  expect(screen.getByText('Hangar 3')).toBeDefined();
+  expect(screen.queryByText(/Hangar 3 · Lift/)).toBeNull();
+  store.set(gameDataAtom, order);
+  view.rerender(<Shipyard />);
+  expect(screen.queryByText('Your vessels')).toBeNull();
+  // [/HORIZON-EDIT]
+
   const box = {
     id: 'mining_box',
     name: 'Box',

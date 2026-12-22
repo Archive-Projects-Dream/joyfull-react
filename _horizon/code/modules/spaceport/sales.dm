@@ -46,6 +46,7 @@
 		"balance" = account?.account_balance,
 		"busy" = !port || port.processing_sale || port.expanding,
 		"docks" = port?.dock_data(),
+		"yours" = port?.owned_docks(account),
 	)
 
 /obj/machinery/computer/spaceport/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)

@@ -86,3 +86,20 @@
 			"available" = !berth.is_adjusting_now && host.can_use_berth(berth),
 		))
 	return docks
+
+/// Where are my ships? The terminal answers with hangars the account's
+/// vessels currently occupy, so a purchase never ends in a guessing game.
+/datum/spaceport/proc/owned_docks(datum/bank_account/account)
+	if(!account?.account_id)
+		return list()
+	var/list/owned = list()
+	for(var/obj/docking_port/stationary/hangar/berth as anything in berths)
+		var/obj/docking_port/mobile/hull = berth.get_docked()
+		var/datum/orbital_object/shuttle/ship = SSsupercruise.orbital_shuttles_by_port[hull]
+		if(!QDELETED(ship) && ship.shuttle_port == hull && ship.purchaser_account_id == account.account_id)
+			owned += list(list(
+				"name" = berth.name,
+				"ship" = hull.name,
+				"lift" = berth.cabin?.shaft,
+			))
+	return owned

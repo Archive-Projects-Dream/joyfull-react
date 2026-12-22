@@ -217,6 +217,19 @@
     }
   }
 
+  &__owned {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 8px;
+    border: 1px solid var(--rule);
+    border-left: 2px solid var(--amber);
+    background: #181715;
+
+    strong { font: 12px/1.3 Consolas, monospace; }
+    small { color: var(--dim); font: 11px/1.3 Consolas, monospace; }
+  }
+
   &__warning {
     padding: 6px 20px;
     color: var(--amber);

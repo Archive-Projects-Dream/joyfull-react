@@ -15,11 +15,12 @@ type Data = {
   docks: Dock[];
   busy: BooleanLike;
   balance: number | null;
+  yours?: { name: string; ship: string; lift?: string | null }[];
 };
 
 export function Shipyard() {
   const { data } = useBackend<Data>();
-  const { models = [], balance } = data;
+  const { models = [], balance, yours = [] } = data;
   const [model, setModel] = useState('');
   const hull = models.find((item) => item.id === model) || models[0];
 
@@ -51,7 +52,7 @@ function ShipyardOrder(props: {
 }) {
   const { hull, onPickModel } = props;
   const { data, act } = useBackend<Data>();
-  const { models = [], balance, busy, docks = [] } = data;
+  const { models = [], balance, busy, docks = [], yours = [] } = data;
   const [slotId, setSlot] = useState('');
   const [fittings, setFittings] = useState<Fittings>({});
   const [dockId, setDock] = useState('');
@@ -128,6 +129,20 @@ function ShipyardOrder(props: {
             </select>
             <small>Collect your ship via the assigned lift.</small>
           </div>
+          {yours.length > 0 && (
+            <div className="Spaceport__delivery">
+              <div className="Spaceport__label">Your vessels</div>
+              {yours.map((item) => (
+                <div className="Spaceport__owned" key={item.name}>
+                  <strong>{item.ship}</strong>
+                  <small>
+                    {item.name}
+                    {item.lift != null && ` · Lift ${item.lift}`}
+                  </small>
+                </div>
+              ))}
+            </div>
+          )}
         </aside>
         <section className="Spaceport__content Spaceport__hull">
           <div className="Spaceport__heading">

@@ -164,7 +164,7 @@
 	var/datum/orbital_object/shuttle/ship = connected_ship()
 	if(!ship)
 		return FALSE
-	if(action in list("sync_fleet", "program_key", "erase_key"))
+	if(action in list("sync_fleet", "program_key", "erase_key", "accept_fleet", "decline_fleet"))
 		return manage_key(ship, action, params, card)
 	return ship.control_signal_device(src, action, params, card, operator)
 
