@@ -81,7 +81,7 @@
 	try_lift(user)
 
 /obj/structure/mycelial_updraft_chimney/proc/try_lift(mob/living/rider)
-	if(QDELETED(rider) || rider.stat != CONSCIOUS || rider.anchored)
+	if(QDELETED(rider) || rider.stat != STABLE || rider.anchored)
 		return FALSE
 	// Keep apex bosses and oversized mobs off natural vertical vents
 	if(rider.mob_size >= MOB_SIZE_LARGE)

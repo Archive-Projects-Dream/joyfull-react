@@ -16,7 +16,8 @@
 	fire_range = 5
 	fire_damage = 18
 	fire_delay = 0.8 DECISECONDS
-	forecast_delay = 1.2 SECONDS
+	/// Telegraph window between the windup flash and the actual breath.
+	var/forecast_delay = 1.2 SECONDS
 	var/list/cone_angles = list(-30, 0, 30)
 	var/snare_duration = 3.5 SECONDS
 	var/bloom_nova_lockout = 6 SECONDS
@@ -31,12 +32,13 @@
 	return ..()
 
 /datum/action/cooldown/mob_cooldown/fire_breath/sovereign_spore_surge/attack_sequence(atom/target)
-	. = ..()
 	var/mob/living/simple_animal/hostile/mycelial_sovereign/sovereign = owner
 	if(istype(sovereign))
 		COOLDOWN_START(sovereign, spore_surge_lockout, bloom_nova_lockout)
 	announce_windup()
-	telegraph_cone(target_turf)
+	telegraph_cone(get_turf(target))
+	// The stock attack_sequence breathes immediately; we telegraph first instead.
+	addtimer(CALLBACK(src, PROC_REF(breath_attack), target), forecast_delay)
 
 /datum/action/cooldown/mob_cooldown/fire_breath/sovereign_spore_surge/proc/announce_windup()
 	owner.visible_message(span_danger("[owner] flares [owner.p_their()] glowing gills as caustic spores gather!"))
@@ -59,10 +61,9 @@
 	for(var/turf/marked as anything in painted)
 		new /obj/effect/temp_visual/sovereign_cone_telegraph(marked, forecast_delay)
 
-/datum/action/cooldown/mob_cooldown/fire_breath/sovereign_spore_surge/breath_attack()
-	var/turf/aim_at = target_turf
-	target_turf = null
-	if(isnull(aim_at))
+/datum/action/cooldown/mob_cooldown/fire_breath/sovereign_spore_surge/proc/breath_attack(atom/target)
+	var/turf/aim_at = get_turf(target)
+	if(QDELETED(owner) || owner.stat == DEAD || isnull(aim_at))
 		return
 	breathe_cone(aim_at, 0)
 	var/mob/living/simple_animal/hostile/mycelial_sovereign/sovereign = owner

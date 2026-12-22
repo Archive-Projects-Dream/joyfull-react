@@ -15,11 +15,11 @@
 /datum/reagent/mycelial_spore_sap/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, times_fired)
 	. = ..()
 	var/need_update = FALSE
-	if(affected_mob.getBruteLoss() > 0)
-		affected_mob.adjustBruteLoss(-0.65 * seconds_per_tick, updating_health = FALSE)
+	if(affected_mob.get_brute_loss() > 0)
+		affected_mob.adjust_brute_loss(-0.65 * seconds_per_tick, updating_health = FALSE)
 		need_update = TRUE
-	if(affected_mob.getFireLoss() > 0)
-		affected_mob.adjustFireLoss(-0.65 * seconds_per_tick, updating_health = FALSE)
+	if(affected_mob.get_fire_loss() > 0)
+		affected_mob.adjust_fire_loss(-0.65 * seconds_per_tick, updating_health = FALSE)
 		need_update = TRUE
 	if(affected_mob.reagents?.has_reagent(/datum/reagent/mycelial_spore_haze))
 		affected_mob.reagents.remove_reagent(/datum/reagent/mycelial_spore_haze, 2 * seconds_per_tick)
@@ -44,8 +44,8 @@
 
 /datum/reagent/mycelial_digestive_ichor/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, times_fired)
 	. = ..()
-	affected_mob.adjustFireLoss(1.2 * seconds_per_tick, updating_health = FALSE)
-	affected_mob.adjustToxLoss(0.6 * seconds_per_tick, updating_health = FALSE)
+	affected_mob.adjust_fire_loss(1.2 * seconds_per_tick, updating_health = FALSE)
+	affected_mob.adjust_tox_loss(0.6 * seconds_per_tick, updating_health = FALSE)
 	return UPDATE_MOB_HEALTH
 
 /datum/reagent/mycelial_digestive_ichor/expose_mob(mob/living/exposed_mob, methods = TOUCH, reac_volume, show_message = TRUE, touch_protection = 0)
@@ -54,7 +54,7 @@
 		return
 	var/burn_amt = min(reac_volume * 0.45, 10) * (1 - clamp(touch_protection, 0, 1))
 	if(burn_amt > 0.5)
-		exposed_mob.adjustFireLoss(burn_amt)
+		exposed_mob.adjust_fire_loss(burn_amt)
 		if(show_message)
 			to_chat(exposed_mob, span_warning("The emerald ichor stings sharply against your skin!"))
 
@@ -71,7 +71,7 @@
 	if(HAS_TRAIT(affected_mob, TRAIT_SPORE_SQUALL_IMMUNE))
 		holder?.remove_reagent(type, volume)
 		return
-	affected_mob.adjustToxLoss(0.45 * seconds_per_tick, updating_health = FALSE)
+	affected_mob.adjust_tox_loss(0.45 * seconds_per_tick, updating_health = FALSE)
 	affected_mob.set_eye_blur_if_lower(2.5 SECONDS)
 	if(SPT_PROB(8, seconds_per_tick))
 		affected_mob.emote("cough")

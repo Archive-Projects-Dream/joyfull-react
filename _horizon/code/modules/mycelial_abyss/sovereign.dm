@@ -56,8 +56,8 @@
 	pull_force = MOVE_FORCE_VERY_STRONG
 
 	unsuitable_atmos_damage = 0
-	minimum_survivable_temperature = 0
-	maximum_survivable_temperature = INFINITY
+	minbodytemp = 0
+	maxbodytemp = INFINITY
 	light_range = 4
 	light_power = 0.85
 	light_color = "#7CECE0"
@@ -184,7 +184,7 @@
 		ability.cooldown_time = round(ability.cooldown_time * bloom_cooldown_scale, 0.1)
 
 /mob/living/simple_animal/hostile/mycelial_sovereign/proc/on_root_ring_landed()
-	if(!bloomed || inert || stat != CONSCIOUS)
+	if(!bloomed || inert || stat != STABLE)
 		return
 	if(!bloom_nova?.IsAvailable())
 		return
@@ -258,7 +258,7 @@
 		return
 	handle_disengagement(2 SECONDS)
 	// Non-repeating 3-move rotation against an engaged quarry.
-	if(stat != CONSCIOUS || QDELETED(target))
+	if(stat != STABLE || QDELETED(target))
 		return
 	if(!isliving(target))
 		var/mob/living/living_quarry = target
@@ -293,7 +293,7 @@
 		return
 	if(!COOLDOWN_FINISHED(src, disengage_timer) || health >= maxHealth)
 		return
-	adjustBruteLoss(-(maxHealth * disengage_regen))
+	adjust_brute_loss(-(maxHealth * disengage_regen))
 	if(prob(20))
 		visible_message(span_boldwarning("Luminous threads knit [src]'s torn mantle back together."))
 

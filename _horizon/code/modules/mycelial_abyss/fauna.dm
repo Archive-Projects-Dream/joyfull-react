@@ -11,8 +11,8 @@
 	faction = list(FACTION_MINING)
 	mob_biotypes = MOB_ORGANIC | MOB_BEAST
 	unsuitable_atmos_damage = 0
-	minimum_survivable_temperature = 0
-	maximum_survivable_temperature = INFINITY
+	minbodytemp = 0
+	maxbodytemp = INFINITY
 	/// Soft no-bloom emissive glow alpha while alive.
 	var/emissive_alpha = 90
 
@@ -62,7 +62,7 @@
 
 /mob/living/simple_animal/mycelial/spore_moth/handle_automated_action()
 	. = ..()
-	if(stat != CONSCIOUS || !prob(6))
+	if(stat != STABLE || !prob(6))
 		return
 	var/turf/here = get_turf(src)
 	if(!here)
@@ -106,12 +106,12 @@
 
 /mob/living/simple_animal/mycelial/lantern_beetle/handle_automated_action()
 	. = ..()
-	if(stat == CONSCIOUS && health < last_health)
+	if(stat == STABLE && health < last_health)
 		curl_up()
 	last_health = health
 
 /mob/living/simple_animal/mycelial/lantern_beetle/proc/curl_up()
-	if(curled || stat != CONSCIOUS)
+	if(curled || stat != STABLE)
 		return FALSE
 	if(!COOLDOWN_FINISHED(src, curl_cooldown))
 		return FALSE
@@ -130,7 +130,7 @@
 		return
 	curled = FALSE
 	stop_automated_movement = FALSE
-	if(stat == CONSCIOUS)
+	if(stat == STABLE)
 		icon_state = icon_living
 		update_icon()
 
@@ -139,6 +139,31 @@
 		curled = FALSE
 		stop_automated_movement = FALSE
 	return ..()
+
+/// Shared hostile-branch base: the Z3-Z1 predators sit under
+/// /mob/living/simple_animal/hostile/mycelial, a different branch from the
+/// passive /mob/living/simple_animal/mycelial, so they get their own copy of
+/// the spore-immunity + emissive glow treatment.
+/mob/living/simple_animal/hostile/mycelial
+	/// Soft no-bloom emissive glow alpha while alive.
+	var/emissive_alpha = 90
+
+/mob/living/simple_animal/hostile/mycelial/Initialize(mapload)
+	. = ..()
+	add_traits(list(TRAIT_SPORE_SQUALL_IMMUNE), INNATE_TRAIT)
+	AddElement(/datum/element/mob_killed_tally, "mobs_killed_mining")
+	update_icon()
+
+/mob/living/simple_animal/hostile/mycelial/update_overlays()
+	. = ..()
+	if(stat == DEAD || emissive_alpha <= 0)
+		return
+	. += emissive_appearance(icon, icon_state, offset_spokesman = src, alpha = emissive_alpha, effect_type = EMISSIVE_NO_BLOOM)
+
+/mob/living/simple_animal/hostile/mycelial/death(gibbed)
+	. = ..()
+	set_light(0)
+	update_icon()
 
 // -----------------------------------------------------------------------------
 // 3. ROOT-STALKER (Z3 Outer & Z2 Root Terraces — Camouflaged Ambush Lunger)
@@ -184,7 +209,7 @@
 	return ..()
 
 /mob/living/simple_animal/hostile/mycelial/root_stalker/proc/burrow()
-	if(burrowed || stat != CONSCIOUS)
+	if(burrowed || stat != STABLE)
 		return
 	burrowed = TRUE
 	icon_state = "root_stalker_burrowed"
@@ -194,13 +219,13 @@
 	if(!burrowed)
 		return
 	burrowed = FALSE
-	if(stat == CONSCIOUS)
+	if(stat == STABLE)
 		icon_state = icon_living
 		update_icon()
 
 /mob/living/simple_animal/hostile/mycelial/root_stalker/handle_automated_action()
 	. = ..()
-	if(stat != CONSCIOUS)
+	if(stat != STABLE)
 		return
 	var/has_target = !QDELETED(target)
 	if(has_target && burrowed)
@@ -242,7 +267,6 @@
 	ranged = TRUE
 	projectiletype = /obj/projectile/mycelial_blight_glob
 	retreat_distance = 2
-	minimum_move_distance = 1
 	butcher_results = list(
 		/obj/item/reagent_containers/cup/mycelial_ichor_gland = 1,
 	)
@@ -300,7 +324,7 @@
 
 /mob/living/simple_animal/hostile/mycelial/abyssal_weaver/handle_automated_action()
 	. = ..()
-	if(stat != CONSCIOUS || QDELETED(target) || !istype(blink_ability))
+	if(stat != STABLE || QDELETED(target) || !istype(blink_ability))
 		return
 	if(!blink_ability.IsAvailable())
 		return

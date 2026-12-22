@@ -115,7 +115,9 @@
 	if(isnull(anchor))
 		return
 	var/area/anchor_area = get_area(anchor)
-	if(anchor_area?.repels_megafauna)
+	// Voidcrew2 outposts set repels_megafauna on their areas; here the
+	// equivalent safe-zone marker is MOB_SPAWN_ALLOWED being unset.
+	if(anchor_area && !(anchor_area.area_flags & MOB_SPAWN_ALLOWED))
 		balloon_alert(user, "not inside the outpost!")
 		return
 	COOLDOWN_START(src, deploy_cooldown, deploy_cooldown_time)
@@ -147,10 +149,10 @@
 	throwforce = 10
 	attack_verb_continuous = list("clubs", "bludgeons", "gores")
 	attack_verb_simple = list("club", "bludgeon", "gore")
-	actions_types = list(/datum/action/cooldown/mob_cooldown/fire_breath/ice/sovereign_spore_surge/horn)
+	actions_types = list(/datum/action/cooldown/mob_cooldown/fire_breath/sovereign_spore_surge/horn)
 	action_slots = ITEM_SLOT_HANDS
 
-/datum/action/cooldown/mob_cooldown/fire_breath/ice/sovereign_spore_surge/horn
+/datum/action/cooldown/mob_cooldown/fire_breath/sovereign_spore_surge/horn
 	name = "Spore Surge"
 	desc = "Release a four-tile cone of searing spores at a target. Deals 15 burn and slows anything caught in it for 3 seconds."
 	cooldown_time = 18 SECONDS
@@ -160,7 +162,7 @@
 	snare_duration = 3 SECONDS
 	cone_angles = list(-25, 0, 25)
 
-/datum/action/cooldown/mob_cooldown/fire_breath/ice/sovereign_spore_surge/horn/announce_windup()
+/datum/action/cooldown/mob_cooldown/fire_breath/sovereign_spore_surge/horn/announce_windup()
 	owner.visible_message(span_danger("[owner] raises the gill-horn and draws a sharp breath."))
 
 // -----------------------------------------------------------------------------

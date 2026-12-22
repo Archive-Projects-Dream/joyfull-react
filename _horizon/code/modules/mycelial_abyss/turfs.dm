@@ -21,7 +21,6 @@
 	baseturfs = /turf/open/water/mycelial
 	initial_gas_mix = MYCELIAL_ABYSS_ATMOS
 	planetary_atmos = TRUE
-	immerse_overlay_color = "#3898A8"
 	immerse_overlay_alpha = 165
 	immerse_overlay = "immerse"
 	light_range = 2
@@ -30,30 +29,9 @@
 
 /turf/open/water/mycelial/Initialize(mapload)
 	. = ..()
-	// Register one canonical immerse element BEFORE switching to 2x2 quadrant icon_states
-	// (mirrors /turf/open/water/hot_spring so walking across quadrants never leaks vis_contents overlays!).
-	if(!immerse_added)
-		AddElement(/datum/element/immerse, icon, "spore_water", immerse_overlay, immerse_overlay_color, alpha = immerse_overlay_alpha)
-		immerse_added = TRUE
 	// 2x2 tile quadrant periodicity eliminates visible 32x32 caustic grid repetition.
+	// The stock immerse element attaches lazily on the first occupant, same as hot_spring water.
 	icon_state = "spore_water_[x % 2]_[y % 2]"
-
-/turf/open/water/mycelial/make_immersed(atom/movable/triggering_atom)
-	if(immerse_added || is_type_in_typecache(triggering_atom, GLOB.immerse_ignored_movable))
-		return FALSE
-	AddElement(/datum/element/immerse, icon, "spore_water", immerse_overlay, immerse_overlay_color, alpha = immerse_overlay_alpha)
-	immerse_added = TRUE
-	return TRUE
-
-/turf/open/water/mycelial/Exited(atom/movable/gone, direction)
-	. = ..()
-	// Extra safety net for z-level falls or rapid transitions off spore water onto dry land
-	if(QDELETED(gone) || istype(gone.loc, /turf/open/water))
-		return
-	for(var/atom/movable/immerse_overlay/stale in gone.vis_contents)
-		gone.vis_contents -= stale
-		if(HAS_TRAIT(gone, TRAIT_UNIQUE_IMMERSE) && !QDELETED(stale))
-			qdel(stale)
 
 /// Plunging one z-level down a waterfall into spore water breaks the fall cleanly.
 /turf/open/water/mycelial/intercept_zImpact(list/falling_movables, levels = 1)
@@ -315,16 +293,6 @@
 	smoothing_groups = SMOOTH_GROUP_CLOSED_TURFS + SMOOTH_GROUP_MINERAL_WALLS + SMOOTH_GROUP_MYCELIAL_TERRACE_WALL
 	canSmoothWith = SMOOTH_GROUP_MINERAL_WALLS + SMOOTH_GROUP_MYCELIAL_TERRACE_WALL
 
-// Skip /turf/closed/mineral's 40x40 GAME_PLANE overlay hack since our walls are native 32x32 WALL_PLANE.
-/turf/closed/mineral/mycelial/Initialize(mapload)
-	. = ..()
-	if(GLOB.rd_baked_appearance_target != src)
-		overlays.Cut()
-
-/turf/closed/mineral/mycelial/rd_add_wall_overlay()
-	if(GLOB.rd_baked_appearance_target != src)
-		return ..()
-
 /turf/closed/mineral/mycelial/terrace
 	name = "terrace cliff rock"
 	desc = "Gnarled bark and basalt forming the underside of the canopy."
@@ -350,8 +318,8 @@
 	icon = 'icons/mycelial_abyss/turf/abyss_wall_amethyst.dmi'
 	icon_state = "abyss_wall_amethyst"
 	base_icon_state = "abyss_wall_amethyst"
-	mineralType = /obj/item/stack/ore/plasma
-	mineralAmt = 3
+	mineral_type = /obj/item/stack/ore/plasma
+	mineral_amt = 3
 	light_range = 2
 	light_power = 0.65
 	light_color = "#C878FF"
@@ -361,8 +329,8 @@
 	icon = 'icons/mycelial_abyss/turf/abyss_wall_amber.dmi'
 	icon_state = "abyss_wall_amber"
 	base_icon_state = "abyss_wall_amber"
-	mineralType = /obj/item/stack/ore/gold
-	mineralAmt = 3
+	mineral_type = /obj/item/stack/ore/gold
+	mineral_amt = 3
 	light_range = 2
 	light_power = 0.75
 	light_color = "#FFB85C"
@@ -372,8 +340,8 @@
 	icon = 'icons/mycelial_abyss/turf/abyss_wall_fungi.dmi'
 	icon_state = "abyss_wall_fungi"
 	base_icon_state = "abyss_wall_fungi"
-	mineralType = /obj/item/stack/ore/silver
-	mineralAmt = 2
+	mineral_type = /obj/item/stack/ore/silver
+	mineral_amt = 2
 	light_range = 2
 	light_power = 0.65
 	light_color = "#68E8A8"

@@ -79,3 +79,6 @@
 #define ZONE_GREEN "green"
 #define ZONE_YELLOW "yellow"
 #define ZONE_RED "red"
+
+/// Voidcrew2 bandage finish sound, remapped to this codebase's gauze set.
+#define SFX_BANDAGE_END pick('sound/items/gauze/bandage_end1.ogg', 'sound/items/gauze/bandage_end2.ogg', 'sound/items/gauze/bandage_end3.ogg')

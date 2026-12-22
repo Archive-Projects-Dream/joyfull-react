@@ -94,7 +94,7 @@
 /datum/weather/spore_squall/weather_act_mob(mob/living/victim)
 	if(is_spore_protected_mob(victim))
 		return
-	victim.adjustToxLoss(1.25)
+	victim.adjust_tox_loss(1.25)
 	if(iscarbon(victim))
 		var/mob/living/carbon/carbon_victim = victim
 		carbon_victim.reagents?.add_reagent(/datum/reagent/mycelial_spore_haze, 1.5)

@@ -17,7 +17,7 @@
 	light_power = 0.7
 	light_color = "#8CF472"
 
-/obj/projectile/mycelial_blight_glob/on_hit(atom/target, blocked = 0)
+/obj/projectile/mycelial_blight_glob/on_hit(atom/target, blocked = 0, pierce_hit)
 	. = ..()
 	if(!isliving(target) || blocked >= 100)
 		return
@@ -68,7 +68,7 @@
 	var/windup_time = 0.7 SECONDS
 
 /datum/action/cooldown/mob_cooldown/root_stalker_lunge/PreActivate(atom/target)
-	if(!owner || owner.stat != CONSCIOUS)
+	if(!owner || owner.stat != STABLE)
 		return FALSE
 	var/turf/target_turf = get_turf(target)
 	if(!target_turf || target_turf.z != owner.z)
@@ -98,7 +98,7 @@
 	return TRUE
 
 /datum/action/cooldown/mob_cooldown/root_stalker_lunge/proc/execute_lunge(turf/dest_turf)
-	if(QDELETED(owner) || owner.stat != CONSCIOUS || !dest_turf || dest_turf.z != owner.z)
+	if(QDELETED(owner) || owner.stat != STABLE || !dest_turf || dest_turf.z != owner.z)
 		return
 	var/mob/living/simple_animal/hostile/mycelial/root_stalker/stalker = owner
 	if(istype(stalker))
@@ -174,7 +174,7 @@
 	return length(candidates) ? pick(candidates) : null
 
 /datum/action/cooldown/mob_cooldown/weaver_blink_strike/PreActivate(atom/target)
-	if(!owner || owner.stat != CONSCIOUS)
+	if(!owner || owner.stat != STABLE)
 		return FALSE
 	var/dist = get_dist(owner, target)
 	if(dist < min_range || dist > max_range)
@@ -196,7 +196,7 @@
 	return TRUE
 
 /datum/action/cooldown/mob_cooldown/weaver_blink_strike/proc/complete_blink(turf/dest)
-	if(QDELETED(owner) || owner.stat != CONSCIOUS)
+	if(QDELETED(owner) || owner.stat != STABLE)
 		return
 	var/mob/living/simple_animal/mycelial/weaver = owner
 	weaver.icon_state = weaver.icon_living

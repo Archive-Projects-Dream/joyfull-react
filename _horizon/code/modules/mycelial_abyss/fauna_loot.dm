@@ -13,10 +13,12 @@
 	amount = 1
 	max_amount = 20
 	merge_type = /obj/item/stack/mycelial_moth_dust
-	grind_results = list(/datum/reagent/mycelial_spore_sap = 5)
 	light_range = 2
 	light_power = 0.45
 	light_color = "#7CECE2"
+
+/obj/item/stack/mycelial_moth_dust/grind_results()
+	return list(/datum/reagent/mycelial_spore_sap = 5)
 
 /// Thick iridescent fungal-chitin plate butchered from Z2 Lantern-Beetles.
 /obj/item/stack/mycelial_beetle_carapace

@@ -70,6 +70,8 @@
 	var/harvested_icon_state
 	/// Soft no-bloom emissive intensity for idle state.
 	var/emissive_alpha = 120
+	/// Weighted harvest products (type = weight), consumed by get_potential_products().
+	var/list/product_types
 
 /obj/structure/flora/mycelial/Initialize(mapload)
 	. = ..()
@@ -79,6 +81,10 @@
 	overlays.Cut()
 	if(emissive_alpha > 0 && !harvested)
 		add_overlay(emissive_appearance(icon, icon_state, offset_spokesman = src, alpha = emissive_alpha, effect_type = EMISSIVE_NO_BLOOM))
+
+/// Bridges Voidcrew2's product_types data onto joyfull's weighted flora harvest API.
+/obj/structure/flora/mycelial/get_potential_products()
+	return product_types
 
 /obj/structure/flora/mycelial/can_harvest(mob/user, obj/item/harvesting_item)
 	if(flags_1 & HOLOGRAM_1)
@@ -248,7 +254,7 @@
 				continue
 			if(is_spore_protected_mob(victim))
 				continue
-			victim.adjustToxLoss(8)
+			victim.adjust_tox_loss(8)
 			if(iscarbon(victim))
 				var/mob/living/carbon/carbon_victim = victim
 				carbon_victim.reagents?.add_reagent(/datum/reagent/mycelial_spore_haze, 4)
@@ -307,8 +313,8 @@
 	refresh_flora_visuals()
 	playsound(src, 'sound/mycelial_abyss/pitcher_snap.ogg', 70, TRUE)
 	victim.Immobilize(3 SECONDS)
-	victim.adjustBruteLoss(6)
-	victim.adjustToxLoss(4)
+	victim.adjust_brute_loss(6)
+	victim.adjust_tox_loss(4)
 	victim.visible_message(
 		span_danger("[src] snaps shut around [victim]'s leg!"),
 		span_userdanger("[src] clamps shut on your leg with stinging sap!"),

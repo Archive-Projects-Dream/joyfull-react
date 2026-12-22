@@ -100,7 +100,7 @@
 		return FALSE
 	if(!use(1))
 		return FALSE
-	patient.adjustToxLoss(-12)
+	patient.adjust_tox_loss(-12)
 	patient.reagents?.remove_reagent(/datum/reagent/mycelial_spore_haze, 30)
 	patient.adjust_eye_blur(-6 SECONDS)
 	patient.apply_status_effect(/datum/status_effect/spore_filter_poultice)
