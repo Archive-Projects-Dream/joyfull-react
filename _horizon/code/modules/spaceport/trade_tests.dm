@@ -63,7 +63,7 @@
 	TRADE_ASSERT(locate(/obj/item/storage/toolbox/mechanical) in order, "The order must include the toolbox.")
 	TRADE_ASSERT(locate(/obj/item/storage/medkit/regular) in order, "The same crate must contain the first aid kit.")
 	TRADE_ASSERT(order.GetComponent(/datum/component/locked_to_account), "The paid crate must be account locked.")
-	TRADE_ASSERT(isnull(terminal.lift_NW.loc), "The elevator corners must idle in nullspace between cycles.")
+	TRADE_ASSERT(terminal.lift_NW.loc && terminal.lift_NW.icon_state == "supply_elevator_raised", "The raised plate must stay anchored on the pad between cycles.")
 	TRADE_ASSERT(!terminal.cycling, "The cycle must finish cleanly.")
 
 	starting_iron_stock = SSstock_market.materials_quantity[/datum/material/iron]

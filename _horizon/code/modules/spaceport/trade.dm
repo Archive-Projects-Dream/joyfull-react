@@ -123,6 +123,8 @@
 	name = "outpost trade terminal"
 	desc = "Order supplies and sell cargo: stack it on the marked pad tiles in front, scan, then dispatch the freight elevator."
 	icon_screen = "supply"
+	/// The parent cargo computer's ui_interact opens this interface for us.
+	interface_type = "OutpostTrade"
 	var/market_profile_type = /datum/outpost_trade_market_profile
 	var/datum/outpost_trade_market_profile/market_profile
 	var/status_report = "Ready for dispatch."
@@ -191,6 +193,43 @@
 /obj/machinery/computer/outpost_trade/proc/can_trade(mob/living/user)
 	return istype(user) && market_profile && anchored && is_operational && user.Adjacent(src) && !user.incapacitated && can_interact(user)
 
+/// The shaft is a permanent fixture: its raised plate art covers the pad even at
+/// rest, so the loading area reads as a real freight platform from the start.
+/obj/machinery/computer/outpost_trade/proc/place_lift()
+	var/list/pad = pad_turfs()
+	if(length(pad) != 6 || !lift_SW || !lift_SE || !lift_NW || !lift_NE)
+		return
+	var/list/corners = lift_corner_turfs(pad)
+	lift_SW.forceMove(corners["sw"])
+	lift_SE.forceMove(corners["se"])
+	lift_NW.forceMove(corners["nw"])
+	lift_NE.forceMove(corners["ne"])
+	set_lift_state("supply_elevator_raised")
+
+/obj/machinery/computer/outpost_trade/post_machine_initialize()
+	. = ..()
+	place_lift()
+
+/// The four corner tiles of the 5x5 plate art plus its north-west anchor tile.
+/obj/machinery/computer/outpost_trade/proc/lift_corner_turfs(list/pad)
+	var/turf/northwest = pad[1]
+	var/min_x = northwest.x
+	var/max_x = northwest.x
+	var/min_y = northwest.y
+	var/max_y = northwest.y
+	for(var/turf/tile as anything in pad)
+		min_x = min(min_x, tile.x)
+		max_x = max(max_x, tile.x)
+		min_y = min(min_y, tile.y)
+		max_y = max(max_y, tile.y)
+	return list(
+		"sw" = locate(min_x, min_y, northwest.z),
+		"se" = locate(max_x, min_y, northwest.z),
+		"nw" = locate(min_x, max_y, northwest.z),
+		"ne" = locate(max_x, max_y, northwest.z),
+		"northwest" = northwest,
+	)
+
 /obj/machinery/computer/outpost_trade/proc/personal_account(mob/living/user)
 	if(!istype(user))
 		return null
@@ -253,6 +292,7 @@
 		.["has_quote"] = TRUE
 
 /obj/machinery/computer/outpost_trade/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
 	// Local checkout must never dispatch shuttle or departmental-account actions.
 	if(!(action in list("recalc", "dispatch")))
 		return TRUE
@@ -503,22 +543,14 @@
 		cycling = FALSE
 		status_report = "The loading pad is unavailable; the order was returned to the pad."
 		return
-	var/turf/northwest = pad[1]
-	var/min_x = northwest.x
-	var/max_x = northwest.x
-	var/min_y = northwest.y
-	var/max_y = northwest.y
-	for(var/turf/tile as anything in pad)
-		min_x = min(min_x, tile.x)
-		max_x = max(max_x, tile.x)
-		min_y = min(min_y, tile.y)
-		max_y = max(max_y, tile.y)
+	var/list/corners = lift_corner_turfs(pad)
+	var/turf/northwest = corners["northwest"]
 	playsound(pad[1], 'sound/machines/asrs_lowering.ogg', 50, FALSE)
-	// The four corner effects rise onto the shaft and play the 21-frame descent.
-	lift_SW.forceMove(locate(min_x, min_y, northwest.z))
-	lift_SE.forceMove(locate(max_x, min_y, northwest.z))
-	lift_NW.forceMove(locate(min_x, max_y, northwest.z))
-	lift_NE.forceMove(locate(max_x, max_y, northwest.z))
+	// The four corner effects anchor the shaft and play the 21-frame descent.
+	lift_SW.forceMove(corners["sw"])
+	lift_SE.forceMove(corners["se"])
+	lift_NW.forceMove(corners["nw"])
+	lift_NE.forceMove(corners["ne"])
 	set_lift_state("supply_elevator_lowering")
 	take_batch(pad, northwest)
 	lift_animation.pixel_x = 0
@@ -542,15 +574,12 @@
 	sleep(OUTPOST_TRADE_LIFT_TIME * speed)
 	if(QDELETED(src))
 		return
-	// The platform docks raised: hand the riders back onto the pad, then hide the art.
+	// The platform docks raised: hand the riders back onto the pad; the plate stays.
 	set_lift_state("supply_elevator_raised")
 	land_batch()
 	sleep(5 * speed)
 	if(QDELETED(src))
 		return
-	for(var/obj/effect/elevator/corner in list(lift_SW, lift_SE, lift_NW, lift_NE))
-		corner.moveToNullspace()
-	lift_animation.vis_contents.Cut()
 	cycling = FALSE
 	status_report = "Cycle complete: +[payout] cr sale. Orders and staged cargo are back on the pad."
 
