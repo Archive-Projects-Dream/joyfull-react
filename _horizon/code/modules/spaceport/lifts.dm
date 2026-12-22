@@ -105,28 +105,28 @@
 	visible_message(span_notice("Lift [cabin.shaft] departing for [choice]."))
 	addtimer(CALLBACK(cabin, TYPE_PROC_REF(/obj/effect/landmark/outpost/elevator, transfer), destination, user), 2 SECONDS)
 
-/// The two ends need not be on neighboring z-levels. Recheck the caller after the departure delay.
-/obj/effect/landmark/outpost/elevator/proc/transfer(obj/effect/landmark/outpost/elevator/destination, mob/living/caller)
+/// The two ends need not be on neighboring z-levels. Recheck the rider after the departure delay.
+/obj/effect/landmark/outpost/elevator/proc/transfer(obj/effect/landmark/outpost/elevator/destination, mob/living/rider)
 	busy = FALSE
 	if(QDELETED(destination))
 		return
 	destination.busy = FALSE
-	if(!contains_rider(caller) || caller.incapacitated || !port || destination.port != port || destination.shaft != shaft)
+	if(!contains_rider(rider) || rider.incapacitated || !port || destination.port != port || destination.shaft != shaft)
 		return
 	var/list/passengers = list()
 	for(var/turf/tile as anything in block(loc, locate(x + 2, y + 2, z)))
 		var/turf/arrival = locate(destination.x + tile.x - x, destination.y + tile.y - y, destination.z)
 		if(!isopenturf(arrival))
-			to_chat(caller, span_warning("Cabin obstructed. Trip cancelled."))
+			to_chat(rider, span_warning("Cabin obstructed. Trip cancelled."))
 			return
 		for(var/atom/movable/traveller in tile)
 			if(traveller.anchored || (!isliving(traveller) && !isobj(traveller)) || istype(traveller, /obj/effect))
 				continue
 			if(isliving(traveller))
-				var/mob/living/rider = traveller
-				if(rider.buckled)
+				var/mob/living/passenger = traveller
+				if(passenger.buckled)
 					continue
-				rider.stop_pulling()
+				passenger.stop_pulling()
 			passengers[traveller] = arrival
 	for(var/atom/movable/traveller as anything in passengers)
 		traveller.forceMove(passengers[traveller])

@@ -20,21 +20,7 @@ import { Window } from '../layouts';
 
 // Main window content.
 
-// [HORIZON-EDIT] outpost-trade
- type ResourceSale = {
-  resource_sales?: BooleanLike;
-  account?: string;
-  account_id?: number;
-  balance?: number;
-  version?: number;
-  has_quote?: BooleanLike;
-  total?: number;
-  rejected?: number;
-  rows?: { name: string; quantity: number; price: number }[];
-};
-// [/HORIZON-EDIT]
-
-type Data = ResourceSale & {
+type Data = {
   pad: string;
   sending: BooleanLike;
   status_report: string;
@@ -73,11 +59,6 @@ export const CivCargoHoldTerminal = (props) => {
   const out_text = 'To begin, insert your ID into the console.';
   const [tab, setTab] = useState('personal');
   const listBounties = data.listBounty || [];
-  // [HORIZON-EDIT] outpost-trade
-  if (data.resource_sales) {
-    return <Window width={580} height={500}><Window.Content scrollable><PersonalBountyBlock /></Window.Content></Window>;
-  }
-  // [/HORIZON-EDIT]
 
   return (
     <Window width={580} height={375}>
@@ -136,33 +117,24 @@ const PersonalBountyBlock = (props) => {
               icon={'sync'}
               tooltip={'Check Contents'}
               disabled={!pad || !id_inserted}
-              // [HORIZON-EDIT] outpost-trade
-              onClick={() => act('recalc', { account_id: data.account_id })}
-              />
-            {/* [/HORIZON-EDIT] */}
+              onClick={() => act('recalc')} />
             <Button
               icon={sending ? 'times' : 'arrow-up'}
               tooltip={sending ? 'Stop Sending' : 'Send Goods'}
               selected={sending}
-              // [HORIZON-EDIT] outpost-trade
-              disabled={!pad || !id_inserted || (!!data.resource_sales && (!data.has_quote || !!sending))}
-              onClick={() => act(sending ? 'stop' : 'send', { account_id: data.account_id, version: data.version })} />
-              {/* [/HORIZON-EDIT] */}
-            {/* [HORIZON-EDIT] outpost-trade */}
-            {!data.resource_sales && <Button
+              disabled={!pad || !id_inserted}
+              onClick={() => act(sending ? 'stop' : 'send')} />
+            <Button
               icon={id_bounty_info ? 'recycle' : 'pen'}
               color={id_bounty_info ? 'green' : 'default'}
               tooltip={id_bounty_info ? 'Replace Bounty' : 'New Bounty'}
               disabled={!id_inserted}
-              onClick={() => act('bounty')} />}
-            {/* [/HORIZON-EDIT] */}
-            {/* [HORIZON-EDIT] outpost-trade */}
-            {!data.resource_sales && <Button
+              onClick={() => act('bounty')} />
+            <Button
               icon={'download'}
               content={'Eject ID'}
               disabled={!id_inserted}
-              onClick={() => act('eject')} />}
-            {/* [/HORIZON-EDIT] */}
+              onClick={() => act('eject')} />
           </>}
         >
         <LabeledList>
@@ -174,15 +146,7 @@ const PersonalBountyBlock = (props) => {
           </LabeledList.Item>
         </LabeledList>
       </Section>
-      {/* [HORIZON-EDIT] outpost-trade */}
-      {data.resource_sales ? <Section title="Resource appraisal">
-        <NoticeBox>{data.account ? `${data.account}: ${data.balance ?? 0} cr` : 'Carry an ID linked to your bank account.'}</NoticeBox>
-        {!data.has_quote && <Box>Check contents before sending goods.</Box>}
-        <LabeledList>{(data.rows ?? []).map((row, index) => <LabeledList.Item key={index} label={`${row.name} ×${row.quantity}`}>{row.price} cr</LabeledList.Item>)}</LabeledList>
-        <Box bold mt={1}>Total: {data.total ?? 0} cr</Box>
-        {!!data.rejected && <Box>{data.rejected} unsupported or locked object(s) will return with their containers.</Box>}
-      </Section> : picking ? <BountyPickBox /> : <BountyTextBox />}
-      {/* [/HORIZON-EDIT] */}
+      {picking ? <BountyPickBox /> : <BountyTextBox />}
     </>
   );
 };

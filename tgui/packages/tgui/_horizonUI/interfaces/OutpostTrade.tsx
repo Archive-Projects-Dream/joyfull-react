@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useState } from 'react';
-import { Box, Button, Section, Stack } from 'tgui-core/components';
+import { Box, Button, LabeledList, Section, Stack } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../../backend';
 import { CheckoutItems } from '../../interfaces/Cargo/CargoCart';
@@ -19,16 +19,22 @@ type Data = {
   offers: Record<string, { price: number; stock: number }>;
   packaging_fee: number;
   max_packs: number;
-  outlet_status: string;
-  can_order: BooleanLike;
+  pad?: BooleanLike;
+  cycling?: BooleanLike;
+  status_report?: string;
+  has_quote?: BooleanLike;
+  rows?: { name: string; quantity: number; price: number }[];
+  sale_total?: number;
+  rejected?: number;
   last_order?: number | null;
+  last_sale?: number | null;
 };
 const credits = (value: number) => `${value.toLocaleString('en-US')} cr`;
 
 export function OutpostTrade() {
   const { data } = useBackend<Data>();
   return (
-    <Window width={1000} height={600} title="Outpost Supply">
+    <Window width={1000} height={600} title="Outpost Trade">
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>
@@ -54,10 +60,10 @@ function LoadedShop() {
 function Shop({ catalogue }: { catalogue: Catalogue }) {
   const { act, data } = useBackend<Data>();
   const groups = useCatalogue(catalogue);
-  const { offers = {}, account_id, balance, version, last_order, max_packs = 10 } = data;
+  const { offers = {}, account_id, balance, version, last_order, last_sale, max_packs = 10 } = data;
   const [cart, setCart] = useState<Record<string, number>>({});
   const [confirm, setConfirm] = useState(false);
-  useEffect(() => { setCart({}); setConfirm(false); }, [account_id, last_order]);
+  useEffect(() => { setCart({}); setConfirm(false); }, [account_id, last_order, last_sale]);
   const supplies: SupplyCategory[] = groups.map((group) => ({
     ...group,
     packs: group.packs.map((pack) => ({ ...pack, cost: offers[pack.id]?.price ?? pack.cost })),
@@ -78,7 +84,11 @@ function Shop({ catalogue }: { catalogue: Catalogue }) {
   const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
   const total = selected.reduce((sum, pack) => sum + (offers[pack.id]?.price ?? 0) * cart[pack.id], count ? data.packaging_fee : 0);
   const unavailable = Object.entries(cart).some(([id, quantity]) => !products.some((pack) => pack.id === id) || (offers[id]?.stock ?? 0) < quantity);
-  const checkout = count > 0 && count <= max_packs && !unavailable && total > 0 && balance != null && balance >= total && !!data.can_order;
+  // One dispatch rides the whole elevator cycle: the ordered crate up, the accepted batch down.
+  const checkout =
+    !!data.pad && !data.cycling && !unavailable &&
+    (count > 0 || !!data.has_quote) &&
+    (count === 0 || (balance != null && balance >= total));
   const changeQuantity = (id: string, delta: number) => {
     setConfirm(false);
     setCart((previous) => {
@@ -116,16 +126,62 @@ function Shop({ catalogue }: { catalogue: Catalogue }) {
             </Section>
           </Stack.Item>
           <Stack.Item>
+            <Section
+              title="Cargo sales"
+              buttons={
+                <Button
+                  icon="scan"
+                  disabled={!data.pad || !!data.cycling}
+                  onClick={() => { setConfirm(false); act('recalc', { account_id: data.account_id }); }}
+                >
+                  Scan pad
+                </Button>
+              }
+            >
+              {!data.has_quote && (
+                <Box>Stack cargo on the marked pad tiles, then scan to appraise the batch.</Box>
+              )}
+              {!!data.cycling && <Box color="average">The freight elevator is in transit.</Box>}
+              {!!data.rows?.length && (
+                <LabeledList>
+                  {data.rows.map((row, index) => (
+                    <LabeledList.Item key={index} label={`${row.name} ×${row.quantity}`}>
+                      {row.price} cr
+                    </LabeledList.Item>
+                  ))}
+                </LabeledList>
+              )}
+              {!!data.has_quote && <Box bold mt={1}>Sale total: {credits(data.sale_total ?? 0)}</Box>}
+              {!!data.rejected && (
+                <Box>{data.rejected} unsupported or locked object(s) will return on the platform.</Box>
+              )}
+            </Section>
+          </Stack.Item>
+          <Stack.Item>
             <Section>
-              <Box>Delivery outlet: {data.outlet_status}</Box>
+              {data.status_report && <Box color="average">{data.status_report}</Box>}
               {last_order != null && <Box color="good">Order #{last_order} paid.</Box>}
-              {unavailable && <Box color="average">Some quantities are no longer available.</Box>}
+              {last_sale != null && last_sale > 0 && <Box color="good">Last sale: +{last_sale} cr</Box>}
               <Box>Delivery crate: {credits(count ? data.packaging_fee : 0)}</Box>
               <Box bold>Total: {credits(total)}</Box>
-              {confirm ? <>
-                <Button onClick={() => setConfirm(false)}>Cancel</Button>
-                <Button disabled={!checkout} onClick={() => { setConfirm(false); act('purchase', { cart, total, account_id, version }); }}>Confirm {credits(total)}</Button>
-              </> : <Button fluid disabled={!checkout} onClick={() => setConfirm(true)}>Review purchase</Button>}
+              {confirm ? (
+                <>
+                  <Button onClick={() => setConfirm(false)}>Cancel</Button>
+                  <Button
+                    disabled={!checkout}
+                    onClick={() => {
+                      setConfirm(false);
+                      act('dispatch', { cart, total, account_id, version });
+                    }}
+                  >
+                    Dispatch {credits(total)}
+                  </Button>
+                </>
+              ) : (
+                <Button fluid disabled={!checkout} onClick={() => setConfirm(true)}>
+                  Dispatch elevator
+                </Button>
+              )}
             </Section>
           </Stack.Item>
         </Stack>

@@ -1,7 +1,6 @@
 import { afterEach, expect, it } from 'bun:test';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { gameDataAtom, sharedAtom, store } from '../../events/store';
-import { CivCargoHoldTerminal } from '../../interfaces/CivCargoHoldTerminal';
 import { OutpostTrade } from './OutpostTrade';
 
 const originalData = store.get(gameDataAtom);
@@ -76,6 +75,8 @@ async function shop() {
     max_packs: 10,
     max_order: 10,
     self_paid: 1,
+    pad: 1,
+    cycling: 0,
     displayed_currency_name: ' cr',
     goody_order_cost_modifier: 1,
     private_order_cost_modifier: 1,
@@ -109,12 +110,26 @@ it('uses cargo groups and optional subdivisions without a General section', asyn
   expect(screen.queryByText('Power cell')).toBeNull();
 });
 
+it('narrows a group to its subcategory and back', async () => {
+  const { view } = await shop();
+  fireEvent.click(screen.getAllByText('Power')[0]);
+  await act(async () => {
+    view.rerender(<OutpostTrade />);
+  });
+  expect(screen.getByText('Power cell')).toBeDefined();
+  expect(screen.queryByText('Toolbox')).toBeNull();
+  expect(screen.queryByText('First aid kit')).toBeNull();
+  await openGroup(view, 'Engineering');
+  expect(screen.getByText('Toolbox')).toBeDefined();
+  expect(screen.getByText('Power cell')).toBeDefined();
+});
+
 it('keeps checkout validation when using shared cargo cards', async () => {
   const { data, view } = await shop();
   fireEvent.click((await screen.findAllByText('Toolbox'))[0]);
   fireEvent.click(screen.getAllByText('Toolbox')[0]);
-  fireEvent.click(screen.getByText('Review purchase'));
-  expect(screen.getByText('Confirm 240 cr')).toBeDefined();
+  fireEvent.click(screen.getByText('Dispatch elevator'));
+  expect(screen.getByText('Dispatch 240 cr')).toBeDefined();
   store.set(gameDataAtom, {
     ...data,
     offers: { ...data.offers, toolbox: { price: 100, stock: 1 } },
@@ -124,29 +139,42 @@ it('keeps checkout validation when using shared cargo cards', async () => {
   });
   expect(
     screen
-      .getByText('Confirm 240 cr')
+      .getByText('Dispatch 240 cr')
       .closest('.Button')
       ?.classList.contains('Button--disabled'),
   ).toBe(true);
 });
 
-it('uses civilian cargo controls for sales without exposing bounty actions', () => {
+it('renders the elevator sales section and gates dispatch on the pad', async () => {
+  const { data, view } = await shop();
+  // Without a quote and with an empty cart there is nothing to ride the elevator.
+  expect(
+    screen.getByText('Stack cargo on the marked pad tiles, then scan to appraise the batch.'),
+  ).toBeDefined();
+  expect(screen.getByText('Dispatch elevator').closest('.Button')?.classList.contains('Button--disabled')).toBe(true);
+  fireEvent.click(screen.getByText('Scan pad'));
+  await act(async () => {
+    view.rerender(<OutpostTrade />);
+  });
   store.set(gameDataAtom, {
-    resource_sales: 1,
-    pad: 1,
-    id_inserted: 1,
-    account: 'Prospector',
-    account_id: 1,
-    balance: 500,
-    version: 4,
+    ...data,
     has_quote: 1,
     rows: [{ name: 'iron sheet', quantity: 75, price: 400 }],
-    total: 400,
+    sale_total: 400,
     rejected: 2,
   });
-  render(<CivCargoHoldTerminal />);
+  await act(async () => {
+    view.rerender(<OutpostTrade />);
+  });
   expect(screen.getByText(/iron sheet ×75/)).toBeDefined();
-  expect(screen.queryByText('Eject ID')).toBeNull();
   expect(screen.getByText(/2 unsupported or locked/)).toBeDefined();
-  expect(screen.queryByText('Personal Bounties')).toBeNull();
+  expect(screen.getByText('Sale total: 400 cr')).toBeDefined();
+  // A quote alone is enough to dispatch the cycle.
+  expect(screen.getByText('Dispatch elevator').closest('.Button')?.classList.contains('Button--disabled')).toBe(false);
+  store.set(gameDataAtom, { ...data, has_quote: 1, cycling: 1, rows: [], sale_total: 0 });
+  await act(async () => {
+    view.rerender(<OutpostTrade />);
+  });
+  expect(screen.getByText('The freight elevator is in transit.')).toBeDefined();
+  expect(screen.getByText('Dispatch elevator').closest('.Button')?.classList.contains('Button--disabled')).toBe(true);
 });
