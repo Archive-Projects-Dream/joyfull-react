@@ -71,6 +71,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 	var/obj/machinery/orbital_signal/telecomms/bus/bus
 	var/obj/machinery/orbital_signal/telecomms/server/server
 	var/obj/machinery/orbital_signal/telecomms/relay/relay
+	var/obj/machinery/orbital_signal/telecomms/recorder/recorder
 
 /datum/orbital_object/shuttle/proc/radio_network()
 	var/datum/ship_radio_network/network = new
@@ -84,6 +85,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 				network.server = unit
 			else if(istype(unit, /obj/machinery/orbital_signal/telecomms/relay) && !network.relay?.is_ready())
 				network.relay = unit
+			else if(istype(unit, /obj/machinery/orbital_signal/telecomms/recorder) && !network.recorder?.recording_ready())
+				network.recorder = unit
 	return network
 
 /datum/ship_radio_network/proc/internal_ready()
@@ -93,7 +96,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 	return internal_ready() && relay?.is_ready() && relay.receive_enabled
 
 /datum/ship_radio_network/proc/can_transmit(datum/orbital_object/shuttle/ship)
-	return internal_ready() && relay?.is_ready() && relay.transmit_enabled && !ship.signal_silence && ship.star_system != null
+	return archive_ready() && relay?.is_ready() && relay.transmit_enabled && !ship.signal_silence && ship.star_system != null
 
 /datum/ship_radio_network/proc/panel_data(datum/orbital_object/shuttle/ship, obj/machinery/source)
 	var/station = istype(source, /obj/machinery/computer/orbital_signals)
@@ -103,6 +106,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 		"bus" = bus ? ship.signal_device_state(bus) : "Missing",
 		"server" = server ? ship.signal_device_state(server) : "Missing",
 		"relay" = relay ? ship.signal_device_state(relay) : "Missing",
+		"recorder" = recorder ? ship.signal_device_state(recorder) : "Missing",
+		"archiveReady" = archive_ready(),
 		"serverId" = (station || server == source) && server?.is_ready() ? REF(server) : null,
 		"relayId" = (station || relay == source) && relay?.is_ready() ? REF(relay) : null,
 		"profile" = edition?.faction,
@@ -133,6 +138,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 		if(!IS_FINITE(channel) || sanitize_frequency(channel) != channel)
 			return FALSE
 		server.carrier = channel
+		network.store_archive("event", null, "Fleet radio tuned to [format_frequency(channel)] MHz.")
 		return TRUE
 	var/obj/machinery/orbital_signal/telecomms/relay/relay = network.relay
 	if(!relay?.is_ready() || params["id"] != REF(relay) || (!istype(station) && source != relay))
@@ -147,6 +153,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 			relay.transmit_enabled = enabled
 		else
 			return FALSE
+	network.store_archive("event", null, "Radio relay [params["path"]] [enabled ? "enabled" : "disabled"].")
 	return TRUE
 
 /// Dedicated terminals follow the physical server when it is retuned.
@@ -213,7 +220,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 
 /// Fleet is a single hop. Silence only inhibits outgoing RF. Evaluate each
 /// destination once, including the Z component of its orbital separation.
-/datum/orbital_object/shuttle/proc/ship_radio_receivers(carrier, fleet, datum/fleet_edition/transmission)
+/datum/orbital_object/shuttle/proc/ship_radio_receivers(carrier, fleet, datum/fleet_edition/transmission, datum/signal/subspace/vocal/packet)
 	var/list/recipients = list()
 	var/list/reachable = list()
 	var/datum/fleet_edition/edition = transmission
@@ -222,6 +229,20 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 		edition = shuttle_port.active_edition(source.server)
 		if(!edition)
 			return recipients
+	// Reception at the relay is independent of headsets, keys and playback.
+	// Persist a packet once per receiving hull even when every terminal is off.
+	if(fleet && star_system)
+		for(var/datum/orbital_object/shuttle/other as anything in star_system.get_shuttles())
+			if(other == src || QDELETED(other) || other.star_system != star_system || !other.shuttle_port || position.DistanceTo(other.position) > SHIP_RADIO_RANGE)
+				continue
+			if(SSsupercruise.orbital_shuttles_by_port[other.shuttle_port] != other)
+				continue
+			var/datum/ship_radio_network/network = other.radio_network()
+			if(!network.can_receive() || network.server.carrier != carrier)
+				continue
+			reachable[other] = TRUE
+			if(packet)
+				network.store_archive("fleet", "RX", packet.data["message"], carrier, edition, packet.data["name"], packet.language)
 	for(var/obj/item/radio/terminal as anything in GLOB.all_radios[SHIP_RADIO_BUS])
 		if(QDELETED(terminal) || !terminal.ship_terminal || !terminal.is_on() || !terminal.get_listening() || terminal.wires.is_cut(WIRE_RX))
 			continue
@@ -234,18 +255,11 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 			continue
 		if(!local)
 			var/datum/orbital_object/shuttle/other = terminal.radio_ship()
-			if(!other || other.star_system != star_system)
-				continue
-			if(!(other in reachable))
-				reachable[other] = FALSE
-				if(position.DistanceTo(other.position) <= SHIP_RADIO_RANGE)
-					var/datum/ship_radio_network/network = other.radio_network()
-					reachable[other] = network.can_receive() && network.server.carrier == carrier
-			if(!reachable[other])
+			if(!other || !reachable[other])
 				continue
 		// A captured key works for reception until rotation. Never send the
 		// vocal signal, sender or language to an unkeyed radio, even locally.
-		if(terminal.personal_key()?.edition == edition)
+		if(fleet_edition_matches(terminal.personal_key()?.edition, edition))
 			recipients += terminal
 		else if(transmission)
 			terminal.last_fleet_header = "[format_frequency(carrier)] MHz · v[edition.version]"
@@ -261,12 +275,17 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 	var/datum/fleet_edition/edition
 	if(fleet)
 		edition = ship.shuttle_port.active_edition(network.server)
-		if(!edition || !network.can_transmit(ship) || personal_key()?.edition != edition)
+		if(!edition || !network.can_transmit(ship) || !fleet_edition_matches(personal_key()?.edition, edition))
 			return FALSE
 	signal.frequency = network.server.carrier
+	if(fleet)
+		if(!network.store_archive("fleet", "TX", signal.data["message"], signal.frequency, edition, signal.data["name"], signal.language))
+			return FALSE
+	else
+		network.store_archive("crew", "LOCAL", signal.data["message"], null, null, signal.data["name"], signal.language)
 	signal.data["frequency_name"] = fleet ? "Fleet [format_frequency(signal.frequency)]" : "Ship"
 	signal.data["compression"] = 0
 	signal.transmission_method = TRANSMISSION_SHIP
-	signal.ship_receivers = ship.ship_radio_receivers(signal.frequency, fleet, edition)
+	signal.ship_receivers = ship.ship_radio_receivers(signal.frequency, fleet, edition, signal)
 	signal.broadcast()
 	return TRUE

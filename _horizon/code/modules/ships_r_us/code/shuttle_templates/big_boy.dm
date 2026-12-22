@@ -11,7 +11,7 @@
 		with advanced support facilities as well as research \
 		capability, it is the heart of any fleet-to-be."
 	credit_cost = CARGO_CRATE_VALUE * 100
-	suffix = "outbound_expedition"
+	suffix = "expedition"
 	width = 42
 	height = 18
 	personal_shuttle_size = PERSONAL_SHIP_LARGE

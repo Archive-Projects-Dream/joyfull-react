@@ -3900,6 +3900,14 @@
 	dir = 1
 	},
 /area/station/medical/medbay)
+"Zp" = (
+/obj/machinery/computer/ship_archive_reader/nanotrasen/runtime,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
+"Zq" = (
+/obj/machinery/computer/ship_archive_reader/syndicate/runtime,
+/turf/open/floor/iron,
+/area/station/commons/storage/primary)
 "Zz" = (
 /obj/machinery/power/apc/auto_name/directional/west,
 /obj/effect/turf_decal/stripes/line,
@@ -8686,7 +8694,7 @@ dO
 dk
 Ze
 dN
-dJ
+Zp
 dJ
 cS
 Tt
@@ -9422,7 +9430,7 @@ dU
 dH
 Zk
 pY
-dJ
+Zq
 dJ
 cS
 fS

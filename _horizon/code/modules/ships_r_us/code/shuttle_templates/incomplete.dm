@@ -13,8 +13,8 @@
 		A popular choice among those who are more of the handy-do-it-yourself type \
 		when it comes to high tech shuttle construction."
 	credit_cost = CARGO_CRATE_VALUE * 6
-	suffix = "diy_diy_small"
-	width = 15
+	suffix = "diy_small"
+	width = 11
 	height = 7
 	personal_shuttle_size = PERSONAL_SHIP_SMALL
 
@@ -29,9 +29,9 @@
 		A popular choice among those who are more of the handy-do-it-yourself type \
 		when it comes to high tech shuttle construction."
 	credit_cost = CARGO_CRATE_VALUE * 10
-	suffix = "diy_diy_medium"
-	width = 15
-	height = 9
+	suffix = "diy_medium"
+	width = 12
+	height = 7
 	personal_shuttle_size = PERSONAL_SHIP_MEDIUM
 
 /area/shuttle/personally_bought/do_it_yourself_medium
@@ -45,8 +45,8 @@
 		A popular choice among those who are more of the handy-do-it-yourself type \
 		when it comes to high tech shuttle construction."
 	credit_cost = CARGO_CRATE_VALUE * 20
-	suffix = "diy_diy_large"
-	width = 28
+	suffix = "diy_large"
+	width = 23
 	height = 11
 	personal_shuttle_size = PERSONAL_SHIP_LARGE
 

@@ -38,6 +38,11 @@
 	desc = "An external radio transceiver for a ship's telecomms server."
 	build_path = /obj/item/circuitboard/machine/telecomms/relay/ship
 
+/datum/design/board/telecomms_server/ship_recorder
+	name = "Ship Black Box"
+	desc = "Record communications to a removable archive cartridge."
+	build_path = /obj/item/circuitboard/machine/telecomms/server/ship_recorder
+
 // Replacement crew radios use the same lathe recipes as their station counterparts.
 /datum/design/radio_headset/ship
 	name = "Ship Headset"
@@ -51,9 +56,13 @@
 	name = "Blank Personal Fleet Key"
 	build_path = /obj/item/encryptionkey/ship
 
+/datum/design/radio_headset/ship_archive
+	name = "Blank Black Box Cartridge"
+	build_path = /obj/item/disk/ship_archive
+
 /datum/techweb_node/office_equip/New()
 	. = ..()
-	unlocked_designs += list(/datum/design/radio_headset/ship, /datum/design/bounced_radio/ship, /datum/design/radio_headset/ship_key)
+	unlocked_designs += list(/datum/design/radio_headset/ship, /datum/design/bounced_radio/ship, /datum/design/radio_headset/ship_key, /datum/design/radio_headset/ship_archive)
 
 /datum/techweb_node/mining/New()
 	. = ..()
@@ -63,6 +72,7 @@
 		/datum/design/board/telecomms_bus/ship,
 		/datum/design/board/telecomms_server/ship,
 		/datum/design/board/telecomms_relay/ship,
+		/datum/design/board/telecomms_server/ship_recorder,
 		/datum/design/board/salvage_computer,
 		/datum/design/board/salvage_docking_clamp,
 	)

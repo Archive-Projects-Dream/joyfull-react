@@ -12,6 +12,7 @@
 	circuit = /obj/item/circuitboard/computer/orbital_signals
 	var/obj/docking_port/mobile/linked_port
 	var/obj/item/encryptionkey/ship/loaded_key
+	var/obj/item/disk/ship_archive/loaded_archive
 
 /obj/machinery/computer/orbital_signals/proc/connected_ship()
 	if(!anchored || !isturf(loc) || !is_operational || panel_open)
@@ -44,6 +45,8 @@
 	SStgui.close_uis(src)
 	if(loaded_key?.loc == src)
 		loaded_key.forceMove(drop_location())
+	if(loaded_archive?.loc == src)
+		loaded_archive.forceMove(drop_location())
 	linked_port = null
 	return ..()
 
@@ -100,6 +103,7 @@
 		if(!is_station)
 			return
 		data["fleetKeys"] = station.key_panel(src, network, istype(operator) ? operator.get_idcard(TRUE) : null)
+		data["canArchive"] = istype(operator) && station.archive_authorized(operator)
 	if(is_station || istype(source, /obj/machinery/orbital_signal/tightbeam))
 		data["beamLog"] = tightbeam_log
 		data["beamCooling"] = !COOLDOWN_FINISHED(src, tightbeam_delay)
@@ -144,6 +148,11 @@
 	var/mob/living/operator = ui.user
 	if(!istype(operator) || !operator.Adjacent(src) || operator.incapacitated)
 		return FALSE
+	if(action == "open_archive")
+		if(!archive_authorized(operator))
+			return FALSE
+		open_archive(operator)
+		return TRUE
 	if(action == "eject_key")
 		if(!loaded_key || loaded_key.loc != src || params["serial"] != loaded_key.serial)
 			return FALSE
@@ -171,7 +180,9 @@
 		// A surviving local panel can release the inhibit after console loss.
 		if(!is_station && (enabled || !(source in signal_devices(ready_only = TRUE))))
 			return FALSE
-		signal_silence = enabled
+		if(signal_silence != enabled)
+			signal_silence = enabled
+			archive_event(enabled ? "Radio silence enabled." : "Radio silence released.")
 		return TRUE
 	if(!istext(params["id"]))
 		return FALSE
@@ -186,6 +197,7 @@
 			if(params["previous"] != beacon.orbital_channel || !isnum(channel) || !ISINRANGE(channel, ORBITAL_CHANNEL_MIN, ORBITAL_CHANNEL_MAX) || round(channel) != channel)
 				return FALSE
 			beacon.orbital_channel = channel
+			archive_event("Transponder tuned to [format_frequency(channel)] MHz.")
 			return TRUE
 		if(action == "point_instrument")
 			if(istype(device, /obj/machinery/exoscanner/shuttle_part/radar_panel))
@@ -215,6 +227,8 @@
 			radar.orbital_radar_enabled = enabled
 		else if(istype(device, /obj/machinery/orbital_signal/transponder))
 			var/obj/machinery/orbital_signal/transponder/beacon = device
+			if(beacon.broadcast_enabled != enabled)
+				archive_event(enabled ? "Transponder broadcast requested." : "Transponder broadcast disabled.")
 			beacon.broadcast_enabled = enabled
 		else if(istype(device, /obj/machinery/orbital_signal/tightbeam))
 			var/obj/machinery/orbital_signal/tightbeam/dish = device

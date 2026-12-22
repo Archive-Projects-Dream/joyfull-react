@@ -248,7 +248,7 @@
 /turf/open/floor/plating/nanocarbon,
 /area/shuttle/personally_bought/people_mover)
 "Jd" = (
-/obj/machinery/computer/shuttle/personally_bought{
+/obj/machinery/computer/shuttle_flight{
 	dir = 8
 	},
 /turf/open/floor/plating/nanocarbon,

@@ -3,10 +3,16 @@
 /datum/fleet_edition
 	var/faction
 	var/version
+	/// Stable private identity, used for archive access across world processes.
+	var/credential_id
 
-/datum/fleet_edition/New(faction_name, generation)
+/datum/fleet_edition/New(faction_name, generation, persisted_id)
 	faction = faction_name
 	version = generation
+	credential_id = persisted_id || rustg_generate_uuid_v4()
+
+/proc/fleet_edition_matches(datum/fleet_edition/first, datum/fleet_edition/second)
+	return first?.credential_id && second && first.credential_id == second.credential_id && first.faction == second.faction && first.version == second.version
 
 GLOBAL_LIST_EMPTY(ship_fleet_editions)
 
@@ -54,11 +60,40 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 	fleet_name = "Syndicate"
 
 /proc/current_fleet_edition(faction)
-	if(!faction)
+	if(!get_ship_fleet_preset(faction))
 		return null
 	if(!GLOB.ship_fleet_editions[faction])
-		GLOB.ship_fleet_editions[faction] = new /datum/fleet_edition(faction, 1)
+		var/path = "data/ship_fleet_[lowertext(faction)].json"
+		var/datum/fleet_edition/current
+		if(fexists(path) || fexists("[path].pending"))
+			var/source = fexists(path) ? path : "[path].pending"
+			var/list/saved
+			try
+				saved = json_decode(file2text(source))
+			catch
+				return null
+			if(!islist(saved) || saved["faction"] != faction || !isnum(saved["version"]) || saved["version"] < 1 || round(saved["version"]) != saved["version"] || !valid_ship_archive_uuid(saved["credential"]))
+				return null
+			current = new(faction, saved["version"], saved["credential"])
+		else
+			current = new(faction, 1)
+			if(!persist_fleet_edition(current))
+				return null
+		GLOB.ship_fleet_editions[faction] = current
 	return GLOB.ship_fleet_editions[faction]
+
+/proc/persist_fleet_edition(datum/fleet_edition/edition)
+	if(!edition || !get_ship_fleet_preset(edition.faction) || !valid_ship_archive_uuid(edition.credential_id))
+		return FALSE
+	var/path = "data/ship_fleet_[lowertext(edition.faction)].json"
+	var/pending = "[path].pending"
+	var/payload = json_encode(list("faction" = edition.faction, "version" = edition.version, "credential" = edition.credential_id))
+	if(length(rustg_file_write(payload, pending)) || file2text(pending) != payload)
+		return FALSE
+	if(!fcopy(pending, path) || file2text(path) != payload)
+		return FALSE
+	fdel(pending)
+	return TRUE
 
 /obj/item/encryptionkey/ship
 	name = "personal fleet key"
@@ -81,6 +116,13 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 		return key
 
 /obj/machinery/computer/orbital_signals/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(istype(tool, /obj/item/disk/ship_archive))
+		var/obj/item/disk/ship_archive/disk = tool
+		if(loaded_archive || !archive_authorized(user) || !disk.prepare_storage() || !user.transferItemToLoc(disk, src))
+			return ITEM_INTERACT_BLOCKING
+		loaded_archive = disk
+		balloon_alert(user, "archive cartridge inserted")
+		return ITEM_INTERACT_SUCCESS
 	if(!istype(tool, /obj/item/encryptionkey/ship))
 		return ..()
 	if(loaded_key)
@@ -97,13 +139,15 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 	. = ..()
 	if(gone == loaded_key)
 		loaded_key = null
+	if(gone == loaded_archive)
+		loaded_archive = null
 
 // Keep a mechanical release even when the post has lost power or the hull link.
 /obj/machinery/computer/orbital_signals/attack_hand_secondary(mob/living/user, list/modifiers)
-	if(!loaded_key)
+	if(!loaded_key && !loaded_archive)
 		return ..()
 	if(user.Adjacent(src) && !user.incapacitated)
-		user.put_in_hands(loaded_key)
+		user.put_in_hands(loaded_key ? loaded_key : loaded_archive)
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /datum/ship_radio_network/proc/has_port_link(datum/orbital_object/shuttle/ship)
@@ -124,10 +168,10 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 		"revision" = port.fleet_revision,
 		"faction" = installed?.faction,
 		"version" = installed?.version,
-		"update" = linked && current != installed ? current.version : null,
-		"outdated" = installed != current,
+		"update" = linked && current && !fleet_edition_matches(current, installed) ? current.version : null,
+		"outdated" = !!installed && !fleet_edition_matches(installed, current),
 		"replaced" = !installed && !!port.fleet_edition,
-		"matches" = !!installed && loaded_key?.edition == installed,
+		"matches" = fleet_edition_matches(loaded_key?.edition, installed),
 	)
 
 /obj/machinery/computer/orbital_signals/proc/manage_key(datum/orbital_object/shuttle/ship, action, list/params, obj/item/card/id/card)
@@ -140,20 +184,23 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 		if(!installed || !network.has_port_link(ship))
 			return FALSE
 		var/datum/fleet_edition/current = current_fleet_edition(installed.faction)
-		if(current == installed || params["version"] != current.version)
+		if(!current || fleet_edition_matches(current, installed) || params["version"] != current.version)
 			return FALSE
 		port.fleet_edition = current
 		port.fleet_revision++
+		ship.archive_event("Fleet server synchronized to [current.faction] v[current.version].")
 		return TRUE
 	if(!loaded_key || loaded_key.loc != src || params["serial"] != loaded_key.serial || params["label"] != loaded_key.label())
 		return FALSE
 	if(action == "erase_key")
+		ship.archive_event("Personal key [loaded_key.serial] erased.")
 		loaded_key.edition = null
 		return TRUE
 	var/datum/fleet_edition/edition = port.active_edition(network.server)
 	if(action != "program_key" || !edition || params["version"] != edition.version)
 		return FALSE
 	loaded_key.edition = edition
+	ship.archive_event("Personal key [loaded_key.serial] programmed for [edition.faction] v[edition.version].")
 	return TRUE
 
 /// A registration binds a specific server to a physical hull. Moving the server,
@@ -170,7 +217,7 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 
 /obj/docking_port/mobile/proc/active_edition(obj/machinery/orbital_signal/telecomms/server/server)
 	var/datum/fleet_edition/edition = bound_edition(server)
-	if(edition && edition == current_fleet_edition(edition.faction))
+	if(edition && fleet_edition_matches(edition, current_fleet_edition(edition.faction)))
 		return edition
 
 /obj/item/card/id/fleet_command
@@ -252,7 +299,7 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 				"revision" = port.fleet_revision,
 				"member" = !!port.fleet_edition,
 			))
-	return list("faction" = fleet_name, "authorized" = allowed, "version" = current.version, "ships" = ships, "preset" = get_ship_fleet_preset(fleet_name))
+	return list("faction" = fleet_name, "authorized" = allowed && !!current, "version" = current?.version, "ships" = ships, "preset" = get_ship_fleet_preset(fleet_name))
 
 /obj/machinery/computer/fleet_command/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -267,12 +314,15 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 	if(!authorized(card))
 		return FALSE
 	var/datum/fleet_edition/current = current_fleet_edition(fleet_name)
-	if(params["version"] != current.version)
+	if(!current || params["version"] != current.version)
 		return FALSE
 	if(action == "rotate")
 		if(params["confirm"] != TRUE)
 			return FALSE
-		GLOB.ship_fleet_editions[fleet_name] = new /datum/fleet_edition(fleet_name, current.version + 1)
+		var/datum/fleet_edition/replacement = new(fleet_name, current.version + 1)
+		if(!persist_fleet_edition(replacement))
+			return FALSE
+		GLOB.ship_fleet_editions[fleet_name] = replacement
 		return TRUE
 	for(var/obj/docking_port/mobile/port as anything in SSsupercruise.orbital_shuttles_by_port)
 		var/datum/orbital_object/shuttle/ship = SSsupercruise.orbital_shuttles_by_port[port]
@@ -290,12 +340,14 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 				port.fleet_server = WEAKREF(network.server)
 				port.fleet_edition = current
 				port.fleet_registered_name = ship.name
+				ship.archive_event("Fleet server registered to [fleet_name] v[current.version].")
 			if("revoke")
 				if(port.fleet_edition?.faction != fleet_name || params["confirm"] != TRUE)
 					return FALSE
 				port.fleet_server = null
 				port.fleet_edition = null
 				port.fleet_registered_name = null
+				ship.archive_event("Fleet registration revoked.")
 			else
 				return FALSE
 		port.fleet_revision++

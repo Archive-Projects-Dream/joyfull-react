@@ -9,13 +9,13 @@
     "png": "ship-preview-delta_cafe_diner-67be590f588d.png",
     "width": 7,
     "height": 5,
-    "source_md5": "5efc4d58ec84f16231053acede72e3ea"
+    "source_md5": "8797a1647cc5cbb3720eff58105405a7"
   },
   "_maps/_horizon/ship_modules/delta/delta_cafe_greenhouse.dmm": {
     "png": "ship-preview-delta_cafe_greenhouse-ee5fab68e9c0.png",
     "width": 7,
     "height": 5,
-    "source_md5": "ef1cc4ca869d81de1431da95725fc3de"
+    "source_md5": "c1cf009c04a67a2cee4e45c0b52b2ed5"
   },
   "_maps/_horizon/ship_modules/delta/delta_cargo_mining.dmm": {
     "png": "ship-preview-delta_cargo_mining-6a5bb3a5302b.png",
@@ -27,19 +27,43 @@
     "png": "ship-preview-delta_cargo_repair-5251fa0d6672.png",
     "width": 7,
     "height": 5,
-    "source_md5": "4951e7622c032948ee835a0fa9fa67a9"
+    "source_md5": "89361ecad3bc24a4264d2324b9bfaf88"
   },
   "_maps/_horizon/ship_modules/delta/delta_cargo_salvage.dmm": {
     "png": "ship-preview-delta_cargo_salvage-930a5406a4a4.png",
     "width": 7,
     "height": 5,
-    "source_md5": "f5302ecf30b9038ade33fe1835e92ad8"
+    "source_md5": "459a945bd1ed192060d7367900472d5d"
+  },
+  "_maps/_horizon/shuttle/diy_diy_large.dmm": {
+    "png": "ship-preview-diy_diy_large-322e13ec12f0.png",
+    "width": 23,
+    "height": 11,
+    "source_md5": "825a58506c20264552a6c08e65ab0455"
+  },
+  "_maps/_horizon/shuttle/diy_diy_medium.dmm": {
+    "png": "ship-preview-diy_diy_medium-1aedce426c86.png",
+    "width": 12,
+    "height": 7,
+    "source_md5": "a36d1214abad4c403808db32cc90fa77"
+  },
+  "_maps/_horizon/shuttle/diy_diy_small.dmm": {
+    "png": "ship-preview-diy_diy_small-8bb6e81204b9.png",
+    "width": 11,
+    "height": 7,
+    "source_md5": "407a03ca8980ae629b31b656888fa771"
+  },
+  "_maps/_horizon/shuttle/outbound_expedition.dmm": {
+    "png": "ship-preview-outbound_expedition-dc66293e1df5.png",
+    "width": 42,
+    "height": 18,
+    "source_md5": "a2ef68b5d232e5b11c56b1df03b8348d"
   },
   "_maps/_horizon/shuttle/ship_delta.dmm": {
     "png": "ship-preview-ship_delta-4948cd5867ed.png",
     "width": 28,
     "height": 17,
-    "source_md5": "29d41ba928b2be58eb9945d6b01065dc"
+    "source_md5": "3fe3152e4393057a1b25b8f33aa2280c"
   },
   "_maps/shuttles/mining/mining_box.dmm": {
     "png": "ship-preview-mining_box-9256cda35ab7.png",

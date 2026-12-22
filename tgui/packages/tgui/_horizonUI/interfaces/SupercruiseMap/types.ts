@@ -28,16 +28,12 @@ export interface MapObject {
   planet_surface?: PlanetSurface;
   planet_surface_seed?: number;
   atmosphere_radius?: number;
-  // [HORIZON-EDIT] orbital-flight-6dof
   contact_range?: number;
   relative_speed?: number;
   closing_speed?: number;
   low_orbit_radius?: number;
   max_orbit_radius?: number;
-  // [/HORIZON-EDIT]
-  // [HORIZON-EDIT] orbital-signals
   beacon_frequency?: number;
-  // [/HORIZON-EDIT]
   landing_sites?: PlanetLandingSite[];
   landing_range?: number;
   system_id?: string;
@@ -57,12 +53,10 @@ export interface MapObject {
   thrust_power?: number;
   heading?: number;
   heading_pitch?: number;
-  // [HORIZON-EDIT] orbital-flight-6dof
   attitude?: [number, number, number, number];
   heading_roll?: number;
   angular_velocity?: [number, number, number];
   applied_power?: number;
-  // [/HORIZON-EDIT]
   max_speed?: number;
   autopilot_phase?: string;
   primary_body?: string | null;
@@ -94,7 +88,6 @@ export interface JumpDestination {
   description: string;
 }
 
-// [HORIZON-EDIT] orbital-flight-6dof
 export interface OrbitSettings {
   orbitRadius: number;
   inclination: number;
@@ -123,14 +116,11 @@ export interface RcsInfo {
     line: number;
   }[];
 }
-// [/HORIZON-EDIT]
 
 export interface EngineInfo {
-  // [HORIZON-EDIT] orbital-flight-6dof
   mount?: 'Clear' | 'Blocked' | 'Unwelded' | 'Misaligned';
   face?: string;
   fixed?: boolean;
-  // [/HORIZON-EDIT]
   name: string;
   fuel: number;
   maxFuel: number;
@@ -140,7 +130,6 @@ export interface EngineInfo {
   ref: string;
 }
 
-// [HORIZON-EDIT] orbital-signals
 export type AimAngles = [azimuth: number, elevation: number];
 export type SensorPoint = [number, number, number];
 export type LostContact = {
@@ -169,18 +158,15 @@ export type SignalDevice = {
   elevation?: number;
   revision?: number;
 };
-// [/HORIZON-EDIT]
 
-// [HORIZON-EDIT] orbital-telecomms
 export type FleetPreset = {
   faction: string;
   carrier: number;
   transponder: number;
 };
-// [/HORIZON-EDIT]
 
 export interface SupercruiseMapData {
-  // [HORIZON-EDIT] orbital-telecomms
+  canArchive?: boolean | number;
   fleetKeys?: {
     serial?: string | null;
     label?: string | null;
@@ -197,6 +183,8 @@ export interface SupercruiseMapData {
     bus: string;
     server: string;
     relay: string;
+    recorder?: string;
+    archiveReady?: boolean | number;
     serverId?: string | null;
     relayId?: string | null;
     profile?: string | null;
@@ -211,7 +199,6 @@ export interface SupercruiseMapData {
     rxReady: number | boolean;
     txReady: number | boolean;
   };
-  // [/HORIZON-EDIT]
   map_objects: MapObject[];
   linkedToShuttle: boolean;
   shuttleName: string;
@@ -220,14 +207,11 @@ export interface SupercruiseMapData {
   shuttleThrust: number;
   shuttleHeading: number;
   shuttleHeadingPitch: number;
-  // [HORIZON-EDIT] orbital-flight-6dof
   sensorRange?: number | null;
   radarOnline?: number | boolean;
   rcsModules?: number;
   rcsInfo?: RcsInfo;
   thrustOffset?: number | null;
-  // [/HORIZON-EDIT]
-  // [HORIZON-EDIT] orbital-signals
   signalConsole?: number | boolean;
   sensorTime?: number;
   lostContacts?: LostContact[];
@@ -254,7 +238,6 @@ export interface SupercruiseMapData {
   radarBearings?: [number, number, number][];
   tightbeamOnline?: number | boolean;
   tightbeamRange?: number;
-  // [/HORIZON-EDIT]
   shuttleMaxSpeed: number;
   shuttleVelX: number;
   shuttleVelY: number;
@@ -292,13 +275,10 @@ export interface SupercruiseMapData {
   // Flight telemetry from the console (see get_flight_data in the DM module).
   autopilotPhase?: string;
   predictedPath?: Array<number>;
-  // INFINITY (1e31) when the engines cannot brake the ship.
   brakingDistance?: number;
-  // [HORIZON-EDIT] orbital-flight-6dof
   orbitPlan?: OrbitPlan;
   travelStopDistance?: number | null;
   turnSeconds?: number | null;
-  // [/HORIZON-EDIT]
   // Engine acceleration at full power in ou/s^2, which is what braking has.
   currentAcceleration?: number;
   primaryBodyName?: string | null;

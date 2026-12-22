@@ -34,6 +34,8 @@ def ship_maps():
         stock / "mining_box.dmm",
         stock / "mining_large.dmm",
         *hulls.rglob("ship_*.dmm"),
+        *hulls.glob("diy_diy_*.dmm"),
+        hulls / "outbound_expedition.dmm",
         *modules.rglob("*.dmm"),
     ])
 

@@ -845,7 +845,7 @@
 /obj/effect/turf_decal/bot_white,
 /obj/structure/cable,
 /obj/item/radio/intercom/command/directional/south,
-/obj/machinery/computer/shuttle/personally_bought/mothership{
+/obj/machinery/computer/shuttle_flight{
 	dir = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,

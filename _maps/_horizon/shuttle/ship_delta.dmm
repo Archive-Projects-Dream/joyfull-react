@@ -1869,6 +1869,17 @@
 /obj/structure/shuttle_decoration/rcs/directional/south,
 /turf/closed/wall/mineral/titanium/nodiagonal,
 /area/shuttle/horizon/delta/engineering)
+"Zp" = (
+/obj/machinery/orbital_signal/telecomms/recorder/mapped,
+/obj/item/disk/ship_archive{
+	pixel_x = 10;
+	pixel_y = -10
+	},
+/obj/effect/turf_decal/tile/dark_blue/half{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/shuttle/horizon/delta/hallway/central)
 "Zx" = (
 /obj/machinery/exoscanner/shuttle_part/radar_panel/directional/south,
 /turf/closed/wall/mineral/titanium/nodiagonal,
@@ -2103,7 +2114,7 @@ fX
 eZ
 fE
 eZ
-eZ
+Zp
 eD
 ej
 cS

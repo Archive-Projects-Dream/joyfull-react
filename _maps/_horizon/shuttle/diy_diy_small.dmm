@@ -188,7 +188,7 @@
 /obj/structure/engine_covers/heater_cover{
 	dir = 1
 	},
-/obj/machinery/computer/shuttle/personally_bought,
+/obj/machinery/computer/shuttle_flight,
 /turf/open/floor/plating/nanocarbon,
 /area/shuttle/personally_bought/do_it_yourself_small)
 "KN" = (

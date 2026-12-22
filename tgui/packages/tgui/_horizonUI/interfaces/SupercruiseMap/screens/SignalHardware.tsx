@@ -1,4 +1,3 @@
-// [HORIZON-EDIT] orbital-signals
 import { useEffect, useState } from 'react';
 import type { AimAngles, SignalDevice, SupercruiseMapData } from '../types';
 
@@ -21,7 +20,6 @@ const labels = {
   tightbeam: ['Tightbeam', 'Ready', 'Parked'],
 };
 
-// [HORIZON-EDIT] orbital-telecomms
 function Tuner({ data, device, act }: Props & {
   device: Pick<SignalDevice, 'id' | 'state' | 'enabled' | 'channel'> & { kind: 'radio' | SignalDevice['kind'] };
 }) {
@@ -186,13 +184,16 @@ function ShipRadio({ data, act }: Props) {
         )}
       </div>
       <div className="orbital-device">
-        {(['bus', 'server', 'relay'] as const).map((kind) => (
+        {(['bus', 'server', 'relay', 'recorder'] as const).filter((kind) => net[kind] != null).map((kind) => (
           <div className="orbital-device-header" key={kind}>
-            <span>{{ bus: 'Telecomms bus', server: 'Radio server', relay: 'Radio relay' }[kind]}</span>
+            <span>{{ bus: 'Telecomms bus', server: 'Radio server', relay: 'Radio relay', recorder: 'Black Box' }[kind]}</span>
             <span className={net[kind] === 'Ready' ? 'is-live' : 'is-warning'}>{net[kind]}</span>
           </div>
         ))}
       </div>
+      {net.archiveReady != null && !net.archiveReady && (
+        <div className="orbital-device"><small className="is-warning">Recording unavailable · external TX blocked</small></div>
+      )}
       <div className="orbital-device">
         {paths.map(([path, label, enabled, ready]) => (
           <div key={path} className="orbital-device-header">
@@ -216,7 +217,6 @@ function ShipRadio({ data, act }: Props) {
     </div>
   );
 }
-// [/HORIZON-EDIT]
 
 export function pointingCommand(device: SignalDevice, [azimuth, elevation]: AimAngles, sector = true) {
   return { id: device.id, revision: device.revision, azimuth, elevation, sector: sector ? 1 : 0 };
@@ -326,15 +326,12 @@ export function SignalHardware(props: Props) {
   const counts = { radar: 0, transponder: 0, tightbeam: 0 };
   const active = onFocus ? focused : devices[0];
   const silent = !!data.signalSilence;
-  // [HORIZON-EDIT] orbital-telecomms
   const [tab, setTab] = useState('Hardware');
   const keys = !!data.fleetKeys && !!data.signalConsole && !!data.shipRadio && tab === 'Keys';
   const radio = !!data.shipRadio && (!data.signalConsole || tab === 'Radio');
-  // [/HORIZON-EDIT]
   return (
     <section className="orbital-hardware" aria-label="Ship hardware">
       <div className="orbital-hud-heading">
-        {/* [HORIZON-EDIT] orbital-telecomms */}
         {data.shipRadio && !!data.signalConsole ? (
           <div className="orbital-radio-tabs">
             {['Hardware', 'Radio', ...(data.fleetKeys ? ['Keys'] : [])].map((name) => (
@@ -342,9 +339,13 @@ export function SignalHardware(props: Props) {
                 {name}
               </button>
             ))}
+            {data.canArchive != null && (
+              <button type="button" disabled={!data.canArchive}
+                title="Owner or captain ID required"
+                onClick={() => act('open_archive', {})}>Archive</button>
+            )}
           </div>
         ) : <h2>{radio ? 'Telecomms' : 'Hardware'}</h2>}
-        {/* [/HORIZON-EDIT] */}
         {!!data.linkedToShuttle && (!!data.signalConsole || silent) && (
           <button type="button" className="orbital-silence" aria-pressed={silent}
             onClick={() => act('set_signal_silence', { shipId: data.signalShipId, enabled: silent ? 0 : 1 })}>
@@ -353,12 +354,10 @@ export function SignalHardware(props: Props) {
         )}
       </div>
       {silent && <p className="is-warning">Silent · receive only</p>}
-      {/* [HORIZON-EDIT] orbital-telecomms */}
       {radio && <ShipRadio data={data} act={act} />}
       {keys && <KeyProgrammer data={data} act={act} />}
       {/* Keep the optical message draft mounted while working on radio. */}
       <div hidden={radio || keys}>
-      {/* [/HORIZON-EDIT] */}
       {!devices.length && <p>{data.linkedToShuttle ? 'No devices installed' : 'No ship linked'}</p>}
       {devices.map((device) => {
         const [label, on, off] = labels[device.kind];
@@ -405,10 +404,7 @@ export function SignalHardware(props: Props) {
       })}
       {active && active.kind !== 'transponder' && active.state === 'Ready' && !!active.enabled
         && <PointingPanel key={active.id} {...props} device={active} />}
-      {/* [HORIZON-EDIT] orbital-telecomms */}
       </div>
-      {/* [/HORIZON-EDIT] */}
     </section>
   );
 }
-// [/HORIZON-EDIT]

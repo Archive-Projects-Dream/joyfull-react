@@ -18,10 +18,12 @@
 /datum/orbital_flight_baseline/proc/test_ship_telecomms(datum/orbital_object/shuttle/ship, datum/orbital_object/shuttle/other, obj/machinery/computer/orbital_signals/console, obj/machinery/computer/shuttle_flight/helm, turf/remote_deck)
 	var/datum/ship_radio_network/local = ship.radio_network()
 	check("Delta telecomms installed and powered", local.internal_ready() && local.can_receive() && local.can_transmit(ship))
+	check("Delta has live physical Black Box and cartridge", local.archive_ready() && local.recorder.media.loc == local.recorder)
 	if(!local.can_receive())
 		return
-	check("Delta bus and server flank the bridge", local.bus.x == 12 && local.bus.y == 11 && local.server.x == 12 && local.server.y == 7)
-	check("Delta relay on starboard hull", local.relay.x == 18 && local.relay.y == 6 && local.relay.dir == NORTH && !local.relay.density)
+	check("Delta bus and server flank the bridge", local.bus.x == 11 && local.bus.y == 12 && local.server.x == 11 && local.server.y == 6)
+	check("Delta relay on starboard hull", local.relay.x == 18 && local.relay.y == 5 && local.relay.dir == NORTH && !local.relay.density)
+	check("Delta Black Box beside server without blocking passage", local.recorder.x == 12 && local.recorder.y == 6 && !local.recorder.density)
 	for(var/y in 6 to 12)
 		var/turf/tile = locate(13, y, helm.z)
 		var/clear = !tile.density
@@ -50,13 +52,10 @@
 
 	SSshuttle.mobile_docking_ports += other.shuttle_port
 	SSsupercruise.orbital_shuttles_by_port[other.shuttle_port] = other
-	var/obj/machinery/orbital_signal/telecomms/bus/bus = new(remote_deck)
-	var/obj/machinery/orbital_signal/telecomms/server/server = new(remote_deck)
-	var/obj/machinery/orbital_signal/telecomms/relay/relay = new(remote_deck)
-	for(var/obj/machinery/unit as anything in list(bus, server, relay))
-		if(!(unit.flags_1 & INITIALIZED_1))
-			unit.Initialize(TRUE)
-		unit.LateInitialize()
+	var/datum/ship_radio_network/remote_network = other.radio_network()
+	var/obj/machinery/orbital_signal/telecomms/bus/bus = remote_network.bus
+	var/obj/machinery/orbital_signal/telecomms/server/server = remote_network.server
+	var/obj/machinery/orbital_signal/telecomms/relay/relay = remote_network.relay
 	var/obj/item/radio/ship/remote = new(remote_deck)
 	var/obj/item/radio/ship/handset = locate() in locate(7, 8, helm.z)
 	var/obj/item/radio/intercom/ship/intercom = locate() in locate(7, 10, helm.z)
@@ -192,8 +191,37 @@
 	ship_calls.Cut()
 	handset.talk_into_impl(helm, "external", null, list(), /datum/language/common, fleet)
 	check("fleet reaches remote once, never the intercom", length(ship_calls) == 2 && count_calls(remote, "external", nt_channel_name) == 1 && !count_calls(intercom, "external", nt_channel_name))
+	var/obj/item/disk/ship_archive/local_archive = local.recorder.media
+	var/obj/item/disk/ship_archive/remote_archive = remote_network.recorder.media
+	check("one Fleet TX and one RX logged per physical hull", archive_count(local_archive, "external", "TX") == 1 && archive_count(remote_archive, "external", "RX") == 1)
+	var/list/locked_page = remote_archive.page_data(null, null, "fleet", 0)
+	check("unkeyed archive payload and credential withheld", !findtext(json_encode(locked_page), "external") && !findtext(json_encode(locked_page), nt_code.credential_id))
+	check("same edition reads captured packet", findtext(json_encode(remote_archive.page_data(second, null, "fleet", 0)), "external"))
+	ship_calls.Cut()
+	remote.set_listening(FALSE)
+	handset.talk_into_impl(helm, "passive capture", null, list(), /datum/language/common, fleet)
+	check("relay records even with all personal receivers disabled", archive_count(remote_archive, "passive capture", "RX") == 1 && !count_calls(remote, "passive capture", nt_channel_name))
+	remote.set_listening(TRUE)
+	ship_calls.Cut()
+	local.recorder.set_machine_stat(NOPOWER)
+	handset.talk_into_impl(helm, "no recorder", null, list(), /datum/language/common, fleet)
+	check("unpowered recorder blocks Fleet TX", !length(ship_calls) && !local.can_transmit(ship) && local.can_receive())
+	remote.talk_into_impl(remote, "incoming without recorder", null, list(), /datum/language/common, fleet)
+	check("recorder outage preserves incoming voice but no local recording", count_calls(handset, "incoming without recorder", nt_channel_name) == 1 && !archive_count(local_archive, "incoming without recorder", "RX"))
+	ship_calls.Cut()
+	handset.talk_into_impl(helm, "crew without recorder", null, list(), /datum/language/common, list())
+	check("recorder outage preserves local crew", count_calls(intercom, "crew without recorder", "Ship") == 1)
+	ship_calls.Cut()
+	local.recorder.set_machine_stat(NONE)
+	local_archive.forceMove(get_turf(local.recorder))
+	handset.talk_into_impl(helm, "missing cassette", null, list(), /datum/language/common, fleet)
+	check("removing cassette closes external transmit gate", !local.recorder.media && !length(ship_calls) && !local.can_transmit(ship))
+	local_archive.forceMove(local.recorder)
+	local.recorder.media = local_archive
+	check("same cartridge restores gate and retains records", local.can_transmit(ship) && archive_count(local_archive, "external", "TX") == 1)
 	ship_calls.Cut()
 	second.edition = synd_code
+	check("same version in another faction cannot read NT archive", !findtext(json_encode(remote_archive.page_data(second, null, "fleet", 0)), "external"))
 	handset.talk_into_impl(helm, "secret", null, list(), /datum/language/common, fleet)
 	check("same carrier and generation in another faction gets header only", length(ship_calls) == 1 && !count_calls(remote, "secret", nt_channel_name) && remote.last_fleet_header == "[nt_header] · v1")
 	second.edition = nt_code
@@ -240,9 +268,10 @@
 	local.bus.set_machine_stat(NOPOWER)
 	check("power failure disables local and fleet services", !local.internal_ready() && !local.can_receive() && !local.can_transmit(ship))
 	local.bus.set_machine_stat(NONE)
+	var/turf/relay_home = get_turf(local.relay)
 	local.relay.forceMove(remote_deck)
 	check("moved relay immediately leaves old ship", !ship.radio_network().can_receive() && !console.configure_device("set_ship_relay", toggle))
-	local.relay.forceMove(locate(18, 6, helm.z))
+	local.relay.forceMove(relay_home)
 	check("restored relay reconnects", ship.radio_network().can_receive())
 	registration["revision"] = 1
 	registration["confirm"] = TRUE
@@ -287,6 +316,15 @@
 	handset.keyslot = first
 	handset.talk_into_impl(helm, "rotated", null, list(), /datum/language/common, fleet)
 	check("captured key now gets only new header", length(ship_calls) == 1 && !count_calls(remote, "rotated", nt_channel_name) && remote.last_fleet_header == "[nt_header] · v2" && second.edition == nt_code)
+	var/old_read = json_encode(remote_archive.page_data(second, null, "fleet", 0))
+	var/new_read = json_encode(remote_archive.page_data(first, null, "fleet", 0))
+	check("old captured key decrypts only archived original edition", findtext(old_read, "external") && !findtext(old_read, "rotated"))
+	check("new key decrypts only records of new edition", findtext(new_read, "rotated") && !findtext(new_read, "external"))
+	check("decrypted archive never serializes credentials", !findtext(new_read, first.edition.credential_id) && !findtext(old_read, nt_code.credential_id))
+	var/datum/fleet_edition/current = first.edition
+	GLOB.ship_fleet_editions -= nt.fleet_name
+	var/datum/fleet_edition/reloaded = current_fleet_edition(nt.fleet_name)
+	check("fleet edition persists and restored identity still authorizes same key", reloaded != current && fleet_edition_matches(reloaded, current) && ship.shuttle_port.active_edition(local.server))
 	ship_calls.Cut()
 	var/list/synd_registration = list("version" = synd_code.version, "id" = other.unique_id, "revision" = 2, "serverId" = REF(server))
 	other.set_docked_at(home)
@@ -313,8 +351,43 @@
 		qdel(used)
 	for(var/obj/item/radio/terminal as anything in terminals)
 		UnregisterSignal(terminal, COMSIG_RADIO_RECEIVE_MESSAGE)
-	for(var/obj/unit as anything in list(bus, server, relay, remote))
-		qdel(unit)
+	qdel(remote)
 	SSsupercruise.orbital_shuttles_by_port -= other.shuttle_port
 	SSshuttle.mobile_docking_ports -= other.shuttle_port
+	test_archive_storage()
+
+/datum/orbital_flight_baseline/proc/archive_count(obj/item/disk/ship_archive/disk, message, direction)
+	var/count = 0
+	for(var/list/record as anything in disk.records)
+		if(record["text"] == message && record["direction"] == direction)
+			count++
+	return count
+
+/datum/orbital_flight_baseline/proc/test_archive_storage()
+	var/obj/item/disk/ship_archive/cartridge = new
+	var/success = TRUE
+	for(var/i in 1 to 4100)
+		if(!cartridge.append_record(list("kind" = "event", "text" = "Test [i]")))
+			success = FALSE
+			break
+	check("cassette ring stores exactly 4096 newest events", success && length(cartridge.records) == 4096 && cartridge.records[1]["sequence"] == 5 && cartridge.next_sequence == 4101)
+	var/id = cartridge.archive_id
+	// A second live item must never mount a copied media identity.
+	var/obj/item/disk/ship_archive/duplicate = new
+	if(duplicate.archive_id)
+		GLOB.loaded_ship_archives -= duplicate.archive_id
+	duplicate.archive_id = id
+	duplicate.storage_loaded = FALSE
+	check("duplicate live cartridge identity rejected", !duplicate.prepare_storage())
+	qdel(duplicate)
+	qdel(cartridge)
+	var/obj/item/disk/ship_archive/restored = new
+	if(restored.archive_id)
+		GLOB.loaded_ship_archives -= restored.archive_id
+	restored.archive_id = id
+	restored.storage_loaded = FALSE
+	check("persistent cassette reloads newest entries and sequence", restored.prepare_storage() && length(restored.records) == 4096 && restored.records[1]["sequence"] == 5 && restored.next_sequence == 4101)
+	check("archive pages return bounded newest records", length(restored.page_data(null, null, "all", 0)["rows"]) == 40)
+	check("restored disk resumes appending without sequence collision", restored.append_record(list("kind" = "event", "text" = "After restart")) && restored.next_sequence == 4102 && restored.records[1]["sequence"] == 6)
+	qdel(restored)
 #endif

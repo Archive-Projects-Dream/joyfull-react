@@ -27,7 +27,7 @@
 /turf/closed/wall/mineral/nanocarbon/nodiagonal/black,
 /area/shuttle/personally_bought/mining_hub)
 "cL" = (
-/obj/machinery/computer/shuttle/personally_bought,
+/obj/machinery/computer/shuttle_flight,
 /turf/open/floor/plating/nanocarbon,
 /area/shuttle/personally_bought/mining_hub)
 "cU" = (

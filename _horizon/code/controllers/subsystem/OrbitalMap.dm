@@ -31,6 +31,7 @@ SUBSYSTEM_DEF(supercruise)
 	/// Total simulated seconds since round start. Bodies on rails use this
 	/// instead of counting ticks, so their phase survives a laggy tick.
 	var/simulation_time = 0
+	var/next_archive_flush = 0
 
 /datum/controller/subsystem/supercruise/Initialize()
 	// Create the first star system (Sol System)
@@ -69,7 +70,14 @@ SUBSYSTEM_DEF(supercruise)
 
 	return SS_INIT_SUCCESS
 
+/datum/controller/subsystem/supercruise/Shutdown()
+	flush_ship_archives()
+	return ..()
+
 /datum/controller/subsystem/supercruise/fire(resumed)
+	if(world.time >= next_archive_flush)
+		next_archive_flush = world.time + 2 SECONDS
+		flush_ship_archives()
 	// Fixed timestep. The subsystem fires on a wall clock that stretches under
 	// load; the physics must not. Accumulate real time and spend it in equal
 	// ORBITAL_PHYSICS_STEP chunks, so the same manoeuvre gives the same result

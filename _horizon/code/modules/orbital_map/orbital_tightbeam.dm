@@ -37,11 +37,17 @@
 		"elevation" = elevation,
 		"outgoing" = outgoing,
 	))
+	if(!outgoing)
+		var/datum/ship_radio_network/network = radio_network()
+		network.store_archive("beam", "RX", message, null, null, null, null, "AZ [azimuth] EL [elevation]")
 
 /// No recipient selection or delivery confirmation. A blind transmission
 /// must not tell the sender which ships are present beyond sensor range.
 /datum/orbital_object/shuttle/proc/send_tightbeam(obj/machinery/orbital_signal/tightbeam/dish, list/params, mob/living/operator)
 	if(signal_silence || !star_system || is_docked() || !COOLDOWN_FINISHED(src, tightbeam_delay))
+		return FALSE
+	var/datum/ship_radio_network/network = radio_network()
+	if(!network.archive_ready())
 		return FALSE
 	if(QDELETED(dish) || !dish.is_ready() || !dish.gimbal_enabled || !isnum(params["revision"]) || params["revision"] != dish.aim.revision)
 		return FALSE
@@ -75,6 +81,8 @@
 		var/az = flat ? MODULUS(360 + ATAN2(offset.x, offset.y), 360) : 0
 		if(!dish.aim.point(az, ATAN2(flat, offset.z), params["revision"]))
 			return FALSE
+	if(!network.store_archive("beam", "TX", message, null, null, null, null, "AZ [dish.aim.azimuth] EL [dish.aim.elevation]"))
+		return FALSE
 	if(operator)
 		operator.log_talk(html_encode(message), LOG_SAY, tag = "Tightbeam from [name]")
 

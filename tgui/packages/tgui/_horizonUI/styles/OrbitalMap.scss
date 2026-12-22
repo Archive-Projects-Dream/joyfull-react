@@ -356,6 +356,46 @@
 
 .orbital-hardware {
   // [HORIZON-EDIT] orbital-telecomms
+  &.ship-archive {
+    font-variant-numeric: tabular-nums;
+    .is-live { color: #71e5ff; }
+    .archive-status {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      border-bottom: 1px solid var(--hud-line);
+    }
+    .archive-status .orbital-device { border-bottom: 0; }
+    .orbital-device { padding: 10px 12px; }
+    .archive-list-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 7px; padding: 8px 12px;
+      background: var(--hud-tile); border-bottom: 1px solid var(--hud-line);
+      font-size: 11px;
+      select { font: inherit; background: var(--hud-plate); color: var(--hud-text); border: 1px solid var(--hud-line); }
+      button { margin-left: 4px; }
+    }
+    .archive-entry {
+      display: grid; grid-template-columns: 102px 100px minmax(0, 1fr) 82px;
+      gap: 8px; align-items: start; padding: 10px 12px;
+      font-size: 11px; border-bottom: 1px solid var(--hud-line);
+      &:nth-child(odd) { background: rgba(36, 52, 89, .35); }
+      time { color: var(--hud-muted); }
+      .archive-kind { color: #71e5ff; }
+      .archive-crew { color: var(--hud-muted); }
+      .archive-beam { color: #c6a9ef; }
+      .archive-event { color: #ffa24a; }
+      .archive-message { overflow-wrap: anywhere; min-width: 0; }
+      > span { text-align: right; overflow-wrap: anywhere; }
+      &.archive-locked .archive-message { color: var(--hud-muted); }
+    }
+    @media (max-width: 500px) {
+      .archive-entry { grid-template-columns: 95px minmax(0, 1fr) 80px; }
+      .archive-message { grid-column: 1 / -1; grid-row: 2; }
+      .archive-entry > span { grid-row: 1; grid-column: 3; }
+    }
+  }
+  // [/HORIZON-EDIT]
+  // [HORIZON-EDIT] orbital-telecomms
   &.orbital-fleet {
     .orbital-hud-heading { justify-content: space-between; }
     .orbital-hud-heading span { color: var(--hud-accent); }

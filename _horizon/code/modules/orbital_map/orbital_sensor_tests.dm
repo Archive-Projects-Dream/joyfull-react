@@ -16,7 +16,12 @@
 	other.shuttle_port = remote_port
 	var/obj/machinery/orbital_signal/transponder/remote_beacon = new(remote_deck)
 	var/obj/machinery/exoscanner/shuttle_part/radar_panel/remote_radar = new(remote_deck)
-	for(var/obj/machinery/device as anything in list(remote_beacon, remote_radar))
+	var/obj/machinery/orbital_signal/telecomms/bus/remote_bus = new(remote_deck)
+	var/obj/machinery/orbital_signal/telecomms/server/remote_server = new(remote_deck)
+	var/obj/machinery/orbital_signal/telecomms/relay/remote_relay = new(remote_deck)
+	var/obj/machinery/orbital_signal/telecomms/recorder/mapped/remote_recorder = new(remote_deck)
+	var/list/remote_hardware = list(remote_beacon, remote_radar, remote_bus, remote_server, remote_relay, remote_recorder)
+	for(var/obj/machinery/device as anything in remote_hardware)
 		if(!(device.flags_1 & INITIALIZED_1))
 			device.Initialize(TRUE)
 		device.LateInitialize()
@@ -133,8 +138,8 @@
 	other.set_position(0, 0, 2000)
 	remote_beacon.forceMove(locate(28, 17, remote_deck.z))
 	check("transponder off hull stops reporting", !map_contact(helm.ui_data(), other))
-	qdel(remote_beacon)
-	qdel(remote_radar)
+	for(var/obj/machinery/device as anything in remote_hardware)
+		qdel(device)
 	other.shuttle_port = null
 	qdel(other)
 	helm.controlled_shuttle = null
@@ -181,6 +186,11 @@
 
 	var/list/silence = list("enabled" = TRUE, "shipId" = ship.unique_id)
 	var/list/pulse = list("id" = REF(dish), "revision" = 0, "message" = "Test pulse")
+	var/datum/ship_radio_network/network = ship.radio_network()
+	network.recorder.set_machine_stat(NOPOWER)
+	check("recorder outage blocks beacon and optical TX while keeping reception", !helm.ui_data()["beaconOnline"] && helm.ui_data()["receiverOnline"] && helm.ui_data()["tightbeamOnline"] && !console.configure_device("send_tightbeam", pulse))
+	network.recorder.set_machine_stat(NONE)
+	check("recorder restoration restores beacon", helm.ui_data()["beaconOnline"])
 	check("silent running inhibits emissions", console.configure_device("set_signal_silence", silence) && !helm.ui_data()["beaconOnline"] && !ship.radar_bearing(other.position) && !console.configure_device("send_tightbeam", pulse))
 	check("silent running keeps reception", helm.ui_data()["receiverOnline"] && map_contact(helm.ui_data(), other)?["render_mode"] == "transponder")
 	silence["enabled"] = FALSE

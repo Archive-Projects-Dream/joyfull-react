@@ -91,6 +91,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/tightbeam, 12)
 			else if(istype(device, /obj/machinery/orbital_signal/tightbeam))
 				var/obj/machinery/orbital_signal/tightbeam/dish = device
 				aim_available = aim_available || dish.gimbal_enabled
+	if(length(beacons) && !radio_network().archive_ready())
+		beacons.Cut()
 	return list("receivers" = receivers, "beacons" = beacons, "tightbeam" = aim_available)
 
 /// Shared by the map and the send-time pointing check. A bearing alone never qualifies.

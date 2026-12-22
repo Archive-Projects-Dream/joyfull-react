@@ -20,11 +20,20 @@
 	mappath = '_maps/_horizon/outpost/hangar/ice_20x20.dmm'
 	var/pad_width = 20
 	var/pad_height = 20
+	/// Horizontal offset from the landing marker for a wider variant.
+	var/pad_offset_x = 0
 
 /datum/map_template/orbital_service/hangar/large
 	name = "Ice hangar 40x20"
 	mappath = '_maps/_horizon/outpost/hangar/ice_40x20.dmm'
 	pad_width = 40
+
+/// The ice layout has one clear column on each side of its marked 40-tile pad.
+/datum/map_template/orbital_service/hangar/expedition
+	name = "Ice hangar 42x20"
+	mappath = '_maps/_horizon/outpost/hangar/ice_40x20.dmm'
+	pad_width = 42
+	pad_offset_x = -1
 
 /datum/orbital_object/station
 	var/datum/spaceport/spaceport
@@ -74,8 +83,16 @@
 			log_mapping("Failed to initialize spaceport lift [id].")
 	if(!length(lifts))
 		return
-	templates = list(new /datum/map_template/orbital_service/hangar, new /datum/map_template/orbital_service/hangar/large)
+	for(var/model in list("diy_diy_small", "diy_diy_medium", "diy_diy_large", "outbound_expedition"))
+		var/datum/map_template/shuttle/template = SSmapping.shuttle_templates[model]
+		if(template && template.width && template.height && template.credit_cost > 0 && template.credit_cost < INFINITY)
+			prices[model] = template.credit_cost
+		else
+			log_mapping("Spaceport: cannot list personal ship [model].")
+	templates = list(new /datum/map_template/orbital_service/hangar, new /datum/map_template/orbital_service/hangar/large, new /datum/map_template/orbital_service/hangar/expedition)
 	for(var/datum/map_template/orbital_service/hangar/layout as anything in templates)
+		if(istype(layout, /datum/map_template/orbital_service/hangar/expedition))
+			continue // Generate the oversize hangar only on demand.
 		if(!add_hangar(layout))
 			log_mapping("Failed to preload [layout.name] at [host.name].")
 
@@ -148,7 +165,12 @@
 		expanding = FALSE
 		return null
 
-	var/obj/docking_port/stationary/hangar/berth = new(pad.loc, layout, site, number)
+	var/turf/dock_turf = locate(pad.x + layout.pad_offset_x, pad.y, pad.z)
+	if(!dock_turf || !site.is_in_bounds(dock_turf))
+		qdel(zone)
+		expanding = FALSE
+		return null
+	var/obj/docking_port/stationary/hangar/berth = new(dock_turf, layout, site, number)
 	berth.name = label
 	berth.cabin = cabin
 	cabin.shaft = shaft
