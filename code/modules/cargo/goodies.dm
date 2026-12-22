@@ -169,18 +169,21 @@
 	contains = list(/obj/item/clothing/gloves/tackler/combat)
 
 /datum/supply_pack/goody/firstaidbruises_single
+	subcategory = "Trauma care" // [HORIZON-EDIT] outpost-trade
 	name = "Bruise Treatment Kit Single-Pack"
 	desc = "A single brute medkit, perfect for recovering from being crushed in an airlock. Did you know people get crushed in airlocks all the time? Interesting..."
 	cost = PAYCHECK_CREW * 4
 	contains = list(/obj/item/storage/medkit/brute)
 
 /datum/supply_pack/goody/firstaidburns_single
+	subcategory = "Trauma care" // [HORIZON-EDIT] outpost-trade
 	name = "Burn Treatment Kit Single-Pack"
 	desc = "A single burn medkit. The advertisement displays a winking atmospheric technician giving a thumbs up, saying \"Mistakes happen!\""
 	cost = PAYCHECK_CREW * 4
 	contains = list(/obj/item/storage/medkit/fire)
 
 /datum/supply_pack/goody/firstaid_single
+	subcategory = "First aid" // [HORIZON-EDIT] outpost-trade
 	name = "First Aid Kit Single-Pack"
 	desc = "A single medkit, fit for healing most types of bodily harm."
 	cost = PAYCHECK_CREW * 3
@@ -199,12 +202,14 @@
 	contains = list(/obj/item/storage/medkit/toxin)
 
 /datum/supply_pack/goody/bandagebox_singlepack
+	subcategory = "Trauma care" // [HORIZON-EDIT] outpost-trade
 	name = "Box of Bandages Single-Pack"
 	desc = "A single box of DeForest brand bandages. For when you don't want to see your doctor."
 	cost = PAYCHECK_CREW * 3
 	contains = list(/obj/item/storage/box/bandages)
 
 /datum/supply_pack/goody/toolbox // mostly just to water down coupon probability
+	subcategory = "Tools" // [HORIZON-EDIT] outpost-trade
 	name = "Mechanical Toolbox"
 	desc = "A fully stocked mechanical toolbox, for when you're too lazy to just print them out."
 	cost = PAYCHECK_CREW * 3
@@ -276,6 +281,7 @@
 	desc = initial(beachball_type.desc)
 
 /datum/supply_pack/goody/medipen_twopak
+	subcategory = "Emergency medication" // [HORIZON-EDIT] outpost-trade
 	name = "Medipen Two-Pak"
 	desc = "Contains one standard epinephrine medipen and one standard emergency medkit medipen. For when you want to prepare for the worst."
 	cost = PAYCHECK_CREW * 2
@@ -285,12 +291,14 @@
 	)
 
 /datum/supply_pack/goody/mothic_rations
+	subcategory = "Food & rations" // [HORIZON-EDIT] outpost-trade
 	name = "Surplus Mothic Ration Pack"
 	desc = "A single surplus ration pack from the Mothic Fleet. Comes with 3 random sustenance bars, and a package of Activin chewing gum."
 	cost = PAYCHECK_COMMAND * 2
 	contains = list(/obj/item/storage/box/mothic_rations)
 
 /datum/supply_pack/goody/ready_donk
+	subcategory = "Food & rations" // [HORIZON-EDIT] outpost-trade
 	name = "Ready-Donk Single Meal"
 	desc = "A complete meal package for the terminally lazy. Contains one Ready-Donk meal."
 	cost = PAYCHECK_CREW * 2

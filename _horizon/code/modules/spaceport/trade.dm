@@ -26,6 +26,20 @@
 	)
 	var/list/catalogue_materials = list(/datum/material/iron, /datum/material/glass)
 	var/list/export_markets = list(EXPORT_MARKET_STATION)
+	/// Materials are market offers, not supply packs; keep their display metadata separate.
+	var/list/material_subcategories = list(
+		/datum/material/iron = "Metals",
+		/datum/material/glass = "Glass",
+	)
+
+/datum/outpost_trade_market_profile/proc/catalogue_entry(offer, name, description, group, subcategory = "")
+	return list(
+		"id" = "[offer]",
+		"name" = name,
+		"description" = description,
+		"group" = group,
+		"subcategory" = subcategory,
+	)
 
 /// Only public, compatible supply packs can be combined in one crate.
 /datum/outpost_trade_market_profile/proc/supply_pack(pack_id)
@@ -58,6 +72,11 @@
 
 /// A public, locally operated trade terminal. Ship-account authorization will be shared here later.
 /obj/machinery/computer/outpost_trade
+	parent_type = /obj/machinery/computer/cargo
+	can_send = FALSE
+	can_approve_requests = FALSE
+	stationcargo = FALSE
+	self_paid = TRUE
 	use_power = NO_POWER_USE
 	icon = 'icons/obj/machines/computer.dmi'
 	generate_map_preview = FALSE
@@ -115,14 +134,28 @@
 	return null
 
 /obj/machinery/computer/outpost_trade/buy/ui_static_data(mob/user)
-	var/list/catalogue = list()
+	. = ..()
+	var/list/materials = list()
+	for(var/datum/material/material as anything in market_profile.catalogue_materials)
+		materials += list(market_profile.catalogue_entry(material, "[MAX_STACK_SIZE] [initial(material.name)] sheets", "One full stack from the materials market.", "Materials", market_profile.material_subcategories[material]))
+	.["materials"] = materials
+	.["max_packs"] = OUTPOST_TRADE_MAX_PACKS
+
+/// Restrict the existing cargo catalogue to this market; the asset and grouping remain shared.
+/obj/machinery/computer/outpost_trade/buy/get_packs_data_by_group(datum/asset/json/cargo_catalogue/catalogue)
+	var/list/groups = list()
 	for(var/pack_id in market_profile.catalogue_packs)
 		var/datum/supply_pack/pack = market_profile.supply_pack(pack_id)
-		if(pack)
-			catalogue += list(list("id" = "[pack_id]", "name" = pack.name, "description" = pack.desc, "group" = pack.group))
-	for(var/datum/material/material as anything in market_profile.catalogue_materials)
-		catalogue += list(list("id" = "[material]", "name" = "[MAX_STACK_SIZE] [initial(material.name)] sheets", "description" = "One full stack from the materials market.", "group" = "Canisters & Materials"))
-	return list("mode" = "buy", "catalogue" = catalogue, "max_packs" = OUTPOST_TRADE_MAX_PACKS)
+		if(!pack)
+			continue
+		var/index = catalogue.pack_indices[pack]
+		if(isnull(index))
+			catalogue.needs_build = TRUE
+			continue
+		if(!groups[pack.group])
+			groups[pack.group] = list()
+		groups[pack.group] += list(index, pack.get_cost())
+	return groups
 
 /obj/machinery/computer/outpost_trade/buy/ui_data(mob/living/user)
 	. = ..()
@@ -133,6 +166,10 @@
 		if(price > 0)
 			offers["[offer]"] = list("price" = price, "stock" = market_profile.offer_stock(offer))
 	.["offers"] = offers
+	.["self_paid"] = TRUE
+	.["max_order"] = OUTPOST_TRADE_MAX_PACKS
+	.["goody_order_cost_modifier"] = account?.goody_order_cost_modifier || 1
+	.["private_order_cost_modifier"] = account?.private_order_cost_modifier || 1
 	.["packaging_fee"] = market_profile.packaging_fee
 	var/obj/structure/outpost_trade_outlet/linked = outlet()
 	.["outlet_status"] = !linked?.output_turf() ? "Unavailable" : linked.pending_crate || linked.reserved ? "Order pending" : linked.delivery_turf() ? "Ready" : "Blocked; order will wait"
@@ -141,8 +178,8 @@
 	.["last_order"] = account && account.account_id == last_buyer_id ? last_order : null
 
 /obj/machinery/computer/outpost_trade/buy/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	. = ..()
-	if(. || action != "purchase")
+	// Local checkout must never dispatch shuttle or departmental-account actions.
+	if(action != "purchase")
 		return
 	var/mob/living/user = ui.user
 	if(!can_trade(user))
@@ -272,6 +309,11 @@
 
 /// A 3x2 loading pad immediately in front of this console. Each booth has its own quote.
 /obj/machinery/computer/outpost_trade/sell
+	parent_type = /obj/machinery/computer/piratepad_control/civilian
+	use_power = NO_POWER_USE
+	generate_map_preview = FALSE
+	var/market_profile_type = /datum/outpost_trade_market_profile
+	var/datum/outpost_trade_market_profile/market_profile
 	name = "outpost cargo sales terminal"
 	desc = "Place resource crates or loose material stacks on the six marked tiles in front, then scan and sell."
 	icon_screen = "supply"
@@ -281,9 +323,66 @@
 	var/processing_sale = FALSE
 	var/last_sale_account_id
 	var/last_sale_value
+	/// Only the submitted batch may move; later arrivals remain for the next customer.
+	var/list/return_cargo = list()
+	var/list/trade_belts = list()
+	var/return_deadline = 0
+
+/// Bounded traversal also detects mobs hidden inside nested storage.
+/obj/machinery/computer/outpost_trade/sell/proc/unsafe_cargo(atom/root)
+	var/list/pending = list(root)
+	var/index = 0
+	while(index < length(pending))
+		if(length(pending) > OUTPOST_TRADE_SCAN_LIMIT)
+			return TRUE
+		var/atom/entry = pending[++index]
+		if(ismob(entry))
+			return TRUE
+		for(var/atom/movable/child in entry)
+			pending += child
+	return FALSE
+
+/obj/machinery/computer/outpost_trade/sell/Initialize(mapload)
+	. = ..()
+	if(ispath(market_profile_type, /datum/outpost_trade_market_profile))
+		market_profile = new market_profile_type
+
+/obj/machinery/computer/outpost_trade/sell/Destroy()
+	for(var/obj/machinery/conveyor/outpost_trade/belt as anything in trade_belts)
+		qdel(belt)
+	trade_belts.Cut()
+	return_cargo.Cut()
+	QDEL_NULL(market_profile)
+	return ..()
+
+/obj/machinery/computer/outpost_trade/sell/proc/can_trade(mob/living/user)
+	return istype(user) && market_profile && anchored && is_operational && user.Adjacent(src) && !user.incapacitated && can_interact(user)
+
+/obj/machinery/computer/outpost_trade/sell/proc/personal_account(mob/living/user)
+	if(!istype(user))
+		return null
+	var/obj/item/card/id/card = user.get_idcard(TRUE)
+	if(!card || IS_DEPARTMENTAL_CARD(card) || QDELETED(card.registered_account))
+		return null
+	return card.registered_account
 
 /obj/machinery/computer/outpost_trade/sell/ui_static_data(mob/user)
-	return list("mode" = "sell")
+	return list("resource_sales" = TRUE)
+
+// The mapped six-tile loading area replaces the single linked bounty pad only for this subtype.
+/obj/machinery/computer/outpost_trade/sell/post_machine_initialize()
+	for(var/turf/tile as anything in pad_turfs())
+		if(locate(/obj/machinery/conveyor) in tile)
+			continue
+		var/obj/machinery/conveyor/outpost_trade/belt = new(tile, turn(dir, 90))
+		belt.terminal = WEAKREF(src)
+		trade_belts += belt
+	for(var/obj/machinery/conveyor/outpost_trade/belt as anything in trade_belts)
+		belt.build_neighbors()
+
+/obj/machinery/computer/outpost_trade/sell/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	// This subtype reads the operator's worn/held ID; it must not retain inserted cards.
+	return NONE
 
 /obj/machinery/computer/outpost_trade/sell/proc/pad_turfs()
 	var/list/tiles = list()
@@ -313,7 +412,12 @@
 	for(var/turf/tile as anything in pad)
 		for(var/obj/cargo in tile)
 			if(!cargo.anchored && (isitem(cargo) || istype(cargo, /obj/structure/closet/crate) || istype(cargo, /obj/structure/ore_box)))
+				if(unsafe_cargo(cargo))
+					return null
 				pending += cargo
+	var/list/roots = list()
+	for(var/obj/root as anything in pending)
+		roots[WEAKREF(root)] = WEAKREF(root.loc)
 	var/list/entries = list()
 	var/list/rows = list()
 	var/rejected = 0
@@ -324,6 +428,9 @@
 			return null
 		var/obj/cargo = pending[++index]
 		if(QDELETED(cargo))
+			continue
+		if(cargo.anchored || cargo.GetComponent(/datum/component/locked_to_account) || (cargo.flags_1 & (HOLOGRAM_1 | ADMIN_SPAWNED_1)))
+			rejected++
 			continue
 		if(istype(cargo, /obj/structure/closet/crate))
 			var/obj/structure/closet/crate/crate = cargo
@@ -355,11 +462,18 @@
 	var/list/summary = list()
 	for(var/key in rows)
 		summary += list(rows[key])
-	return list("entries" = entries, "rows" = summary, "total" = total, "rejected" = rejected)
+	return list("entries" = entries, "roots" = roots, "rows" = summary, "total" = total, "rejected" = rejected)
 
 /obj/machinery/computer/outpost_trade/sell/proc/quotes_match(list/old_quote, list/new_quote)
 	if(!old_quote || !new_quote || old_quote["total"] != new_quote["total"] || old_quote["rejected"] != new_quote["rejected"])
 		return FALSE
+	var/list/old_roots = old_quote["roots"]
+	var/list/new_roots = new_quote["roots"]
+	if(length(old_roots) != length(new_roots))
+		return FALSE
+	for(var/root in old_roots)
+		if(old_roots[root] != new_roots[root])
+			return FALSE
 	var/list/old_entries = old_quote["entries"]
 	var/list/new_entries = new_quote["entries"]
 	if(length(old_entries) != length(new_entries))
@@ -372,8 +486,9 @@
 	return TRUE
 
 /obj/machinery/computer/outpost_trade/sell/ui_data(mob/living/user)
-	. = ..()
 	var/datum/bank_account/account = personal_account(user)
+	. = list("account" = account?.account_holder, "account_id" = account?.account_id, "balance" = account?.account_balance,
+		"id_inserted" = !!account, "pad" = length(pad_turfs()) == 6, "sending" = processing_sale, "status_report" = status_report)
 	.["version"] = quote_version
 	.["pad_ready"] = length(pad_turfs()) == 6
 	if(account && account.account_id == quote_account_id && quote)
@@ -384,16 +499,16 @@
 	.["last_sale"] = account && account.account_id == last_sale_account_id ? last_sale_value : null
 
 /obj/machinery/computer/outpost_trade/sell/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	. = ..()
-	if(. || !(action in list("scan", "sell")))
-		return
+	// Do not dispatch bounty or pirate export actions for the resource-sales subtype.
 	var/mob/living/user = ui.user
-	if(!can_trade(user))
+	if(!can_trade(user) || processing_sale)
+		return TRUE
+	if(!(action in list("recalc", "send")))
 		return TRUE
 	var/datum/bank_account/account = personal_account(user)
-	if(!account || params["account_id"] != account.account_id || processing_sale)
+	if(!account || params["account_id"] != account.account_id)
 		return TRUE
-	if(action == "scan")
+	if(action == "recalc")
 		quote = build_quote()
 		quote_account_id = account.account_id
 		quote_version++
@@ -403,8 +518,8 @@
 	if(params["version"] != quote_version || account.account_id != quote_account_id || !quote)
 		to_chat(user, span_warning("Scan the cargo again before confirming."))
 		return TRUE
-	var/result = confirm_sale(account)
-	to_chat(user, span_notice(result))
+	status_report = confirm_sale(account)
+	to_chat(user, span_notice(status_report))
 	return TRUE
 
 /obj/machinery/computer/outpost_trade/sell/proc/confirm_sale(datum/bank_account/account)
@@ -415,8 +530,17 @@
 		quote = current
 		quote_version++
 		return "Cargo or market price changed. Review the updated quote."
-	if(current["total"] <= 0)
-		return "There are no accepted goods to sell."
+	if(!length(current["roots"]))
+		return "There is no cargo to send."
+	if(length(trade_belts) != 6)
+		return "The return conveyor is unavailable."
+	// Refuse before exporting if either return lane is obstructed.
+	for(var/obj/machinery/conveyor/outpost_trade/belt as anything in trade_belts)
+		if(QDELETED(belt))
+			return "The return conveyor needs repair."
+		var/turf/exit = get_step(belt, belt.dir)
+		if(!(exit in pad_turfs()) && (!isfloorturf(exit) || get_area(exit) != get_area(src) || exit.is_blocked_turf()))
+			return "Clear the return conveyor exits first."
 	processing_sale = TRUE
 	quote = null
 	quote_version++
@@ -437,9 +561,74 @@
 		log_econ("[account.account_holder] sold cargo for [payout] credits at [src].")
 	last_sale_account_id = account.account_id
 	last_sale_value = payout
-	processing_sale = FALSE
+	return_deadline = world.time + 30 SECONDS
+	return_cargo = current["roots"]
+	for(var/obj/machinery/conveyor/outpost_trade/belt as anything in trade_belts)
+		for(var/obj/cargo in get_turf(belt))
+			belt.start_conveying(cargo)
+	START_PROCESSING(SSmachines, src)
 	qdel(report)
-	return "Cargo sold for [payout] credits."
+	return "Cargo sold for [payout] credits. Containers and unsold cargo are returning."
+
+/obj/machinery/computer/outpost_trade/sell/process()
+	if(!processing_sale)
+		return PROCESS_KILL
+	if(world.time >= return_deadline)
+		for(var/datum/weakref/root as anything in return_cargo)
+			var/obj/cargo = root.resolve()
+			if(cargo)
+				GLOB.move_manager.stop_looping(cargo, SSconveyors)
+		return_cargo.Cut()
+		processing_sale = FALSE
+		status_report = "Return interrupted. Remaining cargo is on the belt; clear the obstruction. No additional payment was made."
+		return PROCESS_KILL
+	var/list/pad = pad_turfs()
+	for(var/datum/weakref/root as anything in return_cargo.Copy())
+		var/obj/cargo = root.resolve()
+		if(QDELETED(cargo) || !(cargo.loc in pad))
+			return_cargo -= root
+	if(!length(return_cargo))
+		processing_sale = FALSE
+		return PROCESS_KILL
+
+/// Existing conveyor movement, restricted to the console's paid/submitted batch.
+/obj/machinery/conveyor/outpost_trade
+	use_power = NO_POWER_USE
+	operating = 1
+	last_command = 1
+	var/datum/weakref/terminal
+
+/obj/machinery/conveyor/outpost_trade/conveyable_enter(datum/source, atom/movable/cargo)
+	SIGNAL_HANDLER
+	if(cargo.loc == loc)
+		start_conveying(cargo)
+
+/obj/machinery/conveyor/outpost_trade/start_conveying(atom/movable/cargo)
+	var/obj/machinery/computer/outpost_trade/sell/console = terminal?.resolve()
+	if(!console || !isobj(cargo) || cargo.anchored || !(WEAKREF(cargo) in console.return_cargo))
+		return
+	return ..()
+
+/obj/machinery/conveyor/outpost_trade/Destroy()
+	for(var/atom/movable/cargo in loc)
+		stop_conveying(cargo)
+	return ..()
+
+/obj/machinery/conveyor/outpost_trade/set_operating(op)
+	// Public switches cannot move another customer's unsubmitted goods.
+	return
+
+/obj/machinery/conveyor/outpost_trade/wrench_act(mob/living/user, obj/item/tool)
+	return ITEM_INTERACT_BLOCKING
+
+/obj/machinery/conveyor/outpost_trade/screwdriver_act(mob/living/user, obj/item/tool)
+	return ITEM_INTERACT_BLOCKING
+
+/obj/machinery/conveyor/outpost_trade/wrench_act_secondary(mob/living/user, obj/item/tool)
+	return ITEM_INTERACT_BLOCKING
+
+/obj/machinery/conveyor/outpost_trade/screwdriver_act_secondary(mob/living/user, obj/item/tool)
+	return ITEM_INTERACT_BLOCKING
 
 #undef OUTPOST_TRADE_MAX_PACKS
 #undef OUTPOST_TRADE_SCAN_LIMIT

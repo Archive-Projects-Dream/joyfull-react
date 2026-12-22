@@ -69,6 +69,7 @@
 	crate_type = /obj/structure/closet/crate/secure/engineering/atmos
 
 /datum/supply_pack/emergency/internals
+	subcategory = "Life support" // [HORIZON-EDIT] outpost-trade
 	name = "Internals Crate"
 	desc = "Master your life energy and control your breathing with three breath masks, \
 		three emergency oxygen tanks and three large air tanks." // IS THAT A

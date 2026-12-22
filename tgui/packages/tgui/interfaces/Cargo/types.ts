@@ -53,6 +53,7 @@ export type Supply = {
   goody: BooleanLike;
   id: string;
   name: string;
+  subcategory?: string;
   small_item: BooleanLike;
   contraband?: BooleanLike;
   contains: SupplyItem[];

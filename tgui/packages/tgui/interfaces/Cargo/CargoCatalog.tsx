@@ -1,9 +1,12 @@
+// [HORIZON-EDIT]
 import { sortBy } from 'es-toolkit';
 import {
   type Dispatch,
   type SetStateAction,
   Suspense,
   useMemo,
+  useEffect,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -25,8 +28,12 @@ import { SearchBar } from '../common/SearchBar';
 import { searchForSupplies, useCatalogue, useShownCatalogue } from './helpers';
 import type { CargoData, Catalogue, Supply, SupplyCategory } from './types';
 
-type Props = {
+ type Props = {
   express?: boolean;
+  onAdd?: (pack: Supply) => void;
+  hidePrivate?: boolean;
+  pricesFinal?: boolean;
+  cart?: { object: string; amount: number }[];
 };
 
 /** The cargo catalogue - when a new build comes in, the old one stays on screen until it's loaded */
@@ -51,10 +58,31 @@ function ShownCatalog(props: Props & { catalogue: Catalogue }) {
 }
 
 function CatalogContents(props: Props & { catalogue: Catalogue }) {
-  const { data } = useBackend<CargoData>();
-  const { express, catalogue } = props;
+  const supplies = useCatalogue(props.catalogue);
+  return <CargoCatalogView {...props} supplies={supplies} />;
+}
 
-  const supplies = useCatalogue(catalogue);
+/** Split a group's packs into packs shown directly and named subdivisions. */
+export function groupBySubcategory(packs: Supply[]) {
+  const titles = [
+    ...new Set(
+      packs
+        .map((pack) => pack.subcategory)
+        .filter((value): value is string => !!value),
+    ),
+  ].sort();
+  return {
+    plain: packs.filter((pack) => !pack.subcategory),
+    sections: titles.map((title) => ({
+      title,
+      packs: packs.filter((pack) => pack.subcategory === title),
+    })),
+  };
+}
+
+/** Shared cargo navigation and pack cards; local delivery only replaces the add action. */
+export function CargoCatalogView(props: Props & { supplies: SupplyCategory[] }) {
+  const { express, supplies } = props;
   const [showContents, setShowContents] = useState('');
   const [searchText, setSearchText] = useSharedState('search_text', '');
   const [activeSupplyName, setActiveSupplyName] = useSharedState(
@@ -79,6 +107,14 @@ function CatalogContents(props: Props & { catalogue: Catalogue }) {
 
     return fetched;
   }, [activeSupplyName, supplies, searchText]);
+  const grouped = groupBySubcategory(packs);
+  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [scrollTarget, setScrollTarget] = useState<{ group: string; title: string } | null>(null);
+  useEffect(() => {
+    if (!scrollTarget || activeSupplyName !== scrollTarget.group) return;
+    sectionRefs.current[scrollTarget.title]?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    setScrollTarget(null);
+  }, [activeSupplyName, scrollTarget]);
 
   return (
     <>
@@ -93,7 +129,12 @@ function CatalogContents(props: Props & { catalogue: Catalogue }) {
         <Stack.Item grow mr={-0.33}>
           <Section fill>
             <CatalogTabs
-              express={express}
+              {...props}
+              onSubcategory={(group, title) => {
+                setActiveSupplyName(group);
+                setSearchText('');
+                setScrollTarget({ group, title });
+              }}
               activeSupplyName={activeSupplyName}
               categories={supplies}
               searchText={searchText}
@@ -105,7 +146,14 @@ function CatalogContents(props: Props & { catalogue: Catalogue }) {
         <Stack.Divider />
         <Stack.Item grow={express ? 2 : 3}>
           <Section fill scrollable>
-            <CatalogList packs={packs} openContents={setShowContents} />
+            <CatalogList {...props} packs={grouped.plain} openContents={setShowContents} />
+            {grouped.sections.map((subcategory) => (
+              <div key={subcategory.title} ref={(node) => { sectionRefs.current[subcategory.title] = node; }}>
+                <Section title={subcategory.title}>
+                  <CatalogList {...props} packs={subcategory.packs} openContents={setShowContents} />
+                </Section>
+              </div>
+            ))}
           </Section>
         </Stack.Item>
       </Stack>
@@ -114,6 +162,7 @@ function CatalogContents(props: Props & { catalogue: Catalogue }) {
 }
 
 type CatalogTabsProps = {
+  onSubcategory: (group: string, title: string) => void;
   activeSupplyName: string;
   categories: SupplyCategory[];
   searchText: string;
@@ -166,6 +215,7 @@ function CatalogTabs(props: CatalogTabsProps & Props) {
           />
 
           {sorted.map((supply) => (
+            <div key={supply.name}>
             <Tabs.Tab
               className="candystripe"
               color={supply.name === activeSupplyName ? 'green' : undefined}
@@ -181,11 +231,17 @@ function CatalogTabs(props: CatalogTabsProps & Props) {
                 <span> {supply.packs.length}</span>
               </Stack>
             </Tabs.Tab>
+            {groupBySubcategory(supply.packs).sections.map((section) => (
+              <Tabs.Tab key={section.title} ml={1} onClick={() => props.onSubcategory(supply.name, section.title)}>
+                {section.title}
+              </Tabs.Tab>
+            ))}
+            </div>
           ))}
         </Tabs>
       </Stack.Item>
       <Stack.Item>
-        {!express && (
+        {!express && !props.hidePrivate && (
           <Button
             fluid
             color={self_paid ? 'caution' : 'transparent'}
@@ -202,7 +258,7 @@ function CatalogTabs(props: CatalogTabsProps & Props) {
   );
 }
 
-type CatalogListProps = {
+ type CatalogListProps = Props & {
   packs: SupplyCategory['packs'];
   openContents: Dispatch<SetStateAction<string>>;
 };
@@ -210,7 +266,7 @@ type CatalogListProps = {
 function CatalogList(props: CatalogListProps) {
   const { act, data } = useBackend<CargoData>();
   const {
-    cart = [],
+    cart: backendCart = [],
     max_order,
     self_paid,
     app_cost,
@@ -219,6 +275,7 @@ function CatalogList(props: CatalogListProps) {
     private_order_cost_modifier,
   } = data;
   const { packs = [], openContents } = props;
+  const cart = props.cart ?? backendCart;
 
   return (
     <>
@@ -234,9 +291,9 @@ function CatalogList(props: CatalogListProps) {
         }
 
         const privateBuy = (self_paid && !pack.goody) || app_cost;
-        const priceVariation =
+        const priceVariation = !props.pricesFinal && (
           (pack.goody && goody_order_cost_modifier !== 1.0) ||
-          (privateBuy && private_order_cost_modifier !== 1.0);
+          (privateBuy && private_order_cost_modifier !== 1.0));
         const tooltipIcon = (content: string, icon: string, color: string) => (
           <Stack.Item>
             <Tooltip content={content}>
@@ -270,9 +327,7 @@ function CatalogList(props: CatalogListProps) {
               />
             }
             onClick={() =>
-              act('add', {
-                id: pack.id,
-              })
+              props.onAdd ? props.onAdd(pack) : act('add', { id: pack.id })
             }
           >
             <Stack fill textAlign="right">
@@ -396,3 +451,4 @@ function CatalogPackInfo(props: CatalogContentsProps) {
     </Modal>
   );
 }
+// [/HORIZON-EDIT]

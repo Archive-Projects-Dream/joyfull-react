@@ -166,6 +166,7 @@
 	crate_type = /obj/structure/closet/crate/secure/cargo/mining
 
 /datum/supply_pack/service/survivalknives
+	subcategory = "Survival gear" // [HORIZON-EDIT] outpost-trade
 	name = "Survival Knives Crate"
 	desc = "Contains three sharpened survival knives. Each knife guaranteed to fit snugly \
 		inside any Nanotrasen-standard boot."

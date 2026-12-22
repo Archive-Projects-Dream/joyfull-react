@@ -35,6 +35,7 @@
 			"name" = pack.name,
 			"id" = pack_id,
 			"desc" = pack.desc || pack.name,
+			"subcategory" = pack.subcategory, // [HORIZON-EDIT] outpost-trade
 			"first_item_icon" = first_item?.icon,
 			"first_item_icon_state" = first_item?.icon_state,
 			"goody" = pack.order_flags & ORDER_GOODY,

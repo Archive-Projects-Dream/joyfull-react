@@ -70,6 +70,7 @@
 	crate_type = /obj/structure/closet/crate/engineering/electrical
 
 /datum/supply_pack/engineering/inducers
+	subcategory = "Power & charging" // [HORIZON-EDIT] outpost-trade
 	name = "NT-75 Electromagnetic Power Inducers Crate"
 	desc = "No rechargers? No problem, with the NT-75 EPI, you can recharge any standard \
 		cell-based equipment anytime, anywhere. Contains two Inducers."
@@ -89,6 +90,7 @@
 	crate_type = /obj/structure/closet/crate/nakamura
 
 /datum/supply_pack/engineering/power
+	subcategory = "Power & charging" // [HORIZON-EDIT] outpost-trade
 	name = "Power Cell Crate"
 	desc = "Looking for power overwhelming? Look no further. Contains three high-voltage power cells."
 	cost = CARGO_CRATE_VALUE * 3

@@ -55,9 +55,21 @@ export function CargoCart(props) {
   );
 }
 
-function CheckoutItems(props) {
+// [HORIZON-EDIT] outpost-trade
+export function CheckoutItems(props: {
+  cart?: CargoData['cart'];
+  maxOrder?: number;
+  onChange?: (name: string, amount: number) => void;
+} = {}) {
   const { act, data } = useBackend<CargoData>();
-  const { can_send, cart = [], max_order } = data;
+  const { can_send: backendCanSend, cart: backendCart = [], max_order: backendMax } = data;
+  const cart = props.cart ?? backendCart;
+  const max_order = props.maxOrder ?? backendMax;
+  const can_send = props.onChange ? true : backendCanSend;
+  const change = (entry, amount: number) => props.onChange
+    ? props.onChange(entry.object, amount)
+    : act('modify', { order_name: entry.object, amount });
+  // [/HORIZON-EDIT]
 
   const [isValid, setIsValid] = useState(true);
 
@@ -89,7 +101,9 @@ function CheckoutItems(props) {
               <>
                 <Button
                   icon="minus"
-                  onClick={() => act('remove', { order_name: entry.object })}
+                  // [HORIZON-EDIT] outpost-trade
+                  onClick={() => props.onChange ? change(entry, entry.amount - 1) : act('remove', { order_name: entry.object })}
+                  // [/HORIZON-EDIT]
                 />
                 <RestrictedInput
                   width={5}
@@ -98,10 +112,9 @@ function CheckoutItems(props) {
                   value={entry.amount}
                   onEnter={(value) =>
                     isValid &&
-                    act('modify', {
-                      order_name: entry.object,
-                      amount: value,
-                    })
+                    // [HORIZON-EDIT] outpost-trade
+                    change(entry, value)
+                    // [/HORIZON-EDIT]
                   }
                   onValidationChange={setIsValid}
                 />
@@ -109,7 +122,9 @@ function CheckoutItems(props) {
                   icon="plus"
                   disabled={entry.amount >= max_order}
                   onClick={() =>
-                    act('add_by_name', { order_name: entry.object })
+                    // [HORIZON-EDIT] outpost-trade
+                    props.onChange ? change(entry, entry.amount + 1) : act('add_by_name', { order_name: entry.object })
+                    // [/HORIZON-EDIT]
                   }
                 />
               </>

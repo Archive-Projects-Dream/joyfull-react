@@ -2,6 +2,7 @@
 	group = "Canisters & Materials"
 
 /datum/supply_pack/materials/cardboard50
+	subcategory = "Wood & paper" // [HORIZON-EDIT] outpost-trade
 	name = "50 Cardboard Sheets"
 	desc = "Create a bunch of boxes."
 	cost = CARGO_CRATE_VALUE * 2
@@ -17,6 +18,7 @@
 	crate_name = "empty license plate crate"
 
 /datum/supply_pack/materials/plastic50
+	subcategory = "Polymers" // [HORIZON-EDIT] outpost-trade
 	name = "50 Plastic Sheets"
 	desc = "Build a limitless amount of toys with fifty plastic sheets!"
 	cost = CARGO_CRATE_VALUE * 2
@@ -31,6 +33,7 @@
 	crate_name = "sandstone blocks crate"
 
 /datum/supply_pack/materials/wood50
+	subcategory = "Wood & paper" // [HORIZON-EDIT] outpost-trade
 	name = "50 Wood Planks"
 	desc = "Turn cargo's boring metal groundwork into beautiful \
 		panelled flooring and much more with fifty wooden planks!"
