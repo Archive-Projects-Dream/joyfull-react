@@ -39,7 +39,7 @@ Space Station 13 — это наполненная паранойей ролев
 
 ## Horizon Dev-Assist Kit
 
-Для установки и обновления правил и Skills запустите [INSTALL_DEV_ASSIST_KIT.cmd](_horizon/tools/dev-assist-kit/INSTALL_DEV_ASSIST_KIT.cmd) (Windows) или `python _horizon/tools/dev-assist-kit/install-dev-assist-kit.py`. [Подробная инструкция](_horizon/tools/dev-assist-kit/README.md).
+Для установки и обновления правил запустите [INSTALL_DEV_ASSIST_KIT.cmd](_horizon/tools/dev-assist-kit/INSTALL_DEV_ASSIST_KIT.cmd) (Windows) или `python _horizon/tools/dev-assist-kit/install-dev-assist-kit.py`. [Подробная инструкция](_horizon/tools/dev-assist-kit/README.md).
 
 ## Среда разработки
 
