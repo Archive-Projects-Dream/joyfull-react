@@ -1,8 +1,12 @@
 #define OUTPOST_TRADE_MAX_PACKS 10
 #define OUTPOST_TRADE_SCAN_LIMIT 1024
-#define OUTPOST_TRADE_DELIVERY_TIME (2 SECONDS)
-/// The CMSS13 lowering flick runs 21 frames; the phantom cargo sinks along with it.
+/// CMSS13's ASRS elevator flicks: 21 frames at one tick each, per descent or ascent.
 #define OUTPOST_TRADE_LIFT_TIME (2.1 SECONDS)
+/// Adapted from CMSS13's 70-tick "away" pause: settle the sale below, load orders, then raise.
+#define OUTPOST_TRADE_LIFT_HOLD (1.5 SECONDS)
+/// The diagonal the cargo mirror slides along, matching the slope on the sprite (CMSS13).
+#define OUTPOST_TRADE_LIFT_SLOPE_X 160
+#define OUTPOST_TRADE_LIFT_SLOPE_Y -80
 
 /// Shared rules for the outpost's terminals. Mappers can select a faction-specific profile
 /// without changing transaction handling or the physical checkout machines.
@@ -72,7 +76,41 @@
 	material_pack.fill(crate)
 	qdel(material_pack)
 
-/// A public, locally operated trade terminal. Ship-account authorization will be shared here later.
+/// Ported from CMSS13's ASRS supply elevator (code/game/objects/effects/elevator.dm
+/// and the cycle in code/modules/shuttles/shuttle_supply.dm, AGPLv3). Four copies
+/// anchor at the shaft's corner tiles — so the whole plate never vanishes behind a
+/// single opaque obstacle — and share one inset-blended animation overlay carrying
+/// the cargo mirror, which slides along the sprite's diagonal slope while the
+/// plate lowers or raises. The effect idles in nullspace, like CMSS13's elevator
+/// hidden behind the raised shuttle floor.
+/obj/effect/elevator
+	name = "\proper empty space"
+	desc = "There seems to be an awful lot of machinery down below..."
+	icon = '_horizon/icons/effects/160x160.dmi'
+	icon_state = "supply_elevator_lowered"
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	resistance_flags = INDESTRUCTIBLE
+	appearance_flags = KEEP_TOGETHER
+	// CMSS13 keeps the effect just above the turfs; joyfull's floor cutouts live on FLOOR_PLANE.
+	layer = HIGH_TURF_LAYER
+	plane = FLOOR_PLANE
+
+/// The cargo mirror: inset-blended so the sliding cargo clips to the plate art.
+/obj/effect/elevator/animation_overlay
+	blend_mode = BLEND_INSET_OVERLAY
+	appearance_flags = KEEP_TOGETHER
+
+/// Persistent mapping marker underneath the visible loading-pad decal.
+/obj/effect/outpost_trade_pad
+	name = "cargo sales pad marker"
+	icon = null
+	invisibility = INVISIBILITY_ABSTRACT
+	anchored = TRUE
+
+/// The outpost's combined trade terminal, run exactly like CMSS13's ASRS elevator:
+/// the mapped 3x2 loading pad in front is a freight lift. One dispatch lowers the
+/// platform with whatever is staged on it, settles the accepted sale below, loads
+/// any ordered crate and raises everything back onto the pad.
 /obj/machinery/computer/outpost_trade
 	parent_type = /obj/machinery/computer/cargo
 	can_send = FALSE
@@ -80,11 +118,31 @@
 	stationcargo = FALSE
 	self_paid = TRUE
 	use_power = NO_POWER_USE
-	icon = 'icons/obj/machines/computer.dmi'
 	generate_map_preview = FALSE
 	icon_keyboard = "tech_key"
+	name = "outpost trade terminal"
+	desc = "Order supplies and sell cargo: stack it on the marked pad tiles in front, scan, then dispatch the freight elevator."
+	icon_screen = "supply"
 	var/market_profile_type = /datum/outpost_trade_market_profile
 	var/datum/outpost_trade_market_profile/market_profile
+	var/status_report = "Ready for dispatch."
+	var/quote_version = 0
+	var/quote_account_id
+	var/list/quote
+	/// Payout of the most recent completed sale, shown post-factum instead of a confirmation step.
+	var/last_sale_value
+	var/last_sale_account_id
+	var/last_order_number
+	var/last_order_account_id
+	/// Locks quotes and orders while the platform is moving.
+	var/cycling = FALSE
+	var/obj/effect/elevator/lift_SW
+	var/obj/effect/elevator/lift_SE
+	var/obj/effect/elevator/lift_NW
+	var/obj/effect/elevator/lift_NE
+	var/obj/effect/elevator/animation_overlay/lift_animation
+	/// Cargo riding the platform: object -> list("loc", "pixel_x", "pixel_y") for landing.
+	var/list/lift_hold = list()
 
 /obj/machinery/computer/outpost_trade/Initialize(mapload)
 	. = ..()
@@ -92,9 +150,42 @@
 		log_mapping("Invalid trade market profile on [src] at [AREACOORD(src)].")
 		return
 	market_profile = new market_profile_type
+	lift_animation = new()
+	lift_SW = new()
+	lift_SE = new()
+	lift_NW = new()
+	lift_NE = new()
+	// The four corners align onto one 160x160 plate: the 5x5 art anchors on the
+	// pad's north-west tile with a (-32,-64) shift, so every other corner pulls
+	// its own tile back onto that same origin, as CMSS13's -128 shifts do.
+	for(var/obj/effect/elevator/corner in list(lift_SW, lift_SE, lift_NW, lift_NE))
+		corner.vis_contents += lift_animation
+	lift_SW.pixel_x = -32
+	lift_SW.pixel_y = -32
+	lift_SE.pixel_x = -96
+	lift_SE.pixel_y = -32
+	lift_NW.pixel_x = -32
+	lift_NW.pixel_y = -64
+	lift_NE.pixel_x = -96
+	lift_NE.pixel_y = -64
 
 /obj/machinery/computer/outpost_trade/Destroy()
+	// Never strand paid cargo in the hidden hold if the terminal breaks mid-cycle.
+	for(var/obj/cargo as anything in lift_hold)
+		if(QDELETED(cargo))
+			continue
+		var/list/state = lift_hold[cargo]
+		cargo.forceMove(state["loc"])
+		cargo.pixel_x = state["pixel_x"]
+		cargo.pixel_y = state["pixel_y"]
+	lift_hold.Cut()
+	quote = null
 	QDEL_NULL(market_profile)
+	QDEL_NULL(lift_animation)
+	QDEL_NULL(lift_SW)
+	QDEL_NULL(lift_SE)
+	QDEL_NULL(lift_NW)
+	QDEL_NULL(lift_NE)
 	return ..()
 
 /obj/machinery/computer/outpost_trade/proc/can_trade(mob/living/user)
@@ -108,34 +199,11 @@
 		return null
 	return card.registered_account
 
-/obj/machinery/computer/outpost_trade/ui_interact(mob/living/user, datum/tgui/ui)
-	if(!can_trade(user))
-		return
-	ui = SStgui.try_update_ui(user, src, ui)
-	if(!ui)
-		ui = new(user, src, "OutpostTrade", name)
-		ui.open()
+// This terminal reads the operator's worn/held ID; it must not retain inserted cards.
+/obj/machinery/computer/outpost_trade/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	return NONE
 
-/obj/machinery/computer/outpost_trade/ui_data(mob/living/user)
-	var/datum/bank_account/account = personal_account(user)
-	return list("account" = account?.account_holder, "account_id" = account?.account_id, "balance" = account?.account_balance)
-
-/obj/machinery/computer/outpost_trade/buy
-	name = "outpost supply terminal"
-	desc = "Order supplies and collect one delivery crate from the adjoining outlet."
-	icon_screen = "supply"
-	var/outlet_direction = EAST
-	var/checkout_version = 0
-	var/last_buyer_id
-	var/last_order
-
-/obj/machinery/computer/outpost_trade/buy/proc/outlet()
-	var/obj/structure/outpost_trade_outlet/linked = locate() in get_step(src, outlet_direction)
-	if(linked?.anchored && get_area(linked) == get_area(src))
-		return linked
-	return null
-
-/obj/machinery/computer/outpost_trade/buy/ui_static_data(mob/user)
+/obj/machinery/computer/outpost_trade/ui_static_data(mob/user)
 	. = ..()
 	var/list/materials = list()
 	for(var/datum/material/material as anything in market_profile.catalogue_materials)
@@ -144,7 +212,7 @@
 	.["max_packs"] = OUTPOST_TRADE_MAX_PACKS
 
 /// Restrict the existing cargo catalogue to this market; the asset and grouping remain shared.
-/obj/machinery/computer/outpost_trade/buy/get_packs_data_by_group(datum/asset/json/cargo_catalogue/catalogue)
+/obj/machinery/computer/outpost_trade/get_packs_data_by_group(datum/asset/json/cargo_catalogue/catalogue)
 	var/list/groups = list()
 	for(var/pack_id in market_profile.catalogue_packs)
 		var/datum/supply_pack/pack = market_profile.supply_pack(pack_id)
@@ -159,7 +227,7 @@
 		groups[pack.group] += list(index, pack.get_cost())
 	return groups
 
-/obj/machinery/computer/outpost_trade/buy/ui_data(mob/living/user)
+/obj/machinery/computer/outpost_trade/ui_data(mob/living/user)
 	. = ..()
 	var/datum/bank_account/account = personal_account(user)
 	var/list/offers = list()
@@ -168,170 +236,64 @@
 		if(price > 0)
 			offers["[offer]"] = list("price" = price, "stock" = market_profile.offer_stock(offer))
 	.["offers"] = offers
-	.["self_paid"] = TRUE
 	.["max_order"] = OUTPOST_TRADE_MAX_PACKS
 	.["goody_order_cost_modifier"] = account?.goody_order_cost_modifier || 1
 	.["private_order_cost_modifier"] = account?.private_order_cost_modifier || 1
 	.["packaging_fee"] = market_profile.packaging_fee
-	var/obj/structure/outpost_trade_outlet/linked = outlet()
-	.["outlet_status"] = !linked?.output_turf() ? "Unavailable" : linked.pending_crate || linked.reserved ? "Order pending" : linked.delivery_turf() ? "Ready" : "Blocked; order will wait"
-	.["can_order"] = linked && !linked.pending_crate && !linked.reserved && !!linked.output_turf()
-	.["version"] = checkout_version
-	.["last_order"] = account && account.account_id == last_buyer_id ? last_order : null
+	.["version"] = quote_version
+	.["last_order"] = account && account.account_id == last_order_account_id ? last_order_number : null
+	.["last_sale"] = account && account.account_id == last_sale_account_id ? last_sale_value : null
+	.["pad"] = length(pad_turfs()) == 6
+	.["cycling"] = cycling
+	.["status_report"] = status_report
+	if(account && account.account_id == quote_account_id && quote)
+		.["rows"] = quote["rows"]
+		.["sale_total"] = quote["total"]
+		.["rejected"] = quote["rejected"]
+		.["has_quote"] = TRUE
 
-/obj/machinery/computer/outpost_trade/buy/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+/obj/machinery/computer/outpost_trade/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	// Local checkout must never dispatch shuttle or departmental-account actions.
-	if(action != "purchase")
-		return
+	if(!(action in list("recalc", "dispatch")))
+		return TRUE
 	var/mob/living/user = ui.user
 	if(!can_trade(user))
 		return TRUE
 	var/datum/bank_account/account = personal_account(user)
-	if(!account || params["account_id"] != account.account_id || params["version"] != checkout_version)
-		to_chat(user, span_warning("Account or terminal state changed. Review the order."))
+	if(!account || params["account_id"] != account.account_id)
 		return TRUE
-	var/result = purchase(account, params["cart"], params["total"])
-	to_chat(user, span_notice(result))
+	if(cycling)
+		to_chat(user, span_warning("The elevator is in transit. Wait for it to return."))
+		return TRUE
+	if(action == "recalc")
+		quote = build_quote()
+		quote_account_id = account.account_id
+		quote_version++
+		if(!quote)
+			to_chat(user, span_warning("Unable to appraise the cargo. Verify the loading pad or split large shipments."))
+		return TRUE
+	// One dispatch sells the accepted batch and raises the ordered crate in a single cycle.
+	var/list/cart = params["cart"]
+	if(quote && (params["version"] != quote_version || account.account_id != quote_account_id))
+		to_chat(user, span_warning("Scan the cargo again before sending."))
+		return TRUE
+	status_report = dispatch(account, cart, params["total"])
+	to_chat(user, span_notice(status_report))
 	return TRUE
 
-/obj/machinery/computer/outpost_trade/buy/proc/purchase(datum/bank_account/account, list/cart, quoted_total)
-	if(QDELETED(account) || !market_profile || !islist(cart) || !length(cart) || length(cart) > OUTPOST_TRADE_MAX_PACKS)
-		return "Invalid order."
-	var/obj/structure/outpost_trade_outlet/linked = outlet()
-	if(!linked || linked.reserved || linked.pending_crate || !linked.output_turf())
-		return "The delivery outlet is occupied or unavailable."
-	var/total_count = 0
-	var/total_price = market_profile.packaging_fee
-	var/list/packs = list()
-	var/list/materials = list()
-	for(var/id in cart)
-		if(!istext(id))
-			return "Invalid product."
-		var/quantity = cart[id]
-		if(!isnum(quantity) || quantity != round(quantity) || quantity < 1 || quantity > OUTPOST_TRADE_MAX_PACKS)
-			return "Invalid quantity."
-		var/offer = text2path(id)
-		var/price = market_profile.offer_price(offer, account)
-		if("[offer]" != id || price <= 0 || quantity > market_profile.offer_stock(offer))
-			return "Product availability changed. Review the order."
-		total_count += quantity
-		total_price += price * quantity
-		if(offer in market_profile.catalogue_materials)
-			var/datum/material/material = offer
-			materials[initial(material.sheet_type)] = quantity * MAX_STACK_SIZE
-		else
-			packs[market_profile.supply_pack(offer)] = quantity
-	if(total_count > OUTPOST_TRADE_MAX_PACKS || total_price <= 0 || total_price != quoted_total)
-		return "Order or price changed. Review the cart."
-	if(!account.has_money(total_price))
-		return "Insufficient funds."
-	linked.reserved = TRUE
-	if(!account.adjust_money(-total_price, "Outpost supply order"))
-		linked.reserved = FALSE
-		return "Insufficient funds."
-	var/order_number = SSshuttle.order_number++
-	// Cardboard shipping has a modest export value, including when a single small good is ordered.
-	var/obj/structure/closet/crate/cardboard/crate = new(linked)
-	crate.name = "supply order #[order_number] - [account.account_holder]"
-	crate.AddComponent(/datum/component/locked_to_account, account)
-	if(length(materials))
-		market_profile.fill_material_order(crate, materials, account, total_price)
-	for(var/datum/supply_pack/pack as anything in packs)
-		for(var/count in 1 to packs[pack])
-			pack.fill(crate)
-	linked.pending_crate = crate
-	linked.reserved = FALSE
-	linked.queue_delivery(OUTPOST_TRADE_DELIVERY_TIME)
-	checkout_version++
-	last_buyer_id = account.account_id
-	last_order = order_number
-	log_econ("[account.account_holder] purchased outpost order #[order_number] for [total_price] credits.")
-	return "Order #[order_number] paid. Collect the crate from the outlet."
-
-/// Visual outlet with a private staging slot. It does not connect to the disposal network.
-/obj/structure/outpost_trade_outlet
-	name = "supply delivery outlet"
-	desc = "A pneumatic outlet for paid supply orders. Keep the floor in front clear."
-	icon = 'icons/obj/pipes_n_cables/disposal.dmi'
-	icon_state = "outlet"
-	density = TRUE
-	anchored = TRUE
-	var/obj/structure/closet/crate/pending_crate
-	var/reserved = FALSE
-	var/delivery_timer
-
-/obj/structure/outpost_trade_outlet/proc/output_turf()
-	var/turf/open/floor/target = get_step(src, dir)
-	if(!istype(target) || get_area(target) != get_area(src))
-		return null
-	return target
-
-/obj/structure/outpost_trade_outlet/proc/delivery_turf()
-	var/turf/target = output_turf()
-	if(!target || target.is_blocked_turf())
-		return null
-	for(var/obj/item/item in target)
-		return null
-	return target
-
-/obj/structure/outpost_trade_outlet/proc/queue_delivery(delay)
-	if(!delivery_timer)
-		delivery_timer = addtimer(CALLBACK(src, PROC_REF(deliver)), delay, TIMER_STOPPABLE)
-
-/obj/structure/outpost_trade_outlet/proc/deliver()
-	delivery_timer = null
-	if(QDELETED(pending_crate))
-		pending_crate = null
-		return
-	var/turf/target = delivery_turf()
-	if(!target)
-		queue_delivery(1 SECONDS)
-		return
-	var/obj/structure/closet/crate/delivered = pending_crate
-	pending_crate = null
-	flick("outlet-open", src)
-	playsound(src, 'sound/machines/hiss.ogg', 50, TRUE)
-	delivered.forceMove(target)
-	visible_message(span_notice("[src] delivers [delivered]."))
-
-/obj/structure/outpost_trade_outlet/Destroy()
-	if(delivery_timer)
-		deltimer(delivery_timer)
-	if(!QDELETED(pending_crate))
-		pending_crate.forceMove(get_turf(src))
-	pending_crate = null
-	return ..()
-
-/// Persistent mapping marker underneath the visible loading-pad decal.
-/obj/effect/outpost_trade_pad
-	name = "cargo sales pad marker"
-	icon = null
-	invisibility = INVISIBILITY_ABSTRACT
-	anchored = TRUE
-
-/// A 3x2 loading pad immediately in front of this console. Each booth has its own quote.
-/obj/machinery/computer/outpost_trade/sell
-	parent_type = /obj/machinery/computer/piratepad_control/civilian
-	use_power = NO_POWER_USE
-	generate_map_preview = FALSE
-	var/market_profile_type = /datum/outpost_trade_market_profile
-	var/datum/outpost_trade_market_profile/market_profile
-	name = "outpost cargo sales terminal"
-	desc = "Place resource crates or loose material stacks on the six marked tiles in front, then scan and sell."
-	icon_screen = "supply"
-	var/quote_version = 0
-	var/quote_account_id
-	var/list/quote
-	/// Payout of the most recent completed batch, shown post-factum instead of a confirmation step.
-	var/last_sale_value
-	var/last_sale_account_id
-	/// Only the submitted batch may move; later arrivals remain for the next customer.
-	var/list/return_cargo = list()
-	var/list/trade_belts = list()
-	var/return_deadline = 0
+/obj/machinery/computer/outpost_trade/proc/pad_turfs()
+	var/list/tiles = list()
+	var/turf/center = get_turf(src)
+	for(var/depth in 1 to 2)
+		center = get_step(center, dir)
+		tiles += list(center, get_step(center, turn(dir, 90)), get_step(center, turn(dir, -90)))
+	for(var/turf/tile as anything in tiles)
+		if(!isfloorturf(tile) || get_area(tile) != get_area(src) || !(locate(/obj/effect/outpost_trade_pad) in tile))
+			return list()
+	return tiles
 
 /// Bounded traversal also detects mobs hidden inside nested storage.
-/obj/machinery/computer/outpost_trade/sell/proc/unsafe_cargo(atom/root)
+/obj/machinery/computer/outpost_trade/proc/unsafe_cargo(atom/root)
 	var/list/pending = list(root)
 	var/index = 0
 	while(index < length(pending))
@@ -344,60 +306,7 @@
 			pending += child
 	return FALSE
 
-/obj/machinery/computer/outpost_trade/sell/Initialize(mapload)
-	. = ..()
-	if(ispath(market_profile_type, /datum/outpost_trade_market_profile))
-		market_profile = new market_profile_type
-
-/obj/machinery/computer/outpost_trade/sell/Destroy()
-	for(var/obj/machinery/conveyor/outpost_trade/belt as anything in trade_belts)
-		qdel(belt)
-	trade_belts.Cut()
-	return_cargo.Cut()
-	QDEL_NULL(market_profile)
-	return ..()
-
-/obj/machinery/computer/outpost_trade/sell/proc/can_trade(mob/living/user)
-	return istype(user) && market_profile && anchored && is_operational && user.Adjacent(src) && !user.incapacitated && can_interact(user)
-
-/obj/machinery/computer/outpost_trade/sell/proc/personal_account(mob/living/user)
-	if(!istype(user))
-		return null
-	var/obj/item/card/id/card = user.get_idcard(TRUE)
-	if(!card || IS_DEPARTMENTAL_CARD(card) || QDELETED(card.registered_account))
-		return null
-	return card.registered_account
-
-/obj/machinery/computer/outpost_trade/sell/ui_static_data(mob/user)
-	return list("resource_sales" = TRUE)
-
-// The mapped six-tile loading area replaces the single linked bounty pad only for this subtype.
-/obj/machinery/computer/outpost_trade/sell/post_machine_initialize()
-	for(var/turf/tile as anything in pad_turfs())
-		if(locate(/obj/machinery/conveyor) in tile)
-			continue
-		var/obj/machinery/conveyor/outpost_trade/belt = new(tile, turn(dir, 90))
-		belt.terminal = WEAKREF(src)
-		trade_belts += belt
-	for(var/obj/machinery/conveyor/outpost_trade/belt as anything in trade_belts)
-		belt.build_neighbors()
-
-/obj/machinery/computer/outpost_trade/sell/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	// This subtype reads the operator's worn/held ID; it must not retain inserted cards.
-	return NONE
-
-/obj/machinery/computer/outpost_trade/sell/proc/pad_turfs()
-	var/list/tiles = list()
-	var/turf/center = get_turf(src)
-	for(var/depth in 1 to 2)
-		center = get_step(center, dir)
-		tiles += list(center, get_step(center, turn(dir, 90)), get_step(center, turn(dir, -90)))
-	for(var/turf/tile as anything in tiles)
-		if(!isfloorturf(tile) || get_area(tile) != get_area(src) || !(locate(/obj/effect/outpost_trade_pad) in tile))
-			return list()
-	return tiles
-
-/obj/machinery/computer/outpost_trade/sell/proc/find_export(obj/item/stack/item)
+/obj/machinery/computer/outpost_trade/proc/find_export(obj/item/stack/item)
 	if(QDELETED(item) || !item.amount || item.anchored || item.contents.len || (item.flags_1 & (HOLOGRAM_1 | ADMIN_SPAWNED_1)) || item.GetComponent(/datum/component/pricetag))
 		return null
 	for(var/datum/export/export as anything in GLOB.exports_list)
@@ -406,7 +315,7 @@
 	return null
 
 /// Scan only floor cargo and accessible containers. Never traverse mobs, equipped items or locked storage.
-/obj/machinery/computer/outpost_trade/sell/proc/build_quote()
+/obj/machinery/computer/outpost_trade/proc/build_quote()
 	var/list/pad = pad_turfs()
 	if(length(pad) != 6)
 		return null
@@ -466,7 +375,7 @@
 		summary += list(rows[key])
 	return list("entries" = entries, "roots" = roots, "rows" = summary, "total" = total, "rejected" = rejected)
 
-/obj/machinery/computer/outpost_trade/sell/proc/quotes_match(list/old_quote, list/new_quote)
+/obj/machinery/computer/outpost_trade/proc/quotes_match(list/old_quote, list/new_quote)
 	if(!old_quote || !new_quote || old_quote["total"] != new_quote["total"] || old_quote["rejected"] != new_quote["rejected"])
 		return FALSE
 	var/list/old_roots = old_quote["roots"]
@@ -487,100 +396,193 @@
 			return FALSE
 	return TRUE
 
-/obj/machinery/computer/outpost_trade/sell/ui_data(mob/living/user)
-	var/datum/bank_account/account = personal_account(user)
-	. = list("account" = account?.account_holder, "account_id" = account?.account_id, "balance" = account?.account_balance,
-		"id_inserted" = !!account, "pad" = length(pad_turfs()) == 6, "sending" = FALSE, "status_report" = status_report,
-		"returning" = length(return_cargo) > 0)
-	.["version"] = quote_version
-	.["pad_ready"] = length(pad_turfs()) == 6
-	if(account && account.account_id == quote_account_id && quote)
-		.["rows"] = quote["rows"]
-		.["total"] = quote["total"]
-		.["rejected"] = quote["rejected"]
-		.["has_quote"] = TRUE
-	.["last_sale"] = account && account.account_id == last_sale_account_id ? last_sale_value : null
+/// Build and charge one private order crate. The crate waits in the hidden hold
+/// until the elevator is down, then loads, exactly like CMSS13's buy() at the bottom.
+/obj/machinery/computer/outpost_trade/proc/prepare_order(datum/bank_account/account, list/cart, quoted_total)
+	if(QDELETED(account) || !market_profile || !islist(cart) || !length(cart) || length(cart) > OUTPOST_TRADE_MAX_PACKS)
+		return list("error" = "Invalid order.")
+	var/total_count = 0
+	var/total_price = market_profile.packaging_fee
+	var/list/packs = list()
+	var/list/materials = list()
+	for(var/id in cart)
+		if(!istext(id))
+			return list("error" = "Invalid product.")
+		var/quantity = cart[id]
+		if(!isnum(quantity) || quantity != round(quantity) || quantity < 1 || quantity > OUTPOST_TRADE_MAX_PACKS)
+			return list("error" = "Invalid quantity.")
+		var/offer = text2path(id)
+		var/price = market_profile.offer_price(offer, account)
+		if("[offer]" != id || price <= 0 || quantity > market_profile.offer_stock(offer))
+			return list("error" = "Product availability changed. Review the cart.")
+		total_count += quantity
+		total_price += price * quantity
+		if(offer in market_profile.catalogue_materials)
+			var/datum/material/material = offer
+			materials[initial(material.sheet_type)] = quantity * MAX_STACK_SIZE
+		else
+			packs[market_profile.supply_pack(offer)] = quantity
+	if(total_count > OUTPOST_TRADE_MAX_PACKS || total_price <= 0 || total_price != quoted_total)
+		return list("error" = "Order or price changed. Review the cart.")
+	if(!account.has_money(total_price))
+		return list("error" = "Insufficient funds.")
+	if(!account.adjust_money(-total_price, "Outpost supply order"))
+		return list("error" = "Insufficient funds.")
+	var/order_number = SSshuttle.order_number++
+	// Cardboard shipping has a modest export value, including when a single small good is ordered.
+	var/obj/structure/closet/crate/cardboard/crate = new
+	crate.name = "supply order #[order_number] - [account.account_holder]"
+	crate.AddComponent(/datum/component/locked_to_account, account)
+	if(length(materials))
+		market_profile.fill_material_order(crate, materials, account, total_price)
+	for(var/datum/supply_pack/pack as anything in packs)
+		for(var/count in 1 to packs[pack])
+			pack.fill(crate)
+	last_order_number = order_number
+	last_order_account_id = account.account_id
+	log_econ("[account.account_holder] purchased outpost order #[order_number] for [total_price] credits.")
+	return list("crate" = crate)
 
-/obj/machinery/computer/outpost_trade/sell/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	// Do not dispatch bounty or pirate export actions for the resource-sales subtype.
-	var/mob/living/user = ui.user
-	if(!can_trade(user))
-		return TRUE
-	if(!(action in list("recalc", "send")))
-		return TRUE
-	var/datum/bank_account/account = personal_account(user)
-	if(!account || params["account_id"] != account.account_id)
-		return TRUE
-	if(length(return_cargo))
-		to_chat(user, span_warning("The previous batch is still returning. Wait for the belt to clear."))
-		return TRUE
-	if(action == "recalc")
-		quote = build_quote()
-		quote_account_id = account.account_id
-		quote_version++
-		if(!quote)
-			to_chat(user, span_warning("Unable to appraise the cargo. Verify the loading pad or split large shipments."))
-		return TRUE
-	// Sending sells the scanned batch at a freshly verified quote; there is no confirm step to desync.
-	if(params["version"] != quote_version || account.account_id != quote_account_id || !quote)
-		to_chat(user, span_warning("Scan the cargo again before sending."))
-		return TRUE
-	status_report = dispatch_sale(account)
-	to_chat(user, span_notice(status_report))
-	return TRUE
-
-/// Freight-lift scene for one sold stack: a phantom copy sinks into the shaft
-/// with the lowering plate while the real item leaves silently.
-/obj/machinery/computer/outpost_trade/sell/proc/lift_visual(obj/item/stack/item, obj/effect/temp_visual/outpost_trade_lift/platform)
-	if(isnull(platform))
-		return
-	var/obj/effect/temp_visual/outpost_trade_lift_cargo/visual = new(get_turf(item))
-	visual.appearance = item.appearance
-	// The appearance copy drags the item's plane and click settings along; undo both.
-	visual.plane = platform.plane
-	visual.layer = platform.layer + 0.01
-	visual.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	animate(visual, pixel_y = visual.pixel_y - 32, time = OUTPOST_TRADE_LIFT_TIME, easing = SINE_EASING|EASE_IN, flags = ANIMATION_PARALLEL)
-
-/// One action sells the appraised cargo: re-verify the batch, credit the payout, then animate the sold stacks away.
-/obj/machinery/computer/outpost_trade/sell/proc/dispatch_sale(datum/bank_account/account)
-	if(QDELETED(account) || !quote)
-		return "No active sale."
+/// One action runs the whole CMSS13 cycle: re-verify the batch, charge the order,
+/// then lower the platform with the staged cargo, settle the sale below and raise
+/// the ordered crate back onto the pad.
+/obj/machinery/computer/outpost_trade/proc/dispatch(datum/bank_account/account, list/cart, quoted_total, speed = 1)
+	if(QDELETED(account) || !market_profile)
+		return "Invalid order."
+	if(cycling)
+		return "The elevator is already in transit."
+	var/list/pad = pad_turfs()
+	if(length(pad) != 6)
+		return "The loading pad is unavailable."
+	// CMSS13's forbidden_atoms_check: never lower the platform with living crew on it.
+	for(var/turf/tile as anything in pad)
+		if(locate(/mob/living) in tile)
+			playsound(src, 'sound/machines/buzz/buzz-two.ogg', 50, FALSE)
+			return "Clear the loading pad before dispatching."
 	var/list/current = build_quote()
-	if(!quotes_match(quote, current))
-		quote = current
-		quote_version++
-		return "Cargo or market price changed. Review the updated quote."
-	if(!length(current["roots"]))
+	if(!current)
+		return "Unable to appraise the cargo. Verify the loading pad or split large shipments."
+	// A sale only ships with this account's fresh, still-matching quote; everything
+	// staged on the pad rides the platform down regardless, as on the ASRS lift.
+	var/list/sale_entries = list()
+	if(quote)
+		if(account.account_id != quote_account_id)
+			return "Scan the cargo with your ID first."
+		if(!quotes_match(quote, current))
+			quote = current
+			quote_version++
+			return "Cargo or market price changed. Review the updated quote."
+		sale_entries = current["entries"]
+	if(!length(cart) && !length(sale_entries))
 		return "There is nothing to send."
-	if(length(trade_belts) != 6)
-		return "The return conveyor is unavailable."
-	// Refuse before exporting if either return lane is obstructed.
-	for(var/obj/machinery/conveyor/outpost_trade/belt as anything in trade_belts)
-		if(QDELETED(belt))
-			return "The return conveyor needs repair."
-		var/turf/exit = get_step(belt, belt.dir)
-		if(!(exit in pad_turfs()) && (!isfloorturf(exit) || get_area(exit) != get_area(src) || exit.is_blocked_turf()))
-			return "Clear the return conveyor exits first."
+	var/obj/structure/closet/crate/cardboard/order_crate
+	if(length(cart))
+		var/list/order = prepare_order(account, cart, quoted_total)
+		if(order["error"])
+			return order["error"]
+		order_crate = order["crate"]
+		lift_hold[order_crate] = list("loc" = pad[1], "pixel_x" = order_crate.pixel_x, "pixel_y" = order_crate.pixel_y)
 	quote = null
 	quote_version++
+	if(speed)
+		INVOKE_ASYNC(src, PROC_REF(run_elevator_cycle), account, sale_entries, order_crate, speed)
+	else
+		run_elevator_cycle(account, sale_entries, order_crate, 0)
+	return "Dispatched. Watch the loading pad: the elevator is leaving."
+
+/// The CMSS13 supply-elevator cycle, adapted to the outpost's 3x2 pad: lower with
+/// the staged cargo, settle the accepted sale below, load the order, raise everything.
+/obj/machinery/computer/outpost_trade/proc/run_elevator_cycle(datum/bank_account/account, list/sale_entries, obj/structure/closet/crate/cardboard/order_crate, speed)
+	if(QDELETED(src))
+		return
+	cycling = TRUE
+	var/list/pad = pad_turfs()
+	if(length(pad) != 6)
+		// The pad broke between validation and the cycle: hand the paid crate straight back.
+		land_batch()
+		cycling = FALSE
+		status_report = "The loading pad is unavailable; the order was returned to the pad."
+		return
+	var/turf/northwest = pad[1]
+	var/min_x = northwest.x
+	var/max_x = northwest.x
+	var/min_y = northwest.y
+	var/max_y = northwest.y
+	for(var/turf/tile as anything in pad)
+		min_x = min(min_x, tile.x)
+		max_x = max(max_x, tile.x)
+		min_y = min(min_y, tile.y)
+		max_y = max(max_y, tile.y)
+	playsound(pad[1], 'sound/machines/asrs_lowering.ogg', 50, FALSE)
+	// The four corner effects rise onto the shaft and play the 21-frame descent.
+	lift_SW.forceMove(locate(min_x, min_y, northwest.z))
+	lift_SE.forceMove(locate(max_x, min_y, northwest.z))
+	lift_NW.forceMove(locate(min_x, max_y, northwest.z))
+	lift_NE.forceMove(locate(max_x, max_y, northwest.z))
+	set_lift_state("supply_elevator_lowering")
+	take_batch(pad, northwest)
+	lift_animation.pixel_x = 0
+	lift_animation.pixel_y = 0
+	animate(lift_animation, pixel_x = OUTPOST_TRADE_LIFT_SLOPE_X, pixel_y = OUTPOST_TRADE_LIFT_SLOPE_Y, time = 2 SECONDS * speed)
+	sleep(OUTPOST_TRADE_LIFT_TIME * speed)
+	if(QDELETED(src))
+		return
+	set_lift_state("supply_elevator_lowered")
+	// handle_sell, CMSS13-style: the accepted exports settle once they arrive below.
+	var/payout = settle_sale(account, sale_entries)
+	sleep(OUTPOST_TRADE_LIFT_HOLD * speed)
+	if(QDELETED(src))
+		return
+	// buy(), CMSS13-style: the ordered crate loads while the platform is below.
+	if(!QDELETED(order_crate))
+		load_order(order_crate, pad[1], northwest)
+	playsound(pad[1], 'sound/machines/asrs_raising.ogg', 50, FALSE)
+	set_lift_state("supply_elevator_raising")
+	animate(lift_animation, pixel_x = 0, pixel_y = 0, time = 2 SECONDS * speed)
+	sleep(OUTPOST_TRADE_LIFT_TIME * speed)
+	if(QDELETED(src))
+		return
+	// The platform docks raised: hand the riders back onto the pad, then hide the art.
+	set_lift_state("supply_elevator_raised")
+	land_batch()
+	sleep(5 * speed)
+	if(QDELETED(src))
+		return
+	for(var/obj/effect/elevator/corner in list(lift_SW, lift_SE, lift_NW, lift_NE))
+		corner.moveToNullspace()
+	lift_animation.vis_contents.Cut()
+	cycling = FALSE
+	status_report = "Cycle complete: +[payout] cr sale. Orders and staged cargo are back on the pad."
+
+/// Every rooted pad object rides the platform down, like the CMSS13 shuttle area:
+/// accepted exports settle below, everything else returns with the next raise.
+/obj/machinery/computer/outpost_trade/proc/take_batch(list/pad, turf/northwest)
+	var/list/riders = list()
+	for(var/turf/tile as anything in pad)
+		for(var/obj/cargo in tile)
+			if(!cargo.anchored && (isitem(cargo) || istype(cargo, /obj/structure/closet/crate) || istype(cargo, /obj/structure/ore_box)))
+				riders += cargo
+	for(var/obj/cargo as anything in riders)
+		var/atom/original_loc = cargo.loc
+		lift_hold[cargo] = list("loc" = original_loc, "pixel_x" = cargo.pixel_x, "pixel_y" = cargo.pixel_y)
+		// Position inside the shared mirror, relative to the anchored plate art.
+		cargo.pixel_x = (original_loc.x - northwest.x) * 32 + cargo.pixel_x
+		cargo.pixel_y = (northwest.y - original_loc.y) * 32 + cargo.pixel_y
+		cargo.moveToNullspace()
+		lift_animation.vis_contents += cargo
+
+/// CMSS13 handle_sell: once the cargo arrives below, the accepted exports pay out.
+/obj/machinery/computer/outpost_trade/proc/settle_sale(datum/bank_account/account, list/sale_entries)
 	var/datum/export_report/report = new
-	var/list/entries = current["entries"]
-	var/obj/effect/temp_visual/outpost_trade_lift/platform = spawn_lift()
-	for(var/datum/weakref/item_ref as anything in entries)
+	for(var/datum/weakref/item_ref as anything in sale_entries)
 		var/obj/item/stack/item = item_ref.resolve()
-		var/list/entry = entries[item_ref]
+		var/list/entry = sale_entries[item_ref]
 		if(QDELETED(item) || (SEND_SIGNAL(item, COMSIG_ITEM_PRE_EXPORT) & COMPONENT_STOP_EXPORT))
 			continue
 		var/datum/export/export = entry["export"]
 		// The accepted quote fixes per-stack values for this shipment; export still updates market prices and stock.
 		if(export.sell_object(item, report, FALSE, TRUE, entry["price"]) == EXPORT_SOLD)
-			lift_visual(item, platform)
-			item.moveToNullspace()
 			qdel(item)
-	// The chained fade starts by itself once the sink animation finishes.
-	if(platform)
-		animate(platform, alpha = 0, time = 0.4 SECONDS, delay = OUTPOST_TRADE_LIFT_TIME, flags = ANIMATION_PARALLEL)
 	var/payout = counterlist_sum(report.total_value)
 	if(payout > 0)
 		account.adjust_money(payout, "Outpost cargo sale")
@@ -588,116 +590,34 @@
 		log_econ("[account.account_holder] sold cargo for [payout] credits at [src].")
 	last_sale_account_id = account.account_id
 	last_sale_value = payout
-	return_deadline = world.time + 30 SECONDS
-	return_cargo = current["roots"]
-	for(var/obj/machinery/conveyor/outpost_trade/belt as anything in trade_belts)
-		for(var/obj/cargo in get_turf(belt))
-			belt.start_conveying(cargo)
-	START_PROCESSING(SSmachines, src)
-	playsound(src, 'sound/machines/asrs_lowering.ogg', 50, FALSE)
 	qdel(report)
-	return "Cargo sold for [payout] credits. Containers and unsold cargo are returning."
+	return payout
 
-/obj/machinery/computer/outpost_trade/sell/process()
-	if(!length(return_cargo))
-		return PROCESS_KILL
-	if(world.time >= return_deadline)
-		for(var/datum/weakref/root as anything in return_cargo)
-			var/obj/cargo = root.resolve()
-			if(cargo)
-				GLOB.move_manager.stop_looping(cargo, SSconveyors)
-		return_cargo.Cut()
-		status_report = "Return interrupted. Remaining cargo is on the belt; clear the obstruction. No additional payment was made."
-		return PROCESS_KILL
-	var/list/pad = pad_turfs()
-	for(var/datum/weakref/root as anything in return_cargo.Copy())
-		var/obj/cargo = root.resolve()
-		if(QDELETED(cargo) || !(cargo.loc in pad))
-			return_cargo -= root
-	if(!length(return_cargo))
-		return PROCESS_KILL
+/// CMSS13 buy: the ordered crate loads onto the platform while it is below.
+/obj/machinery/computer/outpost_trade/proc/load_order(obj/structure/closet/crate/crate, turf/landing, turf/northwest)
+	crate.pixel_x = (landing.x - northwest.x) * 32 + crate.pixel_x
+	crate.pixel_y = (northwest.y - landing.y) * 32 + crate.pixel_y
+	lift_animation.vis_contents += crate
 
-/// The outpost's freight lift, drawn with the original CMSS13 supply-elevator
-/// art (icons/effects/160x160.dmi, AGPLv3). The 160x160 plate is 5x5 tiles, so
-/// the effect sits on the pad's north-west tile shifted by (-32,-64): the art's
-/// central 3x2 window lands exactly on the six-tile pad, and the bolted rim
-/// tucks under the surrounding walls and machinery. FLOOR_PLANE keeps the plate
-/// below mobs, crates and the console sprite, like a real floor cutout.
-/obj/effect/temp_visual/outpost_trade_lift
-	icon = '_horizon/icons/effects/160x160.dmi'
-	icon_state = "supply_elevator_lowered"
-	duration = OUTPOST_TRADE_LIFT_TIME + 1 SECOND
-	layer = HIGH_TURF_LAYER
-	plane = FLOOR_PLANE
-	randomdir = FALSE
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+/// The platform is raised: hand every rider back onto the pad it left from.
+/obj/machinery/computer/outpost_trade/proc/land_batch()
+	for(var/obj/cargo as anything in lift_hold)
+		if(QDELETED(cargo))
+			continue
+		var/list/state = lift_hold[cargo]
+		cargo.forceMove(state["loc"])
+		cargo.pixel_x = state["pixel_x"]
+		cargo.pixel_y = state["pixel_y"]
+	lift_hold.Cut()
+	lift_animation.vis_contents.Cut()
 
-/// Phantom copy of a sold stack sinking with the plate.
-/obj/effect/temp_visual/outpost_trade_lift_cargo
-	icon = null
-	duration = OUTPOST_TRADE_LIFT_TIME
-	layer = HIGH_TURF_LAYER + 0.01
-	plane = FLOOR_PLANE
-	randomdir = FALSE
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-
-/// Drop the CMSS13 elevator plate over the pad: the original 21-frame
-/// lowering flick plays while phantom cargo rides it into the shaft.
-/obj/machinery/computer/outpost_trade/sell/proc/spawn_lift()
-	var/list/pad = pad_turfs()
-	if(!length(pad))
-		return null
-	// Pad is 3 wide x 2 deep; the 5x5 art anchors at its north-west tile
-	// (min x, max y — north is +y in BYOND) with the central window on the pad.
-	var/turf/northwest = pad[1]
-	for(var/turf/tile as anything in pad)
-		if(tile.y > northwest.y || (tile.y == northwest.y && tile.x < northwest.x))
-			northwest = tile
-	var/obj/effect/temp_visual/outpost_trade_lift/platform = new(northwest)
-	platform.pixel_x = -32
-	platform.pixel_y = -64
-	flick("supply_elevator_lowering", platform)
-	return platform
-
-/// Existing conveyor movement, restricted to the console's paid/submitted batch.
-/obj/machinery/conveyor/outpost_trade
-	use_power = NO_POWER_USE
-	operating = 1
-	last_command = 1
-	var/datum/weakref/terminal
-
-/obj/machinery/conveyor/outpost_trade/conveyable_enter(datum/source, atom/movable/cargo)
-	SIGNAL_HANDLER
-	if(cargo.loc == loc)
-		start_conveying(cargo)
-
-/obj/machinery/conveyor/outpost_trade/start_conveying(atom/movable/cargo)
-	var/obj/machinery/computer/outpost_trade/sell/console = terminal?.resolve()
-	if(!console || !isobj(cargo) || cargo.anchored || !(WEAKREF(cargo) in console.return_cargo))
-		return
-	return ..()
-
-/obj/machinery/conveyor/outpost_trade/Destroy()
-	for(var/atom/movable/cargo in loc)
-		stop_conveying(cargo)
-	return ..()
-
-/obj/machinery/conveyor/outpost_trade/set_operating(op)
-	// Public switches cannot move another customer's unsubmitted goods.
-	return
-
-/obj/machinery/conveyor/outpost_trade/wrench_act(mob/living/user, obj/item/tool)
-	return ITEM_INTERACT_BLOCKING
-
-/obj/machinery/conveyor/outpost_trade/screwdriver_act(mob/living/user, obj/item/tool)
-	return ITEM_INTERACT_BLOCKING
-
-/obj/machinery/conveyor/outpost_trade/wrench_act_secondary(mob/living/user, obj/item/tool)
-	return ITEM_INTERACT_BLOCKING
-
-/obj/machinery/conveyor/outpost_trade/screwdriver_act_secondary(mob/living/user, obj/item/tool)
-	return ITEM_INTERACT_BLOCKING
+/obj/machinery/computer/outpost_trade/proc/set_lift_state(state)
+	for(var/obj/effect/elevator/corner in list(lift_SW, lift_SE, lift_NW, lift_NE))
+		corner.icon_state = state
 
 #undef OUTPOST_TRADE_MAX_PACKS
 #undef OUTPOST_TRADE_SCAN_LIMIT
-#undef OUTPOST_TRADE_DELIVERY_TIME
+#undef OUTPOST_TRADE_LIFT_TIME
+#undef OUTPOST_TRADE_LIFT_HOLD
+#undef OUTPOST_TRADE_LIFT_SLOPE_X
+#undef OUTPOST_TRADE_LIFT_SLOPE_Y

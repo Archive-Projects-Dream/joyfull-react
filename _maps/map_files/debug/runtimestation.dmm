@@ -3966,24 +3966,8 @@
 /obj/machinery/door/airlock/public/glass,
 /turf/open/floor/plating,
 /area/station/construction)
-"dA" = (
-/obj/machinery/computer/outpost_trade/buy{
-	dir = 1
-	},
-/turf/open/floor/plating,
-/area/station/construction)
-"ee" = (
-/obj/structure/outpost_trade_outlet{
-	dir = 1
-	},
-/turf/open/floor/plating,
-/area/station/construction)
-"eg" = (
-/obj/effect/turf_decal/delivery,
-/turf/open/floor/plating,
-/area/station/construction)
 "ei" = (
-/obj/machinery/computer/outpost_trade/sell{
+/obj/machinery/computer/outpost_trade{
 	dir = 2
 	},
 /turf/open/floor/plating,
@@ -7438,7 +7422,7 @@ dn
 dn
 dn
 dn
-dA
+dn
 dL
 sr
 OO
@@ -7529,8 +7513,8 @@ dn
 dn
 dn
 dn
-eg
-ee
+dn
+dn
 dL
 cN
 Pk
@@ -7714,7 +7698,7 @@ dn
 dn
 dn
 dn
-dA
+dn
 dL
 cN
 ZP
@@ -7805,8 +7789,8 @@ Pe
 dn
 dn
 dn
-eg
-ee
+dn
+dn
 dL
 cN
 fI
@@ -7990,7 +7974,7 @@ dn
 dn
 dn
 dn
-dA
+dn
 dL
 cN
 dd
@@ -8081,8 +8065,8 @@ dn
 dn
 dn
 dn
-eg
-ee
+dn
+dn
 dL
 cN
 Tt
