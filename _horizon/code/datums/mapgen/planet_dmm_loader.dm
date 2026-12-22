@@ -78,6 +78,11 @@
 	if(result != "1")
 		CRASH("generate_and_load_planet_dmm: rust-g failed to save DMM file: [result]")
 
+	// This debug path never stamps templates, so the transition-shaft
+	// sidecar (if any) would just linger in data/tmp.
+	if(fexists("[file_name].transitions.json"))
+		fdel("[file_name].transitions.json")
+
 	var/datum/map_template/template = new()
 	template.name = "Planet [generator.type] #[seed]"
 	template.mappath = file_name
@@ -148,8 +153,12 @@
 
 	to_chat(src, "<span class='notice'>Генерация [size]x[size] (Сид: [seed])...</span>")
 	var/config_json = generator.build_biome_config_json(size, size, seed, PLANET_TERRAIN_Z_LEVELS)
+	var/transition_sidecar
 	var/file_name = "data/debug_planet_[choice]_[seed].dmm"
 	var/result = rustg_planet_generator_save_dmm(config_json, file_name)
+	transition_sidecar = "[file_name].transitions.json"
+	if(fexists(transition_sidecar))
+		fdel(transition_sidecar)
 
 	if(result == "1")
 		to_chat(src, "<span class='green'>Успех! Карта сохранена: [file_name]</span>")

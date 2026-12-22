@@ -98,19 +98,42 @@
 	for(var/datum/orbital_object/planet/planet_type as anything in planet_types)
 		var/surface = initial(planet_type.planet_surface)
 		LAZYADD(surface_types[surface], planet_type)
-	var/list/guaranteed_types = list()
+	// The Mycelial Abyss world is always charted in a fresh system: its
+	// generation is hooked up through its own /datum/map_generator
+	// override, and it should never depend on a lucky random pick.
+	var/list/guaranteed_types = list(/datum/orbital_object/planet/mycelial)
 	if(num_planets >= length(surface_types))
 		for(var/surface in surface_types)
-			guaranteed_types += pick(surface_types[surface])
+			var/list/family = surface_types[surface] - guaranteed_types
+			if(length(family))
+				guaranteed_types += pick(family)
+
+	// Pick every planet up front so worlds of the same map family can be
+	// numbered (and named) after the full roster is known.
+	var/list/picked_types = list()
+	for(var/i in 1 to num_planets)
+		picked_types += i <= length(guaranteed_types) ? guaranteed_types[i] : pick(planet_types)
+	var/list/family_totals = list()
+	var/list/family_seen = list()
+	for(var/datum/orbital_object/planet/planet_type in picked_types)
+		var/map_name = initial(planet_type.map_name)
+		family_totals[map_name] = (family_totals[map_name] || 0) + 1
 
 	var/list/records = list()
-	for(var/i in 1 to num_planets)
-		var/datum/orbital_object/planet/planet_type = i <= length(guaranteed_types) ? guaranteed_types[i] : pick(planet_types)
+	for(var/datum/orbital_object/planet/planet_type in picked_types)
 		var/planet_radius = initial(planet_type.radius)
 		var/orbit_radius = inner_edge + planet_radius + rand(0, 18)
 		inner_edge = orbit_radius + planet_radius + 55
+		// Planets carry the name of the map they generate — the
+		// orbital map now says what you are landing on. Same-family
+		// worlds get a Roman numeral to stay distinct.
+		var/map_name = initial(planet_type.map_name)
+		family_seen[map_name] = (family_seen[map_name] || 0) + 1
+		var/planet_name = map_name
+		if(family_totals[map_name] > 1)
+			planet_name = "[map_name] \Roman[family_seen[map_name]]"
 		records += list(list(
-			"name" = gen_planet_name(),
+			"name" = planet_name,
 			"type" = "[planet_type]",
 			"radius" = planet_radius,
 			"color" = initial(planet_type.supercruise_color),

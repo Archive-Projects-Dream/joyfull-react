@@ -15,6 +15,22 @@
 	var/humidity_seed
 	var/mountain_height = 0.80
 	var/perlin_zoom = 65
+	// Surface canyons (Voidcrew Mycelial Abyss style): rust-utils carves winding
+	// chasm channels across the surface, punches open shafts down into the caves,
+	// adds stairs climbing back up and land bridges over the spans. A threshold
+	// of 0 or less disables the whole pass. canyon_rarity (0..1) culls that
+	// share of the ridge network, so higher = fewer, larger canyon systems.
+	var/canyon_threshold = 0.07
+	var/canyon_zoom = 92
+	var/canyon_rarity = 0.65
+	var/canyon_bridges = 10
+	var/canyon_stairs = 12
+	// Small circular inter-level shafts (Dungeon<->Deep Caves, Deep
+	// Caves<->Caves): rust-utils punches a disc of openspace into the upper
+	// level with a stair below it, `level_transitions` per adjacent pair.
+	// 0 disables the pass. Rust reports every shaft as a reserved zone in
+	// a sidecar file so template stamping never builds over them.
+	var/level_transitions = 3
 	var/generating = FALSE
 	var/zoom_scaled = FALSE
 	var/initial_closed_chance = 45
@@ -68,8 +84,12 @@
 	// the terrain collapses into a couple of giant concentric biome rings. Rescale
 	// the zoom with the planet size so every planet keeps the same noise span as
 	// upstream. The flag prevents compounding if a generator is ever reused.
+	// The canyon zoom follows the same rule (its base value is tuned for the
+	// 255-tile reference too), so canyon systems keep their proportions at
+	// every planet size: 250-tile planets get zoom ~90, 123-tile ~44.
 	if(!zoom_scaled)
 		perlin_zoom = max(1, perlin_zoom * planet_size / PLANET_NOISE_REFERENCE_SIZE)
+		canyon_zoom = max(1, canyon_zoom * planet_size / PLANET_NOISE_REFERENCE_SIZE)
 		zoom_scaled = TRUE
 
 	var/total_size = planet_size + 2
@@ -98,7 +118,7 @@
 
 	if(use_dmm_generation)
 		log_world("MAPGEN: Generating Multi-Z DMM for [planet_name]...")
-		var/base_file_name = generate_planet_file(planet_name, planet_size, levels_to_generate)
+		var/base_file_name = generate_planet_file(planet_name, planet_size, levels_to_generate, docking_plan)
 		if(!base_file_name)
 			log_world("MAPGEN ERROR: generate_planet_file failed for [planet_name]")
 			generating = FALSE
@@ -278,9 +298,9 @@
  *
  * Returns the base file name, or null if rust-g failed.
  */
-/datum/map_generator/planet_generator/proc/generate_planet_file(planet_name, planet_size, z_levels_count = 1)
+/datum/map_generator/planet_generator/proc/generate_planet_file(planet_name, planet_size, z_levels_count = 1, list/docking_plan = null)
 	log_world("MAPGEN_DMM: Building JSON config for [planet_name] (Z-Levels: [z_levels_count])...")
-	var/config_json = build_biome_config_json(planet_size, planet_size, dmm_seed, z_levels_count)
+	var/config_json = build_biome_config_json(planet_size, planet_size, dmm_seed, z_levels_count, docking_plan)
 
 	var/file_name
 	do
@@ -302,6 +322,30 @@
 		return null
 	return file_name
 
+/// Reads the transition-shaft reservations rust-utils wrote next to the base
+/// DMM ("<file>.transitions.json") and deletes the sidecar: template stamping
+/// consumes it exactly once, so a failed stamp never leaves stale zones
+/// behind. Returns an empty list when the pass was disabled or the file is
+/// unreadable — a missing reservation only risks a ruin over a shaft, never a
+/// broken map.
+/datum/map_generator/planet_generator/proc/read_transition_zones(base_file_name)
+	var/sidecar_path = "[base_file_name].transitions.json"
+	if(!fexists(sidecar_path))
+		return list()
+	var/list/payload
+	try
+		payload = json_decode(file2text(sidecar_path))
+	catch(var/exception/error)
+		log_world("MAPGEN_STAMP ERROR: could not read [sidecar_path]: [error]")
+		return list()
+	fdel(sidecar_path)
+	var/list/zones = payload["transitions"]
+	if(!islist(zones) || !length(zones))
+		log_world("MAPGEN_STAMP ERROR: malformed transition zones in [sidecar_path]")
+		return list()
+	log_world("MAPGEN_STAMP: reserving [length(zones)] inter-level transition shafts")
+	return zones
+
 /**
  * Stamps the DM-owned dock plan, authored unique POIs, and ordinary ruins into the base DMM.
  * The returned report is authoritative for both the final Z count and physical docking ports.
@@ -318,7 +362,7 @@
 			"files" = surface_ruin_files,
 			"count" = surface_ruin_count,
 			"min_separation" = 6,
-			"avoid_turfs" = list("/turf/open/water"),
+			"avoid_turfs" = list("/turf/open/water", "/turf/open/openspace/airless/planetary"),
 			"avoid_max_fraction" = 0.1
 		),
 		"underground" = list(
@@ -344,6 +388,11 @@
 		"sky_turf" = "/turf/open/openspace/planet_sky",
 		"sky_area" = "/area/planet/sky",
 		"docks" = docking_plan,
+		// The generator's transition shafts (small circular inter-level
+		// holes with stairs) come back as reserved rectangles in a
+		// sidecar next to the base DMM; claim them before any template
+		// so ruins never build over a shaft.
+		"reserved_zones" = read_transition_zones(base_file_name),
 		"templates" = template_groups
 	)
 
@@ -463,7 +512,7 @@
  * Builds a JSON config string containing all generation parameters and biome
  * configurations, to be passed to rust-g's planet_generator_save_dmm.
  */
-/datum/map_generator/planet_generator/proc/build_biome_config_json(width, height, seed, z_levels = 1)
+/datum/map_generator/planet_generator/proc/build_biome_config_json(width, height, seed, z_levels = 1, list/docking_plan = null)
 	// 1. Collect unique biome types from both tables
 	var/list/biome_type_to_index = list()
 	var/list/biome_defs = list()
@@ -538,6 +587,14 @@
 		"surface_table" = surface_indices,
 		"cave_table" = cave_indices,
 		"z_levels" = z_levels,
+		"canyon_threshold" = canyon_threshold,
+		"canyon_zoom" = canyon_zoom,
+		"canyon_rarity" = canyon_rarity,
+		"canyon_bridges" = canyon_bridges,
+		"canyon_stairs" = canyon_stairs,
+		"canyon_turf" = "/turf/open/openspace/airless/planetary",
+		"level_transitions" = level_transitions,
+		"docks" = docking_plan || list(),
 	)
 	var/config_json = json_encode(config)
 	// The native side parses the seed as an unsigned 64-bit integer. If BYOND's

@@ -9,11 +9,15 @@
 	ignore_gravity = TRUE
 
 	var/description = "A distant celestial body."
+	/// Name of the map family this planet generates (e.g. "Mycelial Abyss",
+	/// "Rocky Wastes") — what the player actually lands on. Shown on the
+	/// orbital map so a planet's name says what its map is.
+	var/map_name = "Uncharted World"
 	/// Determines the surface pattern on the orbital map, independent of the landing biome.
 	var/planet_surface = "rocky"
 	/// Seed for the orbital appearance. The temporary terrain has its own generator.
 	var/surface_seed
-	var/planet_size = 120
+	var/planet_size = 250
 	var/landable = TRUE
 	var/map_generator_type = /datum/map_generator/planet_generator/rocky
 	var/baseturf_type = /turf/open/space/basic
@@ -91,6 +95,7 @@
 		data["orbit_ascension"] = orbit_ascension
 	data["landable"] = landable
 	data["planet_surface"] = planet_surface
+	data["planet_map_name"] = map_name
 	data["planet_surface_seed"] = surface_seed
 	data["atmosphere_radius"] = get_stratosphere_range()
 	data["low_orbit_radius"] = get_low_orbit_radius()

@@ -64,7 +64,11 @@ export const OrbitalObjectDetails = ({
   const isPlanet = object.render_mode === 'planet';
   const celestialClass = object.planet_surface ? planetLabels[object.planet_surface] :
     object.star_class ? starLabels[object.star_class] : undefined;
-  const typeLabel = object.station_model ? stationLabels[object.station_model] : celestialClass ?? objectType(object.render_mode);
+  // Planets are labelled with the map they generate (Mycelial Abyss, Rocky
+  // Wastes, ...) — the surface texture class stays as a fallback.
+  const typeLabel = object.station_model
+    ? stationLabels[object.station_model]
+    : object.planet_map_name ?? celestialClass ?? objectType(object.render_mode);
 
   return (
     <section className="orbital-contact-details" aria-label="Selected object">
