@@ -1,0 +1,446 @@
+#define OUTPOST_TRADE_MAX_PACKS 10
+#define OUTPOST_TRADE_SCAN_LIMIT 1024
+#define OUTPOST_TRADE_DELIVERY_TIME (2 SECONDS)
+
+/// Shared rules for the outpost's terminals. Mappers can select a faction-specific profile
+/// without changing transaction handling or the physical checkout machines.
+/datum/outpost_trade_market_profile
+	/// Match the existing cardboard-crate export value so free packaging cannot be resold through cargo.
+	var/packaging_fee = CARGO_CRATE_VALUE / 5
+	var/list/catalogue_packs = list(
+		/datum/supply_pack/goody/ready_donk,
+		/datum/supply_pack/goody/mothic_rations,
+		/datum/supply_pack/goody/firstaid_single,
+		/datum/supply_pack/goody/firstaidbruises_single,
+		/datum/supply_pack/goody/firstaidburns_single,
+		/datum/supply_pack/goody/bandagebox_singlepack,
+		/datum/supply_pack/goody/medipen_twopak,
+		/datum/supply_pack/goody/toolbox,
+		/datum/supply_pack/emergency/internals,
+		/datum/supply_pack/engineering/power,
+		/datum/supply_pack/engineering/inducers,
+		/datum/supply_pack/materials/cardboard50,
+		/datum/supply_pack/materials/plastic50,
+		/datum/supply_pack/materials/wood50,
+		/datum/supply_pack/service/survivalknives,
+	)
+	var/list/catalogue_materials = list(/datum/material/iron, /datum/material/glass)
+	var/list/export_markets = list(EXPORT_MARKET_STATION)
+
+/// Only public, compatible supply packs can be combined in one crate.
+/datum/outpost_trade_market_profile/proc/supply_pack(pack_id)
+	if(!(pack_id in catalogue_packs))
+		return null
+	var/datum/supply_pack/pack = SSshuttle.supply_packs[pack_id]
+	if(!pack || !length(pack.contains) || pack.access || pack.access_any || pack.access_view || (pack.order_flags & ~ORDER_GOODY))
+		return null
+	return pack
+
+/datum/outpost_trade_market_profile/proc/offer_price(offer, datum/bank_account/account)
+	var/datum/supply_pack/pack = supply_pack(offer)
+	if(pack)
+		var/modifier = (pack.order_flags & ORDER_GOODY) ? account?.goody_order_cost_modifier : account?.private_order_cost_modifier
+		return round(pack.get_cost() * (modifier || 1))
+	if(offer in catalogue_materials)
+		return round(SSstock_market.materials_prices[offer] * MAX_STACK_SIZE * SSeconomy.pack_price_modifier * (account?.private_order_cost_modifier || 1))
+	return 0
+
+/datum/outpost_trade_market_profile/proc/offer_stock(offer)
+	if(offer in catalogue_materials)
+		return min(OUTPOST_TRADE_MAX_PACKS, FLOOR(SSstock_market.materials_quantity[offer] / MAX_STACK_SIZE, 1))
+	return supply_pack(offer) ? OUTPOST_TRADE_MAX_PACKS : 0
+
+/datum/outpost_trade_market_profile/proc/fill_material_order(obj/structure/closet/crate/crate, list/materials, datum/bank_account/account, total_price)
+	var/datum/supply_pack/custom/minerals/material_pack = new(account.account_holder, total_price, materials)
+	material_pack.adjust_market()
+	material_pack.fill(crate)
+	qdel(material_pack)
+
+/// A public, locally operated trade terminal. Ship-account authorization will be shared here later.
+/obj/machinery/computer/outpost_trade
+	use_power = NO_POWER_USE
+	icon = 'icons/obj/machines/computer.dmi'
+	generate_map_preview = FALSE
+	icon_keyboard = "tech_key"
+	var/market_profile_type = /datum/outpost_trade_market_profile
+	var/datum/outpost_trade_market_profile/market_profile
+
+/obj/machinery/computer/outpost_trade/Initialize(mapload)
+	. = ..()
+	if(!ispath(market_profile_type, /datum/outpost_trade_market_profile))
+		log_mapping("Invalid trade market profile on [src] at [AREACOORD(src)].")
+		return
+	market_profile = new market_profile_type
+
+/obj/machinery/computer/outpost_trade/Destroy()
+	QDEL_NULL(market_profile)
+	return ..()
+
+/obj/machinery/computer/outpost_trade/proc/can_trade(mob/living/user)
+	return istype(user) && market_profile && anchored && is_operational && user.Adjacent(src) && !user.incapacitated && can_interact(user)
+
+/obj/machinery/computer/outpost_trade/proc/personal_account(mob/living/user)
+	if(!istype(user))
+		return null
+	var/obj/item/card/id/card = user.get_idcard(TRUE)
+	if(!card || IS_DEPARTMENTAL_CARD(card) || QDELETED(card.registered_account))
+		return null
+	return card.registered_account
+
+/obj/machinery/computer/outpost_trade/ui_interact(mob/living/user, datum/tgui/ui)
+	if(!can_trade(user))
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "OutpostTrade", name)
+		ui.open()
+
+/obj/machinery/computer/outpost_trade/ui_data(mob/living/user)
+	var/datum/bank_account/account = personal_account(user)
+	return list("account" = account?.account_holder, "account_id" = account?.account_id, "balance" = account?.account_balance)
+
+/obj/machinery/computer/outpost_trade/buy
+	name = "outpost supply terminal"
+	desc = "Order supplies and collect one delivery crate from the adjoining outlet."
+	icon_screen = "supply"
+	var/outlet_direction = EAST
+	var/checkout_version = 0
+	var/last_buyer_id
+	var/last_order
+
+/obj/machinery/computer/outpost_trade/buy/proc/outlet()
+	var/obj/structure/outpost_trade_outlet/linked = locate() in get_step(src, outlet_direction)
+	if(linked?.anchored && get_area(linked) == get_area(src))
+		return linked
+	return null
+
+/obj/machinery/computer/outpost_trade/buy/ui_static_data(mob/user)
+	var/list/catalogue = list()
+	for(var/pack_id in market_profile.catalogue_packs)
+		var/datum/supply_pack/pack = market_profile.supply_pack(pack_id)
+		if(pack)
+			catalogue += list(list("id" = "[pack_id]", "name" = pack.name, "description" = pack.desc, "group" = pack.group))
+	for(var/datum/material/material as anything in market_profile.catalogue_materials)
+		catalogue += list(list("id" = "[material]", "name" = "[MAX_STACK_SIZE] [initial(material.name)] sheets", "description" = "One full stack from the materials market.", "group" = "Canisters & Materials"))
+	return list("mode" = "buy", "catalogue" = catalogue, "max_packs" = OUTPOST_TRADE_MAX_PACKS)
+
+/obj/machinery/computer/outpost_trade/buy/ui_data(mob/living/user)
+	. = ..()
+	var/datum/bank_account/account = personal_account(user)
+	var/list/offers = list()
+	for(var/offer in market_profile.catalogue_packs + market_profile.catalogue_materials)
+		var/price = market_profile.offer_price(offer, account)
+		if(price > 0)
+			offers["[offer]"] = list("price" = price, "stock" = market_profile.offer_stock(offer))
+	.["offers"] = offers
+	.["packaging_fee"] = market_profile.packaging_fee
+	var/obj/structure/outpost_trade_outlet/linked = outlet()
+	.["outlet_status"] = !linked?.output_turf() ? "Unavailable" : linked.pending_crate || linked.reserved ? "Order pending" : linked.delivery_turf() ? "Ready" : "Blocked; order will wait"
+	.["can_order"] = linked && !linked.pending_crate && !linked.reserved && !!linked.output_turf()
+	.["version"] = checkout_version
+	.["last_order"] = account && account.account_id == last_buyer_id ? last_order : null
+
+/obj/machinery/computer/outpost_trade/buy/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(. || action != "purchase")
+		return
+	var/mob/living/user = ui.user
+	if(!can_trade(user))
+		return TRUE
+	var/datum/bank_account/account = personal_account(user)
+	if(!account || params["account_id"] != account.account_id || params["version"] != checkout_version)
+		to_chat(user, span_warning("Account or terminal state changed. Review the order."))
+		return TRUE
+	var/result = purchase(account, params["cart"], params["total"])
+	to_chat(user, span_notice(result))
+	return TRUE
+
+/obj/machinery/computer/outpost_trade/buy/proc/purchase(datum/bank_account/account, list/cart, quoted_total)
+	if(QDELETED(account) || !market_profile || !islist(cart) || !length(cart) || length(cart) > OUTPOST_TRADE_MAX_PACKS)
+		return "Invalid order."
+	var/obj/structure/outpost_trade_outlet/linked = outlet()
+	if(!linked || linked.reserved || linked.pending_crate || !linked.output_turf())
+		return "The delivery outlet is occupied or unavailable."
+	var/total_count = 0
+	var/total_price = market_profile.packaging_fee
+	var/list/packs = list()
+	var/list/materials = list()
+	for(var/id in cart)
+		if(!istext(id))
+			return "Invalid product."
+		var/quantity = cart[id]
+		if(!isnum(quantity) || quantity != round(quantity) || quantity < 1 || quantity > OUTPOST_TRADE_MAX_PACKS)
+			return "Invalid quantity."
+		var/offer = text2path(id)
+		var/price = market_profile.offer_price(offer, account)
+		if("[offer]" != id || price <= 0 || quantity > market_profile.offer_stock(offer))
+			return "Product availability changed. Review the order."
+		total_count += quantity
+		total_price += price * quantity
+		if(offer in market_profile.catalogue_materials)
+			var/datum/material/material = offer
+			materials[initial(material.sheet_type)] = quantity * MAX_STACK_SIZE
+		else
+			packs[market_profile.supply_pack(offer)] = quantity
+	if(total_count > OUTPOST_TRADE_MAX_PACKS || total_price <= 0 || total_price != quoted_total)
+		return "Order or price changed. Review the cart."
+	if(!account.has_money(total_price))
+		return "Insufficient funds."
+	linked.reserved = TRUE
+	if(!account.adjust_money(-total_price, "Outpost supply order"))
+		linked.reserved = FALSE
+		return "Insufficient funds."
+	var/order_number = SSshuttle.order_number++
+	// Cardboard shipping has a modest export value, including when a single small good is ordered.
+	var/obj/structure/closet/crate/cardboard/crate = new(linked)
+	crate.name = "supply order #[order_number] - [account.account_holder]"
+	crate.AddComponent(/datum/component/locked_to_account, account)
+	if(length(materials))
+		market_profile.fill_material_order(crate, materials, account, total_price)
+	for(var/datum/supply_pack/pack as anything in packs)
+		for(var/count in 1 to packs[pack])
+			pack.fill(crate)
+	linked.pending_crate = crate
+	linked.reserved = FALSE
+	linked.queue_delivery(OUTPOST_TRADE_DELIVERY_TIME)
+	checkout_version++
+	last_buyer_id = account.account_id
+	last_order = order_number
+	log_econ("[account.account_holder] purchased outpost order #[order_number] for [total_price] credits.")
+	return "Order #[order_number] paid. Collect the crate from the outlet."
+
+/// Visual outlet with a private staging slot. It does not connect to the disposal network.
+/obj/structure/outpost_trade_outlet
+	name = "supply delivery outlet"
+	desc = "A pneumatic outlet for paid supply orders. Keep the floor in front clear."
+	icon = 'icons/obj/pipes_n_cables/disposal.dmi'
+	icon_state = "outlet"
+	density = TRUE
+	anchored = TRUE
+	var/obj/structure/closet/crate/pending_crate
+	var/reserved = FALSE
+	var/delivery_timer
+
+/obj/structure/outpost_trade_outlet/proc/output_turf()
+	var/turf/open/floor/target = get_step(src, dir)
+	if(!istype(target) || get_area(target) != get_area(src))
+		return null
+	return target
+
+/obj/structure/outpost_trade_outlet/proc/delivery_turf()
+	var/turf/target = output_turf()
+	if(!target || target.is_blocked_turf())
+		return null
+	for(var/obj/item/item in target)
+		return null
+	return target
+
+/obj/structure/outpost_trade_outlet/proc/queue_delivery(delay)
+	if(!delivery_timer)
+		delivery_timer = addtimer(CALLBACK(src, PROC_REF(deliver)), delay, TIMER_STOPPABLE)
+
+/obj/structure/outpost_trade_outlet/proc/deliver()
+	delivery_timer = null
+	if(QDELETED(pending_crate))
+		pending_crate = null
+		return
+	var/turf/target = delivery_turf()
+	if(!target)
+		queue_delivery(1 SECONDS)
+		return
+	var/obj/structure/closet/crate/delivered = pending_crate
+	pending_crate = null
+	flick("outlet-open", src)
+	playsound(src, 'sound/machines/hiss.ogg', 50, TRUE)
+	delivered.forceMove(target)
+	visible_message(span_notice("[src] delivers [delivered]."))
+
+/obj/structure/outpost_trade_outlet/Destroy()
+	if(delivery_timer)
+		deltimer(delivery_timer)
+	if(!QDELETED(pending_crate))
+		pending_crate.forceMove(get_turf(src))
+	pending_crate = null
+	return ..()
+
+/// Persistent mapping marker underneath the visible loading-pad decal.
+/obj/effect/outpost_trade_pad
+	name = "cargo sales pad marker"
+	icon = null
+	invisibility = INVISIBILITY_ABSTRACT
+	anchored = TRUE
+
+/// A 3x2 loading pad immediately in front of this console. Each booth has its own quote.
+/obj/machinery/computer/outpost_trade/sell
+	name = "outpost cargo sales terminal"
+	desc = "Place resource crates or loose material stacks on the six marked tiles in front, then scan and sell."
+	icon_screen = "supply"
+	var/quote_version = 0
+	var/quote_account_id
+	var/list/quote
+	var/processing_sale = FALSE
+	var/last_sale_account_id
+	var/last_sale_value
+
+/obj/machinery/computer/outpost_trade/sell/ui_static_data(mob/user)
+	return list("mode" = "sell")
+
+/obj/machinery/computer/outpost_trade/sell/proc/pad_turfs()
+	var/list/tiles = list()
+	var/turf/center = get_turf(src)
+	for(var/depth in 1 to 2)
+		center = get_step(center, dir)
+		tiles += list(center, get_step(center, turn(dir, 90)), get_step(center, turn(dir, -90)))
+	for(var/turf/tile as anything in tiles)
+		if(!isfloorturf(tile) || get_area(tile) != get_area(src) || !(locate(/obj/effect/outpost_trade_pad) in tile))
+			return list()
+	return tiles
+
+/obj/machinery/computer/outpost_trade/sell/proc/find_export(obj/item/stack/item)
+	if(QDELETED(item) || !item.amount || item.anchored || item.contents.len || (item.flags_1 & (HOLOGRAM_1 | ADMIN_SPAWNED_1)) || item.GetComponent(/datum/component/pricetag))
+		return null
+	for(var/datum/export/export as anything in GLOB.exports_list)
+		if((istype(export, /datum/export/material) || istype(export, /datum/export/stack)) && export.scannable && export.applies_to(item, TRUE, market_profile.export_markets))
+			return export
+	return null
+
+/// Scan only floor cargo and accessible containers. Never traverse mobs, equipped items or locked storage.
+/obj/machinery/computer/outpost_trade/sell/proc/build_quote()
+	var/list/pad = pad_turfs()
+	if(length(pad) != 6)
+		return null
+	var/list/pending = list()
+	for(var/turf/tile as anything in pad)
+		for(var/obj/cargo in tile)
+			if(!cargo.anchored && (isitem(cargo) || istype(cargo, /obj/structure/closet/crate) || istype(cargo, /obj/structure/ore_box)))
+				pending += cargo
+	var/list/entries = list()
+	var/list/rows = list()
+	var/rejected = 0
+	var/total = 0
+	var/index = 0
+	while(index < length(pending))
+		if(length(pending) > OUTPOST_TRADE_SCAN_LIMIT)
+			return null
+		var/obj/cargo = pending[++index]
+		if(QDELETED(cargo))
+			continue
+		if(istype(cargo, /obj/structure/closet/crate))
+			var/obj/structure/closet/crate/crate = cargo
+			if(crate.locked || crate.welded || crate.GetComponent(/datum/component/locked_to_account))
+				rejected++
+				continue
+		else if(cargo.atom_storage?.locked)
+			rejected++
+			continue
+		if(istype(cargo, /obj/structure/closet/crate) || istype(cargo, /obj/structure/ore_box) || cargo.atom_storage)
+			for(var/obj/contained in cargo)
+				pending += contained
+			continue
+		var/obj/item/stack/item = cargo
+		var/datum/export/export = istype(item) ? find_export(item) : null
+		var/price = export?.get_cost(item, TRUE)
+		if(!price || price <= 0)
+			rejected++
+			continue
+		entries[WEAKREF(item)] = list("export" = export, "price" = price, "amount" = item.amount, "location" = WEAKREF(item.loc))
+		var/row_key = "[item.type]"
+		var/list/row = rows[row_key]
+		if(!row)
+			row = list("name" = item.singular_name || item.name, "quantity" = 0, "price" = 0)
+			rows[row_key] = row
+		row["quantity"] += item.amount
+		row["price"] += price
+		total += price
+	var/list/summary = list()
+	for(var/key in rows)
+		summary += list(rows[key])
+	return list("entries" = entries, "rows" = summary, "total" = total, "rejected" = rejected)
+
+/obj/machinery/computer/outpost_trade/sell/proc/quotes_match(list/old_quote, list/new_quote)
+	if(!old_quote || !new_quote || old_quote["total"] != new_quote["total"] || old_quote["rejected"] != new_quote["rejected"])
+		return FALSE
+	var/list/old_entries = old_quote["entries"]
+	var/list/new_entries = new_quote["entries"]
+	if(length(old_entries) != length(new_entries))
+		return FALSE
+	for(var/item in old_entries)
+		var/list/old_entry = old_entries[item]
+		var/list/new_entry = new_entries[item]
+		if(!new_entry || old_entry["export"] != new_entry["export"] || old_entry["price"] != new_entry["price"] || old_entry["amount"] != new_entry["amount"] || old_entry["location"] != new_entry["location"])
+			return FALSE
+	return TRUE
+
+/obj/machinery/computer/outpost_trade/sell/ui_data(mob/living/user)
+	. = ..()
+	var/datum/bank_account/account = personal_account(user)
+	.["version"] = quote_version
+	.["pad_ready"] = length(pad_turfs()) == 6
+	if(account && account.account_id == quote_account_id && quote)
+		.["rows"] = quote["rows"]
+		.["total"] = quote["total"]
+		.["rejected"] = quote["rejected"]
+		.["has_quote"] = TRUE
+	.["last_sale"] = account && account.account_id == last_sale_account_id ? last_sale_value : null
+
+/obj/machinery/computer/outpost_trade/sell/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(. || !(action in list("scan", "sell")))
+		return
+	var/mob/living/user = ui.user
+	if(!can_trade(user))
+		return TRUE
+	var/datum/bank_account/account = personal_account(user)
+	if(!account || params["account_id"] != account.account_id || processing_sale)
+		return TRUE
+	if(action == "scan")
+		quote = build_quote()
+		quote_account_id = account.account_id
+		quote_version++
+		if(!quote)
+			to_chat(user, span_warning("Unable to appraise the cargo. Verify the loading pad or split large shipments."))
+		return TRUE
+	if(params["version"] != quote_version || account.account_id != quote_account_id || !quote)
+		to_chat(user, span_warning("Scan the cargo again before confirming."))
+		return TRUE
+	var/result = confirm_sale(account)
+	to_chat(user, span_notice(result))
+	return TRUE
+
+/obj/machinery/computer/outpost_trade/sell/proc/confirm_sale(datum/bank_account/account)
+	if(QDELETED(account) || processing_sale || !quote)
+		return "No active sale."
+	var/list/current = build_quote()
+	if(!quotes_match(quote, current))
+		quote = current
+		quote_version++
+		return "Cargo or market price changed. Review the updated quote."
+	if(current["total"] <= 0)
+		return "There are no accepted goods to sell."
+	processing_sale = TRUE
+	quote = null
+	quote_version++
+	var/datum/export_report/report = new
+	var/list/entries = current["entries"]
+	for(var/datum/weakref/item_ref as anything in entries)
+		var/obj/item/stack/item = item_ref.resolve()
+		var/list/entry = entries[item_ref]
+		if(QDELETED(item) || (SEND_SIGNAL(item, COMSIG_ITEM_PRE_EXPORT) & COMPONENT_STOP_EXPORT))
+			continue
+		var/datum/export/export = entry["export"]
+		// The accepted quote fixes per-stack values for this shipment; export still updates market prices and stock.
+		if(export.sell_object(item, report, FALSE, TRUE, entry["price"]) == EXPORT_SOLD)
+			qdel(item)
+	var/payout = counterlist_sum(report.total_value)
+	if(payout > 0)
+		account.adjust_money(payout, "Outpost cargo sale")
+		log_econ("[account.account_holder] sold cargo for [payout] credits at [src].")
+	last_sale_account_id = account.account_id
+	last_sale_value = payout
+	processing_sale = FALSE
+	qdel(report)
+	return "Cargo sold for [payout] credits."
+
+#undef OUTPOST_TRADE_MAX_PACKS
+#undef OUTPOST_TRADE_SCAN_LIMIT
+#undef OUTPOST_TRADE_DELIVERY_TIME

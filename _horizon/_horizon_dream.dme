@@ -200,6 +200,8 @@
 #include "code\modules\spaceport\sales.dm"
 #include "code\modules\spaceport\ship_modules.dm"
 #include "code\modules\spaceport\ship_previews.dm"
+#include "code\modules\spaceport\trade.dm"
+#include "code\modules\spaceport\trade_tests.dm"
 #include "code\modules\visual_changes\debris.dm"
 #include "code\modules\visual_changes\debris_additions.dm"
 #include "code\modules\visual_changes\gun_smoke.dm"

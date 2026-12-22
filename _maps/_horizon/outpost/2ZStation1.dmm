@@ -12,6 +12,46 @@
 	},
 /turf/open/floor/iron/dark/smooth_large,
 /area/space)
+"ac" = (
+/obj/machinery/door/poddoor{
+	id = "QMLoaddoor";
+	name = "Supply Dock Loading Door";
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
+/obj/machinery/conveyor{
+	dir = 4;
+	id = "2Zstation1UnLoad"
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"ad" = (
+/obj/machinery/door/poddoor{
+	id = "2ZStation1Loaddoor";
+	name = "Supply Dock Loading Door";
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/machinery/conveyor{
+	dir = 4;
+	id = "2Zstation1UnLoad"
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"ae" = (
+/obj/machinery/door/airlock/external/glass{
+	name = "Supply Door Airlock";
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/cyclelink_helper{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/small,
+/area/space)
 "af" = (
 /obj/effect/turf_decal/trimline/brown/filled/line{
 	dir = 8
@@ -39,25 +79,23 @@
 /obj/machinery/computer/security/telescreen/entertainment/directional/south,
 /turf/closed/wall/r_wall,
 /area/space)
+"ai" = (
+/obj/machinery/door/airlock/external/glass{
+	name = "Supply Door Airlock";
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/cyclelink_helper{
+	dir = 8
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/turf/open/floor/iron/dark/small,
+/area/space)
 "aj" = (
 /obj/effect/spawner/random/trash/garbage{
 	spawn_scatter_radius = 1
 	},
 /turf/open/floor/plating,
-/area/space)
-"ak" = (
-/obj/machinery/door/poddoor{
-	id = "QMLoaddoor";
-	name = "Supply Dock Loading Door"
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 9
-	},
-/obj/machinery/conveyor{
-	dir = 4;
-	id = "2Zstation1UnLoad"
-	},
-/turf/open/floor/iron/dark/smooth_large,
 /area/space)
 "al" = (
 /obj/machinery/door/firedoor,
@@ -72,6 +110,21 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark/smooth_large,
 /area/space)
+"am" = (
+/obj/machinery/door/poddoor{
+	id = "2ZStation1Loaddoor2";
+	name = "Supply Dock Loading Door";
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/obj/machinery/conveyor{
+	dir = 8;
+	id = "2Zstation1Load"
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
 "an" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 4
@@ -81,6 +134,19 @@
 "ao" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/visible/layer4,
 /turf/open/floor/iron/dark/textured_large,
+/area/space)
+"ap" = (
+/obj/machinery/door/poddoor{
+	id = "2ZStation1Loaddoor";
+	name = "Supply Dock Loading Door";
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line,
+/obj/machinery/conveyor{
+	dir = 8;
+	id = "2Zstation1Load"
+	},
+/turf/open/floor/iron/dark/smooth_large,
 /area/space)
 "aq" = (
 /obj/effect/turf_decal/stripes/red/line{
@@ -108,6 +174,21 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/visible/layer4,
 /turf/open/floor/iron/white/smooth_large,
+/area/space)
+"as" = (
+/obj/machinery/door/poddoor{
+	id = "QMLoaddoor";
+	name = "Supply Dock Loading Door";
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
+/obj/machinery/conveyor/inverted{
+	dir = 8;
+	id = "2Zstation1Load"
+	},
+/turf/open/floor/iron/dark/smooth_large,
 /area/space)
 "at" = (
 /obj/machinery/firealarm/directional/south,
@@ -164,6 +245,21 @@
 /turf/open/floor/iron/dark/smooth_corner{
 	dir = 1
 	},
+/area/space)
+"aB" = (
+/obj/machinery/door/poddoor{
+	id = "2ZStation1Loaddoor";
+	name = "Supply Dock Loading Door";
+	dir = 8
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/machinery/conveyor/inverted{
+	dir = 8;
+	id = "2Zstation1Load"
+	},
+/turf/open/floor/iron/dark/smooth_large,
 /area/space)
 "aD" = (
 /obj/effect/turf_decal/stripes/red/corner{
@@ -428,17 +524,6 @@
 	},
 /obj/machinery/door/firedoor,
 /turf/open/floor/iron/dark/smooth_large,
-/area/space)
-"bA" = (
-/obj/machinery/door/airlock/external/glass{
-	name = "Supply Door Airlock"
-	},
-/obj/effect/mapping_helpers/airlock/cyclelink_helper{
-	dir = 8
-	},
-/obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer4,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/turf/open/floor/iron/dark/small,
 /area/space)
 "bB" = (
 /obj/structure/railing{
@@ -1281,20 +1366,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/visible/layer4,
 /obj/effect/mapping_helpers/burnt_floor,
 /turf/open/floor/plating,
-/area/space)
-"eU" = (
-/obj/machinery/door/poddoor{
-	id = "2ZStation1Loaddoor";
-	name = "Supply Dock Loading Door"
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/obj/machinery/conveyor{
-	dir = 4;
-	id = "2Zstation1UnLoad"
-	},
-/turf/open/floor/iron/dark/smooth_large,
 /area/space)
 "eV" = (
 /obj/machinery/conveyor{
@@ -2733,18 +2804,6 @@
 /obj/structure/chair/sofa/corp,
 /turf/open/floor/iron/dark/smooth_half,
 /area/space)
-"kt" = (
-/obj/machinery/door/poddoor{
-	id = "2ZStation1Loaddoor";
-	name = "Supply Dock Loading Door"
-	},
-/obj/effect/turf_decal/stripes/line,
-/obj/machinery/conveyor{
-	dir = 8;
-	id = "2Zstation1Load"
-	},
-/turf/open/floor/iron/dark/smooth_large,
-/area/space)
 "kv" = (
 /obj/effect/turf_decal/stripes/red/line{
 	dir = 4
@@ -2931,20 +2990,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/visible/layer4,
 /turf/open/floor/iron,
 /area/space)
-"lc" = (
-/obj/machinery/door/poddoor{
-	id = "QMLoaddoor";
-	name = "Supply Dock Loading Door"
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 9
-	},
-/obj/machinery/conveyor/inverted{
-	dir = 8;
-	id = "2Zstation1Load"
-	},
-/turf/open/floor/iron/dark/smooth_large,
-/area/space)
 "ld" = (
 /obj/structure/chair/stool/directional/south,
 /turf/open/floor/wood/parquet,
@@ -3017,20 +3062,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/visible/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark/textured,
-/area/space)
-"ls" = (
-/obj/machinery/door/poddoor{
-	id = "2ZStation1Loaddoor";
-	name = "Supply Dock Loading Door"
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/obj/machinery/conveyor/inverted{
-	dir = 8;
-	id = "2Zstation1Load"
-	},
-/turf/open/floor/iron/dark/smooth_large,
 /area/space)
 "lt" = (
 /obj/structure/sign/directions/supply/directional/west{
@@ -6722,15 +6753,6 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/space)
-"Aw" = (
-/obj/machinery/door/airlock/external/glass{
-	name = "Supply Door Airlock"
-	},
-/obj/effect/mapping_helpers/airlock/cyclelink_helper{
-	dir = 4
-	},
-/turf/open/floor/iron/dark/small,
 /area/space)
 "AC" = (
 /obj/structure/table/reinforced/titaniumglass,
@@ -11516,20 +11538,6 @@
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/visible/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/turf/open/floor/iron/dark/smooth_large,
-/area/space)
-"UL" = (
-/obj/machinery/door/poddoor{
-	id = "2ZStation1Loaddoor2";
-	name = "Supply Dock Loading Door"
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 10
-	},
-/obj/machinery/conveyor{
-	dir = 8;
-	id = "2Zstation1Load"
-	},
 /turf/open/floor/iron/dark/smooth_large,
 /area/space)
 "UM" = (
@@ -17826,11 +17834,11 @@ Ww
 Ww
 Ww
 MR
-UL
-Aw
+am
+ae
 dz
-Aw
-ak
+ae
+ac
 MR
 Ww
 Ww
@@ -18080,11 +18088,11 @@ yq
 yq
 Vx
 MR
-kt
-bA
+ap
+ai
 dz
-bA
-eU
+ai
+ad
 MR
 on
 uj
@@ -32051,11 +32059,11 @@ vz
 vz
 zF
 MR
-lc
-Aw
+as
+ae
 dz
-Aw
-UL
+ae
+am
 MR
 qh
 qh
@@ -32305,11 +32313,11 @@ BE
 BE
 BE
 MR
-ls
-bA
+aB
+ai
 dz
-bA
-kt
+ai
+ap
 MR
 BE
 BE
@@ -33702,11 +33710,11 @@ BE
 BE
 BE
 MR
-UL
-Aw
+am
+ae
 dz
-Aw
-ak
+ae
+ac
 MR
 BE
 BE
@@ -33956,11 +33964,11 @@ wK
 wK
 Xh
 MR
-kt
-bA
+ap
+ai
 dz
-bA
-eU
+ai
+ad
 MR
 QQ
 nM

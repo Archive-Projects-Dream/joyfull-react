@@ -129,10 +129,12 @@
 	var/obj/item/stock_block/exported_block = exported_obj
 	return . * (exported_block.fluid ? exported_block.update_value() : exported_block.export_value)
 
-/datum/export/material/market/sell_object(obj/sold_item, datum/export_report/report, dry_run, apply_elastic)
+// [HORIZON-EDIT] outpost-trade
+/datum/export/material/market/sell_object(obj/sold_item, datum/export_report/report, dry_run, apply_elastic, quoted_value = null)
 	. = ..()
 	if(dry_run)
 		return
+// [/HORIZON-EDIT]
 	var/sheets = get_amount(sold_item)
 	if(!sheets)
 		return

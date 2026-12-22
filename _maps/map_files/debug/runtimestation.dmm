@@ -3962,6 +3962,38 @@
 /turf/open/floor/iron,
 /area/station/commons/storage/primary)
 
+"cW" = (
+/obj/machinery/door/airlock/public/glass,
+/turf/open/floor/plating,
+/area/station/construction)
+"dA" = (
+/obj/machinery/computer/outpost_trade/buy{
+	dir = 1
+	},
+/turf/open/floor/plating,
+/area/station/construction)
+"ee" = (
+/obj/structure/outpost_trade_outlet{
+	dir = 1
+	},
+/turf/open/floor/plating,
+/area/station/construction)
+"eg" = (
+/obj/effect/turf_decal/delivery,
+/turf/open/floor/plating,
+/area/station/construction)
+"ei" = (
+/obj/machinery/computer/outpost_trade/sell{
+	dir = 2
+	},
+/turf/open/floor/plating,
+/area/station/construction)
+"ek" = (
+/obj/effect/turf_decal/stripes/box,
+/obj/effect/outpost_trade_pad,
+/turf/open/floor/plating,
+/area/station/construction)
+
 (1,1,1) = {"
 aa
 aa
@@ -7306,9 +7338,9 @@ bE
 cN
 Sg
 dm
-dy
-ii
 dX
+ii
+cN
 dy
 dy
 gG
@@ -7398,15 +7430,15 @@ Mh
 cN
 yV
 dn
+ek
+ek
+cN
 dn
 dn
 dn
 dn
 dn
-dn
-dn
-dn
-dn
+dA
 dL
 sr
 OO
@@ -7489,16 +7521,16 @@ QV
 FA
 Hb
 Es
+ei
+ek
+ek
+cN
 dn
 dn
 dn
 dn
-dn
-dn
-dn
-dn
-dn
-dn
+eg
+ee
 dL
 cN
 Pk
@@ -7582,9 +7614,9 @@ bE
 ef
 cY
 dn
-dn
-dn
-dn
+ek
+ek
+cN
 dn
 dn
 dn
@@ -7676,13 +7708,13 @@ bV
 dn
 dn
 dn
+cN
 dn
 dn
 dn
 dn
 dn
-dn
-dn
+dA
 dL
 cN
 ZP
@@ -7768,13 +7800,13 @@ ZW
 dn
 dn
 dn
-dn
+cW
 Pe
 dn
 dn
 dn
-dn
-dn
+eg
+ee
 dL
 cN
 fI
@@ -7860,7 +7892,7 @@ PB
 qf
 dn
 dn
-dn
+cN
 dn
 dn
 dn
@@ -7950,15 +7982,15 @@ bE
 cN
 vs
 dn
+ek
+ek
+cN
 dn
 dn
 dn
 dn
 dn
-dn
-dn
-dn
-dn
+dA
 dL
 cN
 dd
@@ -8041,16 +8073,16 @@ QV
 bE
 cN
 yL
+ei
+ek
+ek
+cN
 dn
 dn
 dn
 dn
-dn
-dn
-dn
-dn
-dn
-dn
+eg
+ee
 dL
 cN
 Tt
@@ -8134,9 +8166,9 @@ bE
 ef
 cY
 dn
-dn
-dn
-dn
+ek
+ek
+cN
 dn
 dn
 dn
@@ -8228,7 +8260,7 @@ cY
 dn
 dn
 dn
-dn
+cN
 dn
 dn
 dn
@@ -8318,9 +8350,9 @@ bE
 cN
 dK
 do
-dz
-EG
 gy
+EG
+cN
 dz
 dz
 gy

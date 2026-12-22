@@ -201,9 +201,12 @@ Then the player gets the profit from selling his own wasted time.
  * get_cost, get_amount and applies_to do not neccesary mean a successful sale.
  *
  */
-/datum/export/proc/sell_object(obj/sold_item, datum/export_report/report, dry_run = TRUE, apply_elastic = TRUE)
+// [HORIZON-EDIT] outpost-trade
+/datum/export/proc/sell_object(obj/sold_item, datum/export_report/report, dry_run = TRUE, apply_elastic = TRUE, quoted_value = null)
 	///This is the value of the object, as derived from export datums.
-	var/export_value = get_cost(sold_item, apply_elastic)
+	// An outpost checkout may settle an already validated batch at its confirmed quote.
+	var/export_value = isnull(quoted_value) ? get_cost(sold_item, apply_elastic) : quoted_value
+// [/HORIZON-EDIT]
 	///Quantity of the object in question.
 	var/export_amount = get_amount(sold_item)
 
