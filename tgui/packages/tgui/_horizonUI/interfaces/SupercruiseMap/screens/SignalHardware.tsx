@@ -76,7 +76,7 @@ function Tuner({ data, device, act }: Props & {
   );
 }
 
-function KeyProgrammer({ data, act }: Props) {
+export function KeyProgrammer({ data, act }: Props) {
   const keys = data.fleetKeys!;
   const net = data.shipRadio!;
   const ready = !!net.localReady && !!keys.authorized;
@@ -153,7 +153,7 @@ function KeyProgrammer({ data, act }: Props) {
   );
 }
 
-function ShipRadio({ data, act }: Props) {
+export function ShipRadio({ data, act }: Props) {
   const net = data.shipRadio!;
   const preset = net.preset;
   const onPreset = !!preset && net.channel === preset.carrier;
@@ -339,19 +339,16 @@ export function SignalHardware(props: Props) {
   const counts = { radar: 0, transponder: 0, tightbeam: 0 };
   const active = onFocus ? focused : devices[0];
   const silent = !!data.signalSilence;
-  const [tab, setTab] = useState('Hardware');
-  const keys = !!data.fleetKeys && !!data.signalConsole && !!data.shipRadio && tab === 'Keys';
-  const radio = !!data.shipRadio && (!data.signalConsole || tab === 'Radio');
+  // The signals station keeps the optical instruments and the archive; radio
+  // fitting and key programming live at the separate ship radio console.
+  const radio = !!data.shipRadio && !data.signalConsole;
+  const keys = !!data.fleetKeys && !data.signalConsole && !!data.shipRadio;
   return (
     <section className="orbital-hardware" aria-label="Ship hardware">
       <div className="orbital-hud-heading">
-        {data.shipRadio && !!data.signalConsole ? (
+        {data.signalConsole ? (
           <div className="orbital-radio-tabs">
-            {['Hardware', 'Radio', ...(data.fleetKeys ? ['Keys'] : [])].map((name) => (
-              <button type="button" key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
-                {name}
-              </button>
-            ))}
+            <h2>Optical signals</h2>
             {data.canArchive != null && (
               <button type="button" disabled={!data.canArchive}
                 title="Owner or captain ID required"

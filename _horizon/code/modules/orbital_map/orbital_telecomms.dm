@@ -71,12 +71,12 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 	var/obj/machinery/orbital_signal/telecomms/bus/bus
 	var/obj/machinery/orbital_signal/telecomms/server/server
 	var/obj/machinery/orbital_signal/telecomms/relay/relay
-	var/obj/machinery/orbital_signal/telecomms/recorder/recorder
+	var/obj/machinery/blackbox_recorder/recorder
 
 /datum/orbital_object/shuttle/proc/radio_network()
 	var/datum/ship_radio_network/network = new
 	for(var/area/hull as anything in shuttle_port?.shuttle_areas)
-		for(var/obj/machinery/orbital_signal/telecomms/unit in hull.orbital_signal_hardware)
+		for(var/obj/machinery/unit in hull.orbital_signal_hardware)
 			if(QDELETED(unit) || !isturf(unit.loc) || get_area(unit) != hull || !shuttle_port.is_in_shuttle_bounds(unit))
 				continue
 			if(istype(unit, /obj/machinery/orbital_signal/telecomms/bus) && !network.bus?.is_ready())
@@ -85,7 +85,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 				network.server = unit
 			else if(istype(unit, /obj/machinery/orbital_signal/telecomms/relay) && !network.relay?.is_ready())
 				network.relay = unit
-			else if(istype(unit, /obj/machinery/orbital_signal/telecomms/recorder) && !network.recorder?.recording_ready())
+			else if(istype(unit, /obj/machinery/blackbox_recorder) && !network.recorder?.recording_ready())
 				network.recorder = unit
 	return network
 
@@ -99,7 +99,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 	return archive_ready() && relay?.is_ready() && relay.transmit_enabled && !ship.signal_silence && ship.star_system != null
 
 /datum/ship_radio_network/proc/panel_data(datum/orbital_object/shuttle/ship, obj/machinery/source)
-	var/station = istype(source, /obj/machinery/computer/orbital_signals)
+	var/station = istype(source, /obj/machinery/computer/ship_radio) || istype(source, /obj/machinery/computer/orbital_signals)
 	var/datum/fleet_edition/registration = ship.shuttle_port.bound_edition(server)
 	var/datum/fleet_edition/edition = ship.shuttle_port.active_edition(server)
 	return list(
@@ -126,13 +126,15 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 /datum/orbital_object/shuttle/proc/control_ship_radio(obj/machinery/source, action, list/params, obj/item/card/id/card)
 	if(params["shipId"] != unique_id)
 		return FALSE
-	var/obj/machinery/computer/orbital_signals/station = source
+	// Only the fitting console may retune the carrier from a station post.
+	var/is_fitting = istype(source, /obj/machinery/computer/ship_radio)
+	var/obj/machinery/computer/ship_radio/fitting = source
 	var/datum/ship_radio_network/network = radio_network()
 	if(action == "tune_ship_radio")
 		var/obj/machinery/orbital_signal/telecomms/server/server = network.server
 		if(!server?.is_ready() || params["id"] != REF(server) || params["previous"] != server.carrier)
 			return FALSE
-		if(istype(station) ? !station.can_tune(src, card) : (source != server || !has_command_id(card)))
+		if(is_fitting ? !fitting.can_tune(src, card) : (source != server || !has_command_id(card)))
 			return FALSE
 		var/channel = params["channel"]
 		if(!IS_FINITE(channel) || sanitize_frequency(channel) != channel)
@@ -141,7 +143,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/orbital_signal/telecomms/relay, 8)
 		network.store_archive("event", null, "Fleet radio tuned to [format_frequency(channel)] MHz.")
 		return TRUE
 	var/obj/machinery/orbital_signal/telecomms/relay/relay = network.relay
-	if(!relay?.is_ready() || params["id"] != REF(relay) || (!istype(station) && source != relay))
+	if(!relay?.is_ready() || params["id"] != REF(relay) || (!is_fitting && source != relay))
 		return FALSE
 	var/enabled = params["enabled"]
 	if(!isnum(enabled) || !(enabled in list(TRUE, FALSE)))

@@ -19,7 +19,7 @@
 	var/obj/machinery/orbital_signal/telecomms/bus/remote_bus = new(remote_deck)
 	var/obj/machinery/orbital_signal/telecomms/server/remote_server = new(remote_deck)
 	var/obj/machinery/orbital_signal/telecomms/relay/remote_relay = new(remote_deck)
-	var/obj/machinery/orbital_signal/telecomms/recorder/mapped/remote_recorder = new(remote_deck)
+	var/obj/machinery/blackbox_recorder/mapped/remote_recorder = new(remote_deck)
 	var/list/remote_hardware = list(remote_beacon, remote_radar, remote_bus, remote_server, remote_relay, remote_recorder)
 	for(var/obj/machinery/device as anything in remote_hardware)
 		if(!(device.flags_1 & INITIALIZED_1))

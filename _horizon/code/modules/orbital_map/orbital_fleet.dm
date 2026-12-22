@@ -126,38 +126,26 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 		return key
 
 /obj/machinery/computer/orbital_signals/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(istype(tool, /obj/item/disk/ship_archive))
-		var/obj/item/disk/ship_archive/disk = tool
+	if(istype(tool, /obj/item/blackbox))
+		var/obj/item/blackbox/disk = tool
 		if(loaded_archive || !archive_authorized(user) || !disk.prepare_storage() || !user.transferItemToLoc(disk, src))
 			return ITEM_INTERACT_BLOCKING
 		loaded_archive = disk
-		balloon_alert(user, "archive cartridge inserted")
+		balloon_alert(user, "black box inserted")
 		return ITEM_INTERACT_SUCCESS
-	if(!istype(tool, /obj/item/encryptionkey/ship))
-		return ..()
-	if(loaded_key)
-		balloon_alert(user, "remove the loaded key first")
-		return ITEM_INTERACT_BLOCKING
-	if(!connected_ship() || !user.Adjacent(src) || user.incapacitated || !user.transferItemToLoc(tool, src))
-		return ITEM_INTERACT_BLOCKING
-	loaded_key = tool
-	balloon_alert(user, "key inserted")
-	SStgui.update_uis(src)
-	return ITEM_INTERACT_SUCCESS
+	return ..()
 
 /obj/machinery/computer/orbital_signals/Exited(atom/movable/gone, direction)
 	. = ..()
-	if(gone == loaded_key)
-		loaded_key = null
 	if(gone == loaded_archive)
 		loaded_archive = null
 
 // Keep a mechanical release even when the post has lost power or the hull link.
 /obj/machinery/computer/orbital_signals/attack_hand_secondary(mob/living/user, list/modifiers)
-	if(!loaded_key && !loaded_archive)
+	if(!loaded_archive)
 		return ..()
 	if(user.Adjacent(src) && !user.incapacitated)
-		user.put_in_hands(loaded_key ? loaded_key : loaded_archive)
+		user.put_in_hands(loaded_archive)
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /datum/ship_radio_network/proc/has_port_link(datum/orbital_object/shuttle/ship)
@@ -166,7 +154,7 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 		return FALSE
 	return ship.docked_at == home || (can_receive() && ship.star_system == home.star_system && ship.position.DistanceTo(home.position) <= SHIP_RADIO_RANGE)
 
-/obj/machinery/computer/orbital_signals/proc/key_panel(datum/orbital_object/shuttle/ship, datum/ship_radio_network/network, obj/item/card/id/card)
+/obj/machinery/computer/ship_radio/proc/key_panel(datum/orbital_object/shuttle/ship, datum/ship_radio_network/network, obj/item/card/id/card)
 	var/obj/docking_port/mobile/port = ship.shuttle_port
 	var/datum/fleet_edition/installed = port.bound_edition(network.server)
 	var/datum/fleet_edition/current = installed ? current_fleet_edition(installed.faction) : null
@@ -186,7 +174,7 @@ GLOBAL_LIST_INIT(ship_fleet_presets, list(
 		"offerVersion" = port.offered_edition(network.server)?.version,
 	)
 
-/obj/machinery/computer/orbital_signals/proc/manage_key(datum/orbital_object/shuttle/ship, action, list/params, obj/item/card/id/card)
+/obj/machinery/computer/ship_radio/proc/manage_key(datum/orbital_object/shuttle/ship, action, list/params, obj/item/card/id/card)
 	var/obj/docking_port/mobile/port = ship.shuttle_port
 	var/datum/ship_radio_network/network = ship.radio_network()
 	if(!ship.has_command_id(card) || !network.internal_ready() || params["shipId"] != ship.unique_id || params["id"] != REF(network.server) || params["revision"] != port.fleet_revision)

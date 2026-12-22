@@ -57,8 +57,8 @@
 	build_path = /obj/item/encryptionkey/ship
 
 /datum/design/radio_headset/ship_archive
-	name = "Blank Black Box Cartridge"
-	build_path = /obj/item/disk/ship_archive
+	name = "Blank Black Box"
+	build_path = /obj/item/blackbox
 
 /datum/techweb_node/office_equip/New()
 	. = ..()

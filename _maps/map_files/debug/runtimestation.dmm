@@ -3901,11 +3901,11 @@
 	},
 /area/station/medical/medbay)
 "Zp" = (
-/obj/machinery/computer/ship_archive_reader/nanotrasen/runtime,
+/obj/machinery/blackbox_reader/nanotrasen/runtime,
 /turf/open/floor/iron,
 /area/station/commons/storage/primary)
 "Zq" = (
-/obj/machinery/computer/ship_archive_reader/syndicate/runtime,
+/obj/machinery/blackbox_reader/syndicate/runtime,
 /turf/open/floor/iron,
 /area/station/commons/storage/primary)
 "Zz" = (

@@ -1870,11 +1870,10 @@
 /turf/closed/wall/mineral/titanium/nodiagonal,
 /area/shuttle/horizon/delta/engineering)
 "Zp" = (
-/obj/machinery/orbital_signal/telecomms/recorder/mapped,
-/obj/item/disk/ship_archive{
-	pixel_x = 10;
-	pixel_y = -10
+/obj/machinery/computer/ship_radio{
+	dir = 8
 	},
+/obj/machinery/blackbox_recorder/mapped,
 /obj/effect/turf_decal/tile/dark_blue/half{
 	dir = 8
 	},

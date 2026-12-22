@@ -8,7 +8,7 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 /// Only media with pending writes participate in periodic persistence.
 /proc/flush_ship_archives()
 	for(var/id in GLOB.dirty_ship_archives.Copy())
-		var/obj/item/disk/ship_archive/disk = GLOB.dirty_ship_archives[id]?.resolve()
+		var/obj/item/blackbox/disk = GLOB.dirty_ship_archives[id]?.resolve()
 		if(!disk)
 			GLOB.dirty_ship_archives -= id
 			continue
@@ -19,10 +19,13 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 	var/static/regex/uuid = regex(@"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 	return istext(value) && uuid.Find(value) == 1
 
-/obj/item/disk/ship_archive
-	name = "black box data cartridge"
-	desc = "A rugged removable ship communications archive. Read it in an archive terminal."
-	icon_state = "datadisk7"
+/// The flight recorder media: a rugged flight data module, not a removable cassette.
+/obj/item/blackbox
+	name = "black box"
+	desc = "A rugged flight data module holding the ship communications archive. Read it in a black box reader."
+	icon = 'icons/obj/devices/circuitry_n_data.dmi'
+	icon_state = "tape_yellow"
+	w_class = WEIGHT_CLASS_SMALL
 	/// Persistent media identity, independent of shuttle, name or runtime reference.
 	var/archive_id
 	var/storage_loaded = FALSE
@@ -32,35 +35,35 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 	var/list/records = list()
 	var/list/pending_records = list()
 
-/obj/item/disk/ship_archive/Initialize(mapload)
+/obj/item/blackbox/Initialize(mapload)
 	. = ..()
 	prepare_storage()
 
-/obj/item/disk/ship_archive/Destroy()
+/obj/item/blackbox/Destroy()
 	flush_records()
 	if(archive_id && IS_WEAKREF_OF(src, GLOB.loaded_ship_archives[archive_id]))
 		GLOB.loaded_ship_archives -= archive_id
 	return ..()
 
-/obj/item/disk/ship_archive/proc/storage_path()
+/obj/item/blackbox/proc/storage_path()
 	return "data/ship_archive_[archive_id]/"
 
-/obj/item/disk/ship_archive/proc/serial_label()
+/obj/item/blackbox/proc/serial_label()
 	return archive_id ? "BB-[copytext(archive_id, 1, 9)]" : "Uninitialized"
 
-/obj/item/disk/ship_archive/proc/valid_record(list/entry)
+/obj/item/blackbox/proc/valid_record(list/entry)
 	if(!islist(entry) || !(entry["kind"] in list("fleet", "crew", "beam", "event")) || !istext(entry["text"]) || length_char(entry["text"]) > MAX_BROADCAST_LEN)
 		return FALSE
 	if(entry["kind"] == "fleet")
 		return valid_ship_archive_uuid(entry["edition"]) && isnum(entry["version"]) && entry["version"] >= 1
 	return !entry["edition"]
 
-/obj/item/disk/ship_archive/examine(mob/user)
+/obj/item/blackbox/examine(mob/user)
 	. = ..()
 	. += span_notice("[serial_label()] · [length(records)] / [SHIP_ARCHIVE_LIMIT] records.")
 
 /// Only one live physical item may mount a persistent media identity.
-/obj/item/disk/ship_archive/proc/prepare_storage()
+/obj/item/blackbox/proc/prepare_storage()
 	if(storage_loaded)
 		return !storage_fault
 	storage_loaded = TRUE
@@ -69,7 +72,7 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 	if(!valid_ship_archive_uuid(archive_id))
 		storage_fault = TRUE
 		return FALSE
-	var/obj/item/disk/ship_archive/existing = GLOB.loaded_ship_archives[archive_id]?.resolve()
+	var/obj/item/blackbox/existing = GLOB.loaded_ship_archives[archive_id]?.resolve()
 	if(existing && existing != src)
 		storage_fault = TRUE
 		return FALSE
@@ -105,7 +108,7 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 				records.Cut(1, 2)
 	return TRUE
 
-/obj/item/disk/ship_archive/proc/append_record(list/entry)
+/obj/item/blackbox/proc/append_record(list/entry)
 	if(!prepare_storage() || !valid_record(entry))
 		return FALSE
 	// Commit to the mounted physical cartridge before emitting. Batch file IO
@@ -123,7 +126,7 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 	GLOB.dirty_ship_archives[archive_id] = WEAKREF(src)
 	return TRUE
 
-/obj/item/disk/ship_archive/proc/flush_records()
+/obj/item/blackbox/proc/flush_records()
 	if(storage_fault)
 		return FALSE
 	if(!length(pending_records))
@@ -152,7 +155,7 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 	return TRUE
 
 /// Keep the same credential comparison for archives after a fleet rotation.
-/obj/item/disk/ship_archive/proc/page_data(obj/item/encryptionkey/ship/key, mob/living/user, filter, page)
+/obj/item/blackbox/proc/page_data(obj/item/encryptionkey/ship/key, mob/living/user, filter, page)
 	var/list/rows = list()
 	var/matches = 0
 	var/start = page * SHIP_ARCHIVE_PAGE
@@ -188,68 +191,81 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 		rows += list(row)
 	return list("rows" = rows, "total" = matches, "page" = page, "pageSize" = SHIP_ARCHIVE_PAGE)
 
-/// Recorder uses the physical ship bus and server; the cassette survives dismantling.
-/obj/machinery/orbital_signal/telecomms/recorder
-	name = "ship black box"
-	desc = "Records onboard communications. Insert a data cartridge or right-click to release it."
+/// The recorder uses the physical ship bus and server; the black box survives dismantling.
+/obj/machinery/blackbox_recorder
+	name = "ship black box recorder"
+	desc = "Records onboard communications. Insert a black box module or right-click to release it."
+	icon = 'icons/obj/machines/telecomms.dmi'
 	icon_state = "processor"
 	density = FALSE
 	circuit = /obj/item/circuitboard/machine/telecomms/server/ship_recorder
-	var/obj/item/disk/ship_archive/media
+	var/obj/item/blackbox/media
 	var/start_loaded = FALSE
 
-/obj/machinery/orbital_signal/telecomms/recorder/mapped
+/obj/machinery/blackbox_recorder/mapped
 	start_loaded = TRUE
 
-/obj/machinery/orbital_signal/telecomms/recorder/Initialize(mapload)
+/obj/machinery/blackbox_recorder/Initialize(mapload)
 	. = ..()
 	if(start_loaded)
 		media = new(src)
 		media.prepare_storage()
 
-/obj/machinery/orbital_signal/telecomms/recorder/Destroy()
+/obj/machinery/blackbox_recorder/Destroy()
 	if(media?.loc == src)
 		media.forceMove(drop_location())
 	return ..()
 
-/obj/machinery/orbital_signal/telecomms/recorder/Exited(atom/movable/gone, direction)
+/obj/machinery/blackbox_recorder/Exited(atom/movable/gone, direction)
 	. = ..()
 	if(gone == media)
 		media.flush_records()
 		media = null
 
-/obj/machinery/orbital_signal/telecomms/recorder/proc/recording_ready()
+/// Area registration keeps the recorder visible to the ship radio network scan.
+/obj/machinery/blackbox_recorder/on_enter_area(datum/source, area/hull)
+	. = ..()
+	LAZYOR(hull.orbital_signal_hardware, src)
+
+/obj/machinery/blackbox_recorder/on_exit_area(datum/source, area/hull)
+	. = ..()
+	LAZYREMOVE(hull.orbital_signal_hardware, src)
+
+/obj/machinery/blackbox_recorder/proc/is_ready()
+	return anchored && is_operational && !panel_open
+
+/obj/machinery/blackbox_recorder/proc/recording_ready()
 	return is_ready() && !QDELETED(media) && media.loc == src && media.prepare_storage()
 
-/obj/machinery/orbital_signal/telecomms/recorder/proc/write_record(list/entry)
+/obj/machinery/blackbox_recorder/proc/write_record(list/entry)
 	return recording_ready() && media.append_record(entry)
 
-/obj/machinery/orbital_signal/telecomms/recorder/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(!istype(tool, /obj/item/disk/ship_archive))
+/obj/machinery/blackbox_recorder/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!istype(tool, /obj/item/blackbox))
 		return ..()
-	var/obj/item/disk/ship_archive/disk = tool
+	var/obj/item/blackbox/disk = tool
 	if(media || !user.Adjacent(src) || user.incapacitated || !disk.prepare_storage() || !user.transferItemToLoc(disk, src))
 		return ITEM_INTERACT_BLOCKING
 	media = disk
-	write_record(list("kind" = "event", "text" = "Data cartridge mounted. Recording resumed."))
-	balloon_alert(user, "cartridge inserted")
+	write_record(list("kind" = "event", "text" = "Black box module mounted. Recording resumed."))
+	balloon_alert(user, "black box inserted")
 	return ITEM_INTERACT_SUCCESS
 
-/obj/machinery/orbital_signal/telecomms/recorder/attack_hand_secondary(mob/living/user, list/modifiers)
+/obj/machinery/blackbox_recorder/attack_hand_secondary(mob/living/user, list/modifiers)
 	if(!media)
 		return ..()
 	if(user.Adjacent(src) && !user.incapacitated)
-		write_record(list("kind" = "event", "text" = "Data cartridge released."))
+		write_record(list("kind" = "event", "text" = "Black box module released."))
 		user.put_in_hands(media)
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
-/obj/machinery/orbital_signal/telecomms/recorder/examine(mob/user)
+/obj/machinery/blackbox_recorder/examine(mob/user)
 	. = ..()
 	. += span_notice(recording_ready() ? "Recording to [media.serial_label()]. Right-click to eject." : "Recording unavailable.")
 
 /obj/item/circuitboard/machine/telecomms/server/ship_recorder
 	name = "Ship Black Box"
-	build_path = /obj/machinery/orbital_signal/telecomms/recorder
+	build_path = /obj/machinery/blackbox_recorder
 
 /datum/ship_radio_network/proc/archive_ready()
 	return internal_ready() && recorder?.recording_ready()
@@ -336,11 +352,11 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 		return list()
 	var/mob/living/operator = user
 	var/allowed = istype(operator) && host.archive_authorized(operator)
-	var/obj/machinery/orbital_signal/telecomms/recorder/recorder = host.archive_recorder()
-	var/obj/item/disk/ship_archive/disk = host.archive_cartridge()
+	var/obj/machinery/blackbox_recorder/recorder = host.archive_recorder()
+	var/obj/item/blackbox/disk = host.archive_cartridge()
 	var/obj/item/encryptionkey/ship/key = host.archive_key()
 	var/local_available = host.archive_local_available()
-	var/obj/item/disk/ship_archive/source = recovered ? disk : (local_available ? recorder?.media : null)
+	var/obj/item/blackbox/source = recovered ? disk : (local_available ? recorder?.media : null)
 	if(!allowed)
 		source = null
 	var/list/data = list(
@@ -390,7 +406,7 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 				return FALSE
 			page = next_page
 		if("archive_eject_media")
-			var/obj/item/disk/ship_archive/disk = host.archive_cartridge()
+			var/obj/item/blackbox/disk = host.archive_cartridge()
 			if(!disk || params["serial"] != disk.serial_label())
 				return FALSE
 			user.put_in_hands(disk)
@@ -404,53 +420,63 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 			return FALSE
 	return TRUE
 
-/obj/machinery/computer/ship_archive_reader
-	name = "ship archive reader"
-	desc = "Accepts a recovered data cartridge and a personal fleet key. Requires command credentials."
-	icon_screen = "comm_logs"
-	icon_keyboard = "generic_key"
+/// Faction reading station. A physical machine beside the fleet terminal:
+/// insert a recovered black box and a personal fleet key, present a fleet
+/// command ID, and read the hull's recorded history.
+/obj/machinery/blackbox_reader
+	name = "black box reader"
+	desc = "Accepts a recovered black box module and a personal fleet key. Requires command credentials."
+	icon = 'icons/obj/machines/telecomms.dmi'
+	icon_state = "comm_server"
+	density = TRUE
+	circuit = /obj/item/circuitboard/machine/blackbox_reader
 	breakable_without_circuit = TRUE
 	var/command_card
-	var/obj/item/disk/ship_archive/loaded_archive
+	var/obj/item/blackbox/loaded_archive
 	var/obj/item/encryptionkey/ship/loaded_key
 
-/obj/machinery/computer/ship_archive_reader/nanotrasen
-	name = "Nanotrasen archive reader"
+/obj/machinery/blackbox_reader/nanotrasen
+	name = "Nanotrasen black box reader"
 	command_card = /obj/item/card/id/fleet_command/nanotrasen
 
-/obj/machinery/computer/ship_archive_reader/syndicate
-	name = "Syndicate archive reader"
+/obj/machinery/blackbox_reader/syndicate
+	name = "Syndicate black box reader"
 	command_card = /obj/item/card/id/fleet_command/syndicate
 
-/obj/machinery/computer/ship_archive_reader/nanotrasen/runtime
+/obj/machinery/blackbox_reader/nanotrasen/runtime
 	use_power = NO_POWER_USE
 
-/obj/machinery/computer/ship_archive_reader/syndicate/runtime
+/obj/machinery/blackbox_reader/syndicate/runtime
 	use_power = NO_POWER_USE
 
-/obj/machinery/computer/ship_archive_reader/archive_authorized(mob/living/user)
+/obj/machinery/blackbox_reader/proc/reader_authorized(mob/living/user)
 	if(!user || user.incapacitated || !user.Adjacent(src) || !is_operational || !anchored || !isturf(loc) || panel_open)
 		return FALSE
 	var/obj/item/card/id/card = user.get_idcard(TRUE)
 	return card && card.type == command_card
 
-/obj/machinery/computer/ship_archive_reader/archive_cartridge()
+// The shared archive view interface checks these procs on /obj/machinery/computer;
+// blackbox_reader is a machine, so bridge them with the same contract.
+/obj/machinery/blackbox_reader/archive_authorized(mob/living/user)
+	return reader_authorized(user)
+
+/obj/machinery/blackbox_reader/archive_cartridge()
 	return loaded_archive?.loc == src ? loaded_archive : null
 
-/obj/machinery/computer/ship_archive_reader/archive_key()
+/obj/machinery/blackbox_reader/archive_key()
 	return loaded_key?.loc == src ? loaded_key : null
 
-/obj/machinery/computer/ship_archive_reader/ui_interact(mob/user, datum/tgui/ui)
+/obj/machinery/blackbox_reader/ui_interact(mob/user, datum/tgui/ui)
 	if(isliving(user) && user.Adjacent(src))
 		open_archive(user)
 
-/obj/machinery/computer/ship_archive_reader/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(!istype(tool, /obj/item/disk/ship_archive) && !istype(tool, /obj/item/encryptionkey/ship))
+/obj/machinery/blackbox_reader/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(!istype(tool, /obj/item/blackbox) && !istype(tool, /obj/item/encryptionkey/ship))
 		return ..()
-	if(!archive_authorized(user))
+	if(!reader_authorized(user))
 		return ITEM_INTERACT_BLOCKING
-	if(istype(tool, /obj/item/disk/ship_archive))
-		var/obj/item/disk/ship_archive/disk = tool
+	if(istype(tool, /obj/item/blackbox))
+		var/obj/item/blackbox/disk = tool
 		if(loaded_archive || !disk.prepare_storage() || !user.transferItemToLoc(disk, src))
 			return ITEM_INTERACT_BLOCKING
 		loaded_archive = disk
@@ -460,26 +486,30 @@ GLOBAL_LIST_EMPTY(dirty_ship_archives)
 		loaded_key = tool
 	return ITEM_INTERACT_SUCCESS
 
-/obj/machinery/computer/ship_archive_reader/Exited(atom/movable/gone, direction)
+/obj/machinery/blackbox_reader/Exited(atom/movable/gone, direction)
 	. = ..()
 	if(gone == loaded_archive)
 		loaded_archive = null
 	if(gone == loaded_key)
 		loaded_key = null
 
-/obj/machinery/computer/ship_archive_reader/attack_hand_secondary(mob/living/user, list/modifiers)
+/obj/machinery/blackbox_reader/attack_hand_secondary(mob/living/user, list/modifiers)
 	if(!loaded_archive && !loaded_key)
 		return ..()
 	if(user.Adjacent(src) && !user.incapacitated)
 		user.put_in_hands(loaded_archive ? loaded_archive : loaded_key)
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
-/obj/machinery/computer/ship_archive_reader/Destroy()
+/obj/machinery/blackbox_reader/Destroy()
 	if(loaded_archive?.loc == src)
 		loaded_archive.forceMove(drop_location())
 	if(loaded_key?.loc == src)
 		loaded_key.forceMove(drop_location())
 	return ..()
+
+/obj/item/circuitboard/machine/blackbox_reader
+	name = "Black Box Reader"
+	build_path = /obj/machinery/blackbox_reader
 
 /obj/machinery/computer/orbital_signals/archive_authorized(mob/living/user)
 	var/datum/orbital_object/shuttle/ship = connected_ship()

@@ -31,18 +31,26 @@
 			if(obstacle.density)
 				clear = FALSE
 		check("Delta central passage clear at 13,[y]", clear)
+	// The radio fitting console is a separate post beside the telecomms hardware.
+	var/obj/machinery/computer/ship_radio/radio = new(get_turf(helm))
+	if(!(radio.flags_1 & INITIALIZED_1))
+		radio.Initialize(TRUE)
+		radio.LateInitialize()
+	radio.linked_port = ship.shuttle_port
+	check("radio fitting post serves radio and keys, not optical devices", radio.ui_data()["shipRadio"]?["serverId"] && radio.ui_data()["fleetKeys"] != null && !("signalHardware" in radio.ui_data()))
 	check("signals post only, unregistered hull has local radio", console.ui_data()["shipRadio"]?["localReady"] && !console.ui_data()["shipRadio"]?["txReady"] && !("shipRadio" in helm.ui_data()) && !("fleetKeys" in helm.ui_data()))
 	check("local bus cannot tune or control relay", !local.bus.ui_data()["shipRadio"]?["relayId"] && !local.bus.ui_data()["shipRadio"]?["serverId"])
 	var/list/tune = list("shipId" = ship.unique_id, "id" = REF(local.server), "channel" = 1461, "previous" = FREQ_COMMON)
 	var/obj/item/card/id/card = new
-	check("ship carrier locked to command", !console.configure_device("tune_ship_radio", tune, card))
+	check("ship carrier locked to command", !radio.configure_device("tune_ship_radio", tune, card))
+	check("signals console cannot retune the carrier", !console.configure_device("tune_ship_radio", tune, card))
 	card.access = list(ACCESS_CAPTAIN)
 	for(var/bad in list(1440, 1491, 1460, 1461.5, "1461"))
 		tune["channel"] = bad
-		check("invalid fleet carrier [bad] rejected", !console.configure_device("tune_ship_radio", tune, card))
+		check("invalid fleet carrier [bad] rejected", !radio.configure_device("tune_ship_radio", tune, card))
 	tune["channel"] = 1461
-	check("captain retunes radio", console.configure_device("tune_ship_radio", tune, card) && local.server.carrier == 1461)
-	check("stale radio edit refused", !console.configure_device("tune_ship_radio", tune, card))
+	check("captain retunes radio", radio.configure_device("tune_ship_radio", tune, card) && local.server.carrier == 1461)
+	check("stale radio edit refused", !radio.configure_device("tune_ship_radio", tune, card))
 	tune["previous"] = 1461
 	tune["channel"] = FREQ_COMMON
 	console.set_machine_stat(NOPOWER)
@@ -114,16 +122,16 @@
 	check("uncredentialed port UI hides dock list", !length(nt.ui_data()["ships"]))
 	check("captain ID and enemy ID cannot enroll", !nt.manage_fleet("enroll", registration, card) && !nt.manage_fleet("enroll", registration, synd_id))
 	var/list/accept = list("shipId" = ship.unique_id, "id" = REF(local.server), "revision" = 1, "faction" = "Nanotrasen", "version" = nt_code.version)
-	check("enroll only offers; owner command is still needed", nt.manage_fleet("enroll", registration, nt_id) && !ship.shuttle_port.fleet_edition && console.ui_data()["fleetKeys"]?["offer"] == "Nanotrasen")
-	check("enemy ID cannot accept the offer", !console.configure_device("accept_fleet", accept, synd_id))
-	check("purchaser accepts the fleet offer", console.configure_device("accept_fleet", accept, purchaser_id) && ship.shuttle_port.active_edition(local.server) == nt_code)
-	check("repeated accept rejected as stale revision", !console.configure_device("accept_fleet", accept, purchaser_id))
+	check("enroll only offers; owner command is still needed", nt.manage_fleet("enroll", registration, nt_id) && !ship.shuttle_port.fleet_edition && radio.ui_data()["fleetKeys"]?["offer"] == "Nanotrasen" && !console.ui_data()["fleetKeys"])
+	check("enemy ID cannot accept the offer", !radio.configure_device("accept_fleet", accept, synd_id))
+	check("purchaser accepts the fleet offer", radio.configure_device("accept_fleet", accept, purchaser_id) && ship.shuttle_port.active_edition(local.server) == nt_code)
+	check("repeated accept rejected as stale revision", !radio.configure_device("accept_fleet", accept, purchaser_id))
 	check("enrolled ship has live transmit hardware", console.ui_data()["shipRadio"]?["txReady"])
 	check("NT registration publishes own preset without retuning", console.ui_data()["shipRadio"]?["preset"]?["carrier"] == nt_carrier && local.server.carrier == FREQ_COMMON)
 	var/list/preset_tune = list("shipId" = ship.unique_id, "id" = REF(local.server), "previous" = FREQ_COMMON, "channel" = nt_carrier)
-	check("port command ID has no implied ship tuning authority", !console.configure_device("tune_ship_radio", preset_tune, nt_id))
-	check("purchaser tunes NT ship to preset", console.configure_device("tune_ship_radio", preset_tune, purchaser_id) && handset.ship_carrier() == nt_carrier)
-	check("stale preset tune rejected", !console.configure_device("tune_ship_radio", preset_tune, purchaser_id))
+	check("port command ID has no implied ship tuning authority", !radio.configure_device("tune_ship_radio", preset_tune, nt_id))
+	check("purchaser tunes NT ship to preset", radio.configure_device("tune_ship_radio", preset_tune, purchaser_id) && handset.ship_carrier() == nt_carrier)
+	check("stale preset tune rejected", !radio.configure_device("tune_ship_radio", preset_tune, purchaser_id))
 	ship.set_docked_at(null)
 	registration["id"] = other.unique_id
 	registration["serverId"] = REF(server)
@@ -133,19 +141,24 @@
 		remote_console.Initialize(TRUE)
 		remote_console.LateInitialize()
 	remote_console.linked_port = other.shuttle_port
+	var/obj/machinery/computer/ship_radio/remote_radio = new(remote_deck)
+	if(!(remote_radio.flags_1 & INITIALIZED_1))
+		remote_radio.Initialize(TRUE)
+		remote_radio.LateInitialize()
+	remote_radio.linked_port = other.shuttle_port
 	// A competing faction may not force its proposal over a standing offer.
 	var/list/synd_intrusion = list("version" = synd_code.version, "id" = other.unique_id, "revision" = 0, "serverId" = REF(server))
-	check("competing offer cannot displace a standing one", nt.manage_fleet("enroll", registration, nt_id) && !synd.manage_fleet("enroll", synd_intrusion, synd_id) && remote_console.ui_data()["fleetKeys"]?["offer"] == "Nanotrasen")
+	check("competing offer cannot displace a standing one", nt.manage_fleet("enroll", registration, nt_id) && !synd.manage_fleet("enroll", synd_intrusion, synd_id) && remote_radio.ui_data()["fleetKeys"]?["offer"] == "Nanotrasen")
 	// The owner declines: the hull stays neutral and the offer disappears.
 	var/list/remote_decline = list("shipId" = other.unique_id, "id" = REF(server), "revision" = 1, "faction" = "Nanotrasen", "version" = nt_code.version)
-	check("owner can decline a standing offer", remote_console.configure_device("decline_fleet", remote_decline, card) && !other.shuttle_port.fleet_edition && !other.shuttle_port.fleet_offer && !remote_console.ui_data()["fleetKeys"]?["offer"])
+	check("owner can decline a standing offer", remote_radio.configure_device("decline_fleet", remote_decline, card) && !other.shuttle_port.fleet_edition && !other.shuttle_port.fleet_offer && !remote_radio.ui_data()["fleetKeys"]?["offer"])
 	// NT offers again, then withdraws its own proposal before acceptance.
 	var/list/nt_offer_again = list("version" = nt_code.version, "id" = other.unique_id, "revision" = 2, "serverId" = REF(server))
 	check("enroll again offers after decline", nt.manage_fleet("enroll", nt_offer_again, nt_id) && other.shuttle_port.fleet_offer && !other.shuttle_port.fleet_edition)
 	check("withdraw clears the standing offer", nt.manage_fleet("withdraw", list("version" = nt_code.version, "id" = other.unique_id, "revision" = 3), nt_id) && !other.shuttle_port.fleet_offer)
 	// The final NT offer is accepted by the crew: the ship becomes a fleet member.
 	var/list/remote_accept = list("shipId" = other.unique_id, "id" = REF(server), "revision" = 5, "faction" = "Nanotrasen", "version" = nt_code.version)
-	check("second ship enrolled after offer and acceptance", nt.manage_fleet("enroll", list("version" = nt_code.version, "id" = other.unique_id, "revision" = 4, "serverId" = REF(server)), nt_id) && remote_console.configure_device("accept_fleet", remote_accept, card))
+	check("second ship enrolled after offer and acceptance", nt.manage_fleet("enroll", list("version" = nt_code.version, "id" = other.unique_id, "revision" = 4, "serverId" = REF(server)), nt_id) && remote_radio.configure_device("accept_fleet", remote_accept, card))
 	var/list/remote_tune = list("shipId" = other.unique_id, "id" = REF(server), "previous" = FREQ_COMMON, "channel" = nt_carrier)
 	check("second captain tunes same NT preset at server", !other.control_ship_radio(server, "tune_ship_radio", remote_tune, purchaser_id) && other.control_ship_radio(server, "tune_ship_radio", remote_tune, card))
 	other.set_docked_at(null)
@@ -158,16 +171,16 @@
 	var/list/write = list("shipId" = ship.unique_id, "id" = REF(local.server), "revision" = 2, "version" = nt_code.version, "label" = "Blank")
 	for(var/obj/item/radio/unit as anything in list(handset, headset, remote))
 		var/obj/item/encryptionkey/ship/key = unit.personal_key()
-		key.forceMove(console)
-		console.loaded_key = key
+		key.forceMove(radio)
+		radio.loaded_key = key
 		check("no ghost key in [unit.name]", !unit.keyslot && !unit.personal_key())
-		check("stale write cannot program next [unit.name] key", !console.configure_device("program_key", write, card))
+		check("stale write cannot program next [unit.name] key", !radio.configure_device("program_key", write, card))
 		write["serial"] = key.serial
-		check("port ID cannot program [unit.name] aboard", !console.configure_device("program_key", write, nt_id))
-		check("purchaser programs [unit.name] aboard", console.configure_device("program_key", write, purchaser_id) && key.edition == nt_code)
+		check("port ID cannot program [unit.name] aboard", !radio.configure_device("program_key", write, nt_id))
+		check("purchaser programs [unit.name] aboard", radio.configure_device("program_key", write, purchaser_id) && key.edition == nt_code)
 		key.forceMove(unit)
 		unit.keyslot = key
-		check("programmer releases same [unit.name] key", !console.loaded_key && unit.personal_key() == key)
+		check("programmer releases same [unit.name] key", !radio.loaded_key && unit.personal_key() == key)
 	check("matching fleet carriers at 4500 km", remote in ship.ship_radio_receivers(nt_carrier, TRUE))
 	check("internal channel stays on own port", !(remote in ship.ship_radio_receivers(nt_carrier, FALSE)))
 	other.set_position(1, 0, SHIP_RADIO_RANGE + 1)
@@ -193,7 +206,7 @@
 	check("same Z outside the hull gets no crew or fleet", !(remote in ship.ship_radio_receivers(nt_carrier, FALSE)) && !(remote in ship.ship_radio_receivers(nt_carrier, TRUE)))
 	remote.forceMove(remote_deck)
 	var/list/toggle = list("shipId" = ship.unique_id, "id" = REF(local.relay), "path" = "rx", "enabled" = FALSE)
-	check("receiver switch independent of transmit", console.configure_device("set_ship_relay", toggle) && !local.can_receive() && local.can_transmit(ship))
+	check("receiver switch independent of transmit", radio.configure_device("set_ship_relay", toggle) && !local.can_receive() && local.can_transmit(ship))
 	toggle["enabled"] = TRUE
 	check("local relay restores reception", ship.control_signal_device(local.relay, "set_ship_relay", toggle) && local.can_receive())
 	toggle["path"] = "tx"
@@ -212,8 +225,8 @@
 	ship_calls.Cut()
 	handset.talk_into_impl(helm, "external", null, list(), /datum/language/common, fleet)
 	check("fleet reaches remote once, never the intercom", length(ship_calls) == 2 && count_calls(remote, "external", nt_channel_name) == 1 && !count_calls(intercom, "external", nt_channel_name))
-	var/obj/item/disk/ship_archive/local_archive = local.recorder.media
-	var/obj/item/disk/ship_archive/remote_archive = remote_network.recorder.media
+	var/obj/item/blackbox/local_archive = local.recorder.media
+	var/obj/item/blackbox/remote_archive = remote_network.recorder.media
 	check("one Fleet TX and one RX logged per physical hull", archive_count(local_archive, "external", "TX") == 1 && archive_count(remote_archive, "external", "RX") == 1)
 	var/list/locked_page = remote_archive.page_data(null, null, "fleet", 0)
 	check("unkeyed archive payload and credential withheld", !findtext(json_encode(locked_page), "external") && !findtext(json_encode(locked_page), nt_code.credential_id))
@@ -291,7 +304,7 @@
 	local.bus.set_machine_stat(NONE)
 	var/turf/relay_home = get_turf(local.relay)
 	local.relay.forceMove(remote_deck)
-	check("moved relay immediately leaves old ship", !ship.radio_network().can_receive() && !console.configure_device("set_ship_relay", toggle))
+	check("moved relay immediately leaves old ship", !ship.radio_network().can_receive() && !radio.configure_device("set_ship_relay", toggle))
 	local.relay.forceMove(relay_home)
 	check("restored relay reconnects", ship.radio_network().can_receive())
 	registration["revision"] = 6
@@ -313,26 +326,26 @@
 	ship_calls.Cut()
 	write["version"] = nt_code.version + 1
 	local.relay.receive_enabled = FALSE
-	check("no remote rekey without reception", !console.configure_device("sync_fleet", write, card))
+	check("no remote rekey without reception", !radio.configure_device("sync_fleet", write, card))
 	local.relay.receive_enabled = TRUE
 	home.set_position(0, 0, SHIP_RADIO_RANGE + 1)
-	check("no remote rekey beyond port range", !console.configure_device("sync_fleet", write, card))
+	check("no remote rekey beyond port range", !radio.configure_device("sync_fleet", write, card))
 	home.set_position(0, 0, SHIP_RADIO_RANGE)
-	check("port update at range boundary needs a real ship ID", !console.configure_device("sync_fleet", write, nt_id) && console.ui_data()["fleetKeys"]?["update"] == write["version"])
-	check("captain accepts new code", console.configure_device("sync_fleet", write, card) && first.edition == nt_code && ship.shuttle_port.active_edition(local.server) != nt_code)
+	check("port update at range boundary needs a real ship ID", !radio.configure_device("sync_fleet", write, nt_id) && radio.ui_data()["fleetKeys"]?["update"] == write["version"])
+	check("captain accepts new code", radio.configure_device("sync_fleet", write, card) && first.edition == nt_code && ship.shuttle_port.active_edition(local.server) != nt_code)
 	handset.talk_into_impl(helm, "old key", null, list(), /datum/language/common, fleet)
 	check("server update alone leaves old key blocked", !length(ship_calls))
-	first.forceMove(console)
-	console.loaded_key = first
+	first.forceMove(radio)
+	radio.loaded_key = first
 	write["serial"] = first.serial
 	write["revision"] = 3
 	write["label"] = first.label()
 	local.bus.set_machine_stat(NOPOWER)
-	check("cannot erase with unpowered bus", !console.configure_device("erase_key", write, card) && first.edition == nt_code)
+	check("cannot erase with unpowered bus", !radio.configure_device("erase_key", write, card) && first.edition == nt_code)
 	local.bus.set_machine_stat(NONE)
-	check("erase old key in place", console.configure_device("erase_key", write, card) && !first.edition)
+	check("erase old key in place", radio.configure_device("erase_key", write, card) && !first.edition)
 	write["label"] = first.label()
-	check("reissue just one key", console.configure_device("program_key", write, card) && first.edition == current_fleet_edition(nt.fleet_name))
+	check("reissue just one key", radio.configure_device("program_key", write, card) && first.edition == current_fleet_edition(nt.fleet_name))
 	first.forceMove(handset)
 	handset.keyslot = first
 	handset.talk_into_impl(helm, "rotated", null, list(), /datum/language/common, fleet)
@@ -350,7 +363,7 @@
 	var/list/synd_registration = list("version" = synd_code.version, "id" = other.unique_id, "revision" = 7, "serverId" = REF(server))
 	other.set_docked_at(home)
 	var/list/synd_accept = list("shipId" = other.unique_id, "id" = REF(server), "revision" = 8, "faction" = "Syndicate", "version" = synd_code.version)
-	check("second faction claims released hull at port", synd.manage_fleet("enroll", synd_registration, synd_id) && remote_console.configure_device("accept_fleet", synd_accept, card) && other.shuttle_port.active_edition(server) == synd_code)
+	check("second faction claims released hull at port", synd.manage_fleet("enroll", synd_registration, synd_id) && remote_radio.configure_device("accept_fleet", synd_accept, card) && other.shuttle_port.active_edition(server) == synd_code)
 	check("second faction advertises Syndicate preset", server.ui_data()["shipRadio"]?["preset"]?["carrier"] == synd_carrier)
 	other.set_docked_at(null)
 	second.edition = synd_code
@@ -378,7 +391,7 @@
 	SSshuttle.mobile_docking_ports -= other.shuttle_port
 	test_archive_storage()
 
-/datum/orbital_flight_baseline/proc/archive_count(obj/item/disk/ship_archive/disk, message, direction)
+/datum/orbital_flight_baseline/proc/archive_count(obj/item/blackbox/disk, message, direction)
 	var/count = 0
 	for(var/list/record as anything in disk.records)
 		if(record["text"] == message && record["direction"] == direction)
@@ -386,7 +399,7 @@
 	return count
 
 /datum/orbital_flight_baseline/proc/test_archive_storage()
-	var/obj/item/disk/ship_archive/cartridge = new
+	var/obj/item/blackbox/cartridge = new
 	var/success = TRUE
 	for(var/i in 1 to 4100)
 		if(!cartridge.append_record(list("kind" = "event", "text" = "Test [i]")))
@@ -395,7 +408,7 @@
 	check("cassette ring stores exactly 4096 newest events", success && length(cartridge.records) == 4096 && cartridge.records[1]["sequence"] == 5 && cartridge.next_sequence == 4101)
 	var/id = cartridge.archive_id
 	// A second live item must never mount a copied media identity.
-	var/obj/item/disk/ship_archive/duplicate = new
+	var/obj/item/blackbox/duplicate = new
 	if(duplicate.archive_id)
 		GLOB.loaded_ship_archives -= duplicate.archive_id
 	duplicate.archive_id = id
@@ -403,7 +416,7 @@
 	check("duplicate live cartridge identity rejected", !duplicate.prepare_storage())
 	qdel(duplicate)
 	qdel(cartridge)
-	var/obj/item/disk/ship_archive/restored = new
+	var/obj/item/blackbox/restored = new
 	if(restored.archive_id)
 		GLOB.loaded_ship_archives -= restored.archive_id
 	restored.archive_id = id

@@ -96,6 +96,7 @@
 #include "code\modules\orbital_map\orbital_telecomms.dm"
 #include "code\modules\orbital_map\orbital_telecomms_tests.dm"
 #include "code\modules\orbital_map\orbital_tightbeam.dm"
+#include "code\modules\orbital_map\ship_radio_console.dm"
 #include "code\modules\physics\atom_movables.dm"
 #include "code\modules\physics\physics_component.dm"
 #include "code\modules\physics\physics_SS.dm"

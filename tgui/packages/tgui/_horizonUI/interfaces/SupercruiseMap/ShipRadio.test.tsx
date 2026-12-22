@@ -3,6 +3,7 @@ import { expect, it } from 'bun:test';
 import { fireEvent, render, within } from '@testing-library/react';
 import { FleetCodes } from './screens/FleetCodes';
 import { SignalHardware } from './screens/SignalHardware';
+import { ShipRadioStation } from '../ShipRadioStation';
 
 const shipRadio = {
   channel: 1459, min: 1441, max: 1489, profile: 'HORIZON', range: 4500,
@@ -10,6 +11,7 @@ const shipRadio = {
   rx: 1, tx: 1, localReady: 1, rxReady: 1, txReady: 1,
 };
 const data = { signalConsole: 1, signalShipId: 'delta', canTune: 1, linkedToShuttle: true, shipRadio };
+const postData = { signalShipId: 'delta', canTune: 1, linkedToShuttle: true, shipRadio };
 
 it('publishes the port frequencies and tunes the registered fleet preset with ship command access', () => {
   const events: unknown[] = [];
@@ -22,34 +24,47 @@ it('publishes the port frequencies and tunes the registered fleet preset with sh
   expect(within(port.container).getByText('131.0 MHz')).toBeTruthy();
   port.unmount();
   const registered = { ...shipRadio, profile: preset.faction, preset };
-  const view = render(<SignalHardware data={{ ...data, canTune: 0, shipRadio: registered }} act={act} />);
+  const view = render(<ShipRadioStation data={postData} act={act} />);
   const panel = within(view.container);
-  fireEvent.click(panel.getByRole('button', { name: 'Radio' }));
   const button = () => panel.getByRole('button', { name: 'Tune preset' }) as HTMLButtonElement;
+  view.rerender(<ShipRadioStation data={{ ...postData, canTune: 0, shipRadio: registered }} act={act} />);
   expect(button().disabled).toBe(true);
   expect(panel.getByText(/146.1 MHz · Off preset/)).toBeTruthy();
-  view.rerender(<SignalHardware data={{ ...data, shipRadio: registered }} act={act} />);
+  view.rerender(<ShipRadioStation data={{ ...postData, shipRadio: registered }} act={act} />);
   fireEvent.click(button());
   expect(events).toEqual([
     ['tune_ship_radio', { shipId: 'delta', id: 's', previous: 1459, channel: 1461 }],
   ]);
-  view.rerender(<SignalHardware data={{ ...data, shipRadio: { ...registered, channel: 1461 } }} act={act} />);
+  view.rerender(<ShipRadioStation data={{ ...postData, shipRadio: { ...registered, channel: 1461 } }} act={act} />);
   expect(button().disabled).toBe(true);
   expect(panel.getByText(/146.1 MHz · Tuned/)).toBeTruthy();
-  view.rerender(<SignalHardware data={{ ...data, shipRadio: { ...registered, serverId: null } }} act={act} />);
+  view.rerender(<ShipRadioStation data={{ ...postData, shipRadio: { ...registered, serverId: null } }} act={act} />);
   expect(button().disabled).toBe(true);
   view.unmount();
 });
 
-it('keeps an optical draft and sends only validated fleet edits to the current server', () => {
+it('signals console keeps optical instruments only and hides radio tabs', () => {
   const events: unknown[] = [];
   const act = (a: string, p: object) => events.push([a, p]);
   const dish = { kind: 'tightbeam' as const, id: 'd', state: 'Ready', enabled: 1 };
   const view = render(<SignalHardware data={{ ...data, signalHardware: [dish] }} act={act} />);
   const panel = within(view.container);
-  const button = (name: string) => panel.getByRole('button', { name });
+  expect(panel.getByText('Optical signals')).toBeTruthy();
+  expect(panel.queryByRole('button', { name: 'Radio' })).toBeNull();
+  expect(panel.queryByRole('button', { name: 'Keys' })).toBeNull();
+  // Optical drafts still work at the signals station.
   fireEvent.change(panel.getByLabelText('Tightbeam message'), { target: { value: 'Waiting' } });
-  fireEvent.click(button('Radio'));
+  expect((panel.getByLabelText('Tightbeam message') as HTMLInputElement).value).toBe('Waiting');
+  expect(panel.queryByRole('textbox', { name: 'Fleet frequency in MHz' })).toBeNull();
+  view.unmount();
+});
+
+it('sends only validated fleet edits from the radio post', () => {
+  const events: unknown[] = [];
+  const act = (a: string, p: object) => events.push([a, p]);
+  const view = render(<ShipRadioStation data={postData} act={act} />);
+  const panel = within(view.container);
+  const button = (name: string) => panel.getByRole('button', { name });
   const input = panel.getByRole('textbox', { name: 'Fleet frequency in MHz' });
   for (const value of ['145.9', '144.0', '149.1', '145.2', '1e2', '145.11']) {
     fireEvent.change(input, { target: { value } });
@@ -63,8 +78,6 @@ it('keeps an optical draft and sends only validated fleet edits to the current s
     ['tune_ship_radio', { shipId: 'delta', id: 's', previous: 1459, channel: 1461 }],
     ['set_ship_relay', { shipId: 'delta', id: 'r', path: 'rx', enabled: 0 }],
   ]);
-  fireEvent.click(button('Hardware'));
-  expect((panel.getByLabelText('Tightbeam message') as HTMLInputElement).value).toBe('Waiting');
   view.unmount();
 });
 
@@ -151,7 +164,7 @@ it('binds writes to the inserted key and requires real command access even on a 
     serial: 'FK-27', label: 'Blank', faction: 'Syndicate', version: 1, revision: 1,
     authorized: 0, matches: 0, replaced: 0, outdated: 1, update: 2,
   };
-  const view = render(<SignalHardware data={{ ...data, tuningBypassed: 1, fleetKeys: keys }} act={act} />);
+  const view = render(<ShipRadioStation data={{ ...postData, tuningBypassed: 1, fleetKeys: keys }} act={act} />);
   const panel = within(view.container);
   const click = (name: string) => fireEvent.click(panel.getByRole('button', { name }));
   click('Keys');
@@ -160,10 +173,10 @@ it('binds writes to the inserted key and requires real command access even on a 
   click('Erase');
   expect(events).toEqual([]);
   keys.authorized = 1;
-  view.rerender(<SignalHardware data={{ ...data, fleetKeys: keys }} act={act} />);
+  view.rerender(<ShipRadioStation data={{ ...postData, fleetKeys: keys }} act={act} />);
   click('Program key');
   click('Sync v2');
-  view.rerender(<SignalHardware data={{ ...data, fleetKeys: {
+  view.rerender(<ShipRadioStation data={{ ...postData, fleetKeys: {
     ...keys, revision: 2, version: 2, update: null, outdated: 0,
   } }} act={act} />);
   click('Program key');
@@ -184,7 +197,7 @@ it('answers a pending fleet registration offer with the owner command check', ()
     update: null, authorized: 0, matches: 0, replaced: 0, outdated: 0,
     offer: 'Syndicate', offerVersion: 1,
   };
-  const view = render(<SignalHardware data={{ ...data, fleetKeys: keys }} act={act} />);
+  const view = render(<ShipRadioStation data={{ ...postData, fleetKeys: keys }} act={act} />);
   const panel = within(view.container);
   fireEvent.click(panel.getByRole('button', { name: 'Keys' }));
   expect(panel.getByText('Syndicate v1 · registration offered')).toBeTruthy();
@@ -192,7 +205,7 @@ it('answers a pending fleet registration offer with the owner command check', ()
   fireEvent.click(panel.getByRole('button', { name: 'Decline' }));
   expect(events).toEqual([]);
   keys.authorized = 1;
-  view.rerender(<SignalHardware data={{ ...data, fleetKeys: keys }} act={act} />);
+  view.rerender(<ShipRadioStation data={{ ...postData, fleetKeys: keys }} act={act} />);
   fireEvent.click(panel.getByRole('button', { name: 'Accept' }));
   fireEvent.click(panel.getByRole('button', { name: 'Decline' }));
   expect(events).toEqual([

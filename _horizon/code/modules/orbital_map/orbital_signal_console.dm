@@ -6,13 +6,12 @@
 /// A second station on the same orbital map. It has no flight command handlers.
 /obj/machinery/computer/orbital_signals
 	name = "orbital signals console"
-	desc = "Controls the ship's radar, beacons, radio and directional antenna. Insert a personal key for programming with a ship buyer or captain ID. Right-click to release it."
+	desc = "Controls the ship's radar, beacons and directional antenna. Recovered black boxes read here. Right-click to release them."
 	icon_screen = "comm_monitor"
 	icon_keyboard = "generic_key"
 	circuit = /obj/item/circuitboard/computer/orbital_signals
 	var/obj/docking_port/mobile/linked_port
-	var/obj/item/encryptionkey/ship/loaded_key
-	var/obj/item/disk/ship_archive/loaded_archive
+	var/obj/item/blackbox/loaded_archive
 
 /obj/machinery/computer/orbital_signals/proc/connected_ship()
 	if(!anchored || !isturf(loc) || !is_operational || panel_open)
@@ -43,8 +42,6 @@
 
 /obj/machinery/computer/orbital_signals/Destroy()
 	SStgui.close_uis(src)
-	if(loaded_key?.loc == src)
-		loaded_key.forceMove(drop_location())
 	if(loaded_archive?.loc == src)
 		loaded_archive.forceMove(drop_location())
 	linked_port = null
@@ -90,6 +87,8 @@
 
 /datum/orbital_object/shuttle/proc/add_signal_hardware(list/data, obj/machinery/source, mob/living/operator)
 	var/obj/machinery/computer/orbital_signals/station = source
+	// The radio fitting console is a station for the radio panels only.
+	var/radio_station = istype(source, /obj/machinery/computer/ship_radio)
 	var/is_station = istype(station)
 	data["signalShipId"] = unique_id
 	data["signalSilence"] = signal_silence
@@ -97,13 +96,19 @@
 	data["canTune"] = istype(operator) && (data["tuningBypassed"] || has_command_id(operator.get_idcard(TRUE)))
 	data["minChannel"] = ORBITAL_CHANNEL_MIN
 	data["maxChannel"] = ORBITAL_CHANNEL_MAX
-	if(is_station || istype(source, /obj/machinery/orbital_signal/telecomms))
+	if(is_station || radio_station || istype(source, /obj/machinery/orbital_signal/telecomms))
 		var/datum/ship_radio_network/network = radio_network()
 		data["shipRadio"] = network.panel_data(src, source)
-		if(!is_station)
+		if(radio_station)
+			// Key programming and the fleet offer answer live at the radio post,
+			// which never sees the optical instruments.
+			var/obj/machinery/computer/ship_radio/fitting = source
+			data["fleetKeys"] = fitting.key_panel(src, network, istype(operator) ? operator.get_idcard(TRUE) : null)
 			return
-		data["fleetKeys"] = station.key_panel(src, network, istype(operator) ? operator.get_idcard(TRUE) : null)
-		data["canArchive"] = istype(operator) && station.archive_authorized(operator)
+		if(is_station)
+			data["canArchive"] = istype(operator) && archive_authorized(operator)
+		else
+			return
 	if(is_station || istype(source, /obj/machinery/orbital_signal/tightbeam))
 		data["beamLog"] = tightbeam_log
 		data["beamCooling"] = !COOLDOWN_FINISHED(src, tightbeam_delay)
@@ -153,19 +158,14 @@
 			return FALSE
 		open_archive(operator)
 		return TRUE
-	if(action == "eject_key")
-		if(!loaded_key || loaded_key.loc != src || params["serial"] != loaded_key.serial)
-			return FALSE
-		operator.put_in_hands(loaded_key)
-		return TRUE
 	return configure_device(action, params, operator.get_idcard(TRUE), operator)
 
+/// The signals console keeps the optical instruments, the archive and the radio
+/// silence switch. Carrier fitting and key programming live at the radio post.
 /obj/machinery/computer/orbital_signals/proc/configure_device(action, list/params, obj/item/card/id/card, mob/living/operator)
 	var/datum/orbital_object/shuttle/ship = connected_ship()
 	if(!ship)
 		return FALSE
-	if(action in list("sync_fleet", "program_key", "erase_key", "accept_fleet", "decline_fleet"))
-		return manage_key(ship, action, params, card)
 	return ship.control_signal_device(src, action, params, card, operator)
 
 /datum/orbital_object/shuttle/proc/control_signal_device(obj/machinery/source, action, list/params, obj/item/card/id/card, mob/living/operator)
