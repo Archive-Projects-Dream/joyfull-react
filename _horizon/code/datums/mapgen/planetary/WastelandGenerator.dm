@@ -5,7 +5,7 @@
 /datum/map_generator/planet_generator/wasteland
 	primary_area_type = /area/planet/wasteland
 	cave_area_type = /area/planet/cave/wasteland
-	mountain_height = 0.78
+	mountain_height = 0.5
 
 	biome_table = list(
 		BIOME_COLDEST = list(

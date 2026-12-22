@@ -1,3 +1,6 @@
+/turf/closed/mineral
+	icon_state = "wall"
+
 /turf/closed/mineral/random
 	icon = '_horizon/icons/turf/walls/rock/generic_rock.dmi'
 	transform = TRANSLATE_MATRIX(-4, -4)
@@ -141,3 +144,64 @@
 
 /turf/closed/mineral/gibtonite/volcanic/shale
 	icon = '_horizon/icons/turf/walls/rock/blackstone_rock.dmi'
+
+// ============================================================================
+// MARK: MINERAL WALLS
+// ============================================================================
+
+/// Lunar rock: titanium-rich, airless pockets behind it.
+/turf/closed/mineral/random/moon
+	name = "moonrock wall"
+	defer_change = TRUE
+	turf_type = /turf/open/misc/asteroid/moon
+	baseturfs = /turf/open/misc/asteroid/moon
+	initial_gas_mix = AIRLESS_ATMOS
+	wall_icon_state = "rock"
+
+/turf/closed/mineral/random/moon/mineral_chances()
+	return list(
+		/obj/item/stack/ore/iron = 25,
+		/obj/item/stack/ore/titanium = 15,
+		/obj/item/stack/ore/silver = 8,
+		/obj/item/stack/ore/gold = 5,
+		/obj/item/stack/ore/uranium = 3,
+		/obj/item/stack/ore/bluespace_crystal = 1,
+	)
+
+/// Dense packed sand of shrouded worlds; hides uranium and plasma.
+/turf/closed/mineral/random/shrouded
+	name = "packed sand wall"
+	defer_change = TRUE
+	turf_type = /turf/open/misc/asteroid/shrouded
+	baseturfs = /turf/open/misc/asteroid/shrouded
+	initial_gas_mix = "o2=14;n2=82;co2=4;TEMP=248.15"
+	wall_icon_state = "rock"
+
+/turf/closed/mineral/random/shrouded/mineral_chances()
+	return list(
+		/obj/item/stack/ore/uranium = 15,
+		/obj/item/stack/ore/plasma = 12,
+		/obj/item/stack/ore/iron = 20,
+		/obj/item/stack/ore/titanium = 6,
+		/obj/item/stack/ore/gold = 5,
+		/obj/item/stack/ore/bluespace_crystal = 2,
+	)
+
+/// Saturated rock of the aqua worlds; floods reveal water, not air.
+/turf/closed/mineral/random/waterplanet
+	name = "waterlogged rock"
+	defer_change = TRUE
+	turf_type = /turf/open/misc/asteroid/wateryrock
+	baseturfs = /turf/open/misc/asteroid/wateryrock
+	initial_gas_mix = "o2=22;n2=82;TEMP=255.37"
+	wall_icon_state = "wateryrock"
+
+/turf/closed/mineral/random/waterplanet/mineral_chances()
+	return list(
+		/obj/item/stack/ore/iron = 25,
+		/obj/item/stack/ore/plasma = 15,
+		/obj/item/stack/ore/titanium = 6,
+		/obj/item/stack/ore/gold = 5,
+		/obj/item/stack/ore/uranium = 4,
+		/obj/item/stack/ore/bluespace_crystal = 1,
+	)

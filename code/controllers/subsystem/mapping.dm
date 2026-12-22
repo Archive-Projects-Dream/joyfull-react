@@ -488,6 +488,11 @@ Used by the AI doomsday and the self-destruct nuke.
 	//if any of these fail, something has gone horribly, HORRIBLY, wrong
 	var/list/FailedZs = list()
 
+	// Every z-level shares one size, so the world gets its final size before any level exists besides the compiled-in ones.
+	// Those are indexed by InitializeDefaultZLevels(), so the new strips need no indexing here.
+	world.increase_max_x(WORLD_BASE_SIDE, 0)
+	world.increase_max_y(WORLD_BASE_SIDE, 0)
+
 	// ensure we have space_level datums for compiled-in maps
 	InitializeDefaultZLevels()
 

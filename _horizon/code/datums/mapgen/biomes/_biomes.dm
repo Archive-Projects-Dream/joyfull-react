@@ -1,10 +1,14 @@
+#include "asteroid_biomes.dm"
 #include "beach_biomes.dm"
 #include "jungle_biomes.dm"
 #include "lavaland_biomes.dm"
+#include "lunar_biomes.dm"
+#include "ocean_biomes.dm"
 #include "rock_biomes.dm"
 #include "sand_biomes.dm"
 #include "snow_biomes.dm"
 #include "waste_biomes.dm"
+#include "voidcrew_biomes.dm"
 
 /* // [HORIZON-TODO] - Пример для генерации //
 /datum/biome/grass/dense

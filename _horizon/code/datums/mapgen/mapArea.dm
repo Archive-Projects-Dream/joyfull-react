@@ -45,6 +45,25 @@
 	name = "Wasteland Planet Surface"
 	icon_state = "orange"
 
+/area/planet/moon
+	name = "Moon Planet Surface"
+	icon_state = "yellow"
+
+/area/planet/shrouded
+	name = "Shrouded Planet Surface"
+	icon_state = "blue"
+	// Perpetual particle storms keep the surface in gloom.
+	base_lighting_alpha = 90
+	base_lighting_color = "#3A2A50"
+
+/area/planet/waterplanet
+	name = "Water Planet Surface"
+	icon_state = "blue"
+
+/area/planet/asteroid
+	name = "Asteroid Field"
+	icon_state = "dark"
+
 /// Sky layer above generated planet surfaces. Full base lighting keeps it
 /// consistent with the always-lit planet surface, while the sky turfs
 /// themselves (/turf/open/openspace/planet_sky) carry space_lit so the ghost
@@ -91,6 +110,18 @@
 /area/planet/cave/wasteland
 	name = "Wasteland Planet Cave"
 
+/area/planet/cave/moon
+	name = "Moon Planet Cave"
+
+/area/planet/cave/shrouded
+	name = "Shrouded Planet Cave"
+
+/area/planet/cave/waterplanet
+	name = "Water Planet Cave"
+
+/area/planet/cave/asteroid
+	name = "Asteroid Field Cave"
+
 /// Only the boundary of the moved footprint can gain or lose an exposed edge.
 /turf/proc/refresh_planet_edge_lights()
 	if(lighting_object?.light || istype(loc, /area/planet))
@@ -115,3 +146,56 @@
 			return
 	if(light)
 		set_light(l_range = 0)
+
+/area/planet/whitesands
+	name = "Whitesands Surface"
+	icon_state = "yellow"
+
+/area/planet/cave/whitesands
+	name = "Whitesands Caves"
+
+/area/planet/rockplanet
+	name = "Rockplanet Surface"
+	icon_state = "red"
+
+/area/planet/cave/rockplanet
+	name = "Rockplanet Caves"
+
+// ============================================================================
+// VOIDCREW PLANET AREAS
+// ============================================================================
+
+/area/planet/vc_snow
+	name = "Frozen Planet Surface"
+	icon_state = "blue"
+
+/area/planet/cave/vc_snow
+	name = "Frozen Planet Cave"
+
+/area/planet/vc_lava
+	name = "Volcanic Planet Surface"
+	icon_state = "red"
+
+/area/planet/cave/vc_lava
+	name = "Volcanic Planet Cave"
+
+/area/planet/vc_beach
+	name = "Tropical Planet Surface"
+	icon_state = "purple"
+
+/area/planet/cave/vc_beach
+	name = "Tropical Planet Cave"
+
+/area/planet/vc_jungle
+	name = "Jungle Planet Surface"
+	icon_state = "green"
+
+/area/planet/cave/vc_jungle
+	name = "Jungle Planet Cave"
+
+/area/planet/vc_wasteland
+	name = "Wasteland Planet Surface"
+	icon_state = "yellow"
+
+/area/planet/cave/vc_wasteland
+	name = "Wasteland Planet Cave"

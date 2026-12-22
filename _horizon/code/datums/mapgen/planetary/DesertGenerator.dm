@@ -5,7 +5,7 @@
 /datum/map_generator/planet_generator/desert
 	primary_area_type = /area/planet/desert
 	cave_area_type = /area/planet/cave/desert
-	mountain_height = 0.82
+	mountain_height = 0.8
 
 	biome_table = list(
 		BIOME_COLDEST = list(

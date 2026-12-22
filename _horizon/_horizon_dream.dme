@@ -36,6 +36,7 @@
 #include "code\datums\mapgen\_map_gen.dm"
 #include "code\datums\particles\leaves.dm"
 #include "code\elements\directional_attack.dm"
+#include "code\game\planet_turfs.dm"
 #include "code\game\aesthetics\item.dm"
 #include "code\game\aesthetics\mineral_walls.dm"
 #include "code\game\aesthetics\minerals.dm"

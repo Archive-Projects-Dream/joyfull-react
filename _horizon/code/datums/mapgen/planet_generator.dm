@@ -2,6 +2,11 @@
  * # Planet Generator
  */
 
+/// Upstream Shiptest tunes perlin_zoom for full 255-tile z-levels (world.maxx).
+/// Our planets are smaller than that, so the zoom is rescaled by planet size
+/// to keep the same noise span (see generate_planet_level).
+#define PLANET_NOISE_REFERENCE_SIZE 255
+
 /datum/map_generator/planet_generator
 	var/list/biome_table
 	var/list/cave_biome_table
@@ -11,6 +16,7 @@
 	var/mountain_height = 0.80
 	var/perlin_zoom = 65
 	var/generating = FALSE
+	var/zoom_scaled = FALSE
 	var/initial_closed_chance = 45
 	var/smoothing_iterations = 20
 	var/birth_limit = 4
@@ -55,6 +61,16 @@
 		return null
 	log_world("MAPGEN: Starting generation for [planet_name] ([planet_size]x[planet_size])")
 	generating = TRUE
+
+	// Upstream perlin_zoom values are tuned for 255-tile z-levels: at that size a
+	// planet spans ~255/zoom perlin cells across the map. Our planets are much
+	// smaller, so the raw zoom leaves the whole surface inside 1-2 noise cells and
+	// the terrain collapses into a couple of giant concentric biome rings. Rescale
+	// the zoom with the planet size so every planet keeps the same noise span as
+	// upstream. The flag prevents compounding if a generator is ever reused.
+	if(!zoom_scaled)
+		perlin_zoom = max(1, perlin_zoom * planet_size / PLANET_NOISE_REFERENCE_SIZE)
+		zoom_scaled = TRUE
 
 	var/total_size = planet_size + 2
 	var/levels_to_generate = PLANET_TERRAIN_Z_LEVELS
@@ -497,13 +513,20 @@
 		cave_indices += list(row)
 
 	// 4. Build final config and encode as JSON
+	// The native generator splits one 64-bit seed into its three perlin fields:
+	//   height   = Perlin(seed & 0xFFFFFFFF)
+	//   heat     = Perlin(seed >> 32)
+	//   humidity = Perlin((seed & 0xFFFFFFFF) ^ 0xDEADBEEF)
+	// dmm_seed never reaches 2^32, so the heat field would collapse to Perlin(0)
+	// for every planet, making all worlds share one climate layout. Carry a fresh
+	// heat seed in the upper 32 bits instead; rand(0, 50000) * 2^32 + seed stays
+	// exactly representable as a BYOND number (a double).
+	var/noise_seed = rand(0, 50000) * 4294967296 + seed
 	var/list/config = list(
 		"width" = width,
 		"height" = height,
-		"seed" = seed,
-		// Rust already limits this threshold to below the surface. Its noise is 0..1,
-		// so disabling the cutoff gives every underground tile the cave biomes and CA layout.
-		"mountain_height" = -1,
+		"seed" = noise_seed,
+		"mountain_height" = mountain_height,
 		"perlin_zoom" = perlin_zoom,
 		"ca_closed_chance" = initial_closed_chance,
 		"ca_iterations" = smoothing_iterations,
@@ -516,7 +539,15 @@
 		"cave_table" = cave_indices,
 		"z_levels" = z_levels,
 	)
-	return json_encode(config)
+	var/config_json = json_encode(config)
+	// The native side parses the seed as an unsigned 64-bit integer. If BYOND's
+	// JSON writer ever degrades the number (scientific notation, lost precision),
+	// fall back to the plain 32-bit seed so the planet still generates.
+	var/static/regex/seed_guard = new/regex("\"seed\": *(\[0-9\]+)\[,}]")
+	if(!seed_guard.Find(config_json) || text2num(seed_guard.group[1]) != noise_seed)
+		config["seed"] = seed
+		config_json = json_encode(config)
+	return config_json
 
 /**
  * Reads a biome type's definition and returns it as an associative list
@@ -631,7 +662,7 @@
 			"height" = dock_height,
 			"z" = surface_z,
 			"depth" = 0,
-			"padding" = dock_padding
+		"padding" = dock_padding
 		))
 
 	return docks
@@ -884,3 +915,4 @@
 			target_turf.air = target_turf.create_gas_mixture()
 
 #undef PLANET_DEFAULT_ATMOS
+#undef PLANET_NOISE_REFERENCE_SIZE

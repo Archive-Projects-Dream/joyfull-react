@@ -15,10 +15,11 @@
 	feature_density = 0.1
 	fauna_types = list(
 		/mob/living/basic/mining/wolf = 30,
-		/mob/living/basic/bear/snow = 15,
-		/mob/living/basic/mining/legion/snow = 50,
+		/mob/living/basic/bear/snow = 35,
+		/mob/living/basic/mining/legion/snow = 20,
 		/mob/living/basic/mining/goldgrub = 10,
-		/mob/living/basic/mining/ice_whelp = 20,
+		/mob/living/basic/mining/ice_demon = 5,
+		/mob/living/basic/mining/ice_whelp = 5,
 		/obj/structure/spawner/ice_moon = 3,
 		/obj/structure/spawner/ice_moon/polarbear = 3,
 	)
@@ -86,11 +87,12 @@
 		/obj/structure/flora/bush = 20,
 	)
 	flora_types = list(
-		/mob/living/basic/mining/wolf = 30,
+		/mob/living/basic/mining/wolf = 15,
 		/mob/living/basic/bear/snow = 15,
-		/mob/living/basic/mining/legion/snow = 50,
-		/mob/living/basic/mining/goldgrub = 10,
-		/mob/living/basic/mining/ice_whelp = 15,
+		/mob/living/basic/mining/legion/snow = 45,
+		/mob/living/basic/mining/goldgrub = 15,
+		/mob/living/basic/mining/ice_demon = 10,
+		/mob/living/basic/mining/ice_whelp = 10,
 		/obj/structure/spawner/ice_moon = 3,
 		/obj/structure/spawner/ice_moon/polarbear = 3,
 	)
@@ -148,21 +150,22 @@
 	feature_density = 0.1
 	fauna_types = list(
 		/mob/living/basic/mining/wolf = 30,
-		/mob/living/basic/bear/snow = 15,
-		/mob/living/basic/mining/legion/snow = 50,
-		/mob/living/basic/mining/goldgrub = 10,
-		/mob/living/basic/mining/ice_whelp = 15,
+		/mob/living/basic/bear/snow = 20,
+		/mob/living/basic/mining/legion/snow = 20,
+		/mob/living/basic/mining/goldgrub = 25,
+		/mob/living/basic/mining/ice_demon = 10,
+		/mob/living/basic/mining/ice_whelp = 10,
 		/obj/structure/spawner/ice_moon = 3,
 		/obj/structure/spawner/ice_moon/polarbear = 3,
 	)
 	flora_types = list(
 		/obj/structure/flora/grass/both = 5,
 		/obj/structure/flora/rock/pile = 1,
-		///obj/structure/flora/rock/snow = 1,
+		/obj/structure/flora/rock/snow = 2,
 		/obj/structure/flora/ash/leaf_shroom = 1,
 		/obj/structure/flora/ash/cap_shroom = 1,
 		/obj/structure/flora/ash/stem_shroom = 1,
-		///obj/structure/flora/ash/whitesands/puce = 1,
+		/obj/structure/flora/ash/whitesands/puce = 1,
 	)
 	feature_types = list(
 		/obj/structure/spawner/ice_moon/demonic_portal = 1,
@@ -188,18 +191,19 @@
 	flora_density = 3
 	feature_density = 0.1
 	fauna_types = list(
-		/mob/living/basic/mining/wolf = 30,
-		/mob/living/basic/bear/snow = 15,
-		/mob/living/basic/mining/legion/snow = 50,
-		/mob/living/basic/mining/goldgrub = 10,
-		/mob/living/basic/mining/ice_whelp = 15,
+		/mob/living/basic/mining/wolf = 10,
+		/mob/living/basic/bear/snow = 10,
+		/mob/living/basic/mining/legion/snow = 15,
+		/mob/living/basic/mining/goldgrub = 15,
+		/mob/living/basic/mining/ice_demon = 20,
+		/mob/living/basic/mining/ice_whelp = 30,
 		/obj/structure/spawner/ice_moon = 3,
 		/obj/structure/spawner/ice_moon/polarbear = 3,
 	)
 	flora_types = list(
-		/obj/structure/flora/ash/leaf_shroom = 1,
-		/obj/structure/flora/ash/cap_shroom = 1,
-		/obj/structure/flora/ash/stem_shroom = 1,
+		/obj/structure/flora/ash/leaf_shroom = 3,
+		/obj/structure/flora/ash/cap_shroom = 3,
+		/obj/structure/flora/ash/stem_shroom = 3,
 	)
 	feature_types = list(
 		/obj/structure/spawner/ice_moon/demonic_portal = 1,

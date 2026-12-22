@@ -1,0 +1,2475 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"ao" = (
+/turf/open/floor/iron/dark/smooth_half,
+/area/space)
+"bn" = (
+/obj/structure/chair/sofa/bench/right{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"bz" = (
+/obj/structure/window/spawner/directional/north,
+/obj/structure/window/spawner/directional/east,
+/obj/structure/flora/bush/grassy/style_random,
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 5
+	},
+/turf/open/floor/grass,
+/area/space)
+"co" = (
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"cz" = (
+/obj/structure/chair/plastic{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"cI" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -6;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/dark/smooth_corner,
+/area/space)
+"cO" = (
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
+/turf/open/floor/iron/dark/small,
+/area/space)
+"dF" = (
+/obj/structure/chair/sofa/corp/corner{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"dG" = (
+/obj/effect/turf_decal/stripes/line,
+/obj/machinery/door/airlock/grunge,
+/obj/effect/landmark/outpost/elevator_machine{
+	shaft = "1"
+	},
+/turf/open/floor/plating,
+/area/space)
+"eh" = (
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 1
+	},
+/area/space)
+"fD" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -6;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/dark/small,
+/area/space)
+"hf" = (
+/obj/structure/chair/sofa/bench{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"hk" = (
+/obj/machinery/conveyor/auto/inverted{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"jR" = (
+/obj/structure/table/reinforced,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"li" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot_red/right,
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/space)
+"lJ" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -6;
+	pixel_y = 0
+	},
+/obj/machinery/conveyor/auto{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"md" = (
+/obj/machinery/conveyor/auto{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"mt" = (
+/obj/effect/turf_decal/stripes/red/corner{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 4
+	},
+/area/space)
+"ng" = (
+/turf/open/floor/iron/dark/small,
+/area/space)
+"ny" = (
+/obj/structure/chair/sofa/bench/left{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"nP" = (
+/obj/structure/chair/sofa/bench{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"oi" = (
+/obj/structure/chair/plastic,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"oF" = (
+/obj/structure/chair/sofa/corp/right,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"ps" = (
+/obj/effect/turf_decal/stripes/red/line{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_half,
+/area/space)
+"pO" = (
+/obj/structure/chair/sofa/corp{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"qz" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -6;
+	pixel_y = 0
+	},
+/obj/machinery/conveyor/auto{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"qB" = (
+/obj/machinery/conveyor/auto/inverted{
+	dir = 1
+	},
+/obj/machinery/light/directional/east{
+	pixel_x = 4;
+	pixel_y = 5
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"qE" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot_red/left,
+/obj/effect/landmark/outpost/hangar_dock,
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/space)
+"qX" = (
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"rv" = (
+/obj/effect/landmark/outpost/elevator{
+	shaft = "1"
+	},
+/turf/open/floor/plating/elevatorshaft,
+/area/space)
+"tc" = (
+/obj/structure/chair/sofa/corp/left,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"td" = (
+/turf/open/floor/plating/elevatorshaft,
+/area/space)
+"ty" = (
+/obj/effect/spawner/random/vending/snackvend,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"uH" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -6;
+	pixel_y = 0
+	},
+/obj/machinery/conveyor/auto{
+	dir = 9
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"uI" = (
+/obj/structure/hedge,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"vk" = (
+/obj/effect/turf_decal/stripes/red/line,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"wE" = (
+/obj/structure/window/spawner/directional/south,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"wG" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/door/airlock/grunge{
+	dir = 8
+	},
+/turf/open/floor/plating,
+/area/space)
+"xg" = (
+/obj/machinery/conveyor/auto/inverted{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"xn" = (
+/obj/machinery/vending/snack/blue,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"xO" = (
+/obj/structure/chair/sofa/corp/right{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"zu" = (
+/obj/effect/turf_decal/stripes/red/line{
+	dir = 4
+	},
+/obj/machinery/light/directional/west{
+	pixel_x = -6;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/space)
+"Bl" = (
+/obj/effect/spawner/random/vending/colavend,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"BD" = (
+/obj/effect/turf_decal/stripes/red/line{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/space)
+"BO" = (
+/obj/machinery/light/directional/east{
+	pixel_x = 6;
+	pixel_y = 0
+	},
+/obj/machinery/conveyor/auto/inverted{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Ck" = (
+/obj/structure/table/reinforced,
+/obj/structure/window/spawner/directional/east,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Cz" = (
+/obj/effect/turf_decal/stripes/red/line,
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/turf/open/floor/iron/dark/smooth_half,
+/area/space)
+"Dr" = (
+/obj/structure/chair/sofa/corp/corner{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Dt" = (
+/obj/machinery/vending/cigarette,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Er" = (
+/obj/structure/chair/sofa/corp/corner,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Fb" = (
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/space)
+"FA" = (
+/obj/structure/chair/plastic{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"FB" = (
+/obj/effect/turf_decal/stripes/red/corner{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_corner,
+/area/space)
+"FD" = (
+/turf/closed/wall/r_wall,
+/area/space)
+"Gn" = (
+/obj/structure/window/spawner/directional/north,
+/obj/structure/window/spawner/directional/west,
+/obj/structure/flora/bush/grassy/style_random,
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 9
+	},
+/turf/open/floor/grass,
+/area/space)
+"Hh" = (
+/obj/structure/window/spawner/directional/east,
+/obj/structure/flora/bush/grassy/style_random,
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 4
+	},
+/turf/open/floor/grass,
+/area/space)
+"Id" = (
+/obj/machinery/conveyor/auto{
+	dir = 6
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Jg" = (
+/obj/structure/flora/bush/large/style_random,
+/obj/structure/flora/bush/grassy/style_random,
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/turf/open/floor/grass,
+/area/space)
+"JK" = (
+/obj/machinery/light/directional/west{
+	pixel_x = -6;
+	pixel_y = 0
+	},
+/obj/machinery/conveyor/auto{
+	dir = 5
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"JM" = (
+/obj/effect/turf_decal/stripes/red/corner,
+/turf/open/floor/iron/dark/smooth_corner,
+/area/space)
+"KN" = (
+/obj/structure/sign/directions/arrival/directional/east{
+	pixel_x = 0;
+	pixel_y = 22
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"LD" = (
+/obj/structure/window/spawner/directional/north,
+/obj/structure/flora/bush/grassy/style_random,
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 1
+	},
+/turf/open/floor/grass,
+/area/space)
+"LG" = (
+/obj/structure/chair/sofa/corp{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"LV" = (
+/obj/structure/chair/sofa/corp/left{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Mf" = (
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/obj/effect/turf_decal/bot_red/left,
+/turf/open/floor/plating{
+	light_color = "#1B1D2E";
+	light_range = 2;
+	planetary_atmos = 1
+	},
+/area/space)
+"Mk" = (
+/obj/structure/window/spawner/directional/west,
+/obj/structure/flora/bush/grassy/style_random,
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 8
+	},
+/turf/open/floor/grass,
+/area/space)
+"Mp" = (
+/obj/structure/window/spawner/directional/south,
+/obj/structure/window/spawner/directional/west,
+/obj/structure/flora/bush/grassy/style_random,
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 10
+	},
+/turf/open/floor/grass,
+/area/space)
+"MR" = (
+/obj/machinery/conveyor/auto{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Nw" = (
+/obj/machinery/conveyor/auto{
+	dir = 10
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"NG" = (
+/obj/machinery/conveyor/auto{
+	dir = 8
+	},
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Ql" = (
+/obj/machinery/vending/snack/green,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"QO" = (
+/obj/structure/chair/sofa/bench/right{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Rs" = (
+/obj/machinery/vending/hotdog,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Ru" = (
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/space)
+"RF" = (
+/obj/machinery/light/directional/east{
+	pixel_x = 4;
+	pixel_y = 5
+	},
+/obj/effect/landmark/outpost/elevator_machine{
+	shaft = "1"
+	},
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 8
+	},
+/area/space)
+"Si" = (
+/obj/machinery/conveyor/auto/inverted{
+	dir = 1
+	},
+/obj/structure/railing{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Sw" = (
+/obj/structure/window/spawner/directional/south,
+/obj/structure/window/spawner/directional/east,
+/obj/structure/flora/bush/grassy/style_random,
+/obj/effect/turf_decal/siding/thinplating_new/dark{
+	dir = 6
+	},
+/turf/open/floor/grass,
+/area/space)
+"Ti" = (
+/obj/structure/window/spawner/directional/south,
+/obj/structure/flora/bush/grassy/style_random,
+/obj/effect/turf_decal/siding/thinplating_new/dark,
+/turf/open/floor/grass,
+/area/space)
+"TT" = (
+/obj/structure/chair/sofa/corp/corner{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"TU" = (
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"UI" = (
+/obj/structure/sign/directions/supply/directional/south{
+	pixel_x = 0;
+	pixel_y = 22
+	},
+/obj/machinery/conveyor/auto{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"UX" = (
+/obj/structure/table/reinforced,
+/obj/machinery/light/floor{
+	light_color = "#FF0000"
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"UY" = (
+/obj/machinery/light/directional/north{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/obj/machinery/conveyor/auto/inverted{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"VD" = (
+/obj/structure/table/reinforced,
+/obj/structure/window/spawner/directional/south,
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"WG" = (
+/obj/effect/turf_decal/stripes/red/line,
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 1
+	},
+/area/space)
+"XD" = (
+/obj/effect/turf_decal/stripes/red/corner{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_corner{
+	dir = 1
+	},
+/area/space)
+"Yh" = (
+/obj/structure/chair/sofa/bench/left{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Yq" = (
+/obj/effect/turf_decal/stripes/red/line{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/smooth_half{
+	dir = 1
+	},
+/area/space)
+"Yx" = (
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
+/obj/machinery/conveyor/auto{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"Zl" = (
+/obj/machinery/light/directional/east{
+	pixel_x = 6;
+	pixel_y = 0
+	},
+/obj/structure/chair/plastic{
+	dir = 1
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+"ZE" = (
+/obj/effect/turf_decal/stripes/red/line,
+/turf/open/floor/iron/dark/smooth_half,
+/area/space)
+"ZK" = (
+/obj/machinery/light/directional/south{
+	pixel_x = 0;
+	pixel_y = -5
+	},
+/obj/structure/chair/plastic{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/space)
+
+(1,1,1) = {"
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+"}
+(2,1,1) = {"
+FD
+JK
+md
+md
+md
+md
+md
+qz
+md
+md
+md
+md
+md
+qz
+md
+md
+md
+md
+qz
+md
+md
+md
+md
+md
+uH
+FD
+td
+td
+td
+td
+td
+td
+rv
+FD
+FD
+"}
+(3,1,1) = {"
+FD
+hk
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+TU
+MR
+FD
+td
+td
+td
+td
+td
+td
+td
+FD
+FD
+"}
+(4,1,1) = {"
+FD
+hk
+wE
+ty
+TU
+TU
+TU
+TU
+uI
+TU
+TU
+TU
+FA
+FA
+FA
+TU
+TU
+TU
+FA
+FA
+FA
+TU
+TU
+TU
+MR
+FD
+td
+td
+td
+td
+td
+td
+td
+FD
+FD
+"}
+(5,1,1) = {"
+FD
+hk
+wE
+Bl
+TU
+TU
+TU
+oi
+UX
+Zl
+TU
+uI
+jR
+UX
+jR
+uI
+TU
+uI
+jR
+UX
+jR
+uI
+TU
+TU
+Yx
+FD
+wG
+wG
+wG
+wG
+wG
+wG
+wG
+FD
+FD
+"}
+(6,1,1) = {"
+FD
+hk
+TU
+TU
+TU
+TU
+FD
+FD
+Ck
+FD
+TU
+TU
+cz
+cz
+cz
+TU
+TU
+TU
+cz
+cz
+cz
+TU
+co
+FD
+UI
+fD
+ng
+ng
+ng
+ng
+ng
+ng
+cO
+FD
+FD
+"}
+(7,1,1) = {"
+FD
+UY
+TU
+TU
+FA
+FA
+FD
+JM
+Yq
+zu
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+Yq
+mt
+TU
+TU
+TU
+TU
+lJ
+FD
+"}
+(8,1,1) = {"
+FD
+hk
+TU
+uI
+jR
+UX
+VD
+ZE
+li
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Mf
+li
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+qE
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(9,1,1) = {"
+FD
+hk
+TU
+TU
+cz
+ZK
+FD
+Cz
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(10,1,1) = {"
+FD
+hk
+TU
+TU
+TU
+TU
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+Ql
+TU
+Dt
+TU
+MR
+FD
+"}
+(11,1,1) = {"
+FD
+hk
+TU
+Gn
+Mk
+Mp
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+xn
+TU
+Rs
+TU
+MR
+FD
+"}
+(12,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+NG
+FD
+"}
+(13,1,1) = {"
+FD
+UY
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+dF
+LG
+Dr
+TU
+MR
+FD
+"}
+(14,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+tc
+UX
+xO
+TU
+MR
+FD
+"}
+(15,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(16,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(17,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Mf
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+li
+Mf
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+li
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(18,1,1) = {"
+FD
+hk
+TU
+bz
+Hh
+Sw
+TU
+ZE
+li
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Mf
+li
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Mf
+ps
+TU
+TU
+TU
+TU
+NG
+FD
+"}
+(19,1,1) = {"
+FD
+UY
+TU
+ny
+hf
+QO
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(20,1,1) = {"
+FD
+hk
+TU
+TU
+TU
+TU
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+oF
+UX
+LV
+TU
+MR
+FD
+"}
+(21,1,1) = {"
+FD
+hk
+TU
+bn
+nP
+Yh
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+Er
+pO
+TT
+TU
+MR
+FD
+"}
+(22,1,1) = {"
+FD
+hk
+TU
+Gn
+Mk
+Mp
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(23,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(24,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+NG
+FD
+"}
+(25,1,1) = {"
+FD
+UY
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(26,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(27,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Mf
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+li
+Mf
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+li
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(28,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+li
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Mf
+li
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Mf
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(29,1,1) = {"
+FD
+hk
+TU
+bz
+Hh
+Sw
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(30,1,1) = {"
+FD
+hk
+TU
+ny
+hf
+QO
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+NG
+FD
+"}
+(31,1,1) = {"
+FD
+UY
+TU
+TU
+TU
+TU
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(32,1,1) = {"
+FD
+hk
+TU
+bn
+nP
+Yh
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(33,1,1) = {"
+FD
+hk
+TU
+Gn
+Mk
+Mp
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(34,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(35,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(36,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+NG
+FD
+"}
+(37,1,1) = {"
+FD
+UY
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Mf
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+li
+Mf
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+li
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(38,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+li
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Mf
+li
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Mf
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(39,1,1) = {"
+FD
+hk
+TU
+LD
+Jg
+Ti
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(40,1,1) = {"
+FD
+hk
+TU
+bz
+Hh
+FD
+KN
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(41,1,1) = {"
+FD
+hk
+TU
+TU
+TU
+TU
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(42,1,1) = {"
+FD
+Id
+BO
+xg
+xg
+BO
+TU
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+NG
+FD
+"}
+(43,1,1) = {"
+FD
+FD
+FD
+FD
+FD
+FD
+qX
+ZE
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(44,1,1) = {"
+FD
+td
+td
+rv
+dG
+cI
+Ru
+WG
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(45,1,1) = {"
+FD
+td
+td
+td
+dG
+ao
+TU
+vk
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(46,1,1) = {"
+FD
+td
+td
+td
+dG
+ao
+TU
+vk
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(47,1,1) = {"
+FD
+td
+td
+td
+dG
+ao
+TU
+vk
+Mf
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+li
+Mf
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+Fb
+li
+ps
+TU
+TU
+TU
+TU
+MR
+FD
+"}
+(48,1,1) = {"
+FD
+td
+td
+td
+dG
+ao
+TU
+FB
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+BD
+XD
+TU
+TU
+TU
+TU
+NG
+FD
+"}
+(49,1,1) = {"
+FD
+td
+td
+td
+dG
+RF
+Ru
+eh
+Si
+xg
+xg
+qB
+xg
+xg
+xg
+xg
+xg
+qB
+xg
+xg
+xg
+xg
+xg
+qB
+xg
+xg
+xg
+xg
+xg
+qB
+xg
+xg
+xg
+Nw
+FD
+"}
+(50,1,1) = {"
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+FD
+"}
