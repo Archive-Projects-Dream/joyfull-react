@@ -162,18 +162,23 @@
 	var/first_flags = first.vis_flags
 	terminal.take_batch(pad)
 	TRADE_ASSERT(first.loc == terminal.lift_cabin && second.loc == terminal.lift_cabin, "Loose pad cargo leaves the real tiles while the shaft is open.")
-	TRADE_ASSERT(first.pixel_x == first_pixel + (first_loc.x - southwest.x) * 32, "Riders keep their pad position on the platform.")
+	TRADE_ASSERT(first.pixel_x == first_pixel, "Boarding must leave the rider's own pixels alone.")
+	var/obj/effect/outpost_lift_rider/first_holder = terminal.lift_hold[first]["holder"]
+	TRADE_ASSERT(first_holder && first_holder.pixel_x == (first_loc.x - southwest.x) * 32 && (first in first_holder.vis_contents), "A holder must carry the rider's pad offset.")
 	TRADE_ASSERT(!length(terminal.lift_animation.vis_contents), "Parked cargo must not be drawn.")
+	TRADE_ASSERT(PLANE_TO_TRUE(terminal.lift_SW.plane) == FLOOR_PLANE, "The raised platform must stay on the floor plane, under the cargo.")
 	// A crate that appears on the platform below must be drawn by the ascent exactly like staged cargo.
 	var/obj/structure/closet/crate/cardboard/fresh = allocate(/obj/structure/closet/crate/cardboard, null)
 	terminal.board(fresh, terminal.free_tile(pad))
 	terminal.show_cargo()
 	for(var/obj/structure/closet/crate/rider as anything in list(first, second, fresh))
-		TRADE_ASSERT(rider in terminal.lift_animation.vis_contents, "Every crate on the platform must be drawn while it slides.")
-		TRADE_ASSERT((rider.vis_flags & VIS_INHERIT_PLANE) && !(rider.vis_flags & VIS_INHERIT_LAYER) && rider.layer > terminal.lift_animation.layer, "Crates must share the shaft's plane and stay above the platform.")
+		var/obj/effect/outpost_lift_rider/holder = terminal.lift_hold[rider]["holder"]
+		TRADE_ASSERT(holder && (holder in terminal.lift_animation.vis_contents) && (rider in holder.vis_contents), "Every crate on the platform must be drawn while it slides.")
+		TRADE_ASSERT((rider.vis_flags & VIS_INHERIT_PLANE) && !(rider.vis_flags & VIS_INHERIT_LAYER) && rider.layer > terminal.lift_SW.layer, "Crates must share the shaft's plane and stay above the platform.")
 	TRADE_ASSERT(terminal.lift_animation.vis_flags & VIS_INHERIT_PLANE, "The mirror must share the shaft's plane or it is not clipped to it.")
 	terminal.land_batch()
 	TRADE_ASSERT(first.loc == first_loc && first.pixel_x == first_pixel && first.pixel_y == 0 && first.layer == first_layer && first.vis_flags == first_flags, "Landing must restore the rider's tile, offsets, layer and flags.")
+	TRADE_ASSERT(QDELETED(first_holder), "Landing must drop the rider's holder.")
 	TRADE_ASSERT((fresh.loc in pad) && !length(terminal.lift_animation.vis_contents), "The new crate must land on the pad.")
 	qdel(fresh)
 
@@ -189,10 +194,28 @@
 	terminal.set_pit_open(TRUE, pad)
 	pit.enter_depths(visitor)
 	TRADE_ASSERT(visitor.loc == terminal.lift_cabin && visitor.stat != DEAD, "The open pit must drop a visitor onto the platform alive.")
+	var/visitor_pixel_x = visitor.pixel_x
+	var/visitor_pixel_y = visitor.pixel_y
+	// Standing up rewrites a mob's pixel offsets; the pad offset must survive that.
+	visitor.update_offsets()
 	terminal.move_platform(0)
 	TRADE_ASSERT(visitor.loc == pit && terminal.raised, "The platform must bring a fallen visitor back.")
+	TRADE_ASSERT(visitor.pixel_x == visitor_pixel_x && visitor.pixel_y == visitor_pixel_y, "A rescued visitor must stand on the tile they fell onto.")
 	qdel(visitor)
 	pit.ChangeTurf(old_pit_type)
+
+	// Rails around the shaft rise before the platform leaves and drop once it is docked.
+	var/obj/machinery/door/poddoor/railing/rail = allocate(/obj/machinery/door/poddoor/railing, get_step(southwest, SOUTH))
+	rail.setDir(NORTH)
+	rail.close(TRUE)
+	terminal.raised = TRUE
+	terminal.set_railings(FALSE, TRUE)
+	TRADE_ASSERT(!rail.density, "A docked platform must drop the rails facing its shaft.")
+	terminal.move_platform(0)
+	TRADE_ASSERT(rail.density && !terminal.raised, "The rails must rise before the platform goes down.")
+	terminal.move_platform(0)
+	TRADE_ASSERT(!rail.density && terminal.raised, "The rails must drop once the platform is back.")
+	qdel(rail)
 
 	var/mob/living/carbon/human/consistent/operator = allocate(/mob/living/carbon/human/consistent, get_step(start, SOUTH))
 	operator.equipOutfit(/datum/outfit/job/assistant/consistent)

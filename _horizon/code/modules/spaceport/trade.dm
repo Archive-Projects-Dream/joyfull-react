@@ -9,6 +9,8 @@
 #define OUTPOST_TRADE_LIFT_TIME (2.1 SECONDS)
 /// CMSS13's 70-tick pauses: after the platform is gone, and under the raising sound before it shows up.
 #define OUTPOST_TRADE_LIFT_HOLD (7 SECONDS)
+/// CMSS13 railings take 1.2 seconds to rise or drop.
+#define OUTPOST_TRADE_RAILING_TIME (1.2 SECONDS)
 /// East/north copies of the 160x160 icon sit four tiles from the south-west corner.
 #define OUTPOST_TRADE_LIFT_CORNER_SHIFT -128
 
@@ -125,7 +127,7 @@
 	var/obj/effect/elevator/animation_overlay/lift_animation
 	/// The lower level holding everything that is not on the pad right now.
 	var/obj/effect/outpost_lift_cabin/lift_cabin
-	/// Cargo on the platform below: movable -> list("tile", "dx", "dy", "inherited_plane").
+	/// Cargo on the platform below: movable -> list("tile", "holder", "layer", "inherited_plane").
 	var/list/lift_hold = list()
 	/// A paid crate that has not been loaded onto the platform yet.
 	var/obj/structure/closet/crate/pending_order
@@ -156,6 +158,7 @@
 	pending_order = null
 	set_pit_open(FALSE, pad_turfs())
 	land_batch()
+	set_railings(FALSE, TRUE)
 	quote = null
 	QDEL_NULL(market_profile)
 	QDEL_NULL(lift_cabin)
@@ -199,6 +202,7 @@
 		corner.vis_contents += lift_animation
 	lift_cabin = new(pad[OUTPOST_TRADE_PAD_CENTER])
 	set_pit_open(!raised, pad)
+	set_railings(!raised, TRUE)
 
 /// Mapped pits drop whatever stands on them while the shaft is open. Ordinary floors stay walkable.
 /obj/machinery/computer/outpost_trade/proc/set_pit_open(open, list/pad)
@@ -649,6 +653,11 @@
 	place_lift(pad)
 	var/payout = 0
 	if(lower)
+		// CMSS13 raises the rails, waits for them, and only then sends the platform down.
+		if(set_railings(TRUE, !speed) && speed)
+			sleep(OUTPOST_TRADE_RAILING_TIME * speed)
+			if(QDELETED(src))
+				return
 		playsound(pad[OUTPOST_TRADE_PAD_CENTER], 'sound/machines/asrs_lowering.ogg', 50, FALSE)
 		take_batch(pad)
 		raised = FALSE
@@ -676,6 +685,7 @@
 		raised = TRUE
 		set_pit_open(FALSE, pad)
 		land_batch()
+		set_railings(FALSE, !speed)
 	cycling = FALSE
 	if(payout > 0)
 		status_report = "Cycle complete: +[payout] cr sale."
@@ -713,8 +723,9 @@
 	sliding = TRUE
 	for(var/row in OUTPOST_TRADE_PAD_WIDTH - 1 to 0 step -1)
 		for(var/atom/movable/cargo as anything in lift_hold)
-			if(!QDELETED(cargo) && lift_hold[cargo]["dy"] == row * ICON_SIZE_Y)
-				lift_animation.vis_contents += cargo
+			var/obj/effect/outpost_lift_rider/holder = lift_hold[cargo]["holder"]
+			if(!QDELETED(cargo) && !QDELETED(holder) && holder.pixel_y == row * ICON_SIZE_Y)
+				lift_animation.vis_contents += holder
 
 /// Parked cargo is taken off the mirror: glowing parts live on another plane and would not be clipped.
 /obj/machinery/computer/outpost_trade/proc/hide_cargo()
@@ -728,23 +739,29 @@
 			if(!cargo.anchored && !iseffect(cargo) && !isprojectile(cargo))
 				board(cargo, tile)
 
-/// Put something on the platform while it is below, at the given pad position. It keeps its
-/// own layer, which draws it above the platform, but must share the shaft's plane.
+/// Put something on the platform while it is below, at the given pad position. The rider keeps
+/// its own pixels; a holder carries the pad offset. While drawn it shares the shaft's plane and
+/// uses a floor-plane layer above the platform art.
 /obj/machinery/computer/outpost_trade/proc/board(atom/movable/cargo, turf/tile)
+	if(lift_hold[cargo])
+		return
 	var/turf/southwest = get_turf(lift_SW)
+	var/obj/effect/outpost_lift_rider/holder = new(lift_cabin)
+	holder.pixel_x = (tile.x - southwest.x) * ICON_SIZE_X
+	holder.pixel_y = (tile.y - southwest.y) * ICON_SIZE_Y
 	var/list/state = list(
 		"tile" = tile,
-		"dx" = (tile.x - southwest.x) * ICON_SIZE_X,
-		"dy" = (tile.y - southwest.y) * ICON_SIZE_Y,
+		"holder" = holder,
+		"layer" = cargo.layer,
 		"inherited_plane" = cargo.vis_flags & VIS_INHERIT_PLANE,
 	)
 	cargo.forceMove(lift_cabin)
 	lift_hold[cargo] = state
-	cargo.pixel_x += state["dx"]
-	cargo.pixel_y += state["dy"]
+	holder.vis_contents += cargo
+	cargo.layer = TOPDOWN_ABOVE_WATER_LAYER + 1
 	cargo.vis_flags |= VIS_INHERIT_PLANE
 	if(sliding)
-		lift_animation.vis_contents += cargo
+		lift_animation.vis_contents += holder
 
 /// The nearest pad tile with room for a crate, counting cargo that is still below.
 /obj/machinery/computer/outpost_trade/proc/free_tile(list/pad)
@@ -801,20 +818,65 @@
 		if(QDELETED(cargo))
 			continue
 		var/list/state = lift_hold[cargo]
-		cargo.pixel_x -= state["dx"]
-		cargo.pixel_y -= state["dy"]
+		var/obj/effect/outpost_lift_rider/holder = state["holder"]
+		if(holder)
+			holder.vis_contents -= cargo
+			qdel(holder, TRUE)
+		cargo.layer = state["layer"]
 		if(!state["inherited_plane"])
 			cargo.vis_flags &= ~VIS_INHERIT_PLANE
 		if(cargo.loc == lift_cabin)
 			cargo.forceMove(state["tile"] || fallback)
+	// Riders deleted below still leave their holders behind.
+	for(var/atom/movable/lost as anything in lift_hold)
+		var/obj/effect/outpost_lift_rider/holder = lift_hold[lost]["holder"]
+		if(holder)
+			qdel(holder, TRUE)
 	lift_hold.Cut()
 	// Whatever spilled out of its container below was never boarded on its own.
 	for(var/atom/movable/spilled as anything in lift_cabin)
-		spilled.forceMove(get_turf(lift_cabin) || fallback)
+		if(!iseffect(spilled))
+			spilled.forceMove(get_turf(lift_cabin) || fallback)
 
 /obj/machinery/computer/outpost_trade/proc/set_lift_state(state)
 	for(var/obj/effect/elevator/corner in list(lift_SW, lift_SE, lift_NW, lift_NE))
 		corner.icon_state = state
+
+/// Rails mapped on the tiles around the shaft, each facing the pit tile it guards.
+/obj/machinery/computer/outpost_trade/proc/pad_railings(list/pad)
+	var/list/rails = list()
+	for(var/turf/tile as anything in pad)
+		for(var/direction in list(NORTH, SOUTH, EAST, WEST))
+			var/turf/outside = get_step(tile, direction)
+			if(!outside || (outside in pad))
+				continue
+			for(var/obj/machinery/door/poddoor/railing/rail in outside)
+				if(get_step(rail, rail.dir) == tile)
+					rails |= rail
+	return rails
+
+/// CMSS13 raise_railings / lower_railings. Returns TRUE if any rail actually moved.
+/obj/machinery/computer/outpost_trade/proc/set_railings(raised_rails, instant = FALSE)
+	var/list/pad = pad_turfs()
+	if(length(pad) != OUTPOST_TRADE_PAD_TILES)
+		return FALSE
+	var/moved = FALSE
+	for(var/obj/machinery/door/poddoor/railing/rail as anything in pad_railings(pad))
+		if(raised_rails && !rail.density)
+			moved = TRUE
+			if(instant)
+				rail.close(TRUE)
+			else
+				INVOKE_ASYNC(rail, TYPE_PROC_REF(/obj/machinery/door, close))
+		else if(!raised_rails && rail.density)
+			moved = TRUE
+			if(instant)
+				rail.open(TRUE)
+			else
+				INVOKE_ASYNC(rail, TYPE_PROC_REF(/obj/machinery/door, open))
+	if(moved && !instant)
+		playsound(pad[OUTPOST_TRADE_PAD_CENTER], 'sound/machines/elevator_openclose.ogg', 50, FALSE)
+	return moved
 
 #undef OUTPOST_TRADE_MAX_PACKS
 #undef OUTPOST_TRADE_SCAN_LIMIT
@@ -823,4 +885,5 @@
 #undef OUTPOST_TRADE_PAD_CENTER
 #undef OUTPOST_TRADE_LIFT_TIME
 #undef OUTPOST_TRADE_LIFT_HOLD
+#undef OUTPOST_TRADE_RAILING_TIME
 #undef OUTPOST_TRADE_LIFT_CORNER_SHIFT

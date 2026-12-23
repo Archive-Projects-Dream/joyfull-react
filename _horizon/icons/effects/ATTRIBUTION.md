@@ -1,6 +1,6 @@
 # CMSS13 elevator assets
 
-`160x160.dmi` and the matching `sound/machines/asrs_lowering.ogg` / `asrs_raising.ogg` files are unmodified assets from CMSS13.
+`160x160.dmi`, `_horizon/icons/obj/structures/doors/railing.dmi`, and the matching `sound/machines/asrs_lowering.ogg`, `asrs_raising.ogg` and `elevator_openclose.ogg` files are unmodified assets from CMSS13.
 
 - Source: https://github.com/cmss13-devs/cmss13
 - Code license: AGPLv3
