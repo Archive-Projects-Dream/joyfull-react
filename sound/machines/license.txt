@@ -9,3 +9,6 @@ mail_sort.ogg adapted from csigusz_foxoup ob Freesound https://freesound.org/peo
 
 kerchunk.ogg ported from https://freesound.org/people/Tom_Kaszuba/sounds/749869/ by Tom_Kaszuba.
 This is licensed under CC-BY 4.0 found at https://creativecommons.org/licenses/by/4.0/
+
+asrs_lowering.ogg and asrs_raising.ogg ported from CMSS13 (https://github.com/cmss13-devs/cmss13).
+CMSS13 assets are licensed under CC BY-SA 3.0, found at https://creativecommons.org/licenses/by-sa/3.0/

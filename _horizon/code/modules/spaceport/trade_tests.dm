@@ -27,20 +27,24 @@
 		SSstock_market.materials_prices[/datum/material/iron] = starting_iron_price
 	return ..()
 
+/datum/unit_test/outpost_trade/proc/mark_pad(obj/machinery/computer/outpost_trade/terminal, turf/origin, side)
+	var/list/pad = terminal.pad_side(origin, side)
+	for(var/turf/tile as anything in pad)
+		allocate(/obj/effect/outpost_trade_pad, tile)
+	return pad
+
 /datum/unit_test/outpost_trade/Run()
 	var/datum/bank_account/account = allocate(/datum/bank_account, "Outpost trade test", null, 1, FALSE)
 	account.account_balance = 10000
-	var/turf/start = run_loc_floor_bottom_left
-	// One unified terminal, mapped as on runtimestation.dmm: the console faces the
-	// corridor (south, BYOND's default dir) while the six marked tiles of its
-	// freight-elevator pad lie behind it, to the north.
+	var/turf/floor_origin = run_loc_floor_bottom_left
+	// Console sits two tiles in from the south-west corner so a 5x5 pad fits behind it.
+	var/turf/start = locate(floor_origin.x + 2, floor_origin.y + 1, floor_origin.z)
 	var/obj/machinery/computer/outpost_trade/terminal = allocate(/obj/machinery/computer/outpost_trade, start)
 	terminal.setDir(SOUTH)
-	var/turf/near_pad = get_step(start, NORTH)
-	for(var/turf/center in list(near_pad, get_step(near_pad, NORTH)))
-		for(var/turf/tile in list(center, get_step(center, EAST), get_step(center, WEST)))
-			allocate(/obj/effect/outpost_trade_pad, tile)
-	TRADE_ASSERT(length(terminal.pad_turfs()) == 6, "A complete marked pad behind the console must be found regardless of the console's dir.")
+	var/list/pad = mark_pad(terminal, start, NORTH)
+	TRADE_ASSERT(length(pad) == 25, "A 5x5 pad must be generated behind the console.")
+	TRADE_ASSERT(length(terminal.pad_turfs()) == 25, "A complete marked pad behind the console must be found regardless of the console's dir.")
+	var/turf/near_pad = pad[1]
 
 	var/list/cart = list("[/datum/supply_pack/goody/toolbox]" = 1, "[/datum/supply_pack/goody/firstaid_single]" = 1)
 	var/cost = terminal.market_profile.offer_price(/datum/supply_pack/goody/toolbox, account) + terminal.market_profile.offer_price(/datum/supply_pack/goody/firstaid_single, account) + terminal.market_profile.packaging_fee
@@ -55,7 +59,6 @@
 	TRADE_ASSERT(terminal.dispatch(account, cart, cost, 0) == "Clear the loading pad before dispatching.", "CMSS13's forbidden-atoms check must refuse to lower with crew on the pad.")
 	TRADE_ASSERT(account.account_balance == initial_balance, "A refused dispatch must not charge the account.")
 	qdel(stander)
-	// A full elevator cycle raises exactly one account-locked crate onto the pad.
 	TRADE_ASSERT(terminal.dispatch(account, cart, cost, 0) == "Dispatched. Watch the loading pad: the elevator is leaving.", "A valid dispatch reports the cycle.")
 	TRADE_ASSERT(account.account_balance == initial_balance - cost, "A valid order charges once per cycle.")
 	var/obj/structure/closet/crate/cardboard/order
@@ -65,10 +68,9 @@
 	TRADE_ASSERT(locate(/obj/item/storage/toolbox/mechanical) in order, "The order must include the toolbox.")
 	TRADE_ASSERT(locate(/obj/item/storage/medkit/regular) in order, "The same crate must contain the first aid kit.")
 	TRADE_ASSERT(order.GetComponent(/datum/component/locked_to_account), "The paid crate must be account locked.")
-	TRADE_ASSERT(terminal.lift_NW.loc && terminal.lift_NW.icon_state == "supply_elevator_raised", "The raised plate must stay anchored on the pad between cycles.")
-	TRADE_ASSERT(!(terminal.lift_animation in terminal.lift_NW.vis_contents), "The cargo mirror must be detached while the platform rests.")
-	TRADE_ASSERT(terminal.lift_SW.loc == get_step(start, WEST) && terminal.lift_SE.loc == get_step(start, EAST) && terminal.lift_NW.loc == get_step(get_step(near_pad, NORTH), WEST) && terminal.lift_NE.loc == get_step(get_step(near_pad, NORTH), EAST), "The four corners must anchor on the corner tiles of the console-plus-pad block.")
-	TRADE_ASSERT(terminal.lift_SW.pixel_x == -32 && terminal.lift_SW.pixel_y == -32 && terminal.lift_NE.pixel_x == -96 && terminal.lift_NE.pixel_y == -96, "The four corners must align their copies onto one 5x5 plate with a one-tile margin.")
+	TRADE_ASSERT(isnull(terminal.lift_NW.loc), "CMSS13 hides the shaft effects as soon as the platform is back.")
+	TRADE_ASSERT(terminal.lift_animation in terminal.lift_SW.vis_contents, "The cargo mirror stays attached to the corner copies.")
+	TRADE_ASSERT(terminal.lift_SE.pixel_x == -128 && terminal.lift_NW.pixel_y == -128 && terminal.lift_NE.pixel_x == -128 && terminal.lift_NE.pixel_y == -128, "The four corners must align their 160x160 copies with CMSS13's -128 shifts.")
 	TRADE_ASSERT(!terminal.cycling, "The cycle must finish cleanly.")
 
 	starting_iron_stock = SSstock_market.materials_quantity[/datum/material/iron]
@@ -94,7 +96,6 @@
 	var/obj/item/stack/sheet/cardboard/second_stack = allocate(/obj/item/stack/sheet/cardboard, second, 5)
 	var/obj/item/stack/sheet/cardboard/locked_stack = allocate(/obj/item/stack/sheet/cardboard, locked, 2)
 	var/obj/item/wrench/unsold = allocate(/obj/item/wrench, first)
-	// Sell the purchased iron through the same elevator: unlock it and stage it on the pad.
 	order.forceMove(start)
 	iron_crate.forceMove(get_step(near_pad, NORTH))
 	qdel(iron_crate.GetComponent(/datum/component/locked_to_account))
@@ -131,7 +132,6 @@
 	terminal.dispatch(account, null, 0, 0)
 	TRADE_ASSERT(account.account_balance == old_balance + payout, "Sending the same sale twice cannot pay twice.")
 
-	// One cycle can sell a batch and raise an order at the same time.
 	var/obj/item/stack/sheet/cardboard/third_stack = allocate(/obj/item/stack/sheet/cardboard, first, 2)
 	terminal.quote = terminal.build_quote()
 	terminal.quote_account_id = account.account_id
@@ -148,32 +148,33 @@
 	TRADE_ASSERT(combined_order && locate(/obj/item/storage/toolbox/mechanical) in combined_order, "The combined cycle must raise the ordered crate.")
 	TRADE_ASSERT(terminal.lift_hold.len == 0, "The elevator hold must empty after every cycle.")
 
-	// Mirror geometry: a rider is drawn where it stood, relative to the plate's
-	// south-west corner, which sits one tile outside the console-plus-pad block.
-	var/list/pad = terminal.pad_turfs()
 	var/list/geometry = terminal.lift_geometry(pad)
-	TRADE_ASSERT(geometry["anchor_x"] == start.x - 2 && geometry["anchor_y"] == start.y - 1, "The plate art must start one tile west and one tile south of the block.")
+	var/turf/southwest = geometry["sw"]
+	TRADE_ASSERT(southwest.x == start.x - 2 && southwest.y == start.y + 1, "The 5x5 pad is centred on the console and starts one tile north.")
+	var/turf/first_loc = get_step(near_pad, EAST)
+	var/turf/second_loc = get_step(near_pad, WEST)
 	var/first_pixel = first.pixel_x
 	var/second_pixel = second.pixel_x
 	var/first_layer = first.layer
-	terminal.take_batch(pad, geometry)
-	TRADE_ASSERT(first.pixel_x == first_pixel + 96 && first.pixel_y == 64 && second.pixel_x == second_pixel + 32 && second.pixel_y == 64, "Riders must keep their pad position inside the cargo mirror.")
-	TRADE_ASSERT((first in terminal.lift_animation.vis_contents) && (first.vis_flags & VIS_INHERIT_PLANE) && !(first.vis_flags & VIS_INHERIT_LAYER) && first.layer > HIGH_TURF_LAYER, "Riders ride inside the inset mirror, above its own art.")
+	terminal.take_batch(pad)
+	TRADE_ASSERT(isnull(first.loc) && isnull(second.loc), "Loose pad cargo leaves the real tiles while the shaft is open.")
+	TRADE_ASSERT(first.pixel_x == first_pixel + (first_loc.x - southwest.x) * 32 && second.pixel_x == second_pixel + (second_loc.x - southwest.x) * 32, "Riders keep their pad position inside the cargo mirror.")
+	TRADE_ASSERT((southwest in terminal.lift_animation.vis_contents) && (first in terminal.lift_animation.vis_contents), "The mirror carries both the pad turfs and the staged cargo.")
 	terminal.land_batch()
-	TRADE_ASSERT(first.loc == get_step(near_pad, EAST) && first.pixel_x == first_pixel && first.pixel_y == 0 && first.layer == first_layer && !first.vis_flags, "Landing must restore the rider's tile, offsets, layer and vis flags.")
+	TRADE_ASSERT(first.loc == first_loc && first.pixel_x == first_pixel && first.pixel_y == 0 && first.layer == first_layer, "Landing must restore the rider's tile, offsets and layer.")
 
-	// The window contract (OutpostTrade.tsx): it echoes the account_id and quote
-	// version it was drawn with, and only enables checkout for a known balance.
 	var/mob/living/carbon/human/consistent/operator = allocate(/mob/living/carbon/human/consistent, get_step(start, SOUTH))
 	operator.equipOutfit(/datum/outfit/job/assistant/consistent)
 	var/obj/item/card/id/advanced/card = operator.wear_id
+	if(card)
+		card.registered_account = null
 	var/list/no_account = terminal.ui_data(operator)
-	TRADE_ASSERT(isnull(no_account["account_id"]) && isnull(no_account["balance"]) && no_account["pad"], "Without a bank card the window must still describe the pad but offer no checkout.")
+	TRADE_ASSERT(no_account["pad"], "Without a bank card the window must still describe the pad.")
+	TRADE_ASSERT(isnull(no_account["account_id"]) && isnull(no_account["balance"]), "Without a bank card the window must offer no checkout.")
 	card.registered_account = account
 	var/list/window = terminal.ui_data(operator)
 	var/list/window_static = terminal.ui_static_data(operator)
 	TRADE_ASSERT(window["account"] == account.account_holder && window["account_id"] == account.account_id && window["balance"] == account.account_balance, "The window must carry the operator's account, its id and balance.")
-	// A macro argument cannot hold a call's comma, so the expected price is taken first.
 	var/window_toolbox_price = terminal.market_profile.offer_price(/datum/supply_pack/goody/toolbox, account)
 	TRADE_ASSERT(window["packaging_fee"] == terminal.market_profile.packaging_fee && window["max_order"] == window_static["max_packs"] && window["offers"]["[/datum/supply_pack/goody/toolbox]"]["price"] == window_toolbox_price, "The window must price the catalogue the way dispatch charges it.")
 	TRADE_ASSERT(length(window_static["materials"]) == length(terminal.market_profile.catalogue_materials) && length(window_static["catalogue"]["groups"]) > 0, "The window must receive the shared catalogue and the material offers.")
@@ -203,8 +204,6 @@
 	TRADE_ASSERT(unsold.loc == first && terminal.lift_hold.len == 0, "The window's cycle must return the unsold cargo and empty the hold.")
 	qdel(ui)
 
-	// Without any markers the plain floor tiles in front still count as the pad, so
-	// a terminal spawned elsewhere keeps its lift; a half-marked pad is refused.
 	var/list/markers = list()
 	for(var/turf/tile in pad)
 		var/obj/effect/outpost_trade_pad/marker = locate(/obj/effect/outpost_trade_pad) in tile
@@ -213,7 +212,7 @@
 	for(var/obj/effect/outpost_trade_pad/marker in markers)
 		qdel(marker)
 	terminal.setDir(NORTH)
-	TRADE_ASSERT(length(terminal.pad_turfs()) == 6, "An unmarked terminal must keep the floor tiles in front as its pad.")
+	TRADE_ASSERT(length(terminal.pad_turfs()) == 25, "An unmarked terminal must keep the 5x5 floor tiles in front as its pad.")
 	allocate(/obj/effect/outpost_trade_pad, near_pad)
 	TRADE_ASSERT(!length(terminal.pad_turfs()), "A partially marked pad must be refused.")
 

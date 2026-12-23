@@ -1,17 +1,17 @@
 #define OUTPOST_TRADE_MAX_PACKS 10
 #define OUTPOST_TRADE_SCAN_LIMIT 1024
+/// CMSS13 supply elevator is a 5x5 shuttle area; the 160x160 sprite covers exactly that block.
+#define OUTPOST_TRADE_PAD_WIDTH 5
+#define OUTPOST_TRADE_PAD_TILES 25
 /// CMSS13's ASRS elevator flicks: 21 frames at one tick each, per descent or ascent.
 #define OUTPOST_TRADE_LIFT_TIME (2.1 SECONDS)
-/// Adapted from CMSS13's 70-tick "away" pause: settle the sale below, load orders, then raise.
-#define OUTPOST_TRADE_LIFT_HOLD (1.5 SECONDS)
+/// CMSS13's 70-tick pause while the platform is away.
+#define OUTPOST_TRADE_LIFT_HOLD (7 SECONDS)
 /// The diagonal the cargo mirror slides along, matching the slope on the sprite (CMSS13).
 #define OUTPOST_TRADE_LIFT_SLOPE_X 160
 #define OUTPOST_TRADE_LIFT_SLOPE_Y -80
-/// The plate sits on the floor plane just under the pad's painted markings, which stay
-/// visible so the six cargo tiles can be told apart on the 5x5 plate.
-#define OUTPOST_TRADE_LIFT_LAYER (TURF_DECAL_LAYER - 0.5)
-/// The cargo mirror paints the open shaft over those markings while the platform moves.
-#define OUTPOST_TRADE_LIFT_MIRROR_LAYER HIGH_TURF_LAYER
+/// East/north copies of the 160x160 icon sit four tiles from the south-west corner.
+#define OUTPOST_TRADE_LIFT_CORNER_SHIFT -128
 
 /// Shared rules for the outpost's terminals. Mappers can select a faction-specific profile
 /// without changing transaction handling or the physical checkout machines.
@@ -81,36 +81,6 @@
 	material_pack.fill(crate)
 	qdel(material_pack)
 
-/// Ported from CMSS13's ASRS supply elevator (code/game/objects/effects/elevator.dm
-/// and the cycle in code/modules/shuttles/shuttle_supply.dm, AGPLv3). Four copies
-/// anchor on the corner tiles of the 3x3 block formed by the console and its pad
-/// — so the whole plate never vanishes behind a single opaque obstacle — and draw
-/// one 160x160 plate with a one-tile margin around that block: BYOND pins an
-/// oversized icon to its tile's south-west corner, so every corner shifts its copy
-/// back onto the same origin. At rest only the raised plate shows; while the
-/// platform moves the corners also carry one inset-blended mirror that slides the
-/// cargo along the sprite's diagonal slope.
-/obj/effect/elevator
-	name = "\proper empty space"
-	desc = "There seems to be an awful lot of machinery down below..."
-	icon = '_horizon/icons/effects/160x160.dmi'
-	icon_state = "supply_elevator_raised"
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	resistance_flags = INDESTRUCTIBLE
-	appearance_flags = KEEP_TOGETHER
-	// A floor-level plate: above the floor, below everything on the game plane.
-	plane = FLOOR_PLANE
-	layer = OUTPOST_TRADE_LIFT_LAYER
-
-/// The cargo mirror: inset-blended so the sliding cargo clips to the plate art. It
-/// shares the corners' plane, otherwise the inset blend would have nothing to clip to.
-/obj/effect/elevator/animation_overlay
-	icon_state = "supply_elevator_lowered"
-	blend_mode = BLEND_INSET_OVERLAY
-	appearance_flags = KEEP_TOGETHER
-	plane = FLOOR_PLANE
-	layer = OUTPOST_TRADE_LIFT_MIRROR_LAYER
-
 /// Persistent mapping marker underneath the visible loading-pad decal.
 /obj/effect/outpost_trade_pad
 	name = "cargo sales pad marker"
@@ -118,10 +88,11 @@
 	invisibility = INVISIBILITY_ABSTRACT
 	anchored = TRUE
 
-/// The outpost's combined trade terminal, run exactly like CMSS13's ASRS elevator:
-/// the mapped 3x2 loading pad in front is a freight lift whose raised plate is always
-/// visible. One dispatch lowers the platform with whatever is staged on it, settles
-/// the accepted sale below, loads any ordered crate and raises everything back.
+/// The outpost's combined trade terminal, run like CMSS13's ASRS elevator:
+/// a mapped 5x5 loading pad is the freight lift. At rest the shaft effects stay
+/// hidden and the real floor is the raised platform. One dispatch lowers the
+/// platform with whatever is staged on it, settles the accepted sale below,
+/// loads any ordered crate and raises everything back.
 /obj/machinery/computer/outpost_trade
 	parent_type = /obj/machinery/computer/cargo
 	can_send = FALSE
@@ -132,7 +103,7 @@
 	generate_map_preview = FALSE
 	icon_keyboard = "tech_key"
 	name = "outpost trade terminal"
-	desc = "Order supplies and sell cargo: stack it on the marked pad tiles in front, scan, then dispatch the freight elevator."
+	desc = "Order supplies and sell cargo: stack it on the marked 5x5 pad, scan, then dispatch the freight elevator."
 	icon_screen = "supply"
 	/// The parent cargo computer's ui_interact opens this interface for us.
 	interface_type = "OutpostTrade"
@@ -156,8 +127,8 @@
 	var/obj/effect/elevator/animation_overlay/lift_animation
 	/// Cargo riding the platform: object -> list("loc", "pixel_x", "pixel_y", "layer", "vis_flags") for landing.
 	var/list/lift_hold = list()
-	/// Pad markings hidden while the shaft is open: decal -> its former alpha.
-	var/list/pad_markings
+	/// Pad turfs currently mirrored: turf -> former vis_flags.
+	var/list/mirrored_turfs
 
 /obj/machinery/computer/outpost_trade/Initialize(mapload)
 	. = ..()
@@ -166,42 +137,39 @@
 		return
 	market_profile = new market_profile_type
 	lift_animation = new()
+	lift_animation.pixel_x = OUTPOST_TRADE_LIFT_SLOPE_X
+	lift_animation.pixel_y = OUTPOST_TRADE_LIFT_SLOPE_Y
 	lift_SW = new()
 	lift_SE = new()
 	lift_NW = new()
 	lift_NE = new()
-	// The four corners sit on the block's corner tiles and align onto one 160x160
-	// plate whose art starts at the south-west corner of the tile one step outside
-	// the block, as CMSS13's -128 shifts do for its 5x5 shaft.
-	lift_SW.pixel_x = -32
-	lift_SW.pixel_y = -32
-	lift_SE.pixel_x = -96
-	lift_SE.pixel_y = -32
-	lift_NW.pixel_x = -32
-	lift_NW.pixel_y = -96
-	lift_NE.pixel_x = -96
-	lift_NE.pixel_y = -96
+	lift_SE.pixel_x = OUTPOST_TRADE_LIFT_CORNER_SHIFT
+	lift_NW.pixel_y = OUTPOST_TRADE_LIFT_CORNER_SHIFT
+	lift_NE.pixel_x = OUTPOST_TRADE_LIFT_CORNER_SHIFT
+	lift_NE.pixel_y = OUTPOST_TRADE_LIFT_CORNER_SHIFT
+	lift_SW.vis_contents += lift_animation
+	lift_SE.vis_contents += lift_animation
+	lift_NW.vis_contents += lift_animation
+	lift_NE.vis_contents += lift_animation
+	hide_lift()
 
 /obj/machinery/computer/outpost_trade/Destroy()
-	// Never strand paid cargo in the hidden hold if the terminal breaks mid-cycle.
-	for(var/obj/cargo as anything in lift_hold)
-		if(QDELETED(cargo))
-			continue
-		var/list/state = lift_hold[cargo]
-		cargo.forceMove(state["loc"])
-		cargo.pixel_x = state["pixel_x"]
-		cargo.pixel_y = state["pixel_y"]
-		cargo.layer = state["layer"]
-		cargo.vis_flags = state["vis_flags"] || 0
-	lift_hold.Cut()
-	show_pad_markings()
+	land_batch()
 	quote = null
 	QDEL_NULL(market_profile)
 	QDEL_NULL(lift_animation)
-	QDEL_NULL(lift_SW)
-	QDEL_NULL(lift_SE)
-	QDEL_NULL(lift_NW)
-	QDEL_NULL(lift_NE)
+	if(lift_SW)
+		qdel(lift_SW, TRUE)
+		lift_SW = null
+	if(lift_SE)
+		qdel(lift_SE, TRUE)
+		lift_SE = null
+	if(lift_NW)
+		qdel(lift_NW, TRUE)
+		lift_NW = null
+	if(lift_NE)
+		qdel(lift_NE, TRUE)
+		lift_NE = null
 	return ..()
 
 /obj/machinery/computer/outpost_trade/proc/can_trade(mob/user)
@@ -210,33 +178,23 @@
 	var/mob/living/living_user = user
 	return market_profile && anchored && is_operational && living_user.Adjacent(src) && !living_user.incapacitated && can_interact(living_user)
 
-/// The shaft is a permanent fixture: its raised plate art covers the pad even at
-/// rest. The cargo mirror stays detached between cycles, since its open-shaft
-/// frame would otherwise paint a pit over the raised plate.
-/obj/machinery/computer/outpost_trade/proc/place_lift()
-	var/list/pad = pad_turfs()
-	if(length(pad) != 6 || !lift_SW || !lift_SE || !lift_NW || !lift_NE)
-		return
+/// CMSS13 hides the shaft as soon as the platform is back: the real floor is the raised elevator.
+/obj/machinery/computer/outpost_trade/proc/hide_lift()
+	lift_SW?.moveToNullspace()
+	lift_SE?.moveToNullspace()
+	lift_NW?.moveToNullspace()
+	lift_NE?.moveToNullspace()
+
+/obj/machinery/computer/outpost_trade/proc/show_lift(list/pad)
 	var/list/geometry = lift_geometry(pad)
 	lift_SW.forceMove(geometry["sw"])
 	lift_SE.forceMove(geometry["se"])
 	lift_NW.forceMove(geometry["nw"])
 	lift_NE.forceMove(geometry["ne"])
-	set_lift_mirror(FALSE)
-	set_lift_state("supply_elevator_raised")
 
-/obj/machinery/computer/outpost_trade/post_machine_initialize()
-	. = ..()
-	place_lift()
-
-/// Where the 5x5 plate sits for this terminal and its pad. The console and the six
-/// pad tiles form a 3x3 block; the plate's four corners anchor on that block's
-/// corner tiles, and its art starts at the south-west corner of the tile one
-/// step outside the block (anchor_x/anchor_y), so the plate keeps a one-tile
-/// margin on every side whichever way the pad is attached. An object's offset
-/// inside the cargo mirror is its distance in tiles from that anchor.
+/// South-west and north-east corners of the 5x5 pad, plus the south-west turf used as the mirror origin.
 /obj/machinery/computer/outpost_trade/proc/lift_geometry(list/pad)
-	var/turf/origin = get_turf(src)
+	var/turf/origin = pad[1]
 	var/min_x = origin.x
 	var/max_x = origin.x
 	var/min_y = origin.y
@@ -251,20 +209,7 @@
 		"se" = locate(max_x, min_y, origin.z),
 		"nw" = locate(min_x, max_y, origin.z),
 		"ne" = locate(max_x, max_y, origin.z),
-		"anchor_x" = min_x - 1,
-		"anchor_y" = min_y - 1,
-		"z" = origin.z,
 	)
-
-/// The 25 tiles under the plate art.
-/obj/machinery/computer/outpost_trade/proc/plate_turfs(list/geometry)
-	var/list/tiles = list()
-	for(var/offset_x in 0 to 4)
-		for(var/offset_y in 0 to 4)
-			var/turf/tile = locate(geometry["anchor_x"] + offset_x, geometry["anchor_y"] + offset_y, geometry["z"])
-			if(tile)
-				tiles += tile
-	return tiles
 
 /obj/machinery/computer/outpost_trade/proc/personal_account(mob/user)
 	if(!isliving(user))
@@ -324,7 +269,7 @@
 	.["version"] = quote_version
 	.["last_order"] = account && account.account_id == last_order_account_id ? last_order_number : null
 	.["last_sale"] = account && account.account_id == last_sale_account_id ? last_sale_value : null
-	.["pad"] = length(pad_turfs()) == 6
+	.["pad"] = length(pad_turfs()) == OUTPOST_TRADE_PAD_TILES
 	.["cycling"] = cycling
 	.["status_report"] = status_report
 	if(account && account.account_id == quote_account_id && quote)
@@ -370,18 +315,34 @@
 	to_chat(user, span_notice(status_report))
 	return TRUE
 
-/// The six tiles of a loading pad attached to one side of the console: three
-/// wide, two deep.
+/// The 25 tiles of a 5x5 loading pad attached to one side of the console.
+/// The first entry is the centre tile of the near row, used as the landing turf.
 /obj/machinery/computer/outpost_trade/proc/pad_side(turf/origin, side)
 	var/list/tiles = list()
-	var/turf/center = origin
-	for(var/depth in 1 to 2)
-		center = get_step(center, side)
-		tiles += list(center, get_step(center, turn(side, 90)), get_step(center, turn(side, -90)))
+	var/half = (OUTPOST_TRADE_PAD_WIDTH - 1) / 2
+	for(var/depth in 1 to OUTPOST_TRADE_PAD_WIDTH)
+		var/turf/center = origin
+		for(var/step_depth in 1 to depth)
+			center = get_step(center, side)
+		if(!center)
+			return list()
+		tiles += center
+		var/turf/cursor = center
+		for(var/offset in 1 to half)
+			cursor = get_step(cursor, turn(side, 90))
+			if(!cursor)
+				return list()
+			tiles += cursor
+		cursor = center
+		for(var/offset in 1 to half)
+			cursor = get_step(cursor, turn(side, -90))
+			if(!cursor)
+				return list()
+			tiles += cursor
 	return tiles
 
 /// Mapped markers define the pad explicitly and win over `dir`, so the console
-/// can face the corridor while the platform sits behind it. A complete set of six
+/// can face the corridor while the platform sits behind it. A complete set of 25
 /// markers is searched for on every side; without any marker the plain floor tiles
 /// in front (`dir`) remain the pad, so a terminal spawned anywhere still gets its
 /// lift. A half-marked pad, or a blocked side, is refused.
@@ -391,17 +352,21 @@
 		return list()
 	var/area/our_area = get_area(src)
 	var/list/facing = pad_side(origin, dir)
-	var/facing_usable = TRUE
+	var/facing_usable = length(facing) == OUTPOST_TRADE_PAD_TILES
 	var/facing_marked = 0
-	for(var/turf/tile as anything in facing)
-		if(!isfloorturf(tile) || get_area(tile) != our_area)
-			facing_usable = FALSE
-		else if(locate(/obj/effect/outpost_trade_pad) in tile)
-			facing_marked++
-	if(facing_marked == length(facing))
+	if(facing_usable)
+		for(var/turf/tile as anything in facing)
+			if(!isfloorturf(tile) || get_area(tile) != our_area)
+				facing_usable = FALSE
+				break
+			if(locate(/obj/effect/outpost_trade_pad) in tile)
+				facing_marked++
+	if(facing_usable && facing_marked == OUTPOST_TRADE_PAD_TILES)
 		return facing
 	for(var/side in list(NORTH, SOUTH, EAST, WEST) - dir)
 		var/list/tiles = pad_side(origin, side)
+		if(length(tiles) != OUTPOST_TRADE_PAD_TILES)
+			continue
 		var/marked = 0
 		var/usable = TRUE
 		for(var/turf/tile as anything in tiles)
@@ -410,9 +375,9 @@
 				break
 			if(locate(/obj/effect/outpost_trade_pad) in tile)
 				marked++
-		if(usable && marked == length(tiles))
+		if(usable && marked == OUTPOST_TRADE_PAD_TILES)
 			return tiles
-	// Markers in front that do not cover all six tiles leave the mapper's intent unclear.
+	// Markers in front that do not cover the whole pad leave the mapper's intent unclear.
 	if(facing_marked || !facing_usable)
 		return list()
 	return facing
@@ -442,7 +407,7 @@
 /// Scan only floor cargo and accessible containers. Never traverse mobs, equipped items or locked storage.
 /obj/machinery/computer/outpost_trade/proc/build_quote()
 	var/list/pad = pad_turfs()
-	if(length(pad) != 6)
+	if(length(pad) != OUTPOST_TRADE_PAD_TILES)
 		return null
 	var/list/pending = list()
 	for(var/turf/tile as anything in pad)
@@ -577,7 +542,7 @@
 	if(cycling)
 		return "The elevator is already in transit."
 	var/list/pad = pad_turfs()
-	if(length(pad) != 6)
+	if(length(pad) != OUTPOST_TRADE_PAD_TILES)
 		return "The loading pad is unavailable."
 	// CMSS13's forbidden_atoms_check: never lower the platform with living crew on it.
 	for(var/turf/tile as anything in pad)
@@ -618,30 +583,21 @@
 		run_elevator_cycle(account, sale_entries, order_crate, 0)
 	return "Dispatched. Watch the loading pad: the elevator is leaving."
 
-/// The CMSS13 supply-elevator cycle, adapted to the outpost's 3x2 pad: lower with
-/// the staged cargo, settle the accepted sale below, load the order, raise everything.
+/// The CMSS13 supply-elevator cycle: lower with the staged cargo, settle the
+/// accepted sale below, load the order, raise everything.
 /obj/machinery/computer/outpost_trade/proc/run_elevator_cycle(datum/bank_account/account, list/sale_entries, obj/structure/closet/crate/cardboard/order_crate, speed)
 	if(QDELETED(src))
 		return
 	var/list/pad = pad_turfs()
-	if(length(pad) != 6)
-		// The pad broke between validation and the cycle: hand the paid crate straight back.
+	if(length(pad) != OUTPOST_TRADE_PAD_TILES)
 		land_batch()
 		cycling = FALSE
 		status_report = "The loading pad is unavailable; the order was returned to the pad."
 		return
-	var/list/geometry = lift_geometry(pad)
 	playsound(pad[1], 'sound/machines/asrs_lowering.ogg', 50, FALSE)
-	// The four corner effects anchor the shaft and play the 21-frame descent; the
-	// mirror joins them for the cycle only.
-	lift_SW.forceMove(geometry["sw"])
-	lift_SE.forceMove(geometry["se"])
-	lift_NW.forceMove(geometry["nw"])
-	lift_NE.forceMove(geometry["ne"])
-	hide_pad_markings(plate_turfs(geometry))
+	show_lift(pad)
 	set_lift_state("supply_elevator_lowering")
-	set_lift_mirror(TRUE)
-	take_batch(pad, geometry)
+	take_batch(pad)
 	lift_animation.pixel_x = 0
 	lift_animation.pixel_y = 0
 	animate(lift_animation, pixel_x = OUTPOST_TRADE_LIFT_SLOPE_X, pixel_y = OUTPOST_TRADE_LIFT_SLOPE_Y, time = 2 SECONDS * speed)
@@ -649,35 +605,38 @@
 	if(QDELETED(src))
 		return
 	set_lift_state("supply_elevator_lowered")
-	// handle_sell, CMSS13-style: the accepted exports settle once they arrive below.
 	var/payout = settle_sale(account, sale_entries)
 	sleep(OUTPOST_TRADE_LIFT_HOLD * speed)
 	if(QDELETED(src))
 		return
-	// buy(), CMSS13-style: the ordered crate loads while the platform is below.
 	if(!QDELETED(order_crate))
-		load_order(order_crate, pad[1], geometry)
+		load_order(order_crate, pad[1])
 	playsound(pad[1], 'sound/machines/asrs_raising.ogg', 50, FALSE)
 	set_lift_state("supply_elevator_raising")
 	animate(lift_animation, pixel_x = 0, pixel_y = 0, time = 2 SECONDS * speed)
-	sleep(OUTPOST_TRADE_LIFT_TIME * speed)
+	sleep(2 SECONDS * speed)
 	if(QDELETED(src))
 		return
-	// The platform docks raised: drop the mirror first, then show the closed plate and
-	// hand the riders back onto the pad.
-	set_lift_mirror(FALSE)
-	set_lift_state("supply_elevator_raised")
+	hide_lift()
 	land_batch()
-	sleep(5 * speed)
-	if(QDELETED(src))
-		return
 	cycling = FALSE
 	status_report = "Cycle complete: +[payout] cr sale. Orders and staged cargo are back on the pad."
 
-/// Every rooted pad object rides the platform down, like the CMSS13 shuttle area:
-/// accepted exports settle below, everything else returns with the next raise.
-/// Riders are drawn where they stood, relative to the plate's south-west corner.
-/obj/machinery/computer/outpost_trade/proc/take_batch(list/pad, list/geometry)
+/// Mirror the pad the way CMSS13 mirrors the away-area turfs: the floor block
+/// rides in vis_contents, and loose cargo is lifted off the real tiles so it
+/// cannot be taken while the shaft is open.
+/obj/machinery/computer/outpost_trade/proc/take_batch(list/pad)
+	var/list/geometry = lift_geometry(pad)
+	var/turf/southwest = geometry["sw"]
+	mirrored_turfs = list()
+	lift_animation.vis_contents.Cut()
+	for(var/turf/tile as anything in pad)
+		mirrored_turfs[tile] = tile.vis_flags
+		tile.vis_flags |= VIS_INHERIT_PLANE | VIS_INHERIT_LAYER
+		lift_animation.vis_contents += tile
+		for(var/atom/movable/content in tile)
+			content.blocks_emissive = EMISSIVE_BLOCK_NONE
+			content.update_emissive_block()
 	var/list/riders = list()
 	for(var/turf/tile as anything in pad)
 		for(var/obj/cargo in tile)
@@ -685,18 +644,18 @@
 				riders += cargo
 	for(var/obj/cargo as anything in riders)
 		var/atom/original_loc = cargo.loc
-		lift_hold[cargo] = list("loc" = original_loc, "pixel_x" = cargo.pixel_x, "pixel_y" = cargo.pixel_y, "layer" = cargo.layer, "vis_flags" = cargo.vis_flags)
-		ride_mirror(cargo, (original_loc.x - geometry["anchor_x"]) * 32, (original_loc.y - geometry["anchor_y"]) * 32)
+		if(!lift_hold[cargo])
+			lift_hold[cargo] = list("loc" = original_loc, "pixel_x" = cargo.pixel_x, "pixel_y" = cargo.pixel_y, "layer" = cargo.layer, "vis_flags" = cargo.vis_flags)
+		ride_mirror(cargo, original_loc, southwest)
 
-/// Draw an object inside the cargo mirror. A vis_contents atom without a loc is
-/// drawn at its holder's position plus its own pixel offsets, so the rider is
-/// pinned to the mirror: it inherits the mirror's floor plane (the inset blend
-/// clips to the plate there) and sits one step above the mirror's own art.
-/obj/machinery/computer/outpost_trade/proc/ride_mirror(obj/cargo, offset_x, offset_y)
-	cargo.pixel_x = offset_x + cargo.pixel_x
-	cargo.pixel_y = offset_y + cargo.pixel_y
-	cargo.layer = OUTPOST_TRADE_LIFT_MIRROR_LAYER + 0.1
-	cargo.vis_flags |= VIS_INHERIT_PLANE
+/// Draw a held object on the cargo mirror at the pad position it left from.
+/obj/machinery/computer/outpost_trade/proc/ride_mirror(obj/cargo, atom/original_loc, turf/southwest)
+	var/list/state = lift_hold[cargo]
+	cargo.pixel_x = state["pixel_x"] + (original_loc.x - southwest.x) * 32
+	cargo.pixel_y = state["pixel_y"] + (original_loc.y - southwest.y) * 32
+	cargo.vis_flags |= VIS_INHERIT_PLANE | VIS_INHERIT_LAYER
+	cargo.blocks_emissive = EMISSIVE_BLOCK_NONE
+	cargo.update_emissive_block()
 	cargo.moveToNullspace()
 	lift_animation.vis_contents += cargo
 
@@ -723,8 +682,12 @@
 	return payout
 
 /// CMSS13 buy: the ordered crate loads onto the platform while it is below.
-/obj/machinery/computer/outpost_trade/proc/load_order(obj/structure/closet/crate/crate, turf/landing, list/geometry)
-	ride_mirror(crate, (landing.x - geometry["anchor_x"]) * 32, (landing.y - geometry["anchor_y"]) * 32)
+/obj/machinery/computer/outpost_trade/proc/load_order(obj/structure/closet/crate/crate, turf/landing)
+	var/list/pad = pad_turfs()
+	var/turf/southwest = length(pad) == OUTPOST_TRADE_PAD_TILES ? lift_geometry(pad)["sw"] : landing
+	if(!lift_hold[crate])
+		lift_hold[crate] = list("loc" = landing, "pixel_x" = crate.pixel_x, "pixel_y" = crate.pixel_y, "layer" = crate.layer, "vis_flags" = crate.vis_flags)
+	ride_mirror(crate, landing, southwest)
 
 /// The platform is raised: hand every rider back onto the pad it left from.
 /obj/machinery/computer/outpost_trade/proc/land_batch()
@@ -732,49 +695,41 @@
 		if(QDELETED(cargo))
 			continue
 		var/list/state = lift_hold[cargo]
-		cargo.forceMove(state["loc"])
+		var/atom/landing = state["loc"]
+		if(QDELETED(landing))
+			landing = get_turf(src)
+		cargo.forceMove(landing)
 		cargo.pixel_x = state["pixel_x"]
 		cargo.pixel_y = state["pixel_y"]
 		cargo.layer = state["layer"]
 		cargo.vis_flags = state["vis_flags"] || 0
+		cargo.blocks_emissive = initial(cargo.blocks_emissive)
+		cargo.update_emissive_block()
 	lift_hold.Cut()
-	lift_animation.vis_contents.Cut()
+	if(lift_animation)
+		lift_animation.vis_contents.Cut()
+		lift_animation.pixel_x = OUTPOST_TRADE_LIFT_SLOPE_X
+		lift_animation.pixel_y = OUTPOST_TRADE_LIFT_SLOPE_Y
+	if(mirrored_turfs)
+		for(var/turf/tile as anything in mirrored_turfs)
+			if(QDELETED(tile))
+				continue
+			tile.vis_flags = mirrored_turfs[tile]
+			for(var/atom/movable/content in tile)
+				content.blocks_emissive = initial(content.blocks_emissive)
+				content.update_emissive_block()
+		mirrored_turfs = null
 
 /obj/machinery/computer/outpost_trade/proc/set_lift_state(state)
 	for(var/obj/effect/elevator/corner in list(lift_SW, lift_SE, lift_NW, lift_NE))
 		corner.icon_state = state
 
-/// The cargo mirror belongs to the plate's corners only while the platform moves.
-/obj/machinery/computer/outpost_trade/proc/set_lift_mirror(attached)
-	for(var/obj/effect/elevator/corner in list(lift_SW, lift_SE, lift_NW, lift_NE))
-		if(attached)
-			if(!(lift_animation in corner.vis_contents))
-				corner.vis_contents += lift_animation
-		else
-			corner.vis_contents -= lift_animation
-
-/// Floor markings lie on top of the plate; hide them for the cycle so they do not
-/// float over the open shaft while the platform is down.
-/obj/machinery/computer/outpost_trade/proc/hide_pad_markings(list/tiles)
-	pad_markings = list()
-	for(var/turf/tile as anything in tiles)
-		for(var/obj/effect/turf_decal/marking in tile)
-			pad_markings[marking] = marking.alpha
-			marking.alpha = 0
-
-/obj/machinery/computer/outpost_trade/proc/show_pad_markings()
-	if(isnull(pad_markings))
-		return
-	for(var/obj/effect/turf_decal/marking as anything in pad_markings)
-		if(!QDELETED(marking))
-			marking.alpha = pad_markings[marking]
-	pad_markings = null
-
 #undef OUTPOST_TRADE_MAX_PACKS
 #undef OUTPOST_TRADE_SCAN_LIMIT
+#undef OUTPOST_TRADE_PAD_WIDTH
+#undef OUTPOST_TRADE_PAD_TILES
 #undef OUTPOST_TRADE_LIFT_TIME
 #undef OUTPOST_TRADE_LIFT_HOLD
 #undef OUTPOST_TRADE_LIFT_SLOPE_X
 #undef OUTPOST_TRADE_LIFT_SLOPE_Y
-#undef OUTPOST_TRADE_LIFT_LAYER
-#undef OUTPOST_TRADE_LIFT_MIRROR_LAYER
+#undef OUTPOST_TRADE_LIFT_CORNER_SHIFT
