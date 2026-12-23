@@ -269,6 +269,9 @@
 /obj/machinery/computer/outpost_trade/ui_data(mob/living/user)
 	. = ..()
 	var/datum/bank_account/account = personal_account(user)
+	.["account"] = account?.account_holder
+	.["account_id"] = account?.account_id
+	.["balance"] = account?.account_balance
 	var/list/offers = list()
 	for(var/offer in market_profile.catalogue_packs + market_profile.catalogue_materials)
 		var/price = market_profile.offer_price(offer, account)
@@ -292,10 +295,13 @@
 		.["has_quote"] = TRUE
 
 /obj/machinery/computer/outpost_trade/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	. = ..()
-	// Local checkout must never dispatch shuttle or departmental-account actions.
+	// Local checkout must never dispatch shuttle or departmental-account actions:
+	// gate our own verbs before the cargo parent can run its switch on them.
 	if(!(action in list("recalc", "dispatch")))
 		return TRUE
+	. = ..()
+	if(.)
+		return
 	var/mob/living/user = ui.user
 	if(!can_trade(user))
 		return TRUE

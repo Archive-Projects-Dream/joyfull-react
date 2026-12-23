@@ -178,3 +178,27 @@ it('renders the elevator sales section and gates dispatch on the pad', async () 
   expect(screen.getByText('The freight elevator is in transit.')).toBeDefined();
   expect(screen.getByText('Dispatch elevator').closest('.Button')?.classList.contains('Button--disabled')).toBe(true);
 });
+
+it('renders the account header with an animated balance and an empty-cart notice', async () => {
+  const { view } = await shop();
+  // The status section mirrors CargoStatus: account holder in the header,
+  // animated balance beside it, ready state in the labeled list.
+  expect(screen.getByText('Prospector')).toBeDefined();
+  expect(screen.getByText('Ready for dispatch')).toBeDefined();
+  expect(screen.getByText('Nothing in cart')).toBeDefined();
+  store.set(gameDataAtom, {
+    ...store.get(gameDataAtom),
+    account: null,
+    balance: null,
+    cycling: 1,
+  });
+  await act(async () => {
+    view.rerender(<OutpostTrade />);
+  });
+  expect(
+    screen.getByText('Present an ID with a linked bank account.'),
+  ).toBeDefined();
+  expect(screen.getByText('Freight elevator in transit')).toBeDefined();
+  // The shared CheckoutItems notice stays up for the still-empty cart.
+  expect(screen.getByText('Nothing in cart')).toBeDefined();
+});
