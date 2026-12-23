@@ -3,13 +3,12 @@
 /// CMSS13 supply elevator is a 5x5 shuttle area; the 160x160 sprite covers exactly that block.
 #define OUTPOST_TRADE_PAD_WIDTH 5
 #define OUTPOST_TRADE_PAD_TILES 25
+/// Index of the centre tile in the list built by pad_side().
+#define OUTPOST_TRADE_PAD_CENTER 11
 /// CMSS13's ASRS elevator flicks: 21 frames at one tick each, per descent or ascent.
 #define OUTPOST_TRADE_LIFT_TIME (2.1 SECONDS)
-/// CMSS13's 70-tick pause while the platform is away.
+/// CMSS13's 70-tick pauses: after the platform is gone, and under the raising sound before it shows up.
 #define OUTPOST_TRADE_LIFT_HOLD (7 SECONDS)
-/// The diagonal the cargo mirror slides along, matching the slope on the sprite (CMSS13).
-#define OUTPOST_TRADE_LIFT_SLOPE_X 160
-#define OUTPOST_TRADE_LIFT_SLOPE_Y -80
 /// East/north copies of the 160x160 icon sit four tiles from the south-west corner.
 #define OUTPOST_TRADE_LIFT_CORNER_SHIFT -128
 
@@ -88,11 +87,10 @@
 	invisibility = INVISIBILITY_ABSTRACT
 	anchored = TRUE
 
-/// The outpost's combined trade terminal, run like CMSS13's ASRS elevator:
-/// a mapped 5x5 loading pad is the freight lift. At rest the shaft effects stay
-/// hidden and the real floor is the raised platform. One dispatch lowers the
-/// platform with whatever is staged on it, settles the accepted sale below,
-/// loads any ordered crate and raises everything back.
+/// The outpost's combined trade terminal, run like CMSS13's ASRS elevator: the 5x5 pad is
+/// a freight lift that starts below. Ordered crates are loaded down there and ride up with
+/// the platform; cargo stacked on the raised platform rides down, is settled and the rest
+/// comes back with the next ascent.
 /obj/machinery/computer/outpost_trade
 	parent_type = /obj/machinery/computer/cargo
 	can_send = FALSE
@@ -103,7 +101,7 @@
 	generate_map_preview = FALSE
 	icon_keyboard = "tech_key"
 	name = "outpost trade terminal"
-	desc = "Order supplies and sell cargo: stack it on the marked 5x5 pad, scan, then dispatch the freight elevator."
+	desc = "Order supplies and sell cargo: stack it on the raised platform, scan, then dispatch the freight elevator."
 	icon_screen = "supply"
 	/// The parent cargo computer's ui_interact opens this interface for us.
 	interface_type = "OutpostTrade"
@@ -125,10 +123,18 @@
 	var/obj/effect/elevator/lift_NW
 	var/obj/effect/elevator/lift_NE
 	var/obj/effect/elevator/animation_overlay/lift_animation
-	/// Cargo riding the platform: object -> list("loc", "pixel_x", "pixel_y", "layer", "vis_flags") for landing.
+	/// The lower level holding everything that is not on the pad right now.
+	var/obj/effect/outpost_lift_cabin/lift_cabin
+	/// Cargo on the platform below: movable -> list("tile", "dx", "dy", "inherited_plane").
 	var/list/lift_hold = list()
-	/// Pad turfs currently mirrored: turf -> former vis_flags.
-	var/list/mirrored_turfs
+	/// A paid crate that has not been loaded onto the platform yet.
+	var/obj/structure/closet/crate/pending_order
+	/// Whether the platform rests at the pad.
+	var/raised = FALSE
+	/// Whether the shaft is open and swallows whatever steps in.
+	var/pit_open = FALSE
+	/// Whether the platform is visibly sliding, with the held cargo drawn on it.
+	var/sliding = FALSE
 
 /obj/machinery/computer/outpost_trade/Initialize(mapload)
 	. = ..()
@@ -136,40 +142,31 @@
 		log_mapping("Invalid trade market profile on [src] at [AREACOORD(src)].")
 		return
 	market_profile = new market_profile_type
-	lift_animation = new()
-	lift_animation.pixel_x = OUTPOST_TRADE_LIFT_SLOPE_X
-	lift_animation.pixel_y = OUTPOST_TRADE_LIFT_SLOPE_Y
-	lift_SW = new()
-	lift_SE = new()
-	lift_NW = new()
-	lift_NE = new()
-	lift_SE.pixel_x = OUTPOST_TRADE_LIFT_CORNER_SHIFT
-	lift_NW.pixel_y = OUTPOST_TRADE_LIFT_CORNER_SHIFT
-	lift_NE.pixel_x = OUTPOST_TRADE_LIFT_CORNER_SHIFT
-	lift_NE.pixel_y = OUTPOST_TRADE_LIFT_CORNER_SHIFT
-	lift_SW.vis_contents += lift_animation
-	lift_SE.vis_contents += lift_animation
-	lift_NW.vis_contents += lift_animation
-	lift_NE.vis_contents += lift_animation
-	hide_lift()
+
+/obj/machinery/computer/outpost_trade/post_machine_initialize()
+	. = ..()
+	var/list/pad = pad_turfs()
+	if(length(pad) == OUTPOST_TRADE_PAD_TILES)
+		place_lift(pad)
 
 /obj/machinery/computer/outpost_trade/Destroy()
+	// Never strand paid cargo or a fallen visitor below if the terminal breaks.
+	if(!QDELETED(pending_order))
+		pending_order.forceMove(get_turf(src))
+	pending_order = null
+	set_pit_open(FALSE, pad_turfs())
 	land_batch()
 	quote = null
 	QDEL_NULL(market_profile)
-	QDEL_NULL(lift_animation)
-	if(lift_SW)
-		qdel(lift_SW, TRUE)
-		lift_SW = null
-	if(lift_SE)
-		qdel(lift_SE, TRUE)
-		lift_SE = null
-	if(lift_NW)
-		qdel(lift_NW, TRUE)
-		lift_NW = null
-	if(lift_NE)
-		qdel(lift_NE, TRUE)
-		lift_NE = null
+	QDEL_NULL(lift_cabin)
+	for(var/obj/effect/elevator/effect as anything in list(lift_SW, lift_SE, lift_NW, lift_NE, lift_animation))
+		if(effect)
+			qdel(effect, TRUE)
+	lift_SW = null
+	lift_SE = null
+	lift_NW = null
+	lift_NE = null
+	lift_animation = null
 	return ..()
 
 /obj/machinery/computer/outpost_trade/proc/can_trade(mob/user)
@@ -178,21 +175,44 @@
 	var/mob/living/living_user = user
 	return market_profile && anchored && is_operational && living_user.Adjacent(src) && !living_user.incapacitated && can_interact(living_user)
 
-/// CMSS13 hides the shaft as soon as the platform is back: the real floor is the raised elevator.
-/obj/machinery/computer/outpost_trade/proc/hide_lift()
-	lift_SW?.moveToNullspace()
-	lift_SE?.moveToNullspace()
-	lift_NW?.moveToNullspace()
-	lift_NE?.moveToNullspace()
-
-/obj/machinery/computer/outpost_trade/proc/show_lift(list/pad)
+/// The shaft is a permanent fixture of its pad: an open pit while the platform is away,
+/// the raised plate while it is docked.
+/obj/machinery/computer/outpost_trade/proc/place_lift(list/pad)
 	var/list/geometry = lift_geometry(pad)
-	lift_SW.forceMove(geometry["sw"])
-	lift_SE.forceMove(geometry["se"])
-	lift_NW.forceMove(geometry["nw"])
-	lift_NE.forceMove(geometry["ne"])
+	if(lift_SW)
+		lift_SW.forceMove(geometry["sw"])
+		lift_SE.forceMove(geometry["se"])
+		lift_NW.forceMove(geometry["nw"])
+		lift_NE.forceMove(geometry["ne"])
+		lift_cabin.forceMove(pad[OUTPOST_TRADE_PAD_CENTER])
+		return
+	lift_animation = new
+	lift_SW = new(geometry["sw"])
+	lift_SE = new(geometry["se"])
+	lift_NW = new(geometry["nw"])
+	lift_NE = new(geometry["ne"])
+	lift_SE.pixel_x = OUTPOST_TRADE_LIFT_CORNER_SHIFT
+	lift_NW.pixel_y = OUTPOST_TRADE_LIFT_CORNER_SHIFT
+	lift_NE.pixel_x = OUTPOST_TRADE_LIFT_CORNER_SHIFT
+	lift_NE.pixel_y = OUTPOST_TRADE_LIFT_CORNER_SHIFT
+	for(var/obj/effect/elevator/corner as anything in list(lift_SW, lift_SE, lift_NW, lift_NE))
+		corner.vis_contents += lift_animation
+	lift_cabin = new(pad[OUTPOST_TRADE_PAD_CENTER])
+	set_pit_open(!raised, pad)
 
-/// South-west and north-east corners of the 5x5 pad, plus the south-west turf used as the mirror origin.
+/// Mapped pits drop whatever stands on them while the shaft is open. Ordinary floors stay walkable.
+/obj/machinery/computer/outpost_trade/proc/set_pit_open(open, list/pad)
+	pit_open = open
+	for(var/turf/open/floor/almayer/empty/pit in pad)
+		pit.lift = QDELING(src) ? null : src
+		if(!open)
+			REMOVE_TRAIT(pit, TRAIT_AI_AVOID_TURF, REF(src))
+			continue
+		ADD_TRAIT(pit, TRAIT_AI_AVOID_TURF, REF(src))
+		for(var/atom/movable/left_behind as anything in pit)
+			pit.check_fall(left_behind)
+
+/// The four corner tiles of the 5x5 pad. The south-west one is the origin of the art.
 /obj/machinery/computer/outpost_trade/proc/lift_geometry(list/pad)
 	var/turf/origin = pad[1]
 	var/min_x = origin.x
@@ -271,6 +291,7 @@
 	.["last_sale"] = account && account.account_id == last_sale_account_id ? last_sale_value : null
 	.["pad"] = length(pad_turfs()) == OUTPOST_TRADE_PAD_TILES
 	.["cycling"] = cycling
+	.["raised"] = raised
 	.["status_report"] = status_report
 	if(account && account.account_id == quote_account_id && quote)
 		.["rows"] = quote["rows"]
@@ -281,15 +302,19 @@
 /obj/machinery/computer/outpost_trade/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	// /obj/machinery/computer/cargo/ui_act drives the station supply shuttle (send,
 	// loan, approve, add, ...) with nothing but hidden buttons in front of it. This
-	// terminal shares its catalogue but must never act on those, so only its own two
+	// terminal shares its catalogue but must never act on those, so only its own
 	// actions reach the parent.
-	if(!(action in list("recalc", "dispatch")))
+	if(!(action in list("recalc", "dispatch", "platform")))
 		return TRUE
 	. = ..()
 	if(.)
 		return TRUE
 	var/mob/user = ui.user
 	if(!can_trade(user))
+		return TRUE
+	if(action == "platform")
+		status_report = move_platform()
+		to_chat(user, span_notice(status_report))
 		return TRUE
 	var/datum/bank_account/account = personal_account(user)
 	if(!account || params["account_id"] != account.account_id)
@@ -300,6 +325,9 @@
 		to_chat(user, span_warning("The elevator is in transit. Wait for it to return."))
 		return TRUE
 	if(action == "recalc")
+		if(!raised)
+			to_chat(user, span_warning("Raise the platform first."))
+			return TRUE
 		quote = build_quote()
 		quote_account_id = account.account_id
 		quote_version++
@@ -341,15 +369,23 @@
 			tiles += cursor
 	return tiles
 
-/// Mapped markers define the pad explicitly and win over `dir`, so the console
-/// can face the corridor while the platform sits behind it. A complete set of 25
-/// markers is searched for on every side; without any marker the plain floor tiles
+/// A mapped elevator landmark on the centre tile defines the pad and may lie in an area of
+/// its own. Otherwise a complete set of 25 markers is searched for on every side, so the
+/// console can face the corridor while the platform sits behind it; without any marker the plain floor tiles
 /// in front (`dir`) remain the pad, so a terminal spawned anywhere still gets its
 /// lift. A half-marked pad, or a blocked side, is refused.
 /obj/machinery/computer/outpost_trade/proc/pad_turfs()
 	var/turf/origin = get_turf(src)
 	if(!origin)
 		return list()
+	for(var/side in list(dir) + (list(NORTH, SOUTH, EAST, WEST) - dir))
+		var/list/tiles = pad_side(origin, side)
+		if(length(tiles) != OUTPOST_TRADE_PAD_TILES || !(locate(/obj/effect/landmark/supply_elevator) in tiles[OUTPOST_TRADE_PAD_CENTER]))
+			continue
+		for(var/turf/tile as anything in tiles)
+			if(!isfloorturf(tile))
+				return list()
+		return tiles
 	var/area/our_area = get_area(src)
 	var/list/facing = pad_side(origin, dir)
 	var/facing_usable = length(facing) == OUTPOST_TRADE_PAD_TILES
@@ -486,8 +522,8 @@
 			return FALSE
 	return TRUE
 
-/// Build and charge one private order crate. The crate waits in the hidden hold
-/// until the elevator is down, then loads, exactly like CMSS13's buy() at the bottom.
+/// Build and charge one private order crate. It is loaded once the platform is below,
+/// like CMSS13's buy().
 /obj/machinery/computer/outpost_trade/proc/prepare_order(datum/bank_account/account, list/cart, quoted_total)
 	if(QDELETED(account) || !market_profile || !islist(cart) || !length(cart) || length(cart) > OUTPOST_TRADE_MAX_PACKS)
 		return list("error" = "Invalid order.")
@@ -533,9 +569,8 @@
 	log_econ("[account.account_holder] purchased outpost order #[order_number] for [total_price] credits.")
 	return list("crate" = crate)
 
-/// One action runs the whole CMSS13 cycle: re-verify the batch, charge the order,
-/// then lower the platform with the staged cargo, settle the sale below and raise
-/// the ordered crate back onto the pad.
+/// Charge the order and send the platform. A docked platform first rides down with whatever
+/// is staged on it and settles the accepted sale; either way it comes up with the order.
 /obj/machinery/computer/outpost_trade/proc/dispatch(datum/bank_account/account, list/cart, quoted_total, speed = 1)
 	if(QDELETED(account) || !market_profile)
 		return "Invalid order."
@@ -544,120 +579,197 @@
 	var/list/pad = pad_turfs()
 	if(length(pad) != OUTPOST_TRADE_PAD_TILES)
 		return "The loading pad is unavailable."
-	// CMSS13's forbidden_atoms_check: never lower the platform with living crew on it.
-	for(var/turf/tile as anything in pad)
-		if(locate(/mob/living) in tile)
-			playsound(src, 'sound/machines/buzz/buzz-two.ogg', 50, FALSE)
-			return "Clear the loading pad before dispatching."
-	var/list/current = build_quote()
-	if(!current)
-		return "Unable to appraise the cargo. Verify the loading pad or split large shipments."
-	// A sale only ships with this account's fresh, still-matching quote; everything
-	// staged on the pad rides the platform down regardless, as on the ASRS lift.
 	var/list/sale_entries = list()
-	if(quote)
-		if(account.account_id != quote_account_id)
-			return "Scan the cargo with your ID first."
-		if(!quotes_match(quote, current))
-			quote = current
-			quote_version++
-			return "Cargo or market price changed. Review the updated quote."
-		sale_entries = current["entries"]
+	if(raised)
+		if(pad_occupied(pad))
+			return "Clear the loading pad before dispatching."
+		var/list/current = build_quote()
+		if(!current)
+			return "Unable to appraise the cargo. Verify the loading pad or split large shipments."
+		// A sale only ships with this account's fresh, still-matching quote; everything
+		// staged on the pad rides the platform down regardless, as on the ASRS lift.
+		if(quote)
+			if(account.account_id != quote_account_id)
+				return "Scan the cargo with your ID first."
+			if(!quotes_match(quote, current))
+				quote = current
+				quote_version++
+				return "Cargo or market price changed. Review the updated quote."
+			sale_entries = current["entries"]
 	if(!length(cart) && !length(sale_entries))
 		return "There is nothing to send."
-	var/obj/structure/closet/crate/cardboard/order_crate
 	if(length(cart))
 		var/list/order = prepare_order(account, cart, quoted_total)
 		if(order["error"])
 			return order["error"]
-		order_crate = order["crate"]
-		lift_hold[order_crate] = list("loc" = pad[1], "pixel_x" = order_crate.pixel_x, "pixel_y" = order_crate.pixel_y, "layer" = order_crate.layer, "vis_flags" = order_crate.vis_flags)
-	quote = null
-	quote_version++
-	// Locked from here on: the cycle itself runs asynchronously, and a second
-	// dispatch must not charge another order before it has even started.
-	cycling = TRUE
-	if(speed)
-		INVOKE_ASYNC(src, PROC_REF(run_elevator_cycle), account, sale_entries, order_crate, speed)
-	else
-		run_elevator_cycle(account, sale_entries, order_crate, 0)
-	return "Dispatched. Watch the loading pad: the elevator is leaving."
+		pending_order = order["crate"]
+	start_cycle(raised, TRUE, speed, account, sale_entries)
+	return "Dispatched. Watch the loading pad: the elevator is on its way."
 
-/// The CMSS13 supply-elevator cycle: lower with the staged cargo, settle the
-/// accepted sale below, load the order, raise everything.
-/obj/machinery/computer/outpost_trade/proc/run_elevator_cycle(datum/bank_account/account, list/sale_entries, obj/structure/closet/crate/cardboard/order_crate, speed)
-	if(QDELETED(src))
-		return
+/// CMSS13's plain raise/lower order, without any purchase or sale.
+/obj/machinery/computer/outpost_trade/proc/move_platform(speed = 1)
+	if(cycling)
+		return "The elevator is already in transit."
 	var/list/pad = pad_turfs()
 	if(length(pad) != OUTPOST_TRADE_PAD_TILES)
-		land_batch()
+		return "The loading pad is unavailable."
+	if(raised && pad_occupied(pad))
+		return "Clear the loading pad before lowering the platform."
+	. = raised ? "The platform is going down." : "The platform is coming up."
+	start_cycle(raised, !raised, speed)
+
+/// CMSS13's forbidden_atoms_check: never lower the platform with crew on it.
+/obj/machinery/computer/outpost_trade/proc/pad_occupied(list/pad)
+	for(var/turf/tile as anything in pad)
+		if(locate(/mob/living) in tile)
+			playsound(src, 'sound/machines/buzz/buzz-two.ogg', 50, FALSE)
+			return TRUE
+	return FALSE
+
+/obj/machinery/computer/outpost_trade/proc/start_cycle(lower, raise, speed, datum/bank_account/account, list/sale_entries)
+	// Locked before anything can sleep: a second dispatch must not charge another order.
+	cycling = TRUE
+	quote = null
+	quote_version++
+	if(speed)
+		INVOKE_ASYNC(src, PROC_REF(run_elevator_cycle), lower, raise, speed, account, sale_entries)
+	else
+		run_elevator_cycle(lower, raise, 0, account, sale_entries)
+
+/// CMSS13's supply-elevator transit: down with the staged cargo, settle the sale, load the order, up again.
+/obj/machinery/computer/outpost_trade/proc/run_elevator_cycle(lower, raise, speed, datum/bank_account/account, list/sale_entries)
+	var/list/pad = pad_turfs()
+	if(length(pad) != OUTPOST_TRADE_PAD_TILES)
+		if(!QDELETED(pending_order))
+			pending_order.forceMove(get_turf(src))
+		pending_order = null
 		cycling = FALSE
-		status_report = "The loading pad is unavailable; the order was returned to the pad."
+		status_report = "The loading pad is unavailable; the order was left at the terminal."
 		return
-	playsound(pad[1], 'sound/machines/asrs_lowering.ogg', 50, FALSE)
-	show_lift(pad)
-	set_lift_state("supply_elevator_lowering")
-	take_batch(pad)
-	lift_animation.pixel_x = 0
-	lift_animation.pixel_y = 0
-	animate(lift_animation, pixel_x = OUTPOST_TRADE_LIFT_SLOPE_X, pixel_y = OUTPOST_TRADE_LIFT_SLOPE_Y, time = 2 SECONDS * speed)
+	place_lift(pad)
+	var/payout = 0
+	if(lower)
+		playsound(pad[OUTPOST_TRADE_PAD_CENTER], 'sound/machines/asrs_lowering.ogg', 50, FALSE)
+		take_batch(pad)
+		raised = FALSE
+		set_pit_open(TRUE, pad)
+		slide_platform(TRUE, speed)
+		if(QDELETED(src))
+			return
+		if(length(sale_entries))
+			payout = settle_sale(account, sale_entries)
+		if(raise)
+			sleep(OUTPOST_TRADE_LIFT_HOLD * speed)
+			if(QDELETED(src))
+				return
+	if(raise)
+		if(!QDELETED(pending_order))
+			board(pending_order, free_tile(pad))
+		pending_order = null
+		playsound(pad[OUTPOST_TRADE_PAD_CENTER], 'sound/machines/asrs_raising.ogg', 50, FALSE)
+		sleep(OUTPOST_TRADE_LIFT_HOLD * speed)
+		if(QDELETED(src))
+			return
+		slide_platform(FALSE, speed)
+		if(QDELETED(src))
+			return
+		raised = TRUE
+		set_pit_open(FALSE, pad)
+		land_batch()
+	cycling = FALSE
+	if(payout > 0)
+		status_report = "Cycle complete: +[payout] cr sale."
+	else
+		status_report = raised ? "The platform is up." : "The platform is down."
+
+/// Play one descent or ascent with the held cargo glued to the platform. CMSS13 slides the
+/// cargo linearly while the platform in the art eases in and out, so the crates drift across
+/// it; these offsets are measured from the art, one per frame, and are stepped with it.
+/obj/machinery/computer/outpost_trade/proc/slide_platform(lowering, speed)
+	var/static/list/frame_offsets = list(0, 2, 6, 10, 18, 28, 36, 44, 52, 58, 66, 74, 82, 90, 99, 110, 118, 128, 140, 150, 160)
+	var/frames = length(frame_offsets)
+	animate(lift_animation)
+	var/offset = frame_offsets[lowering ? 1 : frames]
+	lift_animation.pixel_x = offset
+	lift_animation.pixel_y = -round(offset / 2)
+	show_cargo()
+	set_lift_state(lowering ? "supply_elevator_lowering" : "supply_elevator_raising")
+	if(speed)
+		// JUMP_EASING jumps as its step begins, so the first step only holds the first frame.
+		for(var/frame in 1 to frames)
+			offset = frame_offsets[lowering ? frame : frames + 1 - frame]
+			if(frame == 1)
+				animate(lift_animation, pixel_x = offset, pixel_y = -round(offset / 2), time = 1 * speed, easing = JUMP_EASING)
+			else
+				animate(pixel_x = offset, pixel_y = -round(offset / 2), time = 1 * speed, easing = JUMP_EASING)
 	sleep(OUTPOST_TRADE_LIFT_TIME * speed)
 	if(QDELETED(src))
 		return
-	set_lift_state("supply_elevator_lowered")
-	var/payout = settle_sale(account, sale_entries)
-	sleep(OUTPOST_TRADE_LIFT_HOLD * speed)
-	if(QDELETED(src))
-		return
-	if(!QDELETED(order_crate))
-		load_order(order_crate, pad[1])
-	playsound(pad[1], 'sound/machines/asrs_raising.ogg', 50, FALSE)
-	set_lift_state("supply_elevator_raising")
-	animate(lift_animation, pixel_x = 0, pixel_y = 0, time = 2 SECONDS * speed)
-	sleep(2 SECONDS * speed)
-	if(QDELETED(src))
-		return
-	hide_lift()
-	land_batch()
-	cycling = FALSE
-	status_report = "Cycle complete: +[payout] cr sale. Orders and staged cargo are back on the pad."
+	set_lift_state(lowering ? "supply_elevator_lowered" : "supply_elevator_raised")
+	hide_cargo()
 
-/// Mirror the pad the way CMSS13 mirrors the away-area turfs: the floor block
-/// rides in vis_contents, and loose cargo is lifted off the real tiles so it
-/// cannot be taken while the shaft is open.
+/// Draw everything held below on the platform, northern rows first so nearer crates overlap them.
+/obj/machinery/computer/outpost_trade/proc/show_cargo()
+	sliding = TRUE
+	for(var/row in OUTPOST_TRADE_PAD_WIDTH - 1 to 0 step -1)
+		for(var/atom/movable/cargo as anything in lift_hold)
+			if(!QDELETED(cargo) && lift_hold[cargo]["dy"] == row * ICON_SIZE_Y)
+				lift_animation.vis_contents += cargo
+
+/// Parked cargo is taken off the mirror: glowing parts live on another plane and would not be clipped.
+/obj/machinery/computer/outpost_trade/proc/hide_cargo()
+	sliding = FALSE
+	lift_animation?.vis_contents.Cut()
+
+/// All loose objects ride the platform down, like CMSS13's shuttle area.
 /obj/machinery/computer/outpost_trade/proc/take_batch(list/pad)
-	var/list/geometry = lift_geometry(pad)
-	var/turf/southwest = geometry["sw"]
-	mirrored_turfs = list()
-	lift_animation.vis_contents.Cut()
-	for(var/turf/tile as anything in pad)
-		mirrored_turfs[tile] = tile.vis_flags
-		tile.vis_flags |= VIS_INHERIT_PLANE | VIS_INHERIT_LAYER
-		lift_animation.vis_contents += tile
-		for(var/atom/movable/content in tile)
-			content.blocks_emissive = EMISSIVE_BLOCK_NONE
-			content.update_emissive_block()
-	var/list/riders = list()
 	for(var/turf/tile as anything in pad)
 		for(var/obj/cargo in tile)
-			if(!cargo.anchored && (isitem(cargo) || istype(cargo, /obj/structure/closet/crate) || istype(cargo, /obj/structure/ore_box)))
-				riders += cargo
-	for(var/obj/cargo as anything in riders)
-		var/atom/original_loc = cargo.loc
-		if(!lift_hold[cargo])
-			lift_hold[cargo] = list("loc" = original_loc, "pixel_x" = cargo.pixel_x, "pixel_y" = cargo.pixel_y, "layer" = cargo.layer, "vis_flags" = cargo.vis_flags)
-		ride_mirror(cargo, original_loc, southwest)
+			if(!cargo.anchored && !iseffect(cargo) && !isprojectile(cargo))
+				board(cargo, tile)
 
-/// Draw a held object on the cargo mirror at the pad position it left from.
-/obj/machinery/computer/outpost_trade/proc/ride_mirror(obj/cargo, atom/original_loc, turf/southwest)
-	var/list/state = lift_hold[cargo]
-	cargo.pixel_x = state["pixel_x"] + (original_loc.x - southwest.x) * 32
-	cargo.pixel_y = state["pixel_y"] + (original_loc.y - southwest.y) * 32
-	cargo.vis_flags |= VIS_INHERIT_PLANE | VIS_INHERIT_LAYER
-	cargo.blocks_emissive = EMISSIVE_BLOCK_NONE
-	cargo.update_emissive_block()
-	cargo.moveToNullspace()
-	lift_animation.vis_contents += cargo
+/// Put something on the platform while it is below, at the given pad position. It keeps its
+/// own layer, which draws it above the platform, but must share the shaft's plane.
+/obj/machinery/computer/outpost_trade/proc/board(atom/movable/cargo, turf/tile)
+	var/turf/southwest = get_turf(lift_SW)
+	var/list/state = list(
+		"tile" = tile,
+		"dx" = (tile.x - southwest.x) * ICON_SIZE_X,
+		"dy" = (tile.y - southwest.y) * ICON_SIZE_Y,
+		"inherited_plane" = cargo.vis_flags & VIS_INHERIT_PLANE,
+	)
+	cargo.forceMove(lift_cabin)
+	lift_hold[cargo] = state
+	cargo.pixel_x += state["dx"]
+	cargo.pixel_y += state["dy"]
+	cargo.vis_flags |= VIS_INHERIT_PLANE
+	if(sliding)
+		lift_animation.vis_contents += cargo
+
+/// The nearest pad tile with room for a crate, counting cargo that is still below.
+/obj/machinery/computer/outpost_trade/proc/free_tile(list/pad)
+	var/list/taken = list()
+	for(var/atom/movable/cargo as anything in lift_hold)
+		if(!QDELETED(cargo) && cargo.density)
+			taken[lift_hold[cargo]["tile"]] = TRUE
+	for(var/turf/tile as anything in pad)
+		if(!taken[tile] && !tile.is_blocked_turf(exclude_mobs = TRUE))
+			return tile
+	return pad[1]
+
+/// Someone or something went over the edge and landed on the platform. A person must not be
+/// trapped down there until somebody uses the console, so an idle platform brings them back.
+/obj/machinery/computer/outpost_trade/proc/catch_faller(atom/movable/faller, turf/tile)
+	board(faller, tile)
+	if(!isliving(faller))
+		return
+	var/mob/living/victim = faller
+	victim.Knockdown(3 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(rescue)), 3 SECONDS, TIMER_UNIQUE)
+
+/obj/machinery/computer/outpost_trade/proc/rescue()
+	if(!cycling && !raised)
+		start_cycle(FALSE, TRUE, 1)
 
 /// CMSS13 handle_sell: once the cargo arrives below, the accepted exports pay out.
 /obj/machinery/computer/outpost_trade/proc/settle_sale(datum/bank_account/account, list/sale_entries)
@@ -681,44 +793,24 @@
 	qdel(report)
 	return payout
 
-/// CMSS13 buy: the ordered crate loads onto the platform while it is below.
-/obj/machinery/computer/outpost_trade/proc/load_order(obj/structure/closet/crate/crate, turf/landing)
-	var/list/pad = pad_turfs()
-	var/turf/southwest = length(pad) == OUTPOST_TRADE_PAD_TILES ? lift_geometry(pad)["sw"] : landing
-	if(!lift_hold[crate])
-		lift_hold[crate] = list("loc" = landing, "pixel_x" = crate.pixel_x, "pixel_y" = crate.pixel_y, "layer" = crate.layer, "vis_flags" = crate.vis_flags)
-	ride_mirror(crate, landing, southwest)
-
-/// The platform is raised: hand every rider back onto the pad it left from.
+/// The platform is docked: hand everything back to the pad it left from.
 /obj/machinery/computer/outpost_trade/proc/land_batch()
-	for(var/obj/cargo as anything in lift_hold)
+	hide_cargo()
+	var/turf/fallback = get_turf(src)
+	for(var/atom/movable/cargo as anything in lift_hold)
 		if(QDELETED(cargo))
 			continue
 		var/list/state = lift_hold[cargo]
-		var/atom/landing = state["loc"]
-		if(QDELETED(landing))
-			landing = get_turf(src)
-		cargo.forceMove(landing)
-		cargo.pixel_x = state["pixel_x"]
-		cargo.pixel_y = state["pixel_y"]
-		cargo.layer = state["layer"]
-		cargo.vis_flags = state["vis_flags"] || 0
-		cargo.blocks_emissive = initial(cargo.blocks_emissive)
-		cargo.update_emissive_block()
+		cargo.pixel_x -= state["dx"]
+		cargo.pixel_y -= state["dy"]
+		if(!state["inherited_plane"])
+			cargo.vis_flags &= ~VIS_INHERIT_PLANE
+		if(cargo.loc == lift_cabin)
+			cargo.forceMove(state["tile"] || fallback)
 	lift_hold.Cut()
-	if(lift_animation)
-		lift_animation.vis_contents.Cut()
-		lift_animation.pixel_x = OUTPOST_TRADE_LIFT_SLOPE_X
-		lift_animation.pixel_y = OUTPOST_TRADE_LIFT_SLOPE_Y
-	if(mirrored_turfs)
-		for(var/turf/tile as anything in mirrored_turfs)
-			if(QDELETED(tile))
-				continue
-			tile.vis_flags = mirrored_turfs[tile]
-			for(var/atom/movable/content in tile)
-				content.blocks_emissive = initial(content.blocks_emissive)
-				content.update_emissive_block()
-		mirrored_turfs = null
+	// Whatever spilled out of its container below was never boarded on its own.
+	for(var/atom/movable/spilled as anything in lift_cabin)
+		spilled.forceMove(get_turf(lift_cabin) || fallback)
 
 /obj/machinery/computer/outpost_trade/proc/set_lift_state(state)
 	for(var/obj/effect/elevator/corner in list(lift_SW, lift_SE, lift_NW, lift_NE))
@@ -728,8 +820,7 @@
 #undef OUTPOST_TRADE_SCAN_LIMIT
 #undef OUTPOST_TRADE_PAD_WIDTH
 #undef OUTPOST_TRADE_PAD_TILES
+#undef OUTPOST_TRADE_PAD_CENTER
 #undef OUTPOST_TRADE_LIFT_TIME
 #undef OUTPOST_TRADE_LIFT_HOLD
-#undef OUTPOST_TRADE_LIFT_SLOPE_X
-#undef OUTPOST_TRADE_LIFT_SLOPE_Y
 #undef OUTPOST_TRADE_LIFT_CORNER_SHIFT

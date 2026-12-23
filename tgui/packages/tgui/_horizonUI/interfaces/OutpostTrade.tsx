@@ -21,6 +21,7 @@ type Data = {
   max_packs: number;
   pad?: BooleanLike;
   cycling?: BooleanLike;
+  raised?: BooleanLike;
   status_report?: string;
   has_quote?: BooleanLike;
   rows?: { name: string; quantity: number; price: number }[];
@@ -84,7 +85,7 @@ function Shop({ catalogue }: { catalogue: Catalogue }) {
   const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
   const total = selected.reduce((sum, pack) => sum + (offers[pack.id]?.price ?? 0) * cart[pack.id], count ? data.packaging_fee : 0);
   const unavailable = Object.entries(cart).some(([id, quantity]) => !products.some((pack) => pack.id === id) || (offers[id]?.stock ?? 0) < quantity);
-  // One dispatch rides the whole elevator cycle: the ordered crate up, the accepted batch down.
+  // A docked platform takes the accepted batch down first; the ordered crate always comes up.
   const checkout =
     !!data.pad && !data.cycling && !unavailable &&
     (count > 0 || !!data.has_quote) &&
@@ -129,17 +130,30 @@ function Shop({ catalogue }: { catalogue: Catalogue }) {
             <Section
               title="Cargo sales"
               buttons={
-                <Button
-                  icon="scan"
-                  disabled={!data.pad || !!data.cycling}
-                  onClick={() => { setConfirm(false); act('recalc', { account_id: data.account_id }); }}
-                >
-                  Scan pad
-                </Button>
+                <>
+                  <Button
+                    icon={data.raised ? 'arrow-down' : 'arrow-up'}
+                    disabled={!data.pad || !!data.cycling}
+                    onClick={() => { setConfirm(false); act('platform'); }}
+                  >
+                    {data.raised ? 'Lower platform' : 'Raise platform'}
+                  </Button>
+                  <Button
+                    icon="scan"
+                    disabled={!data.pad || !!data.cycling || !data.raised}
+                    onClick={() => { setConfirm(false); act('recalc', { account_id: data.account_id }); }}
+                  >
+                    Scan pad
+                  </Button>
+                </>
               }
             >
               {!data.has_quote && (
-                <Box>Stack cargo on the marked pad tiles, then scan to appraise the batch.</Box>
+                <Box>
+                  {data.raised
+                    ? 'Stack cargo on the platform, then scan to appraise the batch.'
+                    : 'Raise the platform to load cargo for sale.'}
+                </Box>
               )}
               {!!data.cycling && <Box color="average">The freight elevator is in transit.</Box>}
               {!!data.rows?.length && (

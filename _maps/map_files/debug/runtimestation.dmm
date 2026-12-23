@@ -150,7 +150,6 @@
 "cT" = (/obj/structure/railing{dir = 8},/turf/open/floor/iron,/area/station/commons/storage/primary)
 "cU" = (/obj/machinery/elevator_call_button{pixel_y = 25; pixel_x = -5},/obj/effect/landmark/outpost/elevator_machine{shaft = "1"},/turf/open/floor/iron,/area/station/commons/storage/primary)
 "cV" = (/obj/machinery/door/airlock/public/glass,/turf/open/floor/iron,/area/station/commons/storage/primary)
-"cW" = (/obj/machinery/door/airlock/public/glass,/turf/open/floor/plating,/area/station/construction)
 "cX" = (/obj/machinery/elevator_call_button{pixel_y = 25; pixel_x = -5},/obj/effect/landmark/outpost/elevator_machine{shaft = "2"},/turf/open/floor/iron,/area/station/commons/storage/primary)
 "cY" = (/obj/effect/turf_decal/stripes/line,/turf/open/floor/iron,/area/station/construction)
 "cZ" = (/obj/effect/turf_decal/stripes/corner{dir = 1},/turf/open/floor/iron,/area/station/construction)
@@ -210,13 +209,18 @@
 "eb" = (/obj/effect/decal/fakelattice{layer = 2.010},/turf/open/floor/plating/elevatorshaft,/area/station/commons/storage/primary)
 "ec" = (/obj/docking_port/stationary{dir = 8; dwidth = 3; height = 15; name = "arrivals"; roundstart_template = /datum/map_template/shuttle/arrival/box; shuttle_id = "arrival_stationary"; width = 7},/turf/open/floor/engine,/area/station/hallway/secondary/entry)
 "ed" = (/obj/structure/sign/warning/pods,/turf/closed/wall/r_wall,/area/station/hallway/secondary/entry)
+"ee" = (/obj/effect/outpost_trade_pad,/turf/open/floor/almayer/empty/requisitions,/area/station/construction)
 "ef" = (/obj/machinery/door/airlock,/turf/open/floor/iron,/area/station/construction)
+"eg" = (/obj/machinery/light/directional/east,/turf/open/floor/almayer/empty/requisitions,/area/station/construction)
 "eh" = (/turf/open/floor/iron,/area/station/hallway/secondary/entry)
 "ei" = (/obj/machinery/computer/outpost_trade{dir = 2},/turf/open/floor/plating,/area/station/construction)
 "ej" = (/obj/machinery/light/directional/north,/turf/open/floor/iron,/area/station/hallway/secondary/entry)
+"ek" = (/turf/open/floor/almayer/empty/requisitions,/area/station/construction)
 "el" = (/obj/structure/fans/tiny/invisible,/turf/open/floor/engine,/area/station/hallway/secondary/entry)
 "em" = (/turf/closed/wall/r_wall,/area/station/cargo/miningoffice)
 "en" = (/obj/effect/spawner/structure/window/reinforced,/turf/open/floor/plating,/area/station/hallway/secondary/entry)
+"eo" = (/obj/effect/outpost_trade_pad,/obj/effect/landmark/supply_elevator,/turf/open/floor/almayer/empty/requisitions,/area/station/construction)
+"ep" = (/obj/machinery/light_switch/directional/east,/turf/open/floor/almayer/empty/requisitions,/area/station/construction)
 "er" = (/obj/effect/turf_decal/tile/blue{dir = 4},/obj/structure/closet/secure_closet/medical3{locked = 0},/obj/item/healthanalyzer/advanced,/turf/open/floor/iron/white/corner{dir = 1},/area/station/medical/medbay)
 "es" = (/obj/machinery/dna_scannernew,/obj/effect/turf_decal/tile/blue/opposingcorners{dir = 1},/turf/open/floor/iron/white/corner,/area/station/medical/medbay)
 "et" = (/turf/closed/wall/r_wall,/area/station/cargo/storage)
@@ -674,13 +678,13 @@ aaaaaaaaaaaaaaaaaaaaTjlclclclclclclclclclclclclclclclclclclcecenehaxehcNSgyVEscY
 aaaaaaaaaaaaaaaaaaaaTjlclclclclclclclclclclclclclclclclclclclcenehaxehcNdmdndndndndnqfdndndndndocSAQdCdJdJdJdJdJdJdJdJdJBzdxcSRqeueAfhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaTjlclclclclclclclclclclclclclclclclclclclcenehaxeFcNdXdndndndndndndndndndngycSdlQjdNZcZcXddJXeZcZcdNuEdlcSqxeueAfhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaTjlclclclclclclclclclclclclclclclclclclclcdYeVaxHWcNiidndndndndndndndndndnEGcSrydgdgdgdgdgdJdgdgdgdgdgrycSePeQIXetfhfhetaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaJuJuJuJuJuwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBehaxehfXcNcNcNcNcNcWcNcNcNcNcNcNfMHHdgdUebebdgdJdgdUebebdgggfMfYeueNeYeCeCeYaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaJuMTKWOyYgehehehehehehaxaxaxaxaxaxaxaxaxaxaxaxaxaxaxaxaxehefdydndneidnPedndneidndndzdGdJdgebdUdUdgdJdgebdUdUdgqvIsNGCGAoDTgHAnqgeJaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaJuxvMHkYvKaxaxaxaxaxaxaxehehehgvehgFehGNehehehgvehehehaxehefdydAdAdAdAdAdAdAdAdAdAdzdGdJdgdOdUdUdgdJdgdWdUdUdgzYJdvQvQQPetngyafBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaJuBKDdtjJudYenendYenenendYenendYenfjendYenenendYendYehaxehcNgGdAdAdAdAdAdAdAdAdAdAgycSHHdgdkdkdkdgdJdgdFdHdHdgEwtzfqeupLREGVAnqgaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaJuzUzUVFJuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadYeVaxehcNiidAdAdAdAdAdAdAdAdAdAEGcSVjcTZedJdJcUZacXdJdJZkdaVjcSfreueTfcflflfcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaJuJuJuJuJuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaenfnaxehcNdydAdAdAdAdAdAdAdAdAdAdzcSdlpqdNZfZmdJdJdJZnZjpYMMdlcSeufoXFetfhfhetaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeEfsehaxehcNdmdAdAdAdAdAdAdAdAdAdAdocSdpdCZpZbZbZbZbZbZbZbZqsoNjcSeueufmfhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaJuJuJuJuJuwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBwBehaxehfXdydndndndndndndndndndndzfMHHdgdUebebdgdJdgdUebebdgggfMfYeueNeYeCeCeYaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaJuMTKWOyYgehehehehehehaxaxaxaxaxaxaxaxaxaxaxaxaxaxaxaxaxehefdydndneidnPedndndneidndzdGdJdgebdUdUdgdJdgebdUdUdgqvIsNGCGAoDTgHAnqgeJaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaJuxvMHkYvKaxaxaxaxaxaxaxehehehgvehgFehGNehehehgvehehehaxehefdyeeeeeeeeeedAeeeeeeeeekdGdJdgdOdUdUdgdJdgdWdUdUdgzYJdvQvQQPetngyafBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaJuBKDdtjJudYenendYenenendYenendYenfjendYenenendYendYehaxehcNgGeeeeeeeeeedAeeeeeeeeegcSHHdgdkdkdkdgdJdgdFdHdHdgEwtzfqeupLREGVAnqgaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaJuzUzUVFJuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadYeVaxehcNiieeeeeoeeeedAeeeeeoeeepcSVjcTZedJdJcUZacXdJdJZkdaVjcSfreueTfcflflfcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaJuJuJuJuJuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaenfnaxehcNdyeeeeeeeeeedAeeeeeeeeekcSdlpqdNZfZmdJdJdJZnZjpYMMdlcSeufoXFetfhfhetaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeEfsehaxehcNdmeeeeeeeeeedAeeeeeeeeegcSdpdCZpZbZbZbZbZbZbZbZqsoNjcSeueufmfhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaenehaxehcNdMdLdLdLdLdLdZdLdLdLdLcZcScSeWdJginTjUeaZKdQkfdJqwcScSeulbevfhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadYeVaxehcNcNsrcNtEcNcNcNcNcNcNcNcNcScSvvcScScScScScScScScSpecScSetetetetaaaaaakhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaababPbPbabPcObPbabPbPbPbabPbacPcQcQosNiOOPkZPZPfITtddTtTtTtTtTtTYTtTtfIfOfOfOfPgzfQfSprpvIhZdfOfOgaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

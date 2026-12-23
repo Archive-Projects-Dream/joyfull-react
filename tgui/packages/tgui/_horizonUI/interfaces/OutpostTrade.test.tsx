@@ -77,6 +77,7 @@ async function shop() {
     self_paid: 1,
     pad: 1,
     cycling: 0,
+    raised: 1,
     displayed_currency_name: ' cr',
     goody_order_cost_modifier: 1,
     private_order_cost_modifier: 1,
@@ -149,7 +150,7 @@ it('renders the elevator sales section and gates dispatch on the pad', async () 
   const { data, view } = await shop();
   // Without a quote and with an empty cart there is nothing to ride the elevator.
   expect(
-    screen.getByText('Stack cargo on the marked pad tiles, then scan to appraise the batch.'),
+    screen.getByText('Stack cargo on the platform, then scan to appraise the batch.'),
   ).toBeDefined();
   expect(screen.getByText('Dispatch elevator').closest('.Button')?.classList.contains('Button--disabled')).toBe(true);
   fireEvent.click(screen.getByText('Scan pad'));
@@ -177,4 +178,17 @@ it('renders the elevator sales section and gates dispatch on the pad', async () 
   });
   expect(screen.getByText('The freight elevator is in transit.')).toBeDefined();
   expect(screen.getByText('Dispatch elevator').closest('.Button')?.classList.contains('Button--disabled')).toBe(true);
+});
+
+it('offers to raise a lowered platform and keeps scanning locked until then', async () => {
+  const { data, view } = await shop();
+  store.set(gameDataAtom, { ...data, raised: 0 });
+  await act(async () => {
+    view.rerender(<OutpostTrade />);
+  });
+  const disabled = (label: string) =>
+    screen.getByText(label).closest('.Button')?.classList.contains('Button--disabled');
+  expect(screen.getByText('Raise the platform to load cargo for sale.')).toBeDefined();
+  expect(disabled('Raise platform')).toBe(false);
+  expect(disabled('Scan pad')).toBe(true);
 });
