@@ -17,13 +17,12 @@
 	var/perlin_zoom = 65
 	// Surface canyons (Voidcrew Mycelial Abyss style): rust-utils carves winding
 	// chasm channels across the surface, punches open shafts down into the caves,
-	// adds stairs climbing back up and land bridges over the spans. A threshold
+	// and adds stairs climbing back up. A threshold
 	// of 0 or less disables the whole pass. canyon_rarity (0..1) culls that
 	// share of the ridge network, so higher = fewer, larger canyon systems.
 	var/canyon_threshold = 0.07
 	var/canyon_zoom = 92
 	var/canyon_rarity = 0.65
-	var/canyon_bridges = 10
 	var/canyon_stairs = 12
 	// Small circular inter-level shafts (Dungeon<->Deep Caves, Deep
 	// Caves<->Caves): rust-utils punches a disc of openspace into the upper
@@ -41,8 +40,12 @@
 	var/area/primary_area
 	var/area/cave_area_type = /area/planet/cave
 	var/area/cave_area
-	var/use_dmm_generation = TRUE
 	var/dmm_seed = 0
+	/// When TRUE, build_biome_config_json derives the 32-bit heat word from
+	/// the seed instead of rolling a fresh one, so (type, size, seed) is fully
+	/// deterministic: the same triple rebuilds the exact same planet. The
+	/// Planet Gen Studio preview contract relies on this.
+	var/deterministic_heat = FALSE
 	var/static/next_planet_file_id = 0
 	var/string_gen
 	var/list/turf_biome_cache
@@ -68,163 +71,126 @@
 	cave_area = new cave_area_type
 	turf_biome_cache = list()
 
+/// Rescales the perlin and canyon zoom from the 255-tile reference span to the
+/// actual planet size, so every planet keeps the same noise span as upstream.
+/// Idempotent via zoom_scaled (a generator instance is never reused across
+/// sizes). build_planet_map calls this before handing a config to Rust.
+/datum/map_generator/planet_generator/proc/rescale_noise_zoom(planet_size)
+	if(zoom_scaled)
+		return
+	perlin_zoom = max(1, perlin_zoom * planet_size / PLANET_NOISE_REFERENCE_SIZE)
+	canyon_zoom = max(1, canyon_zoom * planet_size / PLANET_NOISE_REFERENCE_SIZE)
+	zoom_scaled = TRUE
+
 /datum/map_generator/planet_generator/proc/generate_planet_level(planet_name = "Planet", planet_size = 100, baseturf = /turf/closed/void)
 	if(generating)
 		log_world("MAPGEN ERROR: Generator already busy; refusing a second operation for [planet_name]")
 		return null
+	generating = TRUE
+	var/list/report = build_planet_map(planet_name, planet_size)
+	var/list/site = report && load_planet_map(planet_name, planet_size, report)
+	generating = FALSE
+	return site
+
+/**
+ * Generates the terrain DMM and stamps templates into it, without touching the world.
+ * Returns the Rust placement report (the finished file is at "output_path", owned by
+ * the caller), or null on failure. Shared with the Planet Gen Studio, so its preview
+ * is the very map the game would load.
+ */
+/datum/map_generator/planet_generator/proc/build_planet_map(planet_name, planet_size)
 	if(!isnum(planet_size) || planet_size < 1 || round(planet_size) != planet_size || planet_size + 2 > min(world.maxx, world.maxy))
 		log_world("MAPGEN ERROR: Invalid size [planet_size]; planet and its margin must fit in the world")
 		return null
 	log_world("MAPGEN: Starting generation for [planet_name] ([planet_size]x[planet_size])")
-	generating = TRUE
-
-	// Upstream perlin_zoom values are tuned for 255-tile z-levels: at that size a
-	// planet spans ~255/zoom perlin cells across the map. Our planets are much
-	// smaller, so the raw zoom leaves the whole surface inside 1-2 noise cells and
-	// the terrain collapses into a couple of giant concentric biome rings. Rescale
-	// the zoom with the planet size so every planet keeps the same noise span as
-	// upstream. The flag prevents compounding if a generator is ever reused.
-	// The canyon zoom follows the same rule (its base value is tuned for the
-	// 255-tile reference too), so canyon systems keep their proportions at
-	// every planet size: 250-tile planets get zoom ~90, 123-tile ~44.
-	if(!zoom_scaled)
-		perlin_zoom = max(1, perlin_zoom * planet_size / PLANET_NOISE_REFERENCE_SIZE)
-		canyon_zoom = max(1, canyon_zoom * planet_size / PLANET_NOISE_REFERENCE_SIZE)
-		zoom_scaled = TRUE
-
-	var/total_size = planet_size + 2
-	var/levels_to_generate = PLANET_TERRAIN_Z_LEVELS
-
-	// The first four entries are the generated terrain stack. Sky levels are appended
-	// only after Rust reports how many are needed by the stamped templates.
-	var/list/level_definitions = list(
-		list("name" = "[planet_name] Dungeon", "baseturf" = /turf/closed/void, "generate_terrain" = TRUE),
-		list("name" = "[planet_name] Deep Caves", "baseturf" = /turf/open/openspace/airless/planetary, "generate_terrain" = TRUE),
-		list("name" = "[planet_name] Caves", "baseturf" = /turf/open/openspace/airless/planetary, "generate_terrain" = TRUE),
-		list("name" = "[planet_name] Surface", "baseturf" = /turf/open/openspace/airless/planetary, "generate_terrain" = TRUE)
-	)
+	rescale_noise_zoom(planet_size)
 
 	// These 1-based map-local coordinates are authoritative. Rust reserves them before
 	// placing anything; the physical BYOND docking ports are created from its report later.
-	var/list/docking_plan = build_planet_docking_plan(planet_size, levels_to_generate)
+	var/list/docking_plan = build_planet_docking_plan(planet_size, PLANET_TERRAIN_Z_LEVELS)
 	for(var/list/pad as anything in docking_plan)
 		if(pad["x"] < 1 || pad["y"] < 1 || pad["x"] + pad["width"] - 1 > planet_size || pad["y"] + pad["height"] - 1 > planet_size)
-			var/pad_id = pad["id"]
-			log_world("MAPGEN ERROR: Dock [pad_id] does not fit a [planet_size]x[planet_size] map (physical footprint)")
-			generating = FALSE
-			return null
-	var/file_name
-	var/list/stamp_report
-
-	if(use_dmm_generation)
-		log_world("MAPGEN: Generating Multi-Z DMM for [planet_name]...")
-		var/base_file_name = generate_planet_file(planet_name, planet_size, levels_to_generate, docking_plan)
-		if(!base_file_name)
-			log_world("MAPGEN ERROR: generate_planet_file failed for [planet_name]")
-			generating = FALSE
+			log_world("MAPGEN ERROR: Dock [pad["id"]] does not fit a [planet_size]x[planet_size] map (physical footprint)")
 			return null
 
-		// Both DLL calls are synchronous. Never add world expansion to an exhausted tick.
-		CHECK_TICK
-		stamp_report = stamp_planet_file(planet_name, base_file_name, planet_size, levels_to_generate, docking_plan)
-		if(!stamp_report)
-			log_world("MAPGEN ERROR: template stamping failed for [planet_name]")
-			generating = FALSE
-			return null
+	var/base_file_name = generate_planet_file(planet_name, planet_size, PLANET_TERRAIN_Z_LEVELS, docking_plan)
+	if(!base_file_name)
+		log_world("MAPGEN ERROR: generate_planet_file failed for [planet_name]")
+		return null
 
-		file_name = stamp_report["output_path"]
-		var/required_levels = stamp_report["levels"]
-		if(!istext(file_name) || !fexists(file_name) || !isnum(required_levels) || required_levels < levels_to_generate || stamp_report["surface_z"] != levels_to_generate)
-			log_world("MAPGEN ERROR: Rust returned an invalid placement report for [planet_name]")
-			if(file_name && fexists(file_name))
-				fdel(file_name)
-			generating = FALSE
-			return null
+	// Both DLL calls are synchronous. Never add world expansion to an exhausted tick.
+	CHECK_TICK
+	var/list/report = stamp_planet_file(planet_name, base_file_name, planet_size, PLANET_TERRAIN_Z_LEVELS, docking_plan)
+	if(!report)
+		log_world("MAPGEN ERROR: template stamping failed for [planet_name]")
+		return null
 
-		while(length(level_definitions) < required_levels)
-			var/sky_level_index = length(level_definitions) - levels_to_generate + 1
-			level_definitions += list(list(
-				"name" = "[planet_name] Sky [sky_level_index]",
-				"baseturf" = /turf/open/openspace/planet_sky,
-				"generate_terrain" = FALSE
-			))
-	else
-		// Preserve the legacy path's original single sky level. The DMM path gets
-		// its sky tiles directly from Rust and must not be blanket-filled afterwards.
+	var/file_name = report["output_path"]
+	var/levels = report["levels"]
+	if(!istext(file_name) || !fexists(file_name) || !isnum(levels) || levels < PLANET_TERRAIN_Z_LEVELS || report["surface_z"] != PLANET_TERRAIN_Z_LEVELS)
+		log_world("MAPGEN ERROR: Rust returned an invalid placement report for [planet_name]")
+		if(istext(file_name) && fexists(file_name))
+			fdel(file_name)
+		return null
+	return report
+
+/**
+ * Loads a map made by build_planet_map() into a new planet stack and creates its docks.
+ * Consumes the file. Returns list(surface level, docking ports, all levels) or null.
+ */
+/datum/map_generator/planet_generator/proc/load_planet_map(planet_name, planet_size, list/report)
+	var/file_name = report["output_path"]
+	// Terrain levels first; sky levels are however many the stamped templates needed.
+	var/list/level_definitions = list(
+		list("name" = "[planet_name] Dungeon", "baseturf" = /turf/closed/void),
+		list("name" = "[planet_name] Deep Caves", "baseturf" = /turf/open/openspace/airless/planetary),
+		list("name" = "[planet_name] Caves", "baseturf" = /turf/open/openspace/airless/planetary),
+		list("name" = "[planet_name] Surface", "baseturf" = /turf/open/openspace/airless/planetary)
+	)
+	while(length(level_definitions) < report["levels"])
 		level_definitions += list(list(
-			"name" = "[planet_name] Sky 1",
-			"baseturf" = /turf/open/openspace/planet_sky,
-			"generate_terrain" = FALSE
+			"name" = "[planet_name] Sky [length(level_definitions) - PLANET_TERRAIN_Z_LEVELS + 1]",
+			"baseturf" = /turf/open/openspace/planet_sky
 		))
 
 	CHECK_TICK
-	var/datum/map_zone/mapzone = allocate_planet_stack(planet_name, total_size, total_size, level_definitions, use_dmm_generation)
+	var/datum/map_zone/mapzone = allocate_planet_stack(planet_name, planet_size + 2, planet_size + 2, level_definitions, TRUE)
 	if(!mapzone)
 		log_world("MAPGEN ERROR: No level space for [planet_name]")
-		if(file_name && fexists(file_name))
-			fdel(file_name)
-		generating = FALSE
+		fdel(file_name)
 		return null
 
 	var/list/datum/virtual_level/created_levels = mapzone.virtual_levels
-	var/datum/virtual_level/surface_vlevel = created_levels[levels_to_generate]
 	var/turf/load_turf = created_levels[1].get_unreserved_bottom_left_turf()
-
 	if(!load_turf)
 		log_world("MAPGEN ERROR: No unreserved turfs available")
 		abort_planet(mapzone, list(), file_name)
 		return null
 
-	if(use_dmm_generation)
-		var/loaded = FALSE
-		try
-			loaded = load_planet_file(planet_name, file_name, mapzone, planet_size)
-		catch(var/exception/error)
-			log_world("MAPGEN ERROR: Loading [planet_name] raised [error]")
-		if(!loaded)
-			log_world("MAPGEN ERROR: load_planet_file failed for [planet_name]")
-			abort_planet(mapzone, list(), file_name)
-			return null
-	else
-		// Legacy path: generate the terrain level by level.
-		for(var/i in 1 to length(created_levels))
-			var/datum/virtual_level/vlevel = created_levels[i]
-			var/list/def = level_definitions[i]
-			var/generate_terrain_flag = def["generate_terrain"]
-
-			if(generate_terrain_flag)
-				var/turf/bottom_left = vlevel.get_unreserved_bottom_left_turf()
-				var/turf/top_right = vlevel.get_unreserved_top_right_turf()
-				var/list/turf/turfs_to_generate = block(bottom_left, top_right)
-				if(length(turfs_to_generate))
-					generate_terrain(turfs_to_generate, null)
-					override_turf_atmospheres(turfs_to_generate)
-					populate_terrain(turfs_to_generate, null)
-					smooth_generated_turfs(turfs_to_generate, vlevel.z_value)
-					SSlighting.update_turfs_now(turfs_to_generate)
-
-		created_levels[length(created_levels)].fill_in(/turf/open/openspace/planet_sky, /area/planet/sky)
-
-	var/list/dock_report = docking_plan
-	if(use_dmm_generation)
-		dock_report = stamp_report["docks"]
+	var/loaded = FALSE
+	try
+		loaded = load_planet_file(planet_name, file_name, mapzone, planet_size)
+	catch(var/exception/load_error)
+		log_world("MAPGEN ERROR: Loading [planet_name] raised [load_error]")
+	if(!loaded)
+		log_world("MAPGEN ERROR: load_planet_file failed for [planet_name]")
+		abort_planet(mapzone, list(), file_name)
+		return null
 
 	var/list/docking_ports = list()
 	var/list/created_ports
 	try
-		created_ports = create_docking_ports(created_levels, load_turf, dock_report, planet_name, docking_ports)
-	catch(var/exception/error)
-		log_world("MAPGEN ERROR: Dock creation for [planet_name] raised: [error]")
-	if(!islist(created_ports) || length(docking_ports) != length(docking_plan))
+		created_ports = create_docking_ports(created_levels, load_turf, report["docks"], planet_name, docking_ports)
+	catch(var/exception/dock_error)
+		log_world("MAPGEN ERROR: Dock creation for [planet_name] raised: [dock_error]")
+	if(!islist(created_ports) || length(docking_ports) != length(report["docks"]))
 		log_world("MAPGEN ERROR: Could not create every planned docking port for [planet_name]")
 		abort_planet(mapzone, docking_ports, file_name)
 		return null
 
-	if(use_dmm_generation)
-		mapzone.stack_allocation.set_planet_state(PLANET_STACK_ACTIVE)
+	mapzone.stack_allocation.set_planet_state(PLANET_STACK_ACTIVE)
 	log_world("MAPGEN: Planet [planet_name] generation complete!")
-	generating = FALSE
-	return list(surface_vlevel, docking_ports, created_levels)
+	return list(created_levels[PLANET_TERRAIN_Z_LEVELS], docking_ports, created_levels)
 
 /// Allocates one claim with the same XY footprint across the site's layers.
 /datum/map_generator/planet_generator/proc/allocate_planet_stack(site_name, width, height, list/level_definitions, generated = FALSE)
@@ -570,7 +536,10 @@
 	// for every planet, making all worlds share one climate layout. Carry a fresh
 	// heat seed in the upper 32 bits instead; rand(0, 50000) * 2^32 + seed stays
 	// exactly representable as a BYOND number (a double).
-	var/noise_seed = rand(0, 50000) * 4294967296 + seed
+	// deterministic_heat swaps the roll for a seed-derived word, so a full
+	// (type, size, seed) triple rebuilds the identical planet.
+	var/heat_word = deterministic_heat ? (seed * 7919 + 104729) % 50001 : rand(0, 50000)
+	var/noise_seed = heat_word * 4294967296 + seed
 	var/list/config = list(
 		"width" = width,
 		"height" = height,
@@ -590,7 +559,6 @@
 		"canyon_threshold" = canyon_threshold,
 		"canyon_zoom" = canyon_zoom,
 		"canyon_rarity" = canyon_rarity,
-		"canyon_bridges" = canyon_bridges,
 		"canyon_stairs" = canyon_stairs,
 		"canyon_turf" = "/turf/open/openspace/airless/planetary",
 		"level_transitions" = level_transitions,
@@ -661,65 +629,32 @@
 	return result
 
 /**
- * Creates docking ports for ship landing
- */
-/**
  * Builds map-local (1-based) reservations. The same records are passed to Rust and
  * later used to create BYOND ports, so the two systems cannot roll different locations.
+ * Berths are square, up to max_dock_size, one per map corner; small maps only get the southern two.
  */
-/proc/build_planet_docking_plan(planet_size, surface_z)
+/proc/build_planet_docking_plan(planet_size, surface_z, max_dock_size = 60)
 	var/list/docks = list()
-	var/dock_width = 20
-	var/dock_height = 20
 	var/dock_padding = 5
-	var/first_x = dock_padding + 1
-	var/first_y = dock_padding + 1
-	var/second_x = first_x + dock_width + dock_padding
-	var/second_y = first_y + dock_height + dock_padding
-	// Reserve a wide berth for frigates before stamping ruins. Keep small maps in bounds.
-	var/wide_dock_width = clamp(planet_size - second_x + 1 - dock_padding, dock_width, 40)
+	// Shrinks on small maps so that two berths and their clearances fit side by side.
+	var/dock_size = min(max_dock_size, round((planet_size - dock_padding * 3) / 2))
+	var/near_edge = dock_padding + 1
+	var/far_edge = planet_size - dock_padding - dock_size + 1
 
-	docks += list(list(
-		"id" = "landing_1",
-		"x" = first_x,
-		"y" = first_y,
-		"width" = dock_width,
-		"height" = dock_height,
-		"z" = surface_z,
-		"depth" = 0,
-		"padding" = dock_padding
-	))
-	docks += list(list(
-		"id" = "landing_2",
-		"x" = second_x,
-		"y" = first_y,
-		"width" = wide_dock_width,
-		"height" = dock_height,
-		"z" = surface_z,
-		"depth" = 0,
-		"padding" = dock_padding
-	))
-
+	var/list/corners = list(list(near_edge, near_edge), list(far_edge, near_edge))
 	if(planet_size + 2 >= 150)
+		corners += list(list(near_edge, far_edge), list(far_edge, far_edge))
+
+	for(var/i in 1 to length(corners))
 		docks += list(list(
-			"id" = "landing_3",
-			"x" = first_x,
-			"y" = second_y,
-			"width" = dock_width,
-			"height" = dock_height,
+			"id" = "landing_[i]",
+			"x" = corners[i][1],
+			"y" = corners[i][2],
+			"width" = dock_size,
+			"height" = dock_size,
 			"z" = surface_z,
 			"depth" = 0,
 			"padding" = dock_padding
-		))
-		docks += list(list(
-			"id" = "landing_4",
-			"x" = second_x,
-			"y" = second_y,
-			"width" = dock_width,
-			"height" = dock_height,
-			"z" = surface_z,
-			"depth" = 0,
-		"padding" = dock_padding
 		))
 
 	return docks

@@ -1,6 +1,7 @@
 #include "planet_dmm_loader.dm"
 #include "planet_stack.dm"
 #include "planet_generator.dm"
+#include "planet_studio.dm"
 #include "mapArea.dm"
 #include "planet_turfs.dm"
 #include "ore_veins.dm"

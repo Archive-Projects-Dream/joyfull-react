@@ -12,7 +12,6 @@
 // modules/orbital_map/object_types/planets.dm next to the other ported worlds.
 
 /datum/map_generator/planet_generator/mycelial
-	use_dmm_generation = FALSE
 	primary_area_type = /area/planet/mycelial_canopy
 	cave_area_type = /area/planet/mycelial_terraces
 
@@ -92,7 +91,7 @@
 	squall.start()
 
 	// Landing berths on the solid southern canopy shelf.
-	var/list/docking_plan = build_planet_docking_plan(size, 3)
+	var/list/docking_plan = build_planet_docking_plan(size, 3, 40) // the flat shelf ends at row 46
 	var/list/docking_ports = list()
 	try
 		if(!create_docking_ports(created_levels, load_turf, docking_plan, planet_name, docking_ports))
